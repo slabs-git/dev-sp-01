@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+**/dist
+**/coverage
+**/.next
+**/drizzle/meta
+docs/spikes/*.json

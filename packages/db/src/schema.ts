@@ -1,0 +1,342 @@
+/**
+ * The samepath data model (see the build plan's "Core data model").
+ * Conventions: UUID primary keys, timestamptz everywhere, soft-close for jobs (closed_at).
+ * Postgres is the source of truth; search indexes and caches are rebuilt from it.
+ */
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  customType,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () => ts("created_at").notNull().defaultNow();
+
+export const atsType = pgEnum("ats_type", [
+  "greenhouse",
+  "lever",
+  "ashby",
+  "smartrecruiters",
+  "workable",
+  "recruitee",
+]);
+export const sourceKind = pgEnum("source_kind", ["ats", "aggregator", "direct"]);
+export const sourceStatus = pgEnum("source_status", ["active", "degraded", "failing", "disabled"]);
+export const remoteType = pgEnum("remote_type", ["remote", "hybrid", "onsite", "unknown"]);
+export const seniority = pgEnum("seniority", [
+  "intern",
+  "entry",
+  "mid",
+  "senior",
+  "staff",
+  "principal",
+  "manager",
+  "director",
+  "executive",
+  "unknown",
+]);
+export const employmentType = pgEnum("employment_type", [
+  "full_time",
+  "part_time",
+  "contract",
+  "internship",
+  "temporary",
+  "unknown",
+]);
+export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
+export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
+export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
+export const blockType = pgEnum("block_type", ["experience", "project", "education"]);
+export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
+export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
+
+export const companies = pgTable(
+  "companies",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    /** Dedupe key for employers. Stored lower-case without "www.". */
+    domain: text("domain").notNull(),
+    atsType: atsType("ats_type"),
+    atsSlug: text("ats_slug"),
+    logoUrl: text("logo_url"),
+    verifiedAt: ts("verified_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("companies_domain_key").on(t.domain),
+    uniqueIndex("companies_ats_key").on(t.atsType, t.atsSlug),
+  ],
+);
+
+export const sources = pgTable(
+  "sources",
+  {
+    id: id(),
+    kind: sourceKind("kind").notNull(),
+    /** e.g. "greenhouse:airbnb", "adzuna", "direct". */
+    name: text("name").notNull(),
+    companyId: uuid("company_id").references(() => companies.id, { onDelete: "cascade" }),
+    lastRunAt: ts("last_run_at"),
+    status: sourceStatus("status").notNull().default("active"),
+    errorCount: integer("error_count").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("sources_name_key").on(t.name)],
+);
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id),
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    normalizedTitle: text("normalized_title").notNull(),
+    descriptionHtml: text("description_html").notNull(),
+    /** Plain text used for search and tagging; never rendered. */
+    descriptionText: text("description_text").notNull(),
+    location: text("location"),
+    remoteType: remoteType("remote_type").notNull().default("unknown"),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    salaryCurrency: text("salary_currency"),
+    salaryPeriod: salaryPeriod("salary_period"),
+    salaryFromText: boolean("salary_from_text").notNull().default(false),
+    seniority: seniority("seniority").notNull().default("unknown"),
+    employmentType: employmentType("employment_type").notNull().default("unknown"),
+    applyUrl: text("apply_url").notNull(),
+    postedAt: ts("posted_at"),
+    firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
+    lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
+    closedAt: ts("closed_at"),
+    /** sha256(company domain + normalized title + location), used to dedupe across sources. */
+    fingerprint: text("fingerprint").notNull(),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('english', coalesce(title, '')), 'A') || setweight(to_tsvector('english', coalesce(description_text, '')), 'C')`,
+    ),
+  },
+  (t) => [
+    uniqueIndex("jobs_source_external_key").on(t.sourceId, t.externalId),
+    index("jobs_fingerprint_idx").on(t.fingerprint),
+    index("jobs_company_idx").on(t.companyId),
+    index("jobs_open_posted_idx")
+      .on(t.postedAt.desc())
+      .where(sql`${t.closedAt} is null`),
+    index("jobs_search_idx").using("gin", t.searchVector),
+    index("jobs_title_trgm_idx").using("gin", sql`${t.normalizedTitle} gin_trgm_ops`),
+    check("jobs_salary_range_chk", sql`${t.salaryMin} is null or ${t.salaryMax} >= ${t.salaryMin}`),
+    check(
+      "jobs_salary_complete_chk",
+      sql`(${t.salaryMin} is null) = (${t.salaryCurrency} is null) and (${t.salaryMin} is null) = (${t.salaryPeriod} is null)`,
+    ),
+  ],
+);
+
+export const skills = pgTable(
+  "skills",
+  {
+    id: id(),
+    canonicalName: text("canonical_name").notNull(),
+    category: text("category").notNull(),
+    synonyms: text("synonyms")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+  },
+  (t) => [
+    uniqueIndex("skills_canonical_name_key").on(sql`lower(${t.canonicalName})`),
+    index("skills_synonyms_idx").using("gin", t.synonyms),
+  ],
+);
+
+export const jobSkills = pgTable(
+  "job_skills",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    skillId: uuid("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    importance: skillImportance("importance").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jobId, t.skillId] }),
+    index("job_skills_skill_idx").on(t.skillId),
+  ],
+);
+
+/** Users. name/email_verified/image are the columns the Auth.js Drizzle adapter expects. */
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    name: text("name"),
+    email: text("email").notNull(),
+    emailVerified: ts("email_verified"),
+    image: text("image"),
+    role: userRole("role").notNull().default("seeker"),
+    createdAt: createdAt(),
+    deletedAt: ts("deleted_at"),
+  },
+  (t) => [uniqueIndex("users_email_key").on(sql`lower(${t.email})`)],
+);
+
+// --- Auth.js adapter tables (magic link + Google). Shapes follow @auth/drizzle-adapter. ---
+export const accounts = pgTable(
+  "accounts",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    provider: text("provider").notNull(),
+    providerAccountId: text("provider_account_id").notNull(),
+    refresh_token: text("refresh_token"),
+    access_token: text("access_token"),
+    expires_at: integer("expires_at"),
+    token_type: text("token_type"),
+    scope: text("scope"),
+    id_token: text("id_token"),
+    session_state: text("session_state"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.providerAccountId] }),
+    index("accounts_user_idx").on(t.userId),
+  ],
+);
+
+export const sessions = pgTable("sessions", {
+  sessionToken: text("session_token").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expires: ts("expires").notNull(),
+});
+
+export const verificationTokens = pgTable(
+  "verification_tokens",
+  {
+    identifier: text("identifier").notNull(),
+    token: text("token").notNull(),
+    expires: ts("expires").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);
+
+export const profiles = pgTable("profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  headline: text("headline"),
+  targetTitles: text("target_titles")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  salaryFloor: integer("salary_floor"),
+  salaryCurrency: text("salary_currency").default("USD"),
+  locations: text("locations")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  remotePref: remoteType("remote_pref").notNull().default("unknown"),
+  /** Recruiter visibility is opt-in (quality bar: privacy). */
+  visibleToRecruiters: boolean("visible_to_recruiters").notNull().default(false),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const profileBlocks = pgTable(
+  "profile_blocks",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    type: blockType("type").notNull(),
+    title: text("title").notNull(),
+    org: text("org"),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    outcomes: text("outcomes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    position: integer("position").notNull(),
+  },
+  (t) => [index("profile_blocks_profile_idx").on(t.profileId, t.position)],
+);
+
+export const blockSkills = pgTable(
+  "block_skills",
+  {
+    blockId: uuid("block_id")
+      .notNull()
+      .references(() => profileBlocks.id, { onDelete: "cascade" }),
+    skillId: uuid("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    level: integer("level"),
+  },
+  (t) => [primaryKey({ columns: [t.blockId, t.skillId] })],
+);
+
+export const savedJobs = pgTable(
+  "saved_jobs",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
+);
+
+export const savedSearches = pgTable(
+  "saved_searches",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    queryJson: jsonb("query_json").notNull(),
+    alertFrequency: alertFrequency("alert_frequency").notNull().default("weekly"),
+    lastAlertedAt: ts("last_alerted_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("saved_searches_user_idx").on(t.userId)],
+);
+
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    jobId: uuid("job_id").references(() => jobs.id, { onDelete: "cascade" }),
+    type: eventType("type").notNull(),
+    at: ts("at").notNull().defaultNow(),
+  },
+  (t) => [index("events_job_type_idx").on(t.jobId, t.type, t.at)],
+);
