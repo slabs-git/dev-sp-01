@@ -12,7 +12,8 @@ const csp = [
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Google sign-in redirects the form post to Google; Chrome checks form-action on that redirect.
+  "form-action 'self' https://accounts.google.com",
   "object-src 'none'",
 ].join("; ");
 

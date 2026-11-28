@@ -26,7 +26,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       (sanitised HTML), JobPosting JSON-LD. `/companies/[domain]`. Search p95 < 300 ms on seeded data.
 - [x] **M4. SEO.** `sitemap.xml` (jobs, companies, landing pages), `robots.txt`, canonical URLs, Open Graph,
       `noindex` on closed jobs, landing pages by role family, remote and top locations.
-- [ ] **M5. Accounts.** Auth.js with email magic link (Resend) and Google; sign-in page; session in header;
+- [x] **M5. Accounts.** Auth.js with email magic link (Resend) and Google; sign-in page; session in header;
       account deletion and data export (privacy bar).
 - [ ] **M6. Saved jobs, saved searches, profile.** Save/unsave, "Saved" page, save the current search with
       daily/weekly alert choice, light profile (headline, skills, target roles, salary floor, locations,
@@ -88,3 +88,12 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   Decisions: landing pages match job titles only (description matches inflated "product manager" to 6K of
   8K jobs); landing-page counts are cached for an hour, keyed by database so caches never cross databases.
   Note: our seed list leans toward AI labs, so pay summaries run high (data engineer median $259K).
+
+- 2026-11-28 · M5 done (scheduled run). Auth.js v5 with the Drizzle adapter on our own tables, database
+  sessions (30 days). Email magic links (24 h, single use) through `packages/email`: Resend when
+  `RESEND_API_KEY` is set, otherwise JSON files in an outbox folder (dev and e2e read links from there).
+  Google sign-in turns on when `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` are set. `/signin`, check-email page,
+  header shows Sign in or Account, `/account` with sign out, JSON data export and immediate account deletion
+  (cascade; activity events kept but unlinked). Open-redirect guard on `next`. CSP form-action allows
+  accounts.google.com. 102 e2e tests green (sign-in, single-use links, export, sign-out, deletion, axe).
+  Blocked on the user (worked around): Resend API key and a verified sending domain; Google OAuth client.

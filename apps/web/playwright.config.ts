@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.PORT ?? 3100);
+/** Magic-link emails land here during tests (no RESEND_API_KEY), and auth.spec reads them. */
+export const OUTBOX = fileURLToPath(new URL("./.data/e2e-outbox", import.meta.url));
 
 export default defineConfig({
   testDir: "e2e",
@@ -16,5 +19,12 @@ export default defineConfig({
     command: `pnpm start --port ${PORT}`,
     port: PORT,
     reuseExistingServer: !process.env.CI,
+    stdout: process.env.E2E_SERVER_LOGS ? "pipe" : "ignore",
+    env: {
+      ...(process.env as Record<string, string>),
+      AUTH_SECRET: process.env.AUTH_SECRET ?? "e2e-only-secret-not-for-production-0123456789",
+      RESEND_API_KEY: "",
+      MAIL_OUTBOX_DIR: OUTBOX,
+    },
   },
 });

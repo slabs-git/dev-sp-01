@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { auth } from "@/auth";
 
 const NAV = [
   { href: "/jobs", label: "Jobs" },
@@ -6,7 +7,8 @@ const NAV = [
   { href: "/employers", label: "For employers" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const session = await auth();
   return (
     <header className="site-header">
       <div className="sw-container site-header-inner">
@@ -25,6 +27,17 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              {session?.user ? (
+                <Link href="/account" className="site-nav-link">
+                  Account
+                </Link>
+              ) : (
+                <Link href="/signin" className="sw-btn sw-btn-secondary sw-btn-sm site-signin">
+                  Sign in
+                </Link>
+              )}
+            </li>
           </ul>
         </nav>
       </div>

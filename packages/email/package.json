@@ -1,0 +1,24 @@
+{
+  "name": "@samepath/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Transactional email: Resend when RESEND_API_KEY is set, otherwise a local outbox folder.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
