@@ -1,0 +1,56 @@
+# Build queue
+
+The MVP from the Job Board Build Plan, split into milestones. A scheduled Claude session works through this
+file top to bottom: it takes the first milestone not marked done, finishes it to the quality bar
+(lint, typecheck, tests, e2e + axe all green), ticks it here, commits and pushes to
+`claude/friendly-fermi-lnc1p3`. Decisions it takes on its own go in the milestone's "Decisions" line.
+
+Design: the sourceWFM design system (tokens, Fraunces / DM Sans / DM Mono, Button, Badge, StatCard),
+ported into `packages/ui`. samepath uses a Fraunces wordmark, not the sourceWFM sprout mark.
+
+Standing decisions (2026-11-28): US-first; freshness follows ADR 0005 option 3 (shown while live in the
+source, closed within 24 h of disappearing, hidden if posted > 120 days ago unless re-confirmed).
+
+## Milestones
+
+- [x] **M1. Design system + site shell.** `packages/ui` with sourceWFM tokens (Linen + Night garden themes
+      as CSS variables), fonts via `next/font`, Button, Badge, StatCard, Input, Select, Checkbox, Card,
+      EmptyState. Site header (wordmark, nav), footer, home page rebuilt in the system. axe clean in both themes.
+- [ ] **M2. Ingestion into Postgres.** `apps/worker`: load seeds into `companies`/`sources`, run each
+      adapter, upsert on (source_id, external_id), set `last_seen_at`, close jobs unseen for 24 h, apply the
+      120-day cap, cross-source dedupe by fingerprint, per-source health (`status`, `error_count`), raw
+      payloads saved to disk (R2 later). pg-boss schedule: every board every 6 h. Tests on a real DB.
+- [ ] **M3. Search + job pages.** `/jobs` server-rendered search: keyword (FTS + trigram), location,
+      remote/hybrid/onsite, salary floor, seniority, posted within, company; sort by relevance or newest;
+      pagination; URL is the state. `/jobs/[id]/[slug]` detail with salary, source, posted date, apply link
+      (sanitised HTML), JobPosting JSON-LD. `/companies/[domain]`. Search p95 < 300 ms on seeded data.
+- [ ] **M4. SEO.** `sitemap.xml` (jobs, companies, landing pages), `robots.txt`, canonical URLs, Open Graph,
+      `noindex` on closed jobs, landing pages by role family, remote and top locations.
+- [ ] **M5. Accounts.** Auth.js with email magic link (Resend) and Google; sign-in page; session in header;
+      account deletion and data export (privacy bar).
+- [ ] **M6. Saved jobs, saved searches, profile.** Save/unsave, "Saved" page, save the current search with
+      daily/weekly alert choice, light profile (headline, skills, target roles, salary floor, locations,
+      remote preference, recruiter visibility opt-in).
+- [ ] **M7. Email alerts.** Worker job builds daily/weekly digests of new matching jobs per saved search,
+      sends through Resend (dry-run to file without a key), unsubscribe link, `last_alerted_at`.
+- [ ] **M8. Employers.** Claim a company by domain-verified email, post a job (salary required, review
+      queue), confirm imported listings, stats (views, apply clicks from `events`), takedown request.
+- [ ] **M9. Admin console.** Role-gated `/admin`: source health, review queue, duplicates, takedowns, abuse
+      reports, manual close.
+- [ ] **M10. Trust, legal, observability.** Report-a-job button, privacy policy and terms drafts (marked for
+      lawyer review), cookie notice, Sentry and PostHog behind env vars, event tracking (view, save,
+      apply_click), rate limiting on mutations.
+- [ ] **M11. Launch hardening.** Full e2e journeys (search, save, alert, post-a-job), Lighthouse on job and
+      search pages, load test search, security review, README and runbook, deploy configs (Vercel, Render).
+
+## Log
+
+<!-- Each run appends: date, milestone, what shipped, anything blocked. -->
+
+- 2026-11-28 · M1 done. `packages/ui` ports sourceWFM: tokens.css generated from the system's tokens.json
+  (Linen + Night garden, system preference with `data-theme` override), Button/ButtonLink, Badge, StatCard,
+  Card, Input, Select, Checkbox, EmptyState, Wordmark; contrast tests on every text pairing in both themes.
+  Fonts self-hosted through next/font. New header, footer, home (search form, promise, how it works, match
+  example), placeholder /jobs and /employers. axe clean on every page in both themes, desktop and mobile.
+  Decision: sourceWFM's terracotta-on-terracotta-soft pair is 4.45:1 in Linen (just under AA), so samepath
+  sets terracotta badge text in ink with a terracotta dot. The design system itself is unchanged; flagged to the user.

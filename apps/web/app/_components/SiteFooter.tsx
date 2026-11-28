@@ -1,0 +1,22 @@
+import Link from "next/link";
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="sw-container site-footer-inner">
+        <p className="sw-small sw-muted">
+          samepath is free for job seekers. Every listing links back to the employer&rsquo;s own
+          posting.
+        </p>
+        <ul className="site-footer-links sw-small">
+          <li>
+            <Link href="/jobs">Browse jobs</Link>
+          </li>
+          <li>
+            <Link href="/employers">For employers</Link>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  );
+}
