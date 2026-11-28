@@ -3,6 +3,7 @@ export {
   BlockInput,
   deleteBlock,
   getProfile,
+  parseLocations,
   ProfileInput,
   resolveSkills,
   updateProfile,
@@ -104,3 +105,26 @@ export {
   type StoredPhoto,
 } from "./photo.js";
 export { skillKey, skillLabel, skillsInText } from "./skill-text.js";
+export {
+  getNotificationPrefs,
+  listNotifications,
+  markRead,
+  notify,
+  NOTIFICATION_TYPES,
+  pruneNotifications,
+  removePushSubscriptions,
+  savePushSubscription,
+  setMutedTypes,
+  unreadCount,
+  type Notification,
+  type NotificationInput,
+  type NotificationType,
+  type PushSender,
+  type PushSubscriptionInput,
+} from "./notifications.js";
+export {
+  isStrongMatch,
+  notifyNewMatches,
+  notifySavedJobsClosed,
+  profileSkillSets,
+} from "./digests.js";

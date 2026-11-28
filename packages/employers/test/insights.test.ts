@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   dailyViews,
+  declineInvite,
   inviteCandidate,
   invitesFor,
   jobInsights,
@@ -243,6 +244,20 @@ describe.skipIf(!testDb)("employer insights", () => {
         open: true,
       },
     ]);
+
+    // The candidate says no: the employer sees it, and it can only happen once.
+    expect(await declineInvite(db, ren, jobId, NOW)).toEqual({
+      invitedBy: recruiter,
+      companyId: company,
+      jobTitle: "Senior Data Engineer",
+    });
+    expect(await declineInvite(db, ren, jobId, NOW)).toBeNull();
+    expect(await declineInvite(db, ren, "nope", NOW)).toBeNull();
+    expect((await invitesFor(db, ren))[0]?.response).toBe("not_interested");
+    expect((await matchCandidates(db, company, jobId))?.candidates[0]).toMatchObject({
+      invited: true,
+      declined: true,
+    });
 
     const closed = await person("kim@example.com", "Kim", { open: false });
     expect(

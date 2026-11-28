@@ -180,3 +180,44 @@ test("an admin reviews new photos and takes one down; the member sees why", asyn
   await expect(member.locator(".tcg .tcg-portrait img")).toHaveCount(0);
   await member.close();
 });
+
+test("an employer promotes a role, an admin approves it, and it joins the home carousel", async ({
+  page,
+  browser,
+}) => {
+  // A context of its own: axe needs one to audit this page.
+  const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL ?? "" });
+  const employer = await ctx.newPage();
+  await signIn(employer, `promo-${unique()}@sage.example`, "/employers/claim");
+  await employer.getByRole("button", { name: "Claim Sage Payments" }).click();
+  await employer.waitForURL(/dashboard/);
+  await employer.getByRole("link", { name: "Promote a role" }).click();
+  const headline = `Promo ${unique()} build payments people trust`;
+  await employer.getByLabel("Headline").fill(headline);
+  await expect(employer.locator(".promote-preview")).toContainText(headline);
+  await employer.getByLabel("Pitch").fill("Small team, real ownership, pay listed on every role.");
+  await employer.getByRole("button", { name: "Submit for review" }).click();
+  await expect(employer.getByRole("status")).toHaveText(
+    "Submitted. We review promotions within one business day.",
+  );
+  await expect(employer.locator(".promo-row").filter({ hasText: headline })).toContainText(
+    "In review",
+  );
+  expect(await audit(employer)).toEqual([]);
+
+  await signInAsAdmin(page, "/admin?tab=promotions");
+  await page.getByRole("button", { name: `Approve promotion: ${headline}` }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Promotion approved. It’s in the home page rotation now.",
+  );
+
+  await employer.reload();
+  await expect(employer.locator(".promo-row").filter({ hasText: headline })).toContainText(
+    "Running",
+  );
+  await employer.getByRole("button", { name: `Pause ${headline}` }).click();
+  await expect(employer.getByRole("status")).toHaveText(
+    "Paused. It’s off the home page until you resume it.",
+  );
+  await ctx.close();
+});

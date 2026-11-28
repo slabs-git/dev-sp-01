@@ -144,9 +144,14 @@ export default async function DashboardPage({ searchParams }: Props) {
             ) : null}
           </p>
         </div>
-        <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
-          Post a job
-        </Link>
+        <div className="head-actions">
+          <Link href={`/employers/promote${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
+            Promote a role
+          </Link>
+          <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
+            Post a job
+          </Link>
+        </div>
       </header>
       {notice ? (
         <p className="notice" role="status">

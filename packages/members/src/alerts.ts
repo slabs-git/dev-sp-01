@@ -1,3 +1,4 @@
+import { notify, type PushSender } from "./notifications.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { savedSearches, users, type Db } from "@samepath/db";
 import { alertDigestEmail, type Mailer } from "@samepath/email";
@@ -30,6 +31,8 @@ export interface AlertRunOptions {
   /** Secret for signing unsubscribe links. */
   secret: string;
   now?: Date;
+  /** Also push the in-app notification, when web push is configured. */
+  push?: PushSender | null;
 }
 
 export interface AlertRunResult {
@@ -125,6 +128,25 @@ export async function runAlerts(
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
         });
+        // The same news in the app (and as push), so people who live in the app see it too.
+        const label = describeSearch(params);
+        await notify(
+          db,
+          {
+            userId: search.userId,
+            type: "saved_search",
+            title:
+              found.total === 1
+                ? `1 new job for ${label}`
+                : `${String(found.total)} new jobs for ${label}`,
+            body: found.jobs[0]
+              ? `Including ${found.jobs[0].title} at ${found.jobs[0].companyName}`
+              : null,
+            url: `/jobs${query}`,
+            dedupeKey: `saved_search:${search.id}:${now.toISOString().slice(0, 10)}`,
+          },
+          { push: opts.push ?? null },
+        );
         result.sent++;
       } else {
         result.empty++;

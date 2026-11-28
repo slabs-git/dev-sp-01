@@ -3,7 +3,7 @@
  * reserved `.example` domains. Never loaded in production (the CLI refuses unless asked twice).
  */
 import { htmlToText, jobFingerprint, normalizeTitle } from "@samepath/core";
-import { companies, jobs, sources, type Db } from "@samepath/db";
+import { companies, events, jobs, promotions, sources, type Db } from "@samepath/db";
 import { sql } from "drizzle-orm";
 
 const COMPANIES = [
@@ -243,6 +243,57 @@ export async function loadDemoData(db: Db, now = new Date()): Promise<number> {
     fingerprint: "demo-closed",
     closedAt: now,
   };
-  await db.insert(jobs).values([...rows, closed]);
+  const inserted = await db
+    .insert(jobs)
+    .values([...rows, closed])
+    .returning({ id: jobs.id, title: jobs.title, companyId: jobs.companyId });
+
+  // Three promoted roles for the home carousel (already approved), and a week of activity so
+  // the Trending feed has something to rank.
+  const byTitle = (t: string) => inserted.find((j) => j.title === t);
+  const promo = [
+    {
+      title: "Senior Backend Engineer",
+      headline: "Build the event backbone 4 million orders run on",
+      pitch: "Go, PostgreSQL and Kafka with a small senior team. Hybrid in New York, pay listed.",
+    },
+    {
+      title: "Senior Data Engineer",
+      headline: "Own the data platform analysts actually trust",
+      pitch: "Shape how a growing analytics team works, end to end. Remote across the US.",
+    },
+    {
+      title: "Product Designer",
+      headline: "Design tools nurses use every shift",
+      pitch: "Research to shipped UI on a team of six that cares about clear writing.",
+    },
+  ];
+  const promoRows = promo.flatMap((p) => {
+    const job = byTitle(p.title);
+    return job
+      ? [
+          {
+            companyId: job.companyId,
+            jobId: job.id,
+            headline: p.headline,
+            pitch: p.pitch,
+            status: "approved",
+            startsAt: new Date(now.getTime() - 86_400_000),
+            endsAt: new Date(now.getTime() + 13 * 86_400_000),
+            impressions: 1200,
+            clicks: 84,
+          },
+        ]
+      : [];
+  });
+  if (promoRows.length) await db.insert(promotions).values(promoRows);
+  const activity = inserted.slice(0, 6).flatMap((j, i) =>
+    Array.from({ length: 12 - i * 2 }, (_, k): typeof events.$inferInsert => ({
+      jobId: j.id,
+      type: k % 3 === 0 ? "save" : "view",
+      at: new Date(now.getTime() - (k % 6) * 86_400_000),
+    })),
+  );
+  if (activity.length) await db.insert(events).values(activity);
   return rows.length;
 }

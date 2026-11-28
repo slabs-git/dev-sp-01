@@ -4,7 +4,7 @@ import { Http } from "@samepath/ingest";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 import { setAdmin } from "@samepath/admin";
-import { sendAlerts } from "./alerts.js";
+import { sendAlerts, sendDailyNotifications } from "./alerts.js";
 import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
@@ -28,6 +28,8 @@ try {
         : `no user with email ${email}; they need to sign in once first`,
     );
     if (!ok) process.exitCode = 1;
+  } else if (command === "notify") {
+    await sendDailyNotifications(db);
   } else if (command === "alerts") {
     const frequency = args[0] === "weekly" ? "weekly" : "daily";
     await sendAlerts(db, frequency);
@@ -49,7 +51,7 @@ try {
     );
   } else {
     console.error(
-      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | ingest [source-name…]",
+      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [source-name…]",
     );
     process.exitCode = 2;
   }

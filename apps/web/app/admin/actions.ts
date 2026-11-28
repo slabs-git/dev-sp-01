@@ -10,7 +10,9 @@ import {
   setSourceEnabled,
 } from "@samepath/admin";
 import { approvePhoto, takeDownPhoto } from "@samepath/members";
+import { reviewPromotion } from "@samepath/employers";
 import { redirect } from "next/navigation";
+import { tell } from "@/lib/notify";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
@@ -69,6 +71,28 @@ export async function takeDownPhotoAction(formData: FormData) {
   await requireAdmin();
   const reason = text(formData, "reason");
   const detail = text(formData, "detail").trim();
-  await takeDownPhoto(db(), text(formData, "userId"), detail ? `${reason} ${detail}` : reason);
+  const userId = text(formData, "userId");
+  if (await takeDownPhoto(db(), userId, detail ? `${reason} ${detail}` : reason)) {
+    await tell({
+      userId,
+      type: "account",
+      title: "We took down your profile photo",
+      body: reason,
+      url: "/profile#card",
+    });
+  }
   back("photos", "photo-removed");
+}
+
+export async function reviewPromotionAction(formData: FormData) {
+  await requireAdmin();
+  const decision = text(formData, "decision") === "approve" ? "approve" : "reject";
+  const note = text(formData, "note");
+  if (decision === "reject" && note.trim().length < 5) {
+    redirect(
+      `/admin?tab=promotions&error=${encodeURIComponent("Add a short note so the employer knows what to change")}`,
+    );
+  }
+  await reviewPromotion(db(), text(formData, "id"), decision, note);
+  back("promotions", decision === "approve" ? "promo-approved" : "promo-rejected");
 }

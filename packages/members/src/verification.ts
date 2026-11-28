@@ -207,6 +207,8 @@ export async function requestVouch(
 }
 
 export interface VerificationRequest {
+  /** The block owner's id: for notifying them. Never shown on the page. */
+  ownerId: string;
   kind: "work_email" | "vouch";
   status: "open" | "confirmed" | "declined" | "expired";
   domain: string | null;
@@ -235,6 +237,7 @@ export async function getVerificationRequest(
       org: profileBlocks.org,
       type: profileBlocks.type,
       outcomes: profileBlocks.outcomes,
+      ownerId: profiles.userId,
       displayName: profiles.displayName,
       name: users.name,
       deletedAt: users.deletedAt,
@@ -253,6 +256,7 @@ export async function getVerificationRequest(
         ? "expired"
         : "open";
   return {
+    ownerId: row.ownerId,
     kind: row.kind,
     status,
     domain: row.domain,

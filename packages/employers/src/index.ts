@@ -25,6 +25,7 @@ export {
 export {
   ANNUAL,
   dailyViews,
+  declineInvite,
   inviteCandidate,
   invitesFor,
   jobInsights,
@@ -39,3 +40,20 @@ export {
   type JobInsights,
   type ReceivedInvite,
 } from "./insights.js";
+export {
+  companyPromotions,
+  createPromotion,
+  livePromotions,
+  MAX_ACTIVE_PROMOTIONS,
+  pendingPromotions,
+  PROMOTION_DAYS,
+  PromotionInput,
+  recordPromotionClick,
+  recordPromotionImpressions,
+  reviewPromotion,
+  setPromotionPaused,
+  type CompanyPromotion,
+  type LivePromotion,
+  type PromotionResult,
+  type PromotionState,
+} from "./promotions.js";

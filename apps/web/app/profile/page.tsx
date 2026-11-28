@@ -25,6 +25,7 @@ import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import {
   addBlockAction,
+  declineInviteAction,
   deleteBlockAction,
   removeVerificationAction,
   requestVouchAction,
@@ -46,6 +47,7 @@ const SAVED: Record<string, string> = {
   block: "Block added.",
   deleted: "Block removed.",
   card: "Card settings saved.",
+  declined: "Thanks for letting them know.",
   "verify-sent": "Link sent. The block shows as verified once it’s confirmed.",
   "vouch-sent": "Request sent. We’ll show the vouch as soon as they confirm.",
   "verify-removed": "Removed.",
@@ -475,7 +477,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                 name="locations"
                 label="Locations"
                 defaultValue={profile.locations.join(", ")}
-                hint="Cities, or Remote"
+                hint="Separate places with a semicolon, like Denver, CO; Remote"
                 error={errorFor("locations")}
               />
               <Select
@@ -507,7 +509,7 @@ export default async function ProfilePage({ searchParams }: Props) {
             </form>
           </Card>
           {invites.length ? (
-            <Card className="prefs-card" aria-labelledby="invites-heading">
+            <Card className="prefs-card" id="invitations" aria-labelledby="invites-heading">
               <h2 id="invites-heading" className="sw-h3">
                 Invitations <span className="sw-numeric">{invites.length}</span>
               </h2>
@@ -530,6 +532,24 @@ export default async function ProfilePage({ searchParams }: Props) {
                         : "Closed"}
                     </span>
                     {i.note ? <blockquote>{i.note}</blockquote> : null}
+                    {i.response === "not_interested" ? (
+                      <span className="sw-small sw-muted">You said you’re not interested.</span>
+                    ) : i.open ? (
+                      <form action={declineInviteAction} className="invite-reply">
+                        <input type="hidden" name="jobId" value={i.jobId} />
+                        <Button
+                          type="submit"
+                          variant="quiet"
+                          size="sm"
+                          aria-label={`Not interested in ${i.title} at ${i.company}`}
+                        >
+                          Not interested
+                        </Button>
+                        <span className="sw-small sw-muted">
+                          They’ll see your reply, nothing else.
+                        </span>
+                      </form>
+                    ) : null}
                   </li>
                 ))}
               </ul>

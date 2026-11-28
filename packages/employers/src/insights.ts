@@ -263,6 +263,8 @@ export async function jobInsights(
 interface PoolEntry {
   skills: Set<string>;
   salaryFloor: number | null;
+  /** When they last updated their profile: recruiters favour people who are active. */
+  activeAt: Date;
 }
 
 /** Everyone open to work, with their skills (comparable keys) and private salary floor. */
@@ -271,6 +273,7 @@ async function candidatePool(db: Db): Promise<Map<string, PoolEntry>> {
     .select({
       userId: profiles.userId,
       salaryFloor: profiles.salaryFloor,
+      activeAt: profiles.updatedAt,
       skill: skills.canonicalName,
     })
     .from(profiles)
@@ -281,7 +284,11 @@ async function candidatePool(db: Db): Promise<Map<string, PoolEntry>> {
     .where(and(eq(profiles.visibleToRecruiters, true), isNull(users.deletedAt)));
   const pool = new Map<string, PoolEntry>();
   for (const r of rows) {
-    const entry = pool.get(r.userId) ?? { skills: new Set<string>(), salaryFloor: r.salaryFloor };
+    const entry = pool.get(r.userId) ?? {
+      skills: new Set<string>(),
+      salaryFloor: r.salaryFloor,
+      activeAt: r.activeAt,
+    };
     entry.skills.add(skillKey(r.skill));
     pool.set(r.userId, entry);
   }
@@ -312,6 +319,10 @@ export interface CandidateMatch {
   locations: string[];
   recent: { title: string; org: string | null; type: string }[];
   invited: boolean;
+  /** Last profile update. */
+  activeAt: Date;
+  /** They replied "not interested" to your invite. */
+  declined: boolean;
 }
 
 const shownName = (displayName: string | null, isPublic: boolean, accountName: string | null) => {
@@ -337,19 +348,25 @@ export async function matchCandidates(
   const pool = await candidatePool(db);
   const shortlist = [...pool.entries()]
     .filter(([, e]) => payFits(e, maxAnnual))
-    .map(([userId, e]) => ({ userId, matched: jobSkills.filter((s) => e.skills.has(s)) }))
+    .map(([userId, e]) => ({
+      userId,
+      activeAt: e.activeAt,
+      matched: jobSkills.filter((s) => e.skills.has(s)),
+    }))
     .filter((c) => c.matched.length > 0)
-    .sort((a, b) => b.matched.length - a.matched.length)
+    .sort(
+      (a, b) => b.matched.length - a.matched.length || b.activeAt.getTime() - a.activeAt.getTime(),
+    )
     .slice(0, Math.max(limit * 3, 30));
   if (!shortlist.length) return { jobSkills, candidates: [] };
 
-  const invited = new Set(
+  const invited = new Map(
     (
       await db
-        .select({ userId: jobInvites.userId })
+        .select({ userId: jobInvites.userId, response: jobInvites.response })
         .from(jobInvites)
         .where(eq(jobInvites.jobId, jobId))
-    ).map((r) => r.userId),
+    ).map((r) => [r.userId, r.response]),
   );
   const people = await db
     .select({
@@ -398,12 +415,18 @@ export async function matchCandidates(
         .filter((b) => b.type !== "break")
         .slice(0, 3)
         .map((b) => ({ title: b.title, org: b.org, type: b.type })),
+      activeAt: c.activeAt,
       invited: invited.has(c.userId),
+      declined: invited.get(c.userId) === "not_interested",
     });
   }
   // Skill match first; among equals, verified and complete profiles rise.
   candidates.sort(
-    (a, b) => b.score - a.score || b.verified - a.verified || b.strength - a.strength,
+    (a, b) =>
+      b.score - a.score ||
+      b.verified - a.verified ||
+      b.strength - a.strength ||
+      b.activeAt.getTime() - a.activeAt.getTime(),
   );
   return { jobSkills, candidates: candidates.slice(0, limit) };
 }
@@ -494,6 +517,8 @@ export interface ReceivedInvite {
   note: string | null;
   at: Date;
   open: boolean;
+  /** Their reply, if any. */
+  response: "not_interested" | null;
 }
 
 /** Invites a candidate has received, newest first. */
@@ -505,6 +530,7 @@ export async function invitesFor(db: Db, userId: string): Promise<ReceivedInvite
       company: companies.name,
       note: jobInvites.note,
       at: jobInvites.createdAt,
+      response: jobInvites.response,
       closedAt: jobs.closedAt,
       hiddenAt: jobs.hiddenAt,
     })
@@ -520,5 +546,29 @@ export async function invitesFor(db: Db, userId: string): Promise<ReceivedInvite
     note: r.note,
     at: r.at,
     open: !r.closedAt && !r.hiddenAt,
+    response: r.response === "not_interested" ? ("not_interested" as const) : null,
   }));
+}
+
+/**
+ * The candidate says they're not interested. The employer sees the reply on the role page (and is
+ * notified), and won't be able to invite them to that role again. Returns who to notify.
+ */
+export async function declineInvite(
+  db: Db,
+  userId: string,
+  jobId: string,
+  now = new Date(),
+): Promise<{ invitedBy: string | null; companyId: string; jobTitle: string } | null> {
+  if (!UUID.test(jobId)) return null;
+  const [row] = await db
+    .update(jobInvites)
+    .set({ response: "not_interested", respondedAt: now })
+    .where(
+      and(eq(jobInvites.userId, userId), eq(jobInvites.jobId, jobId), isNull(jobInvites.response)),
+    )
+    .returning({ invitedBy: jobInvites.invitedBy, companyId: jobInvites.companyId });
+  if (!row) return null;
+  const [job] = await db.select({ title: jobs.title }).from(jobs).where(eq(jobs.id, jobId));
+  return { invitedBy: row.invitedBy, companyId: row.companyId, jobTitle: job?.title ?? "" };
 }

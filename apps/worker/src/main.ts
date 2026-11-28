@@ -6,7 +6,7 @@ import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { PgBoss } from "pg-boss";
 import { pruneRateLimits } from "@samepath/ops";
-import { sendAlerts } from "./alerts.js";
+import { sendAlerts, sendDailyNotifications } from "./alerts.js";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 
@@ -30,6 +30,9 @@ await boss.createQueue("alerts-daily");
 await boss.createQueue("alerts-weekly");
 await boss.schedule("alerts-daily", "7 14 * * *");
 await boss.schedule("alerts-weekly", "13 14 * * 1");
+// "New jobs match your skills" goes out after the morning ingest, before people start their day.
+await boss.createQueue("notify-daily");
+await boss.schedule("notify-daily", "37 12 * * *");
 
 await boss.work("ingest-all", async () => {
   const results = await runAllSources(db, { http: new Http(), rawStore });
@@ -47,6 +50,9 @@ await boss.work("alerts-daily", async () => {
 });
 await boss.work("alerts-weekly", async () => {
   await sendAlerts(db, "weekly");
+});
+await boss.work("notify-daily", async () => {
+  await sendDailyNotifications(db);
 });
 
 const shutdown = async () => {

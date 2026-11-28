@@ -11,6 +11,17 @@ const WORK: Record<CandidateMatch["workPref"], string> = {
   unknown: "Any arrangement",
 };
 
+const activeLabel = (d: Date) => {
+  const days = Math.floor((Date.now() - d.getTime()) / 86_400_000);
+  return days < 1
+    ? "Today"
+    : days < 7
+      ? "This week"
+      : days < 31
+        ? "This month"
+        : "Over a month ago";
+};
+
 /**
  * One open-to-work candidate for a job. Skills first: what they have that the listing asks for,
  * then how complete and verified their profile is. No photo and no salary, by design.
@@ -28,7 +39,10 @@ export function CandidateCard({
 }) {
   const tierClass = (t: Rarity) => `cand-tier tier-${t}`;
   return (
-    <li className="cand" data-score={c.score >= 50 ? "strong" : "partial"}>
+    <li
+      className="cand"
+      data-score={c.declined ? "declined" : c.score >= 50 ? "strong" : "partial"}
+    >
       <div className="cand-head">
         <span className="cand-avatar" aria-hidden="true">
           {c.initials || "?"}
@@ -80,6 +94,10 @@ export function CandidateCard({
           </dd>
         </div>
         <div>
+          <dt>Active</dt>
+          <dd>{activeLabel(c.activeAt)}</dd>
+        </div>
+        <div>
           <dt>Work</dt>
           <dd>
             {WORK[c.workPref]}
@@ -100,8 +118,10 @@ export function CandidateCard({
       ) : null}
 
       <div className="cand-actions">
-        {c.invited ? (
-          <p className="cand-invited" role="status">
+        {c.declined ? (
+          <p className="cand-declined">Not interested right now. They replied to your invite.</p>
+        ) : c.invited ? (
+          <p className="cand-invited">
             <span aria-hidden="true">✓</span> Invited to apply
           </p>
         ) : canInvite ? (

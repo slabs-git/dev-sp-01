@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  createPromotion,
+  setPromotionPaused,
   confirmListing,
   inviteCandidate,
   isMember,
@@ -10,6 +12,7 @@ import {
 } from "@samepath/employers";
 import { inviteToApplyEmail } from "@samepath/email";
 import { mail } from "@/lib/mail";
+import { tell } from "@/lib/notify";
 import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
 import { track } from "@samepath/ops";
@@ -112,6 +115,38 @@ export async function inviteCandidateAction(formData: FormData) {
       profileUrl: `${siteUrl()}/profile`,
     }),
   });
+  await tell({
+    userId: text(formData, "userId"),
+    type: "invite",
+    title: `${result.companyName} invited you to apply`,
+    body: result.jobTitle,
+    url: "/profile#invitations",
+    dedupeKey: `invite:${jobId}`,
+  });
   await track("candidate_invited", { userId, companyId, jobId });
   redirect(back("done=invited"));
+}
+
+export async function createPromotionAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const userId = await requireUserId("/employers/promote");
+  const result = await createPromotion(db(), companyId, userId, {
+    jobId: text(formData, "jobId"),
+    headline: text(formData, "headline"),
+    pitch: text(formData, "pitch"),
+    days: text(formData, "days"),
+  });
+  if (!result.ok) {
+    redirect(
+      `/employers/promote?company=${companyId}&error=${encodeURIComponent(result.message)}&field=${result.field}`,
+    );
+  }
+  redirect(`/employers/promote?company=${companyId}&done=submitted`);
+}
+
+export async function togglePromotionAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const pause = text(formData, "pause") === "1";
+  await setPromotionPaused(db(), companyId, text(formData, "id"), pause);
+  redirect(`/employers/promote?company=${companyId}&done=${pause ? "paused" : "resumed"}`);
 }

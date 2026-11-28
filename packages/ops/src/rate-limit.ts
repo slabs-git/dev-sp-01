@@ -52,6 +52,8 @@ export const LIMITS = {
   photoPerUser: { max: 20, windowSeconds: 86_400 },
   /** Candidate invites a company can send per day. */
   invitePerCompany: { max: 50, windowSeconds: 86_400 },
+  /** Promotion impression reports per IP per hour (one per page view at most). */
+  promoImpressionPerIp: { max: 120, windowSeconds: 3600 },
 } as const;
 
 /** Delete windows that ended more than a day ago. */

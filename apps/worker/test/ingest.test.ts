@@ -6,7 +6,7 @@ import { createTestDb } from "@samepath/db/testing";
 import { Http, type FetchLike } from "@samepath/ingest";
 import { eq, isNull, sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAllSources, runSource } from "../src/ingest.js";
 import { DiskRawStore, nullRawStore } from "../src/raw-store.js";
 import { loadSeeds, parseSeedCsv } from "../src/seed.js";
@@ -218,5 +218,15 @@ describe.skipIf(!testDb)("demo cards", () => {
     expect(await tier("demo-mae-lindqvist")).toMatchObject({ rarity: "evergreen", verified: 3 });
     expect(await tier("demo-ren-okafor")).toMatchObject({ rarity: "bloom", verified: 1 });
     expect(await tier("demo-ash-patel")).toMatchObject({ rarity: "seed", verified: 0 });
+  });
+});
+
+describe.skipIf(!testDb)("daily notifications", () => {
+  it("runs the daily nudges without failing on an empty day", async () => {
+    const { sendDailyNotifications } = await import("../src/alerts.js");
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const result = await sendDailyNotifications(testDb!.db);
+    expect(result).toEqual({ matches: expect.any(Number) as number, closed: 0, pruned: 0 });
+    log.mockRestore();
   });
 });

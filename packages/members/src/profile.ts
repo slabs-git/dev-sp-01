@@ -10,10 +10,16 @@ import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 /** Comma- or newline-separated text (or newline only) to a trimmed, de-duplicated list. */
-const list = (max: number, itemMax: number, separator: RegExp = /[,\n]/) =>
+const list = (
+  max: number,
+  itemMax: number,
+  separator: RegExp | ((s: string) => string[]) = /[,\n]/,
+) =>
   z
     .union([z.string(), z.array(z.string())])
-    .transform((v) => (Array.isArray(v) ? v : v.split(separator)))
+    .transform((v) =>
+      Array.isArray(v) ? v : typeof separator === "function" ? separator(v) : v.split(separator),
+    )
     .transform((v) => {
       // Case-insensitive de-duplication that keeps the first spelling: "Python, python" -> ["Python"].
       const seen = new Map<string, string>();
@@ -22,6 +28,37 @@ const list = (max: number, itemMax: number, separator: RegExp = /[,\n]/) =>
       return [...seen.values()];
     })
     .pipe(z.array(z.string().max(itemMax)).max(max));
+
+/** US states and common countries that follow a city after a comma ("Denver, Colorado"). */
+const REGIONS = new Set(
+  (
+    "alabama,alaska,arizona,arkansas,california,colorado,connecticut,delaware,florida,georgia,hawaii,idaho,illinois,indiana,iowa,kansas,kentucky,louisiana,maine,maryland,massachusetts,michigan,minnesota,mississippi,missouri,montana,nebraska,nevada,new hampshire,new jersey,new mexico,new york,north carolina,north dakota,ohio,oklahoma,oregon,pennsylvania,rhode island,south carolina,south dakota,tennessee,texas,utah,vermont,virginia,washington,west virginia,wisconsin,wyoming,district of columbia," +
+    "usa,united states,canada,mexico,united kingdom,england,scotland,wales,ireland,germany,france,spain,portugal,italy,netherlands,belgium,switzerland,austria,sweden,norway,denmark,finland,poland,india,australia,new zealand,japan,singapore,brazil,argentina,colombia,chile,south africa,nigeria,kenya,philippines"
+  ).split(","),
+);
+
+/**
+ * Places, one per item. Semicolons and new lines always separate. Commas separate too, except
+ * before a state or country code or name, which stays with its city: "Denver, CO, Remote" is
+ * ["Denver, CO", "Remote"].
+ */
+export function parseLocations(input: string): string[] {
+  if (/[;\n]/.test(input))
+    return input
+      .split(/[;\n]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  const out: string[] = [];
+  for (const raw of input.split(",")) {
+    const part = raw.trim();
+    if (!part) continue;
+    const isRegion = /^[A-Z]{2,3}$/.test(part) || REGIONS.has(part.toLowerCase());
+    const prev = out[out.length - 1];
+    if (isRegion && prev && !prev.includes(",")) out[out.length - 1] = `${prev}, ${part}`;
+    else out.push(part);
+  }
+  return out;
+}
 
 const yearMonth = z
   .string()
@@ -37,7 +74,7 @@ export const ProfileInput = z.object({
     .transform((v) => (typeof v === "number" ? v : Number(v.replace(/[^0-9]/g, "")) || undefined))
     .pipe(z.number().int().min(0).max(2_000_000).optional())
     .optional(),
-  locations: list(10, 80).default([]),
+  locations: list(10, 80, (v) => parseLocations(v)).default([]),
   remotePref: z.enum(["remote", "hybrid", "onsite", "unknown"]).default("unknown"),
   visibleToRecruiters: z.boolean().default(false),
 });
@@ -262,6 +299,8 @@ export async function addBlock(db: Db, userId: string, input: BlockInput): Promi
     await db
       .insert(blockSkills)
       .values(skillIds.map((skillId) => ({ blockId: block.id, skillId })));
+  // A new block counts as activity (employers see who's active recently).
+  await db.update(profiles).set({ updatedAt: new Date() }).where(eq(profiles.userId, userId));
   return block.id;
 }
 

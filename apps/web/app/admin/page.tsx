@@ -9,6 +9,7 @@ import {
   reviewQueue,
   sourceHealth,
 } from "@samepath/admin";
+import { pendingPromotions } from "@samepath/employers";
 import { photosForReview, unreviewedPhotoCount, type PhotoForReview } from "@samepath/members";
 import { formatPosted, formatSalary } from "@samepath/search";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { db } from "@/lib/db";
 import {
   approveAction,
   approvePhotoAction,
+  reviewPromotionAction,
   takeDownPhotoAction,
   rejectAction,
   removeJobAction,
@@ -37,6 +39,7 @@ const TABS = [
   { id: "duplicates", label: "Duplicates" },
   { id: "removed", label: "Removed" },
   { id: "photos", label: "Photos" },
+  { id: "promotions", label: "Promotions" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -48,6 +51,8 @@ const DONE: Record<string, string> = {
   restored: "Listing restored.",
   updated: "Source updated.",
   "photo-ok": "Photo approved.",
+  "promo-approved": "Promotion approved. It’s in the home page rotation now.",
+  "promo-rejected": "Promotion not approved. The employer sees your note.",
   "photo-removed": "Photo taken down. The card shows initials and the member sees why.",
 };
 
@@ -127,6 +132,7 @@ export default async function AdminPage({ searchParams }: Props) {
       {tab === "duplicates" ? <Duplicates /> : null}
       {tab === "removed" ? <Removed /> : null}
       {tab === "photos" ? <Photos /> : null}
+      {tab === "promotions" ? <Promotions /> : null}
     </div>
   );
 }
@@ -534,5 +540,63 @@ function PhotoTile({ photo: p }: { photo: PhotoForReview }) {
         </Button>
       </form>
     </li>
+  );
+}
+
+async function Promotions() {
+  const pending = await pendingPromotions(db());
+  return (
+    <>
+      <p className="sw-small sw-muted">
+        Promotions show at the top of the home page, labelled “Promoted”. Approve ones that are
+        accurate, specific and about the linked role; no claims we can’t check, no pressure tactics.
+      </p>
+      {pending.length ? (
+        <ul className="admin-list">
+          {pending.map((p) => (
+            <li key={p.id} className="admin-item admin-promo">
+              <div className="admin-item-main">
+                <span className="sw-body-strong">{p.headline}</span>
+                <span>{p.pitch}</span>
+                <span className="sw-small sw-muted">
+                  {p.company} · <Link href={`/jobs/${p.jobId}`}>{p.jobTitle}</Link> · submitted{" "}
+                  {ago(p.createdAt)}
+                </span>
+              </div>
+              <form action={reviewPromotionAction} className="admin-promo-form">
+                <input type="hidden" name="id" value={p.id} />
+                <label htmlFor={`pnote-${p.id}`} className="sw-field-label">
+                  Note to the employer (needed to reject)
+                </label>
+                <input id={`pnote-${p.id}`} name="note" className="sw-input" />
+                <div className="sp-row">
+                  <Button
+                    type="submit"
+                    name="decision"
+                    value="approve"
+                    size="sm"
+                    aria-label={`Approve promotion: ${p.headline}`}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    type="submit"
+                    name="decision"
+                    value="reject"
+                    size="sm"
+                    variant="danger"
+                    aria-label={`Reject promotion: ${p.headline}`}
+                  >
+                    Reject
+                  </Button>
+                </div>
+              </form>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sw-muted">No promotions waiting.</p>
+      )}
+    </>
   );
 }

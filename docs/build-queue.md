@@ -230,3 +230,24 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   seen; "Take down" removes it with a plain reason the member sees on their profile until they upload
   again. Migration 0007 (job_invites, photo review fields). 187 e2e green.
   Known: profile locations split on commas, so "Denver, CO" becomes two entries; worth fixing.
+
+- 2026-11-28 · Home as prime real estate, the job feed, notifications, invite replies, location fix.
+  Home: a promoted carousel at the top (WAI carousel pattern: real buttons, "slide 2 of 3", rotation
+  that holds on hover or focus, a pause button, no rotation for reduced motion; every slide says
+  "Promoted"; server-rendered first slide), then the search, then a feed with For you (matched to the
+  profile's skills, each card says why), Latest and Trending (saves, applies, views this week), with
+  "company opened N roles this week" moments woven in, and a side rail. Employers propose a promotion
+  for a live role (headline, pitch, 7/14/30 days, live preview) at /employers/promote; admins approve
+  or reject with a note; it rotates fairly (order changes hourly), stops when the role closes, can be
+  paused, and reports impressions (slides actually shown, reported once per page view), clicks and click
+  rate. 3 running at once per company. Payment isn't built: promotions are free until pricing is
+  decided.
+  Notifications: a bell with an unread count; /notifications grouped by day; types: employer invites,
+  replies to invites you sent, new jobs that match your skills (daily, after the morning ingest), new
+  jobs for saved searches (alongside the email), saved jobs that closed, verifications and vouches,
+  account notices. Web push via a service worker, on per device, with per-type mutes (account notices
+  can't be muted); off until VAPID keys are set (.env.example). Repeats collapse by key; read ones are
+  pruned after 90 days.
+  Invites: candidates can reply "Not interested"; the employer sees it on the role page and gets a
+  notification. Candidate cards show recent activity; equal matches rank recently active people first.
+  Locations: "Denver, CO" stays one place; semicolons and new lines separate places. 200 e2e green.

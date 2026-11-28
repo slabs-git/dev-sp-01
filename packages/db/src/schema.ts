@@ -395,12 +395,99 @@ export const jobInvites = pgTable(
       .references(() => companies.id, { onDelete: "cascade" }),
     invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
     note: text("note"),
+    /** The candidate's reply: "not_interested" (applying happens on the employer's own site). */
+    response: text("response"),
+    respondedAt: ts("responded_at"),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex("job_invites_job_user_key").on(t.jobId, t.userId),
     index("job_invites_user_idx").on(t.userId),
   ],
+);
+
+/**
+ * In-app notifications: the bell in the header and /notifications. Also delivered as web push to
+ * people who turned it on, for the types they haven't muted.
+ */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    /** Where tapping it goes (a path on this site). */
+    url: text("url").notNull(),
+    /** Collapses repeats: one unread notification per key (e.g. one "new matches" a day). */
+    dedupeKey: text("dedupe_key"),
+    createdAt: createdAt(),
+    readAt: ts("read_at"),
+  },
+  (t) => [
+    index("notifications_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("notifications_dedupe_key").on(t.userId, t.dedupeKey),
+  ],
+);
+
+/** Which notification types someone muted for push, and whether push is on at all. */
+export const notificationPrefs = pgTable("notification_prefs", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  muted: text("muted")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+/** Browser push subscriptions (Web Push). One person can have several devices. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("push_subscriptions_endpoint_key").on(t.endpoint)],
+);
+
+/**
+ * A promoted slot in the home page carousel. Always labelled "Promoted" on the page; reviewed by an
+ * admin before it runs, like direct posts.
+ */
+export const promotions = pgTable(
+  "promotions",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    headline: text("headline").notNull(),
+    pitch: text("pitch").notNull(),
+    /** pending → approved (runs between startsAt and endsAt) or rejected; paused by the employer. */
+    status: text("status").notNull().default("pending"),
+    reviewNote: text("review_note"),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at").notNull(),
+    impressions: integer("impressions").notNull().default(0),
+    clicks: integer("clicks").notNull().default(0),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("promotions_live_idx").on(t.status, t.startsAt, t.endsAt)],
 );
 
 export const blockSkills = pgTable(

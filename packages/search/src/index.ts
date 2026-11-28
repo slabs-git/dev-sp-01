@@ -44,3 +44,10 @@ export {
   type LandingPage,
   type RoleFamily,
 } from "./landing.js";
+export {
+  companyMoments,
+  jobSummariesByIds,
+  recentJobsWithText,
+  trendingJobs,
+  type CompanyMoment,
+} from "./feed.js";

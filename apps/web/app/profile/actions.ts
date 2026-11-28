@@ -21,6 +21,8 @@ import {
 import { vouchRequestEmail, workEmailVerificationEmail } from "@samepath/email";
 import { allow } from "@/lib/limits";
 import { mail } from "@/lib/mail";
+import { tell } from "@/lib/notify";
+import { declineInvite } from "@samepath/employers";
 import { processPhoto } from "@/lib/photo";
 import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
@@ -189,4 +191,22 @@ export async function removePhotoAction() {
   const userId = await requireUserId("/profile");
   await removePhoto(db(), userId);
   redirect("/profile?saved=photo-removed#card");
+}
+
+/** "Not interested" on an invite. The employer sees it on the role page and gets a notification. */
+export async function declineInviteAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  const jobId = text(formData, "jobId");
+  const result = await declineInvite(db(), userId, jobId);
+  if (result?.invitedBy) {
+    await tell({
+      userId: result.invitedBy,
+      type: "invite_reply",
+      title: "A candidate isn’t interested right now",
+      body: `They replied to your invite for ${result.jobTitle}.`,
+      url: `/employers/jobs/${jobId}?company=${result.companyId}#candidates`,
+      dedupeKey: `invite_reply:${jobId}:${userId}`,
+    });
+  }
+  redirect("/profile?saved=declined#invitations");
 }
