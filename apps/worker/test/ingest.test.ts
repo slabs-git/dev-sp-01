@@ -14,6 +14,7 @@ import { loadSeeds, parseSeedCsv } from "../src/seed.js";
 const url = process.env.DATABASE_URL;
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
 const testDb = url ? await createTestDb("worker") : undefined;
+afterAll(() => testDb?.close());
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -38,7 +39,6 @@ const SEEDS = parseSeedCsv(
 
 describe.skipIf(!testDb)("ingestion", () => {
   const db = testDb!.db;
-  afterAll(() => testDb?.close());
 
   const rampSource = async () => {
     const [row] = await db
@@ -185,5 +185,20 @@ describe("DiskRawStore", () => {
     expect(await store.prune(30)).toBe(1);
     expect(await new DiskRawStore(join(dir, "missing")).prune(30)).toBe(0);
     expect(await nullRawStore.prune(30)).toBe(0);
+  });
+});
+
+describe.skipIf(!testDb)("demo data", () => {
+  it("loads idempotently, with one closed job", async () => {
+    const { loadDemoData } = await import("../src/demo.js");
+    const db = testDb!.db;
+    expect(await loadDemoData(db)).toBe(14);
+    expect(await loadDemoData(db)).toBe(14);
+    const rows = await db
+      .select()
+      .from(jobs)
+      .where(sql`${jobs.externalId} like 'demo-%'`);
+    expect(rows).toHaveLength(15);
+    expect(rows.filter((r) => r.closedAt)).toHaveLength(1);
   });
 });

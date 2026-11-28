@@ -1,0 +1,56 @@
+import { Badge } from "@samepath/ui";
+import {
+  formatPosted,
+  formatSalaryParts,
+  REMOTE_LABEL,
+  SENIORITY_LABEL,
+  type JobSummary,
+} from "@samepath/search";
+import Link from "next/link";
+import { companyPath, jobPath } from "@/lib/urls";
+
+/** One search result. The title is the link; salary sits first because it's the brand promise. */
+export function JobCard({ job, showCompany = true }: { job: JobSummary; showCompany?: boolean }) {
+  const salary = formatSalaryParts(
+    job.salaryMin,
+    job.salaryMax,
+    job.salaryCurrency,
+    job.salaryPeriod,
+  );
+  const posted = formatPosted(job.postedAt);
+  const remote = REMOTE_LABEL[job.remoteType];
+  const seniority = SENIORITY_LABEL[job.seniority];
+  return (
+    <article className="job-card">
+      <h3 className="sw-h3 job-card-title">
+        <Link href={jobPath(job)}>{job.title}</Link>
+      </h3>
+      <p className="job-card-meta">
+        {showCompany ? (
+          <>
+            <Link href={companyPath(job.companyDomain)} className="job-card-company">
+              {job.companyName}
+            </Link>
+            {job.location ? <span aria-hidden="true"> · </span> : null}
+          </>
+        ) : null}
+        {job.location ? <span>{job.location}</span> : null}
+      </p>
+      <div className="job-card-tags">
+        {salary ? (
+          <span className="job-card-salary">
+            <span className="sw-numeric">{salary.range}</span>{" "}
+            <span className="sw-small sw-muted">{salary.period}</span>
+          </span>
+        ) : (
+          <span className="sw-small sw-muted">Pay not listed</span>
+        )}
+        {remote ? (
+          <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
+        ) : null}
+        {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
+        {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
+      </div>
+    </article>
+  );
+}

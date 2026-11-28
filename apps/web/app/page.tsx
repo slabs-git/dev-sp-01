@@ -1,4 +1,8 @@
-import { Badge, Button, Card, Input } from "@samepath/ui";
+import { Badge, Button, Card, Input, StatCard } from "@samepath/ui";
+import { boardStats } from "@samepath/search";
+import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 const PROMISES = [
   {
@@ -30,7 +34,8 @@ const STEPS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const stats = await boardStats(db());
   return (
     <div className="sw-container">
       <section className="home-hero" aria-labelledby="hero-heading">
@@ -68,6 +73,23 @@ export default function Home() {
           <div className="home-arch home-arch-4" />
         </div>
       </section>
+
+      {stats.jobs ? (
+        <section className="home-section" aria-labelledby="stats-heading">
+          <h2 id="stats-heading" className="sw-label">
+            On samepath today
+          </h2>
+          <div className="home-stats">
+            <StatCard label="Open tech jobs" value={stats.jobs.toLocaleString("en-US")} />
+            <StatCard label="Companies hiring" value={stats.companies.toLocaleString("en-US")} />
+            <StatCard
+              label="Jobs that show pay"
+              value={Math.round(stats.salaryShare * 100)}
+              unit="%"
+            />
+          </div>
+        </section>
+      ) : null}
 
       <section className="home-section" aria-labelledby="promise-heading">
         <h2 id="promise-heading" className="sw-label">

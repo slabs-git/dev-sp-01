@@ -1,22 +1,93 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@samepath/ui";
+import { parseSearchParams, searchJobs, toQueryString } from "@samepath/search";
 import Link from "next/link";
+import { db } from "@/lib/db";
+import { JobCard } from "../_components/JobCard";
+import { Pagination } from "../_components/Pagination";
+import { SearchFilters } from "./SearchFilters";
 
-export const metadata: Metadata = { title: "Jobs" };
+export const dynamic = "force-dynamic";
 
-// Replaced by the real search in milestone M3.
-export default function JobsPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const p = parseSearchParams(await searchParams);
+  const what = p.q ? `${p.q} jobs` : "Tech jobs";
+  const where = p.l ? ` in ${p.l}` : "";
+  // Filtered and paginated result pages are not indexed; landing pages carry search traffic (M4).
+  const indexable =
+    !p.remote.length &&
+    !p.seniority.length &&
+    !p.salary &&
+    !p.paid &&
+    !p.posted &&
+    !p.sort &&
+    !p.company &&
+    (p.page ?? 1) === 1;
+  return {
+    title: `${what}${where}`,
+    description: `${what}${where} from employers’ own hiring systems, with salary ranges up front.`,
+    alternates: { canonical: `/jobs${toQueryString({ q: p.q, l: p.l })}` },
+    robots: indexable ? undefined : { index: false, follow: true },
+  };
+}
+
+export default async function JobsPage({ searchParams }: Props) {
+  const params = parseSearchParams(await searchParams);
+  const result = await searchJobs(db(), params);
+  const heading = params.q ? `${params.q} jobs` : "Tech jobs";
   return (
     <div className="sw-container">
-      <div className="page-head">
-        <h1 className="sw-h1">Jobs</h1>
+      <div className="search-head">
+        <h1 className="sw-h1">
+          {heading}
+          {params.l ? ` in ${params.l}` : ""}
+        </h1>
+        <p className="sw-muted" role="status">
+          <span className="sw-numeric">{result.total.toLocaleString("en-US")}</span> open{" "}
+          {result.total === 1 ? "job" : "jobs"}
+          {params.company ? (
+            <>
+              {" "}
+              at <span className="sw-body-strong">{params.company}</span> ·{" "}
+              <Link href={`/jobs${toQueryString({ ...params, company: "", page: 1 })}`}>
+                show all companies
+              </Link>
+            </>
+          ) : null}
+        </p>
       </div>
-      <EmptyState
-        title="The first listings are on their way"
-        action={<Link href="/">Back to home</Link>}
-      >
-        We’re importing tech roles from employers’ own hiring systems. Search opens here shortly.
-      </EmptyState>
+      <div className="search-layout">
+        <aside className="search-filters" aria-label="Filters">
+          <details className="filters-disclosure" open>
+            <summary className="sw-h3">Filters</summary>
+            <SearchFilters params={params} />
+          </details>
+        </aside>
+        <section aria-label="Results" className="search-results">
+          {result.jobs.length ? (
+            <>
+              <ol className="job-list">
+                {result.jobs.map((job) => (
+                  <li key={job.id}>
+                    <JobCard job={job} />
+                  </li>
+                ))}
+              </ol>
+              <Pagination params={params} page={result.page} pageCount={result.pageCount} />
+            </>
+          ) : (
+            <EmptyState
+              title="No jobs match yet"
+              action={<Link href="/jobs">Clear all filters</Link>}
+            >
+              Try a broader keyword, a nearby city, or fewer filters. New roles arrive several times
+              a day.
+            </EmptyState>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

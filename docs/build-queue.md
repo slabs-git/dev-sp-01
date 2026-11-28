@@ -20,7 +20,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       adapter, upsert on (source_id, external_id), set `last_seen_at`, close jobs unseen for 24 h, apply the
       120-day cap, cross-source dedupe by fingerprint, per-source health (`status`, `error_count`), raw
       payloads saved to disk (R2 later). pg-boss schedule: every board every 6 h. Tests on a real DB.
-- [ ] **M3. Search + job pages.** `/jobs` server-rendered search: keyword (FTS + trigram), location,
+- [x] **M3. Search + job pages.** `/jobs` server-rendered search: keyword (FTS + trigram), location,
       remote/hybrid/onsite, salary floor, seniority, posted within, company; sort by relevance or newest;
       pagination; URL is the state. `/jobs/[id]/[slug]` detail with salary, source, posted date, apply link
       (sanitised HTML), JobPosting JSON-LD. `/companies/[domain]`. Search p95 < 300 ms on seeded data.
@@ -63,3 +63,14 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   gives each test package its own migrated database so parallel suites don't collide.
   Decisions: the 120-day staleness cap is applied at query time (M3), not at ingestion, so history and
   stats keep every row; cross-source dedupe also happens at query time (one row per fingerprint).
+
+- 2026-11-28 · M3 done. `packages/search`: URL-state params (zod, invalid values dropped), Postgres search
+  (FTS + trigram on titles, one row per fingerprint, 120-day staleness cap), filters for location, remote,
+  seniority, listed pay, annual USD salary floor (hourly annualized), posted within, company; sort by
+  relevance, newest or salary; job, company, companies and stats queries; description sanitizer.
+  Benchmark on 11.5K live jobs: overall p95 82 ms (bar: 300 ms). Web: `/jobs` (no-JS filter form, mobile
+  disclosure), `/jobs/[id]/[slug]` (salary, source, last checked, apply link, JobPosting JSON-LD, closed
+  notice + noindex, slug redirects), `/companies`, `/companies/[domain]`, live stats on home. Demo dataset
+  (`pnpm --filter @samepath/worker demo`) on `.example` domains drives 54 e2e tests including axe on every
+  page in both themes; CI e2e job now has Postgres.
+  Decisions: salary floor compares USD only (US-first); filtered and paginated result pages are noindex.

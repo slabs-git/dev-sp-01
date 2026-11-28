@@ -3,6 +3,7 @@ import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
+import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
 
 const [command, ...args] = process.argv.slice(2);
@@ -10,6 +11,8 @@ const { db, close } = createDb();
 try {
   if (command === "seed") {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
+  } else if (command === "demo") {
+    console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
   } else if (command === "ingest") {
     const started = Date.now();
     const results = await runAllSources(db, {
@@ -27,7 +30,7 @@ try {
       `\n${results.length} sources, ${total} jobs upserted in ${((Date.now() - started) / 1000).toFixed(1)}s`,
     );
   } else {
-    console.error("usage: cli.ts seed | ingest [source-name…]");
+    console.error("usage: cli.ts seed | demo | ingest [source-name…]");
     process.exitCode = 2;
   }
 } finally {

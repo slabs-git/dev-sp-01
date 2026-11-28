@@ -28,6 +28,7 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  serverExternalPackages: ["postgres"],
   transpilePackages: ["@samepath/core", "@samepath/ui"],
   headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
 };

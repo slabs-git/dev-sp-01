@@ -1,0 +1,250 @@
+import { companies, jobs, sources, type Db } from "@samepath/db";
+import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { PAGE_SIZE, type SearchParams } from "./params.js";
+
+/** Jobs first posted longer ago than this are hidden unless re-confirmed (ADR 0005, option 3). */
+export const STALE_AFTER_DAYS = 120;
+
+export type JobSummary = {
+  id: string;
+  title: string;
+  companyName: string;
+  companyDomain: string;
+  location: string | null;
+  remoteType: string;
+  seniority: string;
+  employmentType: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  salaryCurrency: string | null;
+  salaryPeriod: string | null;
+  postedAt: Date | null;
+};
+
+export interface SearchResult {
+  jobs: JobSummary[];
+  total: number;
+  page: number;
+  pageCount: number;
+  tookMs: number;
+}
+
+const ANNUAL_FACTOR = sql`case ${jobs.salaryPeriod} when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end`;
+
+/** Timestamps go into raw SQL as ISO strings; the postgres driver doesn't serialize Date there. */
+const at = (d: Date) => sql`${d.toISOString()}::timestamptz`;
+
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** Conditions shared by search and counts: open, not stale, plus the user's filters. */
+function conditions(p: SearchParams, now: Date): SQL[] {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const where: SQL[] = [
+    isNull(jobs.closedAt),
+    sql`(${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})`,
+  ];
+  if (p.q) {
+    where.push(
+      sql`(${jobs.searchVector} @@ websearch_to_tsquery('english', ${p.q}) or ${jobs.normalizedTitle} % ${p.q.toLowerCase()})`,
+    );
+  }
+  if (p.l) {
+    if (/^remote$/i.test(p.l)) where.push(eq(jobs.remoteType, "remote"));
+    else where.push(sql`${jobs.location} ilike ${`%${escapeLike(p.l)}%`}`);
+  }
+  if (p.remote.length) where.push(sql`${jobs.remoteType} in ${p.remote}`);
+  if (p.seniority.length) where.push(sql`${jobs.seniority} in ${p.seniority}`);
+  if (p.paid) where.push(sql`${jobs.salaryMin} is not null`);
+  if (p.salary)
+    where.push(
+      sql`${jobs.salaryCurrency} = 'USD' and ${jobs.salaryMax} * ${ANNUAL_FACTOR} >= ${p.salary}`,
+    );
+  if (p.posted)
+    where.push(
+      sql`${jobs.postedAt} >= ${at(new Date(now.getTime() - Number(p.posted) * 86_400_000))}`,
+    );
+  if (p.company) where.push(eq(companies.domain, p.company.toLowerCase()));
+  return where;
+}
+
+/**
+ * Search open jobs. One row per fingerprint (the same role from two sources, or listed twice on one
+ * board, shows once). Relevance blends full-text rank with title trigram similarity.
+ */
+export async function searchJobs(db: Db, p: SearchParams, now = new Date()): Promise<SearchResult> {
+  const started = performance.now();
+  const page = p.page ?? 1;
+  const sort = p.sort ?? (p.q ? "relevance" : "newest");
+  const rank = p.q
+    ? sql`ts_rank_cd(${jobs.searchVector}, websearch_to_tsquery('english', ${p.q})) + similarity(${jobs.normalizedTitle}, ${p.q.toLowerCase()})`
+    : sql`0`;
+  const where = and(...conditions(p, now));
+  const order =
+    sort === "relevance"
+      ? sql`rank desc, posted_at desc nulls last, id`
+      : sort === "salary"
+        ? sql`annual_max desc nulls last, posted_at desc nulls last, id`
+        : sql`posted_at desc nulls last, id`;
+
+  // count(*) over () is a bigint, which the driver returns as a string.
+  const rows = await db.execute<JobSummary & { total: string }>(sql`
+    with base as (
+      select distinct on (${jobs.fingerprint})
+        ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName", ${companies.domain} as "companyDomain",
+        ${jobs.location} as location, ${jobs.remoteType} as "remoteType", ${jobs.seniority} as seniority,
+        ${jobs.employmentType} as "employmentType", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
+        ${jobs.salaryCurrency} as "salaryCurrency", ${jobs.salaryPeriod} as "salaryPeriod", ${jobs.postedAt} as posted_at,
+        ${rank} as rank, ${jobs.salaryMax} * ${ANNUAL_FACTOR} as annual_max
+      from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+      where ${where}
+      order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last, ${jobs.id}
+    )
+    select id, title, "companyName", "companyDomain", location, "remoteType", seniority, "employmentType",
+      "salaryMin", "salaryMax", "salaryCurrency", "salaryPeriod", posted_at as "postedAt", count(*) over () as total
+    from base
+    order by ${order}
+    limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}
+  `);
+
+  const total = Number(rows[0]?.total ?? (page > 1 ? await countJobs(db, p, now) : 0));
+  return {
+    jobs: rows.map(({ total: _total, ...job }) => ({
+      ...job,
+      postedAt: job.postedAt ? new Date(job.postedAt) : null,
+    })),
+    total,
+    page,
+    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    tookMs: Math.round(performance.now() - started),
+  };
+}
+
+/** Count matching jobs (used when a page past the end returns no rows to read the total from). */
+export async function countJobs(db: Db, p: SearchParams, now = new Date()): Promise<number> {
+  const [row] = await db.execute<{ n: number }>(sql`
+    select count(distinct ${jobs.fingerprint})::int as n
+    from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+    where ${and(...conditions(p, now))}
+  `);
+  return row?.n ?? 0;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export interface JobDetail extends JobSummary {
+  descriptionHtml: string;
+  applyUrl: string;
+  closedAt: Date | null;
+  lastSeenAt: Date;
+  salaryFromText: boolean;
+  sourceKind: string;
+  sourceName: string;
+  companyId: string;
+  companyVerified: boolean;
+}
+
+/** One job by id, open or closed (closed jobs render a notice and are not indexed). */
+export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
+  if (!UUID.test(id)) return null;
+  const [row] = await db
+    .select({
+      id: jobs.id,
+      title: jobs.title,
+      companyName: companies.name,
+      companyDomain: companies.domain,
+      companyId: companies.id,
+      companyVerified: sql<boolean>`${companies.verifiedAt} is not null`,
+      location: jobs.location,
+      remoteType: jobs.remoteType,
+      seniority: jobs.seniority,
+      employmentType: jobs.employmentType,
+      salaryMin: jobs.salaryMin,
+      salaryMax: jobs.salaryMax,
+      salaryCurrency: jobs.salaryCurrency,
+      salaryPeriod: jobs.salaryPeriod,
+      salaryFromText: jobs.salaryFromText,
+      postedAt: jobs.postedAt,
+      descriptionHtml: jobs.descriptionHtml,
+      applyUrl: jobs.applyUrl,
+      closedAt: jobs.closedAt,
+      lastSeenAt: jobs.lastSeenAt,
+      sourceKind: sources.kind,
+      sourceName: sources.name,
+    })
+    .from(jobs)
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .innerJoin(sources, eq(sources.id, jobs.sourceId))
+    .where(eq(jobs.id, id));
+  return row ?? null;
+}
+
+export interface CompanyDetail {
+  id: string;
+  name: string;
+  domain: string;
+  atsType: string | null;
+  verified: boolean;
+  openJobs: number;
+}
+
+export async function getCompany(
+  db: Db,
+  domain: string,
+  now = new Date(),
+): Promise<CompanyDetail | null> {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const [row] = await db
+    .select({
+      id: companies.id,
+      name: companies.name,
+      domain: companies.domain,
+      atsType: companies.atsType,
+      verified: sql<boolean>`${companies.verifiedAt} is not null`,
+      openJobs: sql<number>`(select count(distinct j.fingerprint)::int from jobs j where j.company_id = "companies"."id" and j.closed_at is null and (j.posted_at is null or j.posted_at >= ${at(staleCutoff)}))`,
+    })
+    .from(companies)
+    .where(eq(companies.domain, domain.toLowerCase()));
+  return row ?? null;
+}
+
+/** Companies with open jobs, most jobs first (the companies index and sitemap). */
+export async function listCompanies(db: Db, limit = 200, now = new Date()) {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const rows = await db
+    .select({
+      name: companies.name,
+      domain: companies.domain,
+      openJobs: sql<number>`count(distinct ${jobs.fingerprint})::int`,
+    })
+    .from(companies)
+    .innerJoin(
+      jobs,
+      and(
+        eq(jobs.companyId, companies.id),
+        isNull(jobs.closedAt),
+        sql`(${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})`,
+      ),
+    )
+    .groupBy(companies.id)
+    .orderBy(desc(sql`count(distinct ${jobs.fingerprint})`), companies.name)
+    .limit(limit);
+  return rows;
+}
+
+/** Headline numbers for the home page. */
+export async function boardStats(db: Db, now = new Date()) {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const [row] = await db.execute<{ jobs: number; companies: number; with_salary: number }>(sql`
+    select count(distinct ${jobs.fingerprint})::int as jobs,
+      count(distinct ${jobs.companyId})::int as companies,
+      count(distinct ${jobs.fingerprint}) filter (where ${jobs.salaryMin} is not null)::int as with_salary
+    from ${jobs}
+    where ${jobs.closedAt} is null and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+  `);
+  const total = row?.jobs ?? 0;
+  return {
+    jobs: total,
+    companies: row?.companies ?? 0,
+    salaryShare: total ? (row?.with_salary ?? 0) / total : 0,
+  };
+}

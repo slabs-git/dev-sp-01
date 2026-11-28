@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const NAV = [
   { href: "/jobs", label: "Jobs" },
+  { href: "/companies", label: "Companies" },
   { href: "/employers", label: "For employers" },
 ];
 

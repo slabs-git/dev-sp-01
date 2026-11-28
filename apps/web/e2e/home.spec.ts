@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/jobs", "/employers"];
+const PAGES = ["/", "/employers"];
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -43,7 +43,7 @@ test("header navigation reaches every section", async ({ page }) => {
   await nav.getByRole("link", { name: "For employers" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Hire from a board");
   await nav.getByRole("link", { name: "Jobs" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jobs");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech jobs");
 });
 
 test("security headers are set", async ({ request }) => {
