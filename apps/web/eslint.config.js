@@ -8,6 +8,8 @@ const config = [
   ...nextTs,
   // Accessibility is a quality-bar item: escalate the a11y rules from warnings to errors.
   {
+    // Only where Next's config registers the jsx-a11y plugin (not .cjs config files).
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
     rules: {
       ...Object.fromEntries(Object.keys(jsxA11y.configs.strict.rules).map((r) => [r, "error"])),
       // Deprecated: demands a label both wrap and reference its control. label-has-associated-control

@@ -238,6 +238,8 @@ export default async function JobPage({ params, searchParams }: Props) {
             </h1>
             <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
           </header>
+          {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
+          <h2 className="sw-visually-hidden">About the role</h2>
           <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />
         </article>
 

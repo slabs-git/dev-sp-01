@@ -116,6 +116,10 @@ test("a direct post needs a salary, goes to review, and stays private until appr
   );
   const stranger = await browser.newPage();
   expect((await stranger.goto(page.url()))?.status()).toBe(404);
+  const pendingId = new URL(page.url()).pathname.split("/")[2]!;
+  expect(
+    (await stranger.request.get(`/jobs/${pendingId}/apply`, { maxRedirects: 0 })).status(),
+  ).toBe(404);
   await stranger.goto(`/jobs?q=${encodeURIComponent("Senior Product Designer")}`);
   await expect(stranger.getByText(company)).toHaveCount(0);
   await stranger.close();

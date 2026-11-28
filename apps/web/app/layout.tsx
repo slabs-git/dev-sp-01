@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@samepath/ui/styles.css";
 import "./site.css";
-import { CookieNotice } from "./_components/CookieNotice";
+import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
 import { display, mono, sans } from "./fonts";
@@ -25,7 +25,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets data-cookie-seen before paint; inline scripts are allowed by the CSP. */}
+        <script dangerouslySetInnerHTML={{ __html: cookieNoticeHeadScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

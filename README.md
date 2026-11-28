@@ -1,23 +1,43 @@
 # samepath
 
-Tech jobs that are real, recent and show their pay. A job board fed by public hiring-system (ATS) feeds and
-direct employer posts, matched against structured, block-based profiles.
+Tech jobs that are real, recent and show their pay. A job board fed by employers' own hiring systems
+(Greenhouse, Lever, Ashby) and direct employer posts, with block-based profiles that show how you match
+each role skill by skill. Free for job seekers.
 
-The plan lives in the "Job Board Build Plan" doc. This repository is in **Phase 0**: the foundation and
-spikes, with no product features yet.
+Built on the sourceWFM design system. The plan lives in the "Job Board Build Plan" doc; the milestone log
+is in [`docs/build-queue.md`](docs/build-queue.md).
+
+## What's here
+
+| Area          | What it does                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Search        | Full-text + typo-tolerant search over open listings, filters for location, remote, seniority, salary floor, listed pay and posting date; one row per role across sources |
+| Job pages     | Salary first, source and last-checked date, JobPosting structured data, apply via the employer's own site, report a listing                                              |
+| SEO           | 180 role, remote and city landing pages (thin ones noindexed), sitemap, robots, share cards                                                                              |
+| Accounts      | Magic-link and Google sign-in, data export, immediate deletion                                                                                                           |
+| Job seekers   | Saved jobs, saved searches with daily or weekly alert emails, block profiles                                                                                             |
+| Employers     | Claim a company with a work email, confirm or remove imported roles, post jobs with required salary, 30-day views and apply clicks                                       |
+| Admin         | Review queue, reports, feed health, duplicates, removals                                                                                                                 |
+| Trust and ops | Rate limits, privacy and terms drafts, server-side analytics and error reporting (off until configured)                                                                  |
 
 ## Layout
 
-| Path              | What it is                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| `apps/web`        | Next.js site (server-rendered, CSP headers, axe + Lighthouse checks)                              |
-| `packages/core`   | Shared job model (Zod), title normalization, fingerprints, salary/remote/seniority parsing        |
-| `packages/db`     | Drizzle schema for the full data model, SQL migrations, Postgres client                           |
-| `packages/ingest` | One adapter per ATS behind a common `fetch()` / `normalize()` interface: Greenhouse, Lever, Ashby |
-| `tools/ats-spike` | Phase 0 spike: verifies seed boards, measures field coverage                                      |
-| `data/seeds`      | Seed list of tech companies and their ATS board slugs                                             |
-| `docs/adr`        | Architecture decision records                                                                     |
-| `docs/spikes`     | Spike reports                                                                                     |
+| Path                                | What it is                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                          | Next.js site (server-rendered pages, server actions, CSP headers)                                                |
+| `apps/worker`                       | pg-boss worker: ingestion, alerts, pruning; CLI for seed, demo data, admin grants                                |
+| `packages/ui`                       | sourceWFM tokens and components (Linen and Night garden themes)                                                  |
+| `packages/core`                     | Job model, title normalization, fingerprints, salary / remote / seniority parsing                                |
+| `packages/db`                       | Drizzle schema, SQL migrations, test database helper                                                             |
+| `packages/ingest`                   | ATS adapters behind one `fetch()` / `normalize()` interface                                                      |
+| `packages/search`                   | Search, job, company and landing-page queries; description sanitizer                                             |
+| `packages/members`                  | Saved jobs and searches, alert runner, profiles                                                                  |
+| `packages/employers`                | Company claims, direct posts, listing stats and controls                                                         |
+| `packages/admin`                    | Review, reports, sources, duplicates, removals                                                                   |
+| `packages/email`                    | Resend or local-outbox delivery, email templates                                                                 |
+| `packages/ops`                      | Rate limits, PostHog events, Sentry error reports                                                                |
+| `tools/ats-spike`, `tools/loadtest` | Feed coverage spike; load test                                                                                   |
+| `docs`                              | ADRs, [runbook](docs/runbook.md), [security review](docs/security-review.md), [performance](docs/performance.md) |
 
 ## Getting started
 
@@ -25,24 +45,21 @@ Requires Node 22, pnpm 10 and Postgres 16.
 
 ```sh
 pnpm install
-cp .env.example .env              # point DATABASE_URL at a local Postgres
-pnpm db:migrate                   # create the schema
-pnpm test                         # unit + DB integration tests
-pnpm --filter @samepath/web dev   # http://localhost:3000
+cp .env.example .env                       # point DATABASE_URL at a local Postgres, set AUTH_SECRET
+pnpm db:migrate                            # create the schema
+pnpm --filter @samepath/worker demo        # offline demo data on .example domains
+#   or real data: pnpm --filter @samepath/worker seed && pnpm --filter @samepath/worker ingest
+pnpm --filter @samepath/web dev            # http://localhost:3000
 ```
 
-Spike scripts:
+Without `RESEND_API_KEY`, sign-in links and alert emails are written to `.data/outbox` as JSON files.
+Make yourself an admin with `pnpm --filter @samepath/worker admin you@example.com` after signing in once.
 
-```sh
-pnpm --filter @samepath/ats-spike discover   # re-check candidate boards, rewrite data/seeds/tech-companies.csv
-pnpm spike                                   # pull every seed board, write docs/spikes/ats-coverage.md
-```
+## Quality bar
 
-## Quality bar in CI
+CI runs on every pull request: Prettier, ESLint (strict type-checked, jsx-a11y), `tsc`, unit and database
+tests with an 80% coverage floor, a migration drift check, Playwright end-to-end tests with axe
+(WCAG 2.2 AA) on desktop and mobile in both themes, cross-role journeys, Lighthouse budgets (LCP < 2.5 s
+on mobile, accessibility 100) on the main pages, a dependency audit, a secret scan and Semgrep.
 
-Every pull request runs: Prettier, ESLint (strict type-checked, jsx-a11y as errors), `tsc`, unit and
-integration tests with an 80% coverage floor on core packages, a migration drift check, Playwright
-end-to-end tests with axe (WCAG 2.2 AA) on desktop and mobile, Lighthouse budgets (LCP < 2.5 s on mobile,
-accessibility 100), a dependency audit, a secret scan and Semgrep (OWASP Top 10).
-
-A pre-commit hook runs ESLint and Prettier on staged files. Pull requests follow the template's definition of done.
+Deploying: see [the runbook](docs/runbook.md) (Vercel for the site, Render for the worker, Neon for Postgres).

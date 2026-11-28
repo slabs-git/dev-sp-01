@@ -1092,3 +1092,6 @@
   padding: 0 var(--space-4);
   cursor: pointer;
 }
+html[data-cookie-seen] .cookie-notice {
+  display: none;
+}

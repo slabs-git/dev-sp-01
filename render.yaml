@@ -1,0 +1,40 @@
+# Render blueprint: the background worker (ingestion every 6 h, alerts, pruning).
+# The web app deploys to Vercel (apps/web/vercel.json). Secrets marked sync: false are set in the dashboard.
+services:
+  - type: worker
+    name: samepath-worker
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: main
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile &&
+      pnpm turbo run build --filter=@samepath/worker... &&
+      pnpm db:migrate
+    startCommand: pnpm --filter @samepath/worker start
+    disk:
+      name: raw-payloads
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: ALERTS_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "samepath <hello@samepath.io>"
+      - key: RAW_DIR
+        value: /var/data/raw
+      - key: SENTRY_DSN
+        sync: false
+      - key: POSTHOG_KEY
+        sync: false

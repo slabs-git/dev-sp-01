@@ -69,10 +69,13 @@ jobs:
       - run: pnpm turbo run build --filter=@samepath/web --filter=@samepath/worker...
       - name: Database with demo data
         run: pnpm db:migrate && pnpm --filter @samepath/worker demo
-      - name: Playwright + axe (WCAG 2.2 AA)
+      - name: Playwright + axe (WCAG 2.2 AA), journeys and admin flows
         run: pnpm --filter @samepath/web test:e2e --trace off
       - name: Lighthouse CI (LCP < 2.5 s on mobile, a11y 100)
-        run: pnpm --filter @samepath/web lhci
+        run: |
+          export LHCI_JOB_PATH="/jobs/$(psql "$DATABASE_URL" -Atc "select id from jobs where external_id = 'demo-1'")"
+          export LHCI_COMPANY_PATH="/companies/fernwood.example"
+          pnpm --filter @samepath/web lhci
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

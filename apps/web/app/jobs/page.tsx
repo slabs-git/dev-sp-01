@@ -77,7 +77,10 @@ export default async function JobsPage({ searchParams }: Props) {
             <SearchFilters params={params} />
           </details>
         </aside>
-        <section aria-label="Results" className="search-results">
+        <section aria-labelledby="results-heading" className="search-results">
+          <h2 id="results-heading" className="sw-visually-hidden">
+            Results
+          </h2>
           {result.jobs.length ? (
             <>
               <ol className="job-list">

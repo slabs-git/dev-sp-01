@@ -14,12 +14,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const job = await getJob(db(), (await params).id);
   if (!job || job.hiddenAt || !/^https?:\/\//i.test(job.applyUrl))
     return new Response("Not found", { status: 404 });
-  const listed = !job.reviewStatus || job.reviewStatus === "approved";
-  if (listed) {
-    const userId = await currentUserId();
-    await recordJobEvent(db(), job.id, "apply_click", userId);
-    await track("apply_clicked", { jobId: job.id, company: job.companyDomain, userId });
-  }
+  // Posts awaiting review aren't public, and neither are their apply links.
+  if (job.reviewStatus && job.reviewStatus !== "approved")
+    return new Response("Not found", { status: 404 });
+  const userId = await currentUserId();
+  await recordJobEvent(db(), job.id, "apply_click", userId);
+  await track("apply_clicked", { jobId: job.id, company: job.companyDomain, userId });
   return new Response(null, {
     status: 302,
     headers: { location: job.applyUrl, "cache-control": "no-store", "x-robots-tag": "noindex" },

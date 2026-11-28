@@ -98,6 +98,7 @@ export default async function LandingPage({ params }: Props) {
         ) : null}
       </header>
 
+      <h2 className="sw-visually-hidden">Open roles</h2>
       {result.jobs.length ? (
         <>
           <ol className="job-list">

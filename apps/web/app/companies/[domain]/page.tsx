@@ -53,6 +53,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
         </p>
       </header>
+      <h2 className="sw-visually-hidden">Open roles</h2>
       {result.jobs.length ? (
         <>
           <ol className="job-list">

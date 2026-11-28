@@ -40,7 +40,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
 - [x] **M10. Trust, legal, observability.** Report-a-job button, privacy policy and terms drafts (marked for
       lawyer review), cookie notice, Sentry and PostHog behind env vars, event tracking (view, save,
       apply_click), rate limiting on mutations.
-- [ ] **M11. Launch hardening.** Full e2e journeys (search, save, alert, post-a-job), Lighthouse on job and
+- [x] **M11. Launch hardening.** Full e2e journeys (search, save, alert, post-a-job), Lighthouse on job and
       search pages, load test search, security review, README and runbook, deploy configs (Vercel, Render).
 
 ## Log
@@ -153,3 +153,16 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   Next's onRequestError through the envelope API, off without SENTRY_DSN. 155 e2e green.
   Decisions: analytics is server-side and cookieless, so there is no consent banner; Sentry without the SDK
   keeps the CSP and bundle unchanged. Needs the user: lawyer review of both drafts and the placeholders.
+
+- 2026-11-28 · M11 done (scheduled run). Cross-role journeys in e2e (job seeker: search, save, saved search,
+  a real alert run into the outbox, open the emailed job, apply, unsubscribe; employer: claim, post, admin
+  approval, a seeker finds and applies, stats update). Lighthouse on nine pages with live data, three runs
+  each: performance 98–99, accessibility 100, LCP 0.6–0.9 s (fixed on the way: the client-rendered cookie
+  notice was the 2.6 s LCP element; unused font weights; heading order; feeds' div-wrapped lists). Load test
+  (`tools/loadtest`): ~92 req/s per Node process, 0 errors, search p95 299 ms at 20 concurrent. Security
+  review in `docs/security-review.md` (one low finding fixed: apply links of posts in review), performance
+  report in `docs/performance.md`, runbook in `docs/runbook.md`, deploy configs `render.yaml` (worker, runs
+  migrations) and `apps/web/vercel.json`, README rewritten, CI runs Lighthouse on a real job page.
+  All 11 milestones done. Needs the user before launch: hosting accounts (Vercel, Render, Neon), a Resend
+  API key and verified sending domain, Google OAuth client (optional), Sentry and PostHog keys (optional),
+  lawyer review of the privacy policy and terms (and their placeholders), and a penetration test.

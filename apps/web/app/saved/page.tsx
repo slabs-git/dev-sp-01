@@ -66,6 +66,7 @@ export default async function SavedPage({ searchParams }: Props) {
       {tab === "jobs" ? (
         jobs.length ? (
           <>
+            <h2 className="sw-visually-hidden">Saved jobs</h2>
             <ol className="job-list saved-list">
               {jobs.map((job) => (
                 <li key={job.id}>

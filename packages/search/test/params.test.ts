@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   annualize,
+  unwrapListWrappers,
   formatPosted,
   formatSalary,
   parseSearchParams,
@@ -118,6 +119,17 @@ describe("sanitizeDescription", () => {
     const clean = sanitizeDescription(dirty);
     expect(clean).toBe(
       '<div><h3>About</h3><p>Hi <a href="https://acme.com" rel="nofollow noopener noreferrer" target="_blank">site</a> <a rel="nofollow noopener noreferrer" target="_blank">bad</a></p><ul><li>One</li></ul></div>',
+    );
+  });
+});
+
+describe("list wrappers", () => {
+  it("unwraps divs between a list and its items, as some feeds send", () => {
+    expect(sanitizeDescription("<ul><div><div><li>One</li></div><li>Two</li></div></ul>")).toBe(
+      "<ul><li>One</li><li>Two</li></ul>",
+    );
+    expect(unwrapListWrappers("<ol><p><li>a</li></p></ol><div>kept</div>")).toBe(
+      "<ol><li>a</li></ol><div>kept</div>",
     );
   });
 });

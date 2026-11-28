@@ -5,6 +5,21 @@ import sanitizeHtml from "sanitize-html";
  * can run code or break layout (scripts, styles, iframes, inline handlers, classes and styles).
  */
 export function sanitizeDescription(html: string): string {
+  return unwrapListWrappers(cleanHtml(html));
+}
+
+/**
+ * Some feeds wrap list items in divs (<ul><div><li>…), which breaks list semantics for screen
+ * readers. Inside a list, drop any div or p that sits between the list and its items.
+ */
+export function unwrapListWrappers(html: string): string {
+  return html.replace(/<(ul|ol)>([\s\S]*?)<\/\1>/g, (_m, tag: string, inner: string) => {
+    const items = inner.replace(/<\/?(div|p)>/g, "");
+    return `<${tag}>${items}</${tag}>`;
+  });
+}
+
+function cleanHtml(html: string): string {
   return sanitizeHtml(html, {
     allowedTags: [
       "div",

@@ -34,7 +34,7 @@ export {
   type SalaryStats,
   type SearchResult,
 } from "./queries.js";
-export { sanitizeDescription } from "./sanitize.js";
+export { sanitizeDescription, unwrapListWrappers } from "./sanitize.js";
 export {
   landingPage,
   LANDING_PAGES,
