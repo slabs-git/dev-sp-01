@@ -114,9 +114,15 @@ importers:
       '@samepath/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@samepath/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@samepath/ingest':
         specifier: workspace:*
         version: link:../../packages/ingest
+      '@samepath/members':
+        specifier: workspace:*
+        version: link:../../packages/members
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(pg@8.23.1)(postgres@3.4.9)
@@ -196,6 +202,9 @@ importers:
       '@samepath/db':
         specifier: workspace:*
         version: link:../db
+      '@samepath/email':
+        specifier: workspace:*
+        version: link:../email
       '@samepath/search':
         specifier: workspace:*
         version: link:../search

@@ -1,2 +1,10 @@
 export { createMailer, type Email, type Mailer, type MailerConfig } from "./send.js";
-export { button, escapeHtml, layout, magicLinkEmail } from "./templates.js";
+export {
+  alertDigestEmail,
+  button,
+  escapeHtml,
+  layout,
+  magicLinkEmail,
+  type AlertDigest,
+  type DigestJob,
+} from "./templates.js";

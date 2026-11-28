@@ -18,6 +18,7 @@ import {
 const url = process.env.DATABASE_URL;
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
 const testDb = url ? await createTestDb("search") : undefined;
+afterAll(() => testDb?.close());
 
 const NOW = new Date("2026-11-28T12:00:00Z");
 const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86_400_000);
@@ -135,7 +136,6 @@ describe.skipIf(!testDb)("search", () => {
       .returning({ id: jobs.id, title: jobs.title, postedAt: jobs.postedAt });
     for (const r of rows) ids[r.title] = r.id;
   });
-  afterAll(() => testDb?.close());
 
   it("lists open, non-stale jobs newest first, once per fingerprint", async () => {
     const r = await search("");
@@ -277,5 +277,20 @@ describe.skipIf(!testDb)("search", () => {
     expect(rows.map((r) => r.title)).not.toContain("Closed Engineer Role");
     expect(typeof rows[0]?.id).toBe("string");
     expect(typeof rows[0]?.companyName).toBe("string");
+  });
+});
+
+describe.skipIf(!testDb)("since", () => {
+  it("keeps only jobs first seen after a moment, and ignores it in URLs", async () => {
+    const db = testDb!.db;
+    const all = await searchJobs(db, parseSearchParams({}), NOW);
+    const future = await searchJobs(
+      db,
+      { ...parseSearchParams({}), since: new Date(Date.now() + 60_000) },
+      NOW,
+    );
+    expect(all.total).toBeGreaterThan(0);
+    expect(future.total).toBe(0);
+    expect(parseSearchParams({ since: "2020-01-01" }).since).toBeUndefined();
   });
 });

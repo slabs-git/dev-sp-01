@@ -1,0 +1,69 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { unsubscribeSignature } from "@samepath/members";
+import { E2E_SECRET } from "../playwright.config";
+import { freshEmail, signIn, WCAG } from "./helpers";
+
+/** Sign in, save a daily alert for "engineer", and return the saved search's id. */
+async function savedSearchId(page: Page, info: Parameters<typeof freshEmail>[0]): Promise<string> {
+  await signIn(page, freshEmail(info), "/jobs?q=engineer");
+  await page.getByLabel("Email me new jobs for this search").selectOption("daily");
+  await page.getByRole("button", { name: "Save search" }).click();
+  await expect(page.locator(".saved-search").first()).toContainText("Emails daily");
+  return await page.locator('.saved-search input[name="id"]').first().inputValue();
+}
+
+test("an emailed unsubscribe link asks first, then turns the alert off", async ({ page }, info) => {
+  const id = await savedSearchId(page, info);
+  await page.goto(`/alerts/unsubscribe?id=${id}&sig=${unsubscribeSignature(id, E2E_SECRET)}`);
+  await expect(page.getByRole("heading", { name: "Turn off these alerts?" })).toBeVisible();
+  // Opening the link alone changes nothing (mail scanners open links).
+  await page.goto("/saved?tab=searches");
+  await expect(page.locator(".saved-search").first()).toContainText("Emails daily");
+
+  await page.goto(`/alerts/unsubscribe?id=${id}&sig=${unsubscribeSignature(id, E2E_SECRET)}`);
+  await page.getByRole("button", { name: "Turn off alerts" }).click();
+  await expect(page.getByRole("heading", { name: "Alerts turned off" })).toBeVisible();
+  await page.getByRole("link", { name: "Manage your saved searches" }).click();
+  await expect(page.locator(".saved-search").first()).toContainText("Alerts off");
+});
+
+test("a tampered link is refused", async ({ page }, info) => {
+  const id = await savedSearchId(page, info);
+  await page.goto(`/alerts/unsubscribe?id=${id}&sig=${"x".repeat(32)}`);
+  await expect(page.getByRole("heading", { name: "This link doesn’t work" })).toBeVisible();
+  const res = await page.request.post(`/api/alerts/unsubscribe?id=${id}&sig=nope`);
+  expect(res.status()).toBe(400);
+});
+
+test("mail apps can unsubscribe in one click", async ({ page }, info) => {
+  const id = await savedSearchId(page, info);
+  const res = await page.request.post(
+    `/api/alerts/unsubscribe?id=${id}&sig=${unsubscribeSignature(id, E2E_SECRET)}`,
+    {
+      form: { "List-Unsubscribe": "One-Click" },
+    },
+  );
+  expect(res.status()).toBe(200);
+  await page.goto("/saved?tab=searches");
+  await expect(page.locator(".saved-search").first()).toContainText("Alerts off");
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`unsubscribe pages have no WCAG 2.2 AA violations (${colorScheme})`, async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ colorScheme });
+    const id = await savedSearchId(page, info);
+    for (const path of [
+      `/alerts/unsubscribe?id=${id}&sig=${unsubscribeSignature(id, E2E_SECRET)}`,
+      "/alerts/unsubscribe?status=done",
+      "/alerts/unsubscribe?id=x&sig=y",
+    ]) {
+      await page.goto(path);
+      expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations, path).toEqual(
+        [],
+      );
+    }
+  });
+}

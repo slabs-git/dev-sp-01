@@ -5,6 +5,7 @@
 import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { PgBoss } from "pg-boss";
+import { sendAlerts } from "./alerts.js";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 
@@ -23,6 +24,11 @@ await boss.createQueue("ingest-all");
 await boss.createQueue("prune-raw");
 await boss.schedule("ingest-all", "17 */6 * * *");
 await boss.schedule("prune-raw", "43 4 * * *");
+// Alerts land in the US morning: 14:07 UTC is 9:07 in New York, 6:07 in San Francisco.
+await boss.createQueue("alerts-daily");
+await boss.createQueue("alerts-weekly");
+await boss.schedule("alerts-daily", "7 14 * * *");
+await boss.schedule("alerts-weekly", "13 14 * * 1");
 
 await boss.work("ingest-all", async () => {
   const results = await runAllSources(db, { http: new Http(), rawStore });
@@ -32,6 +38,13 @@ await boss.work("ingest-all", async () => {
 });
 await boss.work("prune-raw", async () => {
   console.log(`prune-raw: removed ${await rawStore.prune(30)} files`);
+});
+
+await boss.work("alerts-daily", async () => {
+  await sendAlerts(db, "daily");
+});
+await boss.work("alerts-weekly", async () => {
+  await sendAlerts(db, "weekly");
 });
 
 const shutdown = async () => {

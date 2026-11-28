@@ -3,6 +3,7 @@ import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
+import { sendAlerts } from "./alerts.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
 
@@ -13,6 +14,9 @@ try {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
   } else if (command === "demo") {
     console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
+  } else if (command === "alerts") {
+    const frequency = args[0] === "weekly" ? "weekly" : "daily";
+    await sendAlerts(db, frequency);
   } else if (command === "ingest") {
     const started = Date.now();
     const results = await runAllSources(db, {
@@ -30,7 +34,7 @@ try {
       `\n${results.length} sources, ${total} jobs upserted in ${((Date.now() - started) / 1000).toFixed(1)}s`,
     );
   } else {
-    console.error("usage: cli.ts seed | demo | ingest [source-name…]");
+    console.error("usage: cli.ts seed | demo | alerts daily|weekly | ingest [source-name…]");
     process.exitCode = 2;
   }
 } finally {

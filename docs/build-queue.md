@@ -31,7 +31,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
 - [x] **M6. Saved jobs, saved searches, profile.** Save/unsave, "Saved" page, save the current search with
       daily/weekly alert choice, light profile (headline, skills, target roles, salary floor, locations,
       remote preference, recruiter visibility opt-in).
-- [ ] **M7. Email alerts.** Worker job builds daily/weekly digests of new matching jobs per saved search,
+- [x] **M7. Email alerts.** Worker job builds daily/weekly digests of new matching jobs per saved search,
       sends through Resend (dry-run to file without a key), unsubscribe link, `last_alerted_at`.
 - [ ] **M8. Employers.** Claim a company by domain-verified email, post a job (salary required, review
       queue), confirm imported listings, stats (views, apply clicks from `events`), takedown request.
@@ -107,3 +107,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   114 e2e tests green twice, axe on every new page in both themes.
   Decisions: turned off two jsx-a11y lint rules that can't see htmlFor/id pairs (axe covers them at
   runtime); e2e waits for streamed <title> before auditing.
+
+- 2026-11-28 · M7 done (scheduled run). `runAlerts` in `packages/members`: due saved searches (daily after
+  20 h, weekly after 6.5 days; deleted users skipped) get the open jobs first seen since their last alert,
+  newest first, up to 10 with a "See all N" link; nothing new sends nothing but moves the window; a failed
+  send leaves the window so the next run retries. Email in the samepath voice with RFC 8058 one-click
+  unsubscribe headers. Signed (HMAC) unsubscribe links: `/alerts/unsubscribe` confirms on a button (mail
+  scanners can't unsubscribe people by opening links), `/api/alerts/unsubscribe` takes mail apps' one-click
+  POST. Worker: `pnpm --filter @samepath/worker alerts daily|weekly`, and pg-boss schedules daily at 14:07 UTC
+  and weekly Mondays 14:13 UTC (9 am in New York). Verified end to end into the outbox. 124 e2e green.
+  Blocked on the user (worked around): Resend key and sending domain, so alerts go to the outbox for now.

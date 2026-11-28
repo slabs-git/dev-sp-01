@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createMailer, escapeHtml, magicLinkEmail } from "../src/index.js";
+import { alertDigestEmail, createMailer, escapeHtml, magicLinkEmail } from "../src/index.js";
 
 const email = { to: "alex@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi" };
 
@@ -91,5 +91,41 @@ describe("templates", () => {
       'href="https://samepath.io/api/auth/callback/resend?token=a&amp;email=b%40c.com"',
     );
     expect(escapeHtml(`<a href="x">&</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
+  });
+});
+
+describe("alertDigestEmail", () => {
+  const job = (n: number) => ({
+    title: `Engineer ${n} <&>`,
+    company: "Acme",
+    location: n % 2 ? "Remote" : null,
+    salary: n % 2 ? "$150K – $180K a year" : null,
+    url: `https://samepath.io/jobs/${n}`,
+  });
+  const base = {
+    label: "engineer · Remote",
+    frequency: "daily" as const,
+    searchUrl: "https://samepath.io/jobs?q=engineer",
+    manageUrl: "https://samepath.io/saved?tab=searches",
+    unsubscribeUrl: "https://samepath.io/alerts/unsubscribe?id=1&sig=x",
+  };
+
+  it("lists the jobs, escapes them, and links to the rest", () => {
+    const m = alertDigestEmail({ ...base, jobs: [job(1), job(2)], total: 12 });
+    expect(m.subject).toBe("12 new jobs: engineer · Remote");
+    expect(m.html).toContain("12 new jobs since yesterday");
+    expect(m.html).toContain("Engineer 1 &lt;&amp;&gt;");
+    expect(m.html).toContain("See all 12");
+    expect(m.html).toContain("Pay not listed");
+    expect(m.text).toContain("Unsubscribe: https://samepath.io/alerts/unsubscribe?id=1&sig=x");
+    expect(m.text).toContain("Acme · Remote");
+  });
+
+  it("handles a single job, weekly, with nothing more to see", () => {
+    const m = alertDigestEmail({ ...base, frequency: "weekly", jobs: [job(1)], total: 1 });
+    expect(m.subject).toBe("1 new job: engineer · Remote");
+    expect(m.html).toContain("1 new job this week");
+    expect(m.html).toContain("Open this search");
+    expect(m.text).toContain("Open this search: https://samepath.io/jobs?q=engineer");
   });
 });

@@ -44,3 +44,69 @@ export function magicLinkEmail(url: string): { subject: string; html: string; te
 }
 
 export { esc as escapeHtml };
+
+export interface DigestJob {
+  title: string;
+  company: string;
+  location: string | null;
+  salary: string | null;
+  url: string;
+}
+
+export interface AlertDigest {
+  label: string;
+  frequency: "daily" | "weekly";
+  jobs: DigestJob[];
+  total: number;
+  searchUrl: string;
+  manageUrl: string;
+  unsubscribeUrl: string;
+}
+
+/** The saved-search alert: up to 10 new jobs, a link to the rest, and one-click unsubscribe. */
+export function alertDigestEmail(d: AlertDigest): { subject: string; html: string; text: string } {
+  const count = d.total === 1 ? "1 new job" : `${d.total} new jobs`;
+  const subject = `${count}: ${d.label}`;
+  const since = d.frequency === "daily" ? "since yesterday" : "this week";
+  const rows = d.jobs
+    .map(
+      (j) => `<tr><td style="padding:12px 0;border-top:1px solid ${COLORS.line};">
+<a href="${esc(j.url)}" style="color:${COLORS.ink};font-weight:600;font-size:16px;text-decoration:none;">${esc(j.title)}</a>
+<div style="font-size:14px;line-height:20px;color:${COLORS.muted};">${esc([j.company, j.location].filter(Boolean).join(" · "))}</div>
+${j.salary ? `<div style="font-size:14px;line-height:20px;color:${COLORS.ink};font-family:Menlo,Consolas,monospace;">${esc(j.salary)}</div>` : `<div style="font-size:14px;line-height:20px;color:${COLORS.muted};">Pay not listed</div>`}
+</td></tr>`,
+    )
+    .join("");
+  const more =
+    d.total > d.jobs.length
+      ? `<p style="margin:16px 0 0;">${button(d.searchUrl, `See all ${d.total}`)}</p>`
+      : `<p style="margin:16px 0 0;"><a href="${esc(d.searchUrl)}" style="color:${COLORS.fern};">Open this search</a></p>`;
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 4px;font-size:20px;line-height:26px;">${esc(count)} ${since}</h1>
+<p style="margin:0 0 16px;font-size:15px;color:${COLORS.muted};">For your search: ${esc(d.label)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+${more}
+<p style="margin:24px 0 0;font-size:12px;line-height:18px;color:${COLORS.muted};">You get this ${d.frequency} because you saved this search on samepath.
+<a href="${esc(d.manageUrl)}" style="color:${COLORS.muted};">Change how often</a> ·
+<a href="${esc(d.unsubscribeUrl)}" style="color:${COLORS.muted};">Unsubscribe</a></p>`,
+  );
+  const text = [
+    `${count} ${since} for your search: ${d.label}`,
+    "",
+    ...d.jobs.flatMap((j) => [
+      j.title,
+      [j.company, j.location].filter(Boolean).join(" · "),
+      j.salary ?? "Pay not listed",
+      j.url,
+      "",
+    ]),
+    d.total > d.jobs.length
+      ? `See all ${d.total}: ${d.searchUrl}`
+      : `Open this search: ${d.searchUrl}`,
+    "",
+    `Change how often: ${d.manageUrl}`,
+    `Unsubscribe: ${d.unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}

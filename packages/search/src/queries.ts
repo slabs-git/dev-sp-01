@@ -59,6 +59,7 @@ function conditions(p: SearchParams, now: Date): SQL[] {
   }
   if (p.remote.length) where.push(sql`${jobs.remoteType} in ${p.remote}`);
   if (p.seniority.length) where.push(sql`${jobs.seniority} in ${p.seniority}`);
+  if (p.since) where.push(sql`${jobs.firstSeenAt} > ${at(p.since)}`);
   if (p.paid) where.push(sql`${jobs.salaryMin} is not null`);
   if (p.salary)
     where.push(

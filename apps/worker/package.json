@@ -12,14 +12,17 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "demo": "tsx src/cli.ts demo"
+    "demo": "tsx src/cli.ts demo",
+    "alerts": "tsx src/cli.ts alerts"
   },
   "dependencies": {
     "@samepath/core": "workspace:*",
     "@samepath/db": "workspace:*",
     "@samepath/ingest": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "pg-boss": "^12.40.0"
+    "pg-boss": "^12.40.0",
+    "@samepath/members": "workspace:*",
+    "@samepath/email": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

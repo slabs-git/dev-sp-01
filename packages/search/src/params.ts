@@ -52,6 +52,8 @@ export const SearchParams = z.object({
   page: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   /** Match the keyword in titles only (landing pages). Not read from URLs. */
   titleOnly: z.literal(true).optional().catch(undefined),
+  /** Only jobs first seen after this moment (alert emails). Not read from URLs. */
+  since: z.date().optional().catch(undefined),
 });
 export type SearchParams = z.output<typeof SearchParams>;
 
@@ -71,6 +73,7 @@ export function parseSearchParams(
   }
   // A malformed single value for a scalar field falls back to its default via .catch().
   delete obj.titleOnly;
+  delete obj.since;
   for (const k of ["q", "l", "salary", "paid", "posted", "company", "sort", "page"]) {
     const v = obj[k];
     if (Array.isArray(v)) obj[k] = v[0] ?? "";

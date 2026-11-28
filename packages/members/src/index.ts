@@ -22,3 +22,13 @@ export {
   type SavedSearch,
   type SaveSearchResult,
 } from "./saved-searches.js";
+export {
+  runAlerts,
+  unsubscribeSearch,
+  unsubscribeSignature,
+  unsubscribeUrl,
+  verifyUnsubscribe,
+  type AlertRunFrequency,
+  type AlertRunOptions,
+  type AlertRunResult,
+} from "./alerts.js";
