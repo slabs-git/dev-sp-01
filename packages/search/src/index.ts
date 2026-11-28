@@ -22,12 +22,25 @@ export {
   countJobs,
   getCompany,
   getJob,
+  jobsForSitemap,
   listCompanies,
+  salaryStats,
   searchJobs,
+  topCompanies,
   STALE_AFTER_DAYS,
   type CompanyDetail,
   type JobDetail,
   type JobSummary,
+  type SalaryStats,
   type SearchResult,
 } from "./queries.js";
 export { sanitizeDescription } from "./sanitize.js";
+export {
+  landingPage,
+  LANDING_PAGES,
+  MIN_JOBS_TO_INDEX,
+  ROLE_FAMILIES,
+  TOP_CITIES,
+  type LandingPage,
+  type RoleFamily,
+} from "./landing.js";

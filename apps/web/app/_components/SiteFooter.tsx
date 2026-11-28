@@ -10,7 +10,13 @@ export function SiteFooter() {
         </p>
         <ul className="site-footer-links sw-small">
           <li>
-            <Link href="/jobs">Browse jobs</Link>
+            <Link href="/jobs">Search jobs</Link>
+          </li>
+          <li>
+            <Link href="/browse">Browse by role and city</Link>
+          </li>
+          <li>
+            <Link href="/companies">Companies</Link>
           </li>
           <li>
             <Link href="/employers">For employers</Link>

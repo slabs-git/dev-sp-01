@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "samepath: tech jobs that show their pay", template: "%s · samepath" },
   description: "Tech jobs that are real, recent and show their pay. Free for job seekers.",
+  applicationName: "samepath",
+  openGraph: { siteName: "samepath", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -43,7 +43,12 @@ function conditions(p: SearchParams, now: Date): SQL[] {
     isNull(jobs.closedAt),
     sql`(${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})`,
   ];
-  if (p.q) {
+  if (p.q && p.titleOnly) {
+    // The indexed vector narrows the rows; the title-only vector then rechecks them.
+    where.push(
+      sql`(${jobs.searchVector} @@ websearch_to_tsquery('english', ${p.q}) and to_tsvector('english', ${jobs.title}) @@ websearch_to_tsquery('english', ${p.q}))`,
+    );
+  } else if (p.q) {
     where.push(
       sql`(${jobs.searchVector} @@ websearch_to_tsquery('english', ${p.q}) or ${jobs.normalizedTitle} % ${p.q.toLowerCase()})`,
     );
@@ -247,4 +252,82 @@ export async function boardStats(db: Db, now = new Date()) {
     companies: row?.companies ?? 0,
     salaryShare: total ? (row?.with_salary ?? 0) / total : 0,
   };
+}
+
+export interface SalaryStats {
+  /** Jobs with a USD salary among the matches. */
+  count: number;
+  /** Median of each range's midpoint, annualized, in USD. */
+  median: number | null;
+  p25: number | null;
+  p75: number | null;
+}
+
+/** Salary context for a set of matches (landing pages): quartiles of annualized USD midpoints. */
+export async function salaryStats(db: Db, p: SearchParams, now = new Date()): Promise<SalaryStats> {
+  const [row] = await db.execute<{
+    count: number;
+    median: number | null;
+    p25: number | null;
+    p75: number | null;
+  }>(sql`
+    with matches as (
+      select distinct on (${jobs.fingerprint}) (${jobs.salaryMin} + ${jobs.salaryMax}) / 2.0 * ${ANNUAL_FACTOR} as mid
+      from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+      where ${and(...conditions(p, now))} and ${jobs.salaryCurrency} = 'USD'
+      order by ${jobs.fingerprint}
+    )
+    select count(*)::int as count,
+      round(percentile_cont(0.5) within group (order by mid))::int as median,
+      round(percentile_cont(0.25) within group (order by mid))::int as p25,
+      round(percentile_cont(0.75) within group (order by mid))::int as p75
+    from matches
+  `);
+  return {
+    count: row?.count ?? 0,
+    median: row?.median ?? null,
+    p25: row?.p25 ?? null,
+    p75: row?.p75 ?? null,
+  };
+}
+
+/** The companies with the most matching jobs (landing page copy and internal links). */
+export async function topCompanies(
+  db: Db,
+  p: SearchParams,
+  limit = 5,
+  now = new Date(),
+): Promise<{ name: string; domain: string; jobs: number }[]> {
+  const rows = await db.execute<{ name: string; domain: string; jobs: number }>(sql`
+    select ${companies.name} as name, ${companies.domain} as domain, count(distinct ${jobs.fingerprint})::int as jobs
+    from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+    where ${and(...conditions(p, now))}
+    group by ${companies.id}
+    order by jobs desc, name
+    limit ${limit}
+  `);
+  return [...rows];
+}
+
+/** Open, non-stale jobs for the sitemap, most recently seen first. */
+export async function jobsForSitemap(
+  db: Db,
+  limit = 45_000,
+  now = new Date(),
+): Promise<{ id: string; title: string; companyName: string; lastSeenAt: string }[]> {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const rows = await db.execute<{
+    id: string;
+    title: string;
+    companyName: string;
+    lastSeenAt: string;
+  }>(sql`
+    select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName",
+      ${jobs.lastSeenAt} as "lastSeenAt"
+    from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+    where ${jobs.closedAt} is null and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+    order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last
+    limit ${limit}
+  `);
+  return [...rows];
 }

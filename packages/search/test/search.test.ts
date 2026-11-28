@@ -4,6 +4,9 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   boardStats,
+  jobsForSitemap,
+  salaryStats,
+  topCompanies,
   countJobs,
   getCompany,
   getJob,
@@ -232,5 +235,47 @@ describe.skipIf(!testDb)("search", () => {
       ["globex.example", 3],
     ]);
     expect(await boardStats(db, NOW)).toEqual({ jobs: 6, companies: 2, salaryShare: 0.5 });
+  });
+
+  it("matches titles only for landing pages", async () => {
+    const p = { ...parseSearchParams({ q: '"engineer"' }), titleOnly: true as const };
+    const r = await searchJobs(db, p, NOW);
+    expect(r.jobs.map((j) => j.title).sort()).toEqual([
+      "Frontend Engineer",
+      "Senior Backend Engineer",
+      "Staff Engineer, Platform",
+    ]);
+    // Description-only matches are excluded: "Kafka" appears only in a description.
+    expect(
+      (await searchJobs(db, { ...parseSearchParams({ q: "kafka" }), titleOnly: true }, NOW)).total,
+    ).toBe(0);
+    expect(parseSearchParams({ titleOnly: "true" }).titleOnly).toBeUndefined();
+  });
+
+  it("summarizes USD pay, annualized, and ranks hiring companies", async () => {
+    // USD midpoints: $200K (backend) and $47.50/h × 2080 = $98,800 (analyst); GBP is excluded.
+    expect(await salaryStats(db, parseSearchParams({}), NOW)).toEqual({
+      count: 2,
+      median: 149400,
+      p25: 124100,
+      p75: 174700,
+    });
+    expect(await salaryStats(db, parseSearchParams({ q: "designer" }), NOW)).toEqual({
+      count: 0,
+      median: null,
+      p25: null,
+      p75: null,
+    });
+    expect(await topCompanies(db, parseSearchParams({}), 1, NOW)).toEqual([
+      { name: "Acme", domain: "acme.example", jobs: 3 },
+    ]);
+  });
+
+  it("lists open, non-stale jobs for the sitemap, once per fingerprint", async () => {
+    const rows = await jobsForSitemap(db, 100, NOW);
+    expect(rows).toHaveLength(6);
+    expect(rows.map((r) => r.title)).not.toContain("Closed Engineer Role");
+    expect(typeof rows[0]?.id).toBe("string");
+    expect(typeof rows[0]?.companyName).toBe("string");
   });
 });

@@ -1,6 +1,8 @@
 import { Badge, Button, Card, Input, StatCard } from "@samepath/ui";
 import { boardStats } from "@samepath/search";
 import { db } from "@/lib/db";
+import { indexableLandingPages } from "@/lib/landing";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +37,11 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const stats = await boardStats(db());
+  const [stats, landing] = await Promise.all([boardStats(db()), indexableLandingPages()]);
+  const popular = landing
+    .filter((p) => !p.city)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 12);
   return (
     <div className="sw-container">
       <section className="home-hero" aria-labelledby="hero-heading">
@@ -88,6 +94,24 @@ export default async function Home() {
               unit="%"
             />
           </div>
+        </section>
+      ) : null}
+
+      {popular.length ? (
+        <section className="home-section" aria-labelledby="popular-heading">
+          <h2 id="popular-heading" className="sw-label">
+            Popular searches
+          </h2>
+          <ul className="home-popular">
+            {popular.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/browse/${p.slug}`}>{p.heading}</Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/browse">All roles and cities</Link>
+            </li>
+          </ul>
         </section>
       ) : null}
 

@@ -24,7 +24,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       remote/hybrid/onsite, salary floor, seniority, posted within, company; sort by relevance or newest;
       pagination; URL is the state. `/jobs/[id]/[slug]` detail with salary, source, posted date, apply link
       (sanitised HTML), JobPosting JSON-LD. `/companies/[domain]`. Search p95 < 300 ms on seeded data.
-- [ ] **M4. SEO.** `sitemap.xml` (jobs, companies, landing pages), `robots.txt`, canonical URLs, Open Graph,
+- [x] **M4. SEO.** `sitemap.xml` (jobs, companies, landing pages), `robots.txt`, canonical URLs, Open Graph,
       `noindex` on closed jobs, landing pages by role family, remote and top locations.
 - [ ] **M5. Accounts.** Auth.js with email magic link (Resend) and Google; sign-in page; session in header;
       account deletion and data export (privacy bar).
@@ -78,3 +78,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
 - 2026-11-28 · Design system fix (user request). sourceWFM `terracotta-soft` (Linen) lightened from #F2DDD0
   to #F4E1D5 in the design system itself, so terracotta text on it is 4.6:1 (was 4.45:1). samepath's tokens
   re-synced; terracotta badges use the system's own terracotta text again, and the contrast test covers the pair.
+
+- 2026-11-28 · M4 done (scheduled run). 180 landing pages (15 role families × all, remote, 10 top cities) at
+  `/browse/[slug]` with title-only phrase matching, a pay summary (median and middle half of USD listings),
+  top hiring companies and related links; `/browse` hub; popular searches on home; footer links.
+  `sitemap.xml` (open jobs, companies, landing pages with ≥ 3 jobs: 104 of 180 on live data; 8.6K URLs),
+  `robots.txt`, site-wide Open Graph + Twitter card, a generated share image in Linen. Thin landing pages
+  render but are noindex. 74 e2e tests green, including axe on the new pages in both themes.
+  Decisions: landing pages match job titles only (description matches inflated "product manager" to 6K of
+  8K jobs); landing-page counts are cached for an hour, keyed by database so caches never cross databases.
+  Note: our seed list leans toward AI labs, so pay summaries run high (data engineer median $259K).
