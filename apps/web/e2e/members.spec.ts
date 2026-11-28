@@ -80,12 +80,12 @@ test.describe("profile", () => {
     await page.getByLabel("Target roles").fill("Data engineer, Analytics engineer");
     await page.getByLabel("Salary floor (USD a year)").fill("150,000");
     await page.getByLabel("Work arrangement").selectOption("hybrid");
-    await page.getByLabel("Let verified recruiters find my profile").check();
+    await page.getByLabel(/^Open to work/).check();
     await page.getByRole("button", { name: "Save preferences" }).click();
     await expect(page.getByRole("status")).toHaveText("Preferences saved.");
     await expect(page.getByLabel("Salary floor (USD a year)")).toHaveValue("150,000");
     await expect(
-      page.getByText("Verified recruiters can see your blocks, never your salary floor."),
+      page.getByText(/Verified employers can see your blocks, skills and verification/),
     ).toBeVisible();
 
     const form = page.locator("#add-block");

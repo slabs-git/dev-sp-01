@@ -49,9 +49,7 @@ test("approving a direct post lists it in search, dated today", async ({ page, b
   await expect(card).toContainText(company);
   await expect(card).toContainText("Posted today");
   await employer.goto("/employers/dashboard");
-  await expect(employer.locator(".data-table tbody tr").filter({ hasText: title })).toContainText(
-    "Live",
-  );
+  await expect(employer.locator(".roles .role").filter({ hasText: title })).toContainText("Live");
   await employer.close();
 });
 
@@ -68,8 +66,10 @@ test("rejecting needs a note, and the employer sees it", async ({ page, browser 
     "Rejected. The employer sees your note on their dashboard.",
   );
   await employer.goto("/employers/dashboard");
-  const row = employer.locator(".data-table tbody tr").filter({ hasText: title });
+  const row = employer.locator(".roles .role").filter({ hasText: title });
   await expect(row).toContainText("Not approved");
+  // The dashboard flags it in "Needs you" as well.
+  await expect(employer.locator(".attention")).toContainText("wasn’t approved");
   await expect(row).toContainText("Reviewer: The salary doesn’t match your careers page");
   await employer.close();
 });
@@ -126,3 +126,57 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("an admin reviews new photos and takes one down; the member sees why", async ({
+  page,
+  browser,
+}, info) => {
+  const { illustratedHeadshot } = await import("./photo-fixture");
+  const member = await browser.newPage();
+  const name = `Photo Person ${unique()}`;
+  const handle = `e2e-photo-${unique().toLowerCase()}`;
+  await signIn(member, freshEmail(info), "/profile");
+  const card = member.locator("#card");
+  await card.getByLabel("Show my card publicly").check();
+  await card.getByLabel("Handle").fill(handle);
+  await card.getByLabel("Name on the card").fill(name);
+  await card.getByRole("button", { name: "Save card" }).click();
+  await expect(member.getByRole("status").first()).toHaveText("Card settings saved.");
+  await member
+    .locator("#card")
+    .getByLabel("Photo (optional)")
+    .setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: await illustratedHeadshot() });
+  await member.locator("#card").getByRole("button", { name: "Upload photo" }).click();
+  await expect(member.getByRole("status").first()).toHaveText("Photo saved.");
+
+  // Only admins can load photos through the moderation route.
+  const userPhotoSrc = await member.locator("#card .tcg-portrait img").getAttribute("src");
+  expect(userPhotoSrc).toMatch(/^\/profile\/photo/);
+
+  await signInAsAdmin(page, "/admin?tab=photos");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Photos");
+  const tile = page.locator(".photo-tile").filter({ hasText: name });
+  await expect(tile.getByRole("img")).toHaveAttribute("alt", `Uploaded by ${name}`);
+  const adminSrc = (await tile.getByRole("img").getAttribute("src"))!;
+  expect((await page.request.get(adminSrc)).status()).toBe(200);
+  expect((await member.request.get(adminSrc)).status()).toBe(404);
+  expect(await audit(page)).toEqual([]);
+
+  await tile
+    .getByLabel(`Reason for ${name}`)
+    .selectOption("The photo includes contact details or text.");
+  await tile.getByRole("button", { name: `Take down photo from ${name}` }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Photo taken down. The card shows initials and the member sees why.",
+  );
+  await expect(page.locator(".photo-tile").filter({ hasText: name })).toHaveCount(0);
+
+  await member.goto("/profile#card");
+  await expect(member.locator(".photo-removed")).toContainText(
+    "The photo includes contact details or text.",
+  );
+  await expect(member.locator("#card .tcg-monogram")).toBeVisible();
+  await member.goto(`/p/${handle}`);
+  await expect(member.locator(".tcg .tcg-portrait img")).toHaveCount(0);
+  await member.close();
+});

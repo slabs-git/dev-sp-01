@@ -3,7 +3,13 @@ import { createTestDb } from "@samepath/db/testing";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  approvePhoto,
   getPublicProfile,
+  photoForAdmin,
+  photoRemovalNotice,
+  photosForReview,
+  takeDownPhoto,
+  unreviewedPhotoCount,
   MAX_PHOTO_BYTES,
   ownPhoto,
   photoVersion,
@@ -69,5 +75,43 @@ describe.skipIf(!testDb)("profile photos", () => {
   it("leaves photoVersion null on cards without a photo", async () => {
     await updatePublicSettings(db, alex, { isPublic: true, handle: "alex", displayName: "Alex" });
     expect(await getPublicProfile(db, "alex")).toMatchObject({ photoVersion: null });
+  });
+
+  it("queues new photos for review, approves only the version seen, and takes photos down", async () => {
+    const v1 = await savePhoto(db, alex, jpeg);
+    await updatePublicSettings(db, alex, { isPublic: true, handle: "alex", displayName: "Alex R" });
+    expect(await unreviewedPhotoCount(db)).toBe(1);
+    expect(
+      (await photosForReview(db)).map((p) => [p.name, p.handle, p.isPublic, p.version]),
+    ).toEqual([["Alex R", "alex", true, v1]]);
+    expect(await photoForAdmin(db, alex)).toMatchObject({ version: v1 });
+    expect(await photoForAdmin(db, "nope")).toBeNull();
+
+    // A newer upload arrived after the admin opened the queue: approving the old version does nothing.
+    const v2 = await savePhoto(db, alex, Buffer.concat([jpeg, Buffer.from([9])]));
+    expect(await approvePhoto(db, alex, v1)).toBe(false);
+    expect(await approvePhoto(db, "nope", v2)).toBe(false);
+    expect(await approvePhoto(db, alex, v2)).toBe(true);
+    expect(await photosForReview(db)).toEqual([]);
+    expect((await photosForReview(db, { reviewed: true }))[0]?.version).toBe(v2);
+
+    // Re-uploading puts it back in the queue.
+    await savePhoto(db, alex, jpeg);
+    expect(await unreviewedPhotoCount(db)).toBe(1);
+
+    expect(await takeDownPhoto(db, "nope", "x")).toBe(false);
+    expect(await takeDownPhoto(db, alex, "  Not a photo of a person  ")).toBe(true);
+    expect(await publicPhoto(db, "alex")).toBeNull();
+    expect(await getPublicProfile(db, "alex")).toMatchObject({ photoVersion: null });
+    expect(await photoRemovalNotice(db, alex)).toMatchObject({ reason: "Not a photo of a person" });
+    expect(await takeDownPhoto(db, alex, "again")).toBe(false);
+
+    // A new upload clears the notice; an empty reason gets a default.
+    await savePhoto(db, alex, jpeg);
+    expect(await photoRemovalNotice(db, alex)).toBeNull();
+    await takeDownPhoto(db, alex, " ");
+    expect(await photoRemovalNotice(db, alex)).toMatchObject({
+      reason: "It didn’t meet the photo guidelines.",
+    });
   });
 });

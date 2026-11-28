@@ -40,6 +40,7 @@ export {
   CARD_FINISHES,
   cardSummary,
   isMeasurable,
+  knownSkills,
   nextRarity,
   profileStrength,
   RARITIES,
@@ -87,11 +88,19 @@ export {
   type VerificationRequest,
 } from "./verification.js";
 export {
+  approvePhoto,
   MAX_PHOTO_BYTES,
   ownPhoto,
+  photoForAdmin,
+  photoRemovalNotice,
+  photosForReview,
+  takeDownPhoto,
+  unreviewedPhotoCount,
+  type PhotoForReview,
   photoVersion,
   publicPhoto,
   removePhoto,
   savePhoto,
   type StoredPhoto,
 } from "./photo.js";
+export { skillKey, skillLabel, skillsInText } from "./skill-text.js";

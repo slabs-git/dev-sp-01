@@ -18,6 +18,8 @@ export interface Listing {
   applyClicks: number;
   saves: number;
   postedAt: Date | null;
+  /** Whether the listing shows a pay range. */
+  hasPay: boolean;
 }
 
 export interface CompanyStats {
@@ -62,6 +64,7 @@ export async function companyListings(
       closedAt: jobs.closedAt,
       confirmedAt: jobs.employerConfirmedAt,
       postedAt: jobs.postedAt,
+      salaryMin: jobs.salaryMin,
       views: count("view"),
       applyClicks: count("apply_click"),
       saves: count("save"),
@@ -87,6 +90,7 @@ export async function companyListings(
       applyClicks: r.applyClicks,
       saves: r.saves,
       postedAt: r.postedAt,
+      hasPay: r.salaryMin !== null,
     }))
     .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
 }

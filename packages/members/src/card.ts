@@ -65,6 +65,9 @@ add(
   "zendesk,workforce management,wfm,forecasting,scheduling,customer success,support operations,salesforce,operations,process improvement,project management,six sigma,intercom",
 );
 
+/** Every skill name in the dictionary, lower case. */
+export const knownSkills = (): string[] => Object.keys(TYPE_OF);
+
 export function skillType(skill: string): SkillType {
   return TYPE_OF[skill.trim().toLowerCase()] ?? "craft";
 }

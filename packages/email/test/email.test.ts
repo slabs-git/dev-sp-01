@@ -6,6 +6,7 @@ import {
   alertDigestEmail,
   createMailer,
   escapeHtml,
+  inviteToApplyEmail,
   magicLinkEmail,
   vouchRequestEmail,
   workEmailVerificationEmail,
@@ -163,5 +164,32 @@ describe("verification emails", () => {
     expect(m.html).toContain("listed you as a client of theirs for");
     expect(m.html).toContain("“Community garden app”");
     expect(m.text).toContain("don't need an account");
+  });
+});
+
+describe("invite email", () => {
+  it("names the company and role, quotes the note safely, and says what stays private", () => {
+    const m = inviteToApplyEmail({
+      url: "https://samepath.io/jobs/1",
+      firstName: "Ren",
+      companyName: "Fernwood <Labs>",
+      jobTitle: "Data Engineer",
+      note: "Loved your <b>pipeline</b> work",
+      profileUrl: "https://samepath.io/profile",
+    });
+    expect(m.subject).toBe("Fernwood <Labs> invited you to apply: Data Engineer");
+    expect(m.html).toContain("Fernwood &lt;Labs&gt;");
+    expect(m.html).toContain("Loved your &lt;b&gt;pipeline&lt;/b&gt; work");
+    expect(m.text).toContain("haven't seen your email address or salary floor");
+    const bare = inviteToApplyEmail({
+      url: "u",
+      firstName: null,
+      companyName: "C",
+      jobTitle: "J",
+      note: null,
+      profileUrl: "p",
+    });
+    expect(bare.html).not.toContain("blockquote");
+    expect(bare.text.startsWith("C would like you to apply\n\nHi, C")).toBe(true);
   });
 });

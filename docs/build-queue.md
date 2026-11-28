@@ -210,3 +210,23 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   cache) only while the card is public; the owner's preview comes from `/profile/photo` (private,
   no-store). The share image uses the photo too. 20 uploads per user per day. 182 e2e green.
   Open: there is no way yet for admins to take down an inappropriate photo; worth adding before launch.
+
+- 2026-11-28 · Employer control panel, open-to-work matching, photo moderation.
+  Dashboard: a "Needs you" strip first (strong matches to review, posts not approved, imported roles to
+  confirm, live roles without pay), each linking to where it's done; 30-day tiles (views, apply rate vs
+  the samepath average, saves, strong matches); roles as rows with a 14-day views chart, views, apply
+  rate, saves and matches, filtered Active / Closed.
+  Role page (`/employers/jobs/<id>`): views chart, apply rate vs site, saves, pay against the median of
+  similar open roles (needs 5), strong matches and invites; listing health checklist with fixes; the
+  skills we read from the listing; open-to-work candidates ranked by skill match, then verification and
+  profile completeness, each with matched and missing skills, tier, verification, work preference and
+  recent blocks, and "Invite to apply" with an optional note. Invites go out by email from samepath; the
+  employer never sees the address. Employers never see photos, emails or salary floors; candidates whose
+  floor is above the role's pay are left out quietly. 50 invites per company per day.
+  Matching: skills extracted from listing text with the card dictionary plus aliases (k8s = Kubernetes),
+  with ambiguous words (Go, R, Excel, Swift) counted only in their exact spelling.
+  Candidates: the recruiter toggle is now "Open to work", and invitations show on /profile.
+  Admin: a Photos tab. New and replaced photos queue unreviewed; "Looks fine" approves the exact version
+  seen; "Take down" removes it with a plain reason the member sees on their profile until they upload
+  again. Migration 0007 (job_invites, photo review fields). 187 e2e green.
+  Known: profile locations split on commas, so "Denver, CO" becomes two entries; worth fixing.

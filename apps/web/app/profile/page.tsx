@@ -7,6 +7,7 @@ import {
   cardSummary,
   getProfile,
   getPublicSettings,
+  photoRemovalNotice,
   photoVersion,
   nextRarity,
   ownerVerifications,
@@ -16,6 +17,7 @@ import {
   strengthByGroup,
   type OwnerVerification,
 } from "@samepath/members";
+import { invitesFor } from "@samepath/employers";
 import Link from "next/link";
 import { AchievementList, TradingCard } from "../_components/TradingCard";
 import { HoloCard } from "../_components/HoloCard";
@@ -80,11 +82,13 @@ const monthLabel = (ym: string | null) =>
 export default async function ProfilePage({ searchParams }: Props) {
   const userId = await requireUserId("/profile");
   const sp = await searchParams;
-  const [profile, card, requests, photo] = await Promise.all([
+  const [profile, card, requests, photo, removal, invites] = await Promise.all([
     getProfile(db(), userId),
     getPublicSettings(db(), userId),
     ownerVerifications(db(), userId),
     photoVersion(db(), userId),
+    photoRemovalNotice(db(), userId),
+    invitesFor(db(), userId),
   ]);
   const summary = cardSummary(profile);
   const next = nextRarity(profile);
@@ -204,6 +208,12 @@ export default async function ProfilePage({ searchParams }: Props) {
           </details>
 
           <div className="photo-row" id="card-photo">
+            {removal ? (
+              <p className="photo-removed" role="status">
+                We took down your last photo. {removal.reason} Your card shows your initials until
+                you upload another.
+              </p>
+            ) : null}
             <form action={uploadPhotoAction} encType="multipart/form-data">
               <div className="sw-field">
                 <label htmlFor="photo" className="sw-field-label">
@@ -224,8 +234,8 @@ export default async function ProfilePage({ searchParams }: Props) {
                   </span>
                 ) : (
                   <span id="photo-hint" className="sw-field-hint">
-                    A head-and-shoulders photo. JPG, PNG or WebP up to 5 MB. We crop it to fit and
-                    remove location data.
+                    A head-and-shoulders photo of you, without text or contact details. JPG, PNG or
+                    WebP up to 5 MB. We crop it to fit and remove location data.
                   </span>
                 )}
               </div>
@@ -481,13 +491,13 @@ export default async function ProfilePage({ searchParams }: Props) {
               />
               <Checkbox
                 name="visibleToRecruiters"
-                label="Let verified recruiters find my profile"
+                label="Open to work: let verified employers find me and invite me to apply"
                 defaultChecked={profile.visibleToRecruiters}
               />
               <p className="sw-small sw-muted">
                 {profile.visibleToRecruiters
-                  ? "Verified recruiters can see your blocks, never your salary floor."
-                  : "Hidden from recruiters. Only you see your profile."}
+                  ? "Verified employers can see your blocks, skills and verification, never your email, photo or salary floor. Roles that pay below your floor won’t match you."
+                  : "Off. Employers can’t find you; your public card, if you have one, is separate."}
               </p>
               <div>
                 <Button type="submit" variant="secondary">
@@ -496,6 +506,35 @@ export default async function ProfilePage({ searchParams }: Props) {
               </div>
             </form>
           </Card>
+          {invites.length ? (
+            <Card className="prefs-card" aria-labelledby="invites-heading">
+              <h2 id="invites-heading" className="sw-h3">
+                Invitations <span className="sw-numeric">{invites.length}</span>
+              </h2>
+              <ul className="invites">
+                {invites.map((i) => (
+                  <li key={i.jobId}>
+                    {i.open ? (
+                      <Link href={`/jobs/${i.jobId}`}>{i.title}</Link>
+                    ) : (
+                      <span>{i.title}</span>
+                    )}
+                    <span className="sw-small sw-muted">
+                      {i.company} ·{" "}
+                      {i.open
+                        ? i.at.toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            timeZone: "UTC",
+                          })
+                        : "Closed"}
+                    </span>
+                    {i.note ? <blockquote>{i.note}</blockquote> : null}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
         </aside>
       </div>
     </div>

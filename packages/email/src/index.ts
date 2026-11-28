@@ -3,6 +3,7 @@ export {
   alertDigestEmail,
   button,
   escapeHtml,
+  inviteToApplyEmail,
   layout,
   magicLinkEmail,
   vouchRequestEmail,

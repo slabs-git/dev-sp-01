@@ -111,9 +111,7 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
     );
   await page.getByLabel("Where people apply").fill(`https://e2e-${id}.example/careers/journey`);
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.locator(".data-table tbody tr").filter({ hasText: title })).toContainText(
-    "In review",
-  );
+  await expect(page.locator(".roles .role").filter({ hasText: title })).toContainText("In review");
 
   // An admin approves it.
   const admin = await browser.newPage();
@@ -142,8 +140,8 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
 
   // The employer sees the view and the click.
   await page.goto("/employers/dashboard");
-  const row = page.locator(".data-table tbody tr").filter({ hasText: title });
+  const row = page.locator(".roles .role").filter({ hasText: title });
   await expect(row).toContainText("Live");
-  await expect(row.locator("td.num").nth(0)).toHaveText("1");
-  await expect(row.locator("td.num").nth(1)).toHaveText("1");
+  await expect(row.locator(".role-stats dd").nth(0)).toHaveText("1");
+  await expect(row.locator(".role-stats dd").nth(1)).toHaveText("100%");
 });

@@ -1,6 +1,16 @@
 "use server";
 
-import { confirmListing, isMember, PostInput, postJob, removeListing } from "@samepath/employers";
+import {
+  confirmListing,
+  inviteCandidate,
+  isMember,
+  PostInput,
+  postJob,
+  removeListing,
+} from "@samepath/employers";
+import { inviteToApplyEmail } from "@samepath/email";
+import { mail } from "@/lib/mail";
+import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
 import { track } from "@samepath/ops";
 import { db } from "@/lib/db";
@@ -68,4 +78,40 @@ export async function postJobAction(formData: FormData) {
   const jobId = await postJob(db(), companyId, parsed.data);
   await track("job_posted", { jobId, companyId });
   redirect(`/employers/dashboard?company=${companyId}&done=posted`);
+}
+
+export async function inviteCandidateAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const userId = await requireUserId("/employers/dashboard");
+  const jobId = text(formData, "jobId");
+  const back = (q: string) =>
+    `/employers/jobs/${encodeURIComponent(jobId)}?company=${companyId}&${q}#candidates`;
+  if (!(await allow("invitePerCompany", companyId))) {
+    redirect(
+      back(
+        `error=${encodeURIComponent("That’s the daily limit for invites. Try again tomorrow.")}`,
+      ),
+    );
+  }
+  const result = await inviteCandidate(db(), {
+    companyId,
+    jobId,
+    userId: text(formData, "userId"),
+    invitedBy: userId,
+    note: text(formData, "note"),
+  });
+  if (!result.ok) redirect(back(`error=${encodeURIComponent(result.message)}`));
+  await mail().send({
+    to: result.email,
+    ...inviteToApplyEmail({
+      url: `${siteUrl()}/jobs/${jobId}`,
+      firstName: result.firstName,
+      companyName: result.companyName,
+      jobTitle: result.jobTitle,
+      note: text(formData, "note").trim() || null,
+      profileUrl: `${siteUrl()}/profile`,
+    }),
+  });
+  await track("candidate_invited", { userId, companyId, jobId });
+  redirect(back("done=invited"));
 }

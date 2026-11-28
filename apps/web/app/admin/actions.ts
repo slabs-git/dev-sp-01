@@ -9,6 +9,7 @@ import {
   restoreJob,
   setSourceEnabled,
 } from "@samepath/admin";
+import { approvePhoto, takeDownPhoto } from "@samepath/members";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
@@ -56,4 +57,18 @@ export async function restoreJobAction(formData: FormData) {
   await requireAdmin();
   await restoreJob(db(), text(formData, "jobId"));
   back("removed", "restored");
+}
+
+export async function approvePhotoAction(formData: FormData) {
+  await requireAdmin();
+  await approvePhoto(db(), text(formData, "userId"), text(formData, "version"));
+  back("photos", "photo-ok");
+}
+
+export async function takeDownPhotoAction(formData: FormData) {
+  await requireAdmin();
+  const reason = text(formData, "reason");
+  const detail = text(formData, "detail").trim();
+  await takeDownPhoto(db(), text(formData, "userId"), detail ? `${reason} ${detail}` : reason);
+  back("photos", "photo-removed");
 }

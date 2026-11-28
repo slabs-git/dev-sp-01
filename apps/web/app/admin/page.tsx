@@ -9,12 +9,15 @@ import {
   reviewQueue,
   sourceHealth,
 } from "@samepath/admin";
+import { photosForReview, unreviewedPhotoCount, type PhotoForReview } from "@samepath/members";
 import { formatPosted, formatSalary } from "@samepath/search";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import {
   approveAction,
+  approvePhotoAction,
+  takeDownPhotoAction,
   rejectAction,
   removeJobAction,
   resolveReportAction,
@@ -33,6 +36,7 @@ const TABS = [
   { id: "sources", label: "Sources" },
   { id: "duplicates", label: "Duplicates" },
   { id: "removed", label: "Removed" },
+  { id: "photos", label: "Photos" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -43,7 +47,17 @@ const DONE: Record<string, string> = {
   dismissed: "Report dismissed.",
   restored: "Listing restored.",
   updated: "Source updated.",
+  "photo-ok": "Photo approved.",
+  "photo-removed": "Photo taken down. The card shows initials and the member sees why.",
 };
+
+/** Reasons a member sees when their photo is taken down: plain, specific, not accusatory. */
+const PHOTO_REASONS = [
+  "This doesn’t look like a photo of you.",
+  "The photo isn’t appropriate for a work profile.",
+  "The photo includes contact details or text.",
+  "The photo appears to be someone else.",
+];
 
 const REASON: Record<string, string> = {
   scam: "Scam or fake",
@@ -112,6 +126,7 @@ export default async function AdminPage({ searchParams }: Props) {
       {tab === "sources" ? <Sources /> : null}
       {tab === "duplicates" ? <Duplicates /> : null}
       {tab === "removed" ? <Removed /> : null}
+      {tab === "photos" ? <Photos /> : null}
     </div>
   );
 }
@@ -423,5 +438,101 @@ async function Removed() {
         <p className="sw-muted">Nothing removed.</p>
       )}
     </>
+  );
+}
+
+async function Photos() {
+  const [queue, reviewed, waiting] = await Promise.all([
+    photosForReview(db()),
+    photosForReview(db(), { reviewed: true, limit: 24 }),
+    unreviewedPhotoCount(db()),
+  ]);
+  return (
+    <>
+      <p className="sw-small sw-muted">
+        New and replaced photos wait here. Public cards show a photo right away; check the queue
+        daily. Taking one down puts the member’s initials back and shows them the reason.
+      </p>
+      <section aria-labelledby="photo-queue-h" className="dashboard-section">
+        <h2 id="photo-queue-h" className="sw-h3">
+          To review <span className="sw-numeric">{waiting}</span>
+        </h2>
+        {queue.length ? (
+          <ul className="photo-grid">
+            {queue.map((p) => (
+              <PhotoTile key={p.userId} photo={p} />
+            ))}
+          </ul>
+        ) : (
+          <p className="sw-muted">All caught up.</p>
+        )}
+      </section>
+      {reviewed.length ? (
+        <section aria-labelledby="photo-done-h" className="dashboard-section">
+          <h2 id="photo-done-h" className="sw-h3">
+            Recently approved
+          </h2>
+          <ul className="photo-grid">
+            {reviewed.map((p) => (
+              <PhotoTile key={p.userId} photo={p} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+function PhotoTile({ photo: p }: { photo: PhotoForReview }) {
+  return (
+    <li className="photo-tile">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/admin/photo/${p.userId}?v=${p.version}`}
+        alt={`Uploaded by ${p.name}`}
+        width={160}
+        height={160}
+      />
+      <div className="photo-tile-meta">
+        <span className="sw-body-strong">{p.name}</span>
+        <span className="sw-small sw-muted">
+          {p.isPublic && p.handle ? (
+            <Link href={`/p/${p.handle}`}>@{p.handle}</Link>
+          ) : (
+            "Private card"
+          )}
+          {" · "}
+          {ago(p.uploadedAt)}
+        </span>
+      </div>
+      {p.reviewedAt ? null : (
+        <form action={approvePhotoAction}>
+          <input type="hidden" name="userId" value={p.userId} />
+          <input type="hidden" name="version" value={p.version} />
+          <Button type="submit" size="sm" aria-label={`Looks fine: photo from ${p.name}`}>
+            Looks fine
+          </Button>
+        </form>
+      )}
+      <form action={takeDownPhotoAction} className="photo-takedown">
+        <input type="hidden" name="userId" value={p.userId} />
+        <label className="sw-visually-hidden" htmlFor={`reason-${p.userId}`}>
+          Reason for {p.name}
+        </label>
+        <select id={`reason-${p.userId}`} name="reason" className="sw-select">
+          {PHOTO_REASONS.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+        <Button
+          type="submit"
+          size="sm"
+          variant="danger"
+          aria-label={`Take down photo from ${p.name}`}
+        >
+          Take down
+        </Button>
+      </form>
+    </li>
   );
 }

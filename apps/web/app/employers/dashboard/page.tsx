@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { Badge, Button, StatCard, type BadgeTone } from "@samepath/ui";
-import { companyListings, summarize, type ListingStatus } from "@samepath/employers";
+import { Badge, Button, type BadgeTone } from "@samepath/ui";
+import {
+  companyListings,
+  dailyViews,
+  matchCounts,
+  siteApplyRate,
+  summarize,
+  type Listing,
+  type ListingStatus,
+} from "@samepath/employers";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireMembership } from "@/lib/employer";
 import { companyPath } from "@/lib/urls";
 import { confirmListingAction, removeListingAction } from "../actions";
+import { ViewsChart } from "../_components/ViewsChart";
 
 export const dynamic = "force-dynamic";
 
@@ -25,22 +34,95 @@ const DONE: Record<string, string> = {
   posted: "Job submitted. We review direct posts within one business day.",
 };
 
-type Props = { searchParams: Promise<{ company?: string; done?: string; claimed?: string }> };
+const ACTIVE: ListingStatus[] = ["live", "in_review", "rejected"];
+
+type Props = {
+  searchParams: Promise<{ company?: string; done?: string; claimed?: string; view?: string }>;
+};
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const pct = (r: number | null) =>
+  r === null ? "–" : `${(r * 100).toFixed(1).replace(/\.0$/, "")}%`;
 
 export default async function DashboardPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { membership, all } = await requireMembership(sp.company, "/employers/dashboard");
   const listings = await companyListings(db(), membership.companyId);
+  const [daily, matches, siteRate] = await Promise.all([
+    dailyViews(
+      db(),
+      listings.map((l) => l.id),
+    ),
+    matchCounts(db(), membership.companyId),
+    siteApplyRate(db()),
+  ]);
   const stats = summarize(listings);
+  const q = `?company=${membership.companyId}`;
+  const view = sp.view === "closed" ? "closed" : "active";
+  const active = listings.filter((l) => ACTIVE.includes(l.status));
+  const closed = listings.filter((l) => !ACTIVE.includes(l.status));
+  const shown = view === "closed" ? closed : active;
+  const live = listings.filter((l) => l.status === "live");
+  const strongTotal = live.reduce((n, l) => n + (matches.get(l.id) ?? 0), 0);
+  const applyRate = stats.views ? stats.applyClicks / stats.views : null;
   const notice = sp.claimed
     ? `You now manage ${membership.name} on samepath.`
     : sp.done
       ? DONE[sp.done]
       : undefined;
-  const fmt = (n: number) => n.toLocaleString("en-US");
+
+  // What needs a person, most valuable first. Each item links straight to where it's done.
+  const topMatch = [...live].sort((a, b) => (matches.get(b.id) ?? 0) - (matches.get(a.id) ?? 0))[0];
+  const attention: {
+    id: string;
+    text: string;
+    href: string;
+    cta: string;
+    tone: "fern" | "ochre" | "berry";
+  }[] = [];
+  if (strongTotal && topMatch) {
+    attention.push({
+      id: "matches",
+      text: `${fmt(strongTotal)} strong ${strongTotal === 1 ? "match is" : "matches are"} open to work across your live roles`,
+      href: `/employers/jobs/${topMatch.id}${q}#candidates`,
+      cta: `Review ${topMatch.title}`,
+      tone: "fern",
+    });
+  }
+  const rejected = listings.filter((l) => l.status === "rejected");
+  if (rejected.length) {
+    attention.push({
+      id: "rejected",
+      text: `${String(rejected.length)} ${rejected.length === 1 ? "post wasn’t" : "posts weren’t"} approved. The reviewer left a note.`,
+      href: `/employers/jobs/${rejected[0]!.id}${q}`,
+      cta: "See the note",
+      tone: "berry",
+    });
+  }
+  const unconfirmed = live.filter((l) => l.source === "imported" && !l.confirmed);
+  if (unconfirmed.length) {
+    attention.push({
+      id: "confirm",
+      text: `${String(unconfirmed.length)} imported ${unconfirmed.length === 1 ? "role isn’t" : "roles aren’t"} confirmed yet. Confirmed roles show the verified employer badge.`,
+      href: "#listings",
+      cta: "Confirm below",
+      tone: "ochre",
+    });
+  }
+  const noPay = live.filter((l) => !l.hasPay);
+  if (noPay.length) {
+    attention.push({
+      id: "pay",
+      text: `${String(noPay.length)} live ${noPay.length === 1 ? "role has" : "roles have"} no pay range. Listings with pay get more applies.`,
+      href: `/employers/jobs/${noPay[0]!.id}${q}`,
+      cta: "See which",
+      tone: "ochre",
+    });
+  }
+  const inReview = listings.filter((l) => l.status === "in_review").length;
 
   return (
-    <div className="sw-container">
+    <div className="sw-container control">
       <header className="page-head dashboard-head">
         <div>
           <p className="sw-label">Employer dashboard</p>
@@ -62,10 +144,7 @@ export default async function DashboardPage({ searchParams }: Props) {
             ) : null}
           </p>
         </div>
-        <Link
-          href={`/employers/post?company=${membership.companyId}`}
-          className="sw-btn sw-btn-primary sw-btn-md"
-        >
+        <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
           Post a job
         </Link>
       </header>
@@ -75,98 +154,113 @@ export default async function DashboardPage({ searchParams }: Props) {
         </p>
       ) : null}
 
+      {attention.length ? (
+        <section aria-labelledby="attention-h" className="attention">
+          <h2 id="attention-h" className="sw-label">
+            Needs you
+          </h2>
+          <ul>
+            {attention.map((a) => (
+              <li key={a.id} data-tone={a.tone}>
+                <span>{a.text}</span>
+                <Link href={a.href}>{a.cta}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : listings.length ? (
+        <p className="all-clear">
+          <span aria-hidden="true">✓</span> Nothing needs you right now
+          {inReview
+            ? `. ${String(inReview)} ${inReview === 1 ? "post is" : "posts are"} in review.`
+            : "."}
+        </p>
+      ) : null}
+
       <section aria-labelledby="stats-heading" className="dashboard-section">
         <h2 id="stats-heading" className="sw-label">
           Last 30 days
         </h2>
-        <div className="home-stats">
-          <StatCard label="Listing views" value={fmt(stats.views)} />
-          <StatCard label="Apply clicks" value={fmt(stats.applyClicks)} />
-          <StatCard label="Saves" value={fmt(stats.saves)} />
-          <StatCard label="Live listings" value={fmt(stats.liveListings)} />
+        <div className="kpis">
+          <div className="metric">
+            <p className="metric-label">Listing views</p>
+            <p className="metric-value sw-numeric">{fmt(stats.views)}</p>
+            <p className="metric-note">
+              Across {fmt(stats.liveListings)} live {stats.liveListings === 1 ? "role" : "roles"}
+            </p>
+          </div>
+          <div className="metric">
+            <p className="metric-label">Apply rate</p>
+            <p className="metric-value sw-numeric">{pct(applyRate)}</p>
+            <p className="metric-note">
+              {fmt(stats.applyClicks)} apply clicks
+              {siteRate !== null && applyRate !== null
+                ? ` · samepath average ${pct(siteRate)}`
+                : ""}
+            </p>
+          </div>
+          <div className="metric">
+            <p className="metric-label">Saves</p>
+            <p className="metric-value sw-numeric">{fmt(stats.saves)}</p>
+            <p className="metric-note">Job seekers keeping your roles</p>
+          </div>
+          <div className="metric">
+            <p className="metric-label">Strong matches</p>
+            <p className="metric-value sw-numeric">{fmt(strongTotal)}</p>
+            <p className="metric-note">Open to work, half the skills or more</p>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="listings-heading" className="dashboard-section">
-        <h2 id="listings-heading" className="sw-h2">
-          Your listings
-        </h2>
-        {listings.length ? (
-          <div className="table-box">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Role</th>
-                  <th scope="col">Source</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="num">
-                    Views
-                  </th>
-                  <th scope="col" className="num">
-                    Apply clicks
-                  </th>
-                  <th scope="col">
-                    <span className="sw-visually-hidden">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {listings.map((l) => (
-                  <tr key={l.id}>
-                    <th scope="row">
-                      <Link href={`/jobs/${l.id}`}>{l.title}</Link>
-                      {l.location ? (
-                        <span className="sw-small sw-muted table-sub">{l.location}</span>
-                      ) : null}
-                      {l.reviewNote && l.status === "rejected" ? (
-                        <span className="sw-small table-sub">Reviewer: {l.reviewNote}</span>
-                      ) : null}
-                    </th>
-                    <td>{l.source === "direct" ? "Direct post" : "Imported"}</td>
-                    <td>
-                      <Badge tone={STATUS[l.status].tone}>{STATUS[l.status].label}</Badge>
-                      {l.confirmed && l.source === "imported" ? (
-                        <span className="sw-small sw-muted table-sub">Confirmed</span>
-                      ) : null}
-                    </td>
-                    <td className="num sw-numeric">{fmt(l.views)}</td>
-                    <td className="num sw-numeric">{fmt(l.applyClicks)}</td>
-                    <td className="actions">
-                      {l.status === "live" && l.source === "imported" && !l.confirmed ? (
-                        <form action={confirmListingAction}>
-                          <input type="hidden" name="companyId" value={membership.companyId} />
-                          <input type="hidden" name="jobId" value={l.id} />
-                          <Button type="submit" size="sm" aria-label={`Confirm ${l.title}`}>
-                            Confirm
-                          </Button>
-                        </form>
-                      ) : null}
-                      {l.status === "live" || l.status === "in_review" ? (
-                        <form action={removeListingAction}>
-                          <input type="hidden" name="companyId" value={membership.companyId} />
-                          <input type="hidden" name="jobId" value={l.id} />
-                          <input type="hidden" name="reason" value="Removed by employer" />
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant="quiet"
-                            aria-label={`Remove ${l.title} from samepath`}
-                          >
-                            Remove
-                          </Button>
-                        </form>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <section aria-labelledby="listings-heading" id="listings" className="dashboard-section">
+        <div className="section-head section-head-row">
+          <h2 id="listings-heading" className="sw-h2">
+            Your roles
+          </h2>
+          <nav aria-label="Filter roles" className="seg">
+            <Link
+              href={`/employers/dashboard${q}`}
+              aria-current={view === "active" ? "page" : undefined}
+            >
+              Active <span className="sw-numeric">{active.length}</span>
+            </Link>
+            <Link
+              href={`/employers/dashboard${q}&view=closed`}
+              aria-current={view === "closed" ? "page" : undefined}
+            >
+              Closed <span className="sw-numeric">{closed.length}</span>
+            </Link>
+          </nav>
+        </div>
+        {shown.length ? (
+          <ul className="roles">
+            {shown.map((l) => (
+              <RoleRow
+                key={l.id}
+                l={l}
+                companyId={membership.companyId}
+                daily={daily.get(l.id) ?? []}
+                matches={matches.get(l.id) ?? 0}
+                q={q}
+              />
+            ))}
+          </ul>
+        ) : view === "closed" ? (
+          <p className="sw-muted">No closed roles.</p>
         ) : (
-          <p className="sw-muted">
-            No listings yet. Post your first role, or connect your hiring system and we’ll import
-            them.
-          </p>
+          <div className="empty-panel">
+            <p className="sw-body-strong">No active roles yet.</p>
+            <p className="sw-muted">
+              Post your first role, or connect your hiring system and we’ll import them. Every role
+              gets its own page here with views, apply rate, pay against the market and matching
+              candidates.
+            </p>
+            <div>
+              <Link href={`/employers/post${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
+                Post your first job
+              </Link>
+            </div>
+          </div>
         )}
         <p className="sw-small sw-muted">
           Imported roles update from your hiring system several times a day. Confirm one to show the
@@ -174,5 +268,111 @@ export default async function DashboardPage({ searchParams }: Props) {
         </p>
       </section>
     </div>
+  );
+}
+
+function RoleRow({
+  l,
+  companyId,
+  daily,
+  matches,
+  q,
+}: {
+  l: Listing;
+  companyId: string;
+  daily: number[];
+  matches: number;
+  q: string;
+}) {
+  const rate = l.views ? l.applyClicks / l.views : null;
+  const href = `/employers/jobs/${l.id}${q}`;
+  return (
+    <li className="role" data-status={l.status}>
+      <div className="role-main">
+        <Link href={href} className="role-title">
+          {l.title}
+        </Link>
+        <p className="role-sub sw-small sw-muted">
+          <Badge tone={STATUS[l.status].tone}>{STATUS[l.status].label}</Badge>
+          {l.location ? <span>{l.location}</span> : null}
+          <span>
+            {l.source === "direct"
+              ? "Direct post"
+              : l.confirmed
+                ? "Imported · confirmed"
+                : "Imported"}
+          </span>
+          {l.hasPay ? null : <span className="role-flag">No pay range</span>}
+        </p>
+        {l.reviewNote && l.status === "rejected" ? (
+          <p className="sw-small role-note">Reviewer: {l.reviewNote}</p>
+        ) : null}
+      </div>
+      <div className="role-trend">
+        <ViewsChart daily={daily} size="sm" />
+      </div>
+      <dl className="role-stats">
+        <div>
+          <dt>Views</dt>
+          <dd className="sw-numeric">{fmt(l.views)}</dd>
+        </div>
+        <div>
+          <dt>Apply rate</dt>
+          <dd className="sw-numeric">{pct(rate)}</dd>
+        </div>
+        <div>
+          <dt>Saves</dt>
+          <dd className="sw-numeric">{fmt(l.saves)}</dd>
+        </div>
+        <div>
+          <dt>Matches</dt>
+          <dd className="sw-numeric">
+            {l.status === "live" && matches ? (
+              <Link
+                href={`${href}#candidates`}
+                aria-label={`${String(matches)} strong matches for ${l.title}`}
+              >
+                {matches}
+              </Link>
+            ) : (
+              matches
+            )}
+          </dd>
+        </div>
+      </dl>
+      <div className="role-actions">
+        <Link
+          href={href}
+          className="sw-btn sw-btn-secondary sw-btn-sm"
+          aria-label={`Open ${l.title}`}
+        >
+          Open
+        </Link>
+        {l.status === "live" && l.source === "imported" && !l.confirmed ? (
+          <form action={confirmListingAction}>
+            <input type="hidden" name="companyId" value={companyId} />
+            <input type="hidden" name="jobId" value={l.id} />
+            <Button type="submit" size="sm" aria-label={`Confirm ${l.title}`}>
+              Confirm
+            </Button>
+          </form>
+        ) : null}
+        {l.status === "live" || l.status === "in_review" ? (
+          <form action={removeListingAction}>
+            <input type="hidden" name="companyId" value={companyId} />
+            <input type="hidden" name="jobId" value={l.id} />
+            <input type="hidden" name="reason" value="Removed by employer" />
+            <Button
+              type="submit"
+              size="sm"
+              variant="quiet"
+              aria-label={`Remove ${l.title} from samepath`}
+            >
+              Remove
+            </Button>
+          </form>
+        ) : null}
+      </div>
+    </li>
   );
 }

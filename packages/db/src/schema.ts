@@ -299,6 +299,9 @@ export const profiles = pgTable(
     isIndexable: boolean("is_indexable").notNull().default(false),
     /** Card finish the owner picks: fern, terracotta, ochre, sage or bark. */
     cardFinish: text("card_finish").notNull().default("fern"),
+    /** Set when an admin took the photo down; the owner sees the reason until they upload again. */
+    photoRemovedAt: ts("photo_removed_at"),
+    photoRemovedReason: text("photo_removed_reason"),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
   (t) => [uniqueIndex("profiles_handle_key").on(sql`lower(${t.handle})`)],
@@ -317,6 +320,8 @@ export const profilePhotos = pgTable("profile_photos", {
   /** Short content hash: the URL version, so a new photo is never served from a stale cache. */
   version: text("version").notNull(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
+  /** Set when an admin has looked at this photo; new uploads start unreviewed. */
+  reviewedAt: ts("reviewed_at"),
 });
 
 export const profileBlocks = pgTable(
@@ -368,6 +373,33 @@ export const blockVerifications = pgTable(
   (t) => [
     index("block_verifications_block_idx").on(t.blockId),
     uniqueIndex("block_verifications_token_key").on(t.tokenHash),
+  ],
+);
+
+/**
+ * An employer inviting an open-to-work candidate to apply. The candidate gets an email through
+ * samepath; the employer never sees their address. One invite per job and person.
+ */
+export const jobInvites = pgTable(
+  "job_invites",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("job_invites_job_user_key").on(t.jobId, t.userId),
+    index("job_invites_user_idx").on(t.userId),
   ],
 );
 

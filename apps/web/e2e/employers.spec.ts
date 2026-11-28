@@ -36,8 +36,13 @@ test("an existing company is claimed with a work email and shows its imported ro
   await page.getByRole("link", { name: "Claim your company" }).click();
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fernwood Labs");
-  const rows = page.locator(".data-table tbody tr");
+  const rows = page.locator(".roles .role");
   await expect(rows.filter({ hasText: "Senior Backend Engineer" })).toContainText("Imported");
+  // Closed roles live under their own filter.
+  await page
+    .getByRole("navigation", { name: "Filter roles" })
+    .getByRole("link", { name: /Closed/ })
+    .click();
   await expect(rows.filter({ hasText: "Closed Role Example" })).toContainText("Closed");
   // The landing page now sends them straight to the dashboard.
   await page.goto("/employers");
@@ -50,10 +55,13 @@ test("views and apply clicks reach the dashboard; confirming adds the badge", as
 }) => {
   await signIn(page, `stats-${unique()}@fernwood.example`, "/employers/claim");
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
-  const row = page.locator(".data-table tbody tr").filter({ hasText: "Security Engineer" });
-  const before = Number(await row.locator("td.num").first().innerText());
-  const href = await row.getByRole("link", { name: "Security Engineer" }).getAttribute("href");
-  await page.goto(href!);
+  const row = page.locator(".roles .role").filter({ hasText: "Security Engineer" });
+  const before = Number(await row.locator(".role-stats dd").first().innerText());
+  await row.getByRole("link", { name: "Security Engineer", exact: true }).click();
+  // The role's own control page, then its public listing.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Security Engineer");
+  await page.getByRole("link", { name: "View listing" }).click();
+  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\/[a-z0-9-]+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Security Engineer");
   const jobUrl = page.url();
   const id = new URL(jobUrl).pathname.split("/")[2]!;
@@ -61,8 +69,9 @@ test("views and apply clicks reach the dashboard; confirming adds the badge", as
   expect(apply.status()).toBe(302);
   expect(apply.headers().location).toBe("https://fernwood.example/careers/demo-13");
   await page.goto("/employers/dashboard");
-  expect(Number(await row.locator("td.num").first().innerText())).toBeGreaterThan(before);
-  expect(Number(await row.locator("td.num").nth(1).innerText())).toBeGreaterThanOrEqual(1);
+  expect(Number(await row.locator(".role-stats dd").first().innerText())).toBeGreaterThan(before);
+  // Apply rate: at least one click now.
+  await expect(row.locator(".role-stats dd").nth(1)).not.toHaveText("–");
   const confirm = row.getByRole("button", { name: "Confirm Security Engineer" });
   if (await confirm.count()) {
     await confirm.click();
@@ -70,7 +79,7 @@ test("views and apply clicks reach the dashboard; confirming adds the badge", as
       "Listing confirmed. It now shows as from a verified employer.",
     );
   }
-  await expect(row).toContainText("Confirmed");
+  await expect(row).toContainText("Imported · confirmed");
 });
 
 test("personal email addresses can't claim a company", async ({ page }) => {
@@ -102,12 +111,16 @@ test("a direct post needs a salary, goes to review, and stays private until appr
   await expect(page.getByRole("status")).toHaveText(
     "Job submitted. We review direct posts within one business day.",
   );
-  const row = page.locator(".data-table tbody tr").filter({ hasText: "Senior Product Designer" });
+  const row = page.locator(".roles .role").filter({ hasText: "Senior Product Designer" });
   await expect(row).toContainText("Direct post");
   await expect(row).toContainText("In review");
 
   // Members see it with a notice; everyone else gets a 404, and search doesn't list it.
-  await row.getByRole("link", { name: "Senior Product Designer" }).click();
+  const controlHref = await row
+    .getByRole("link", { name: "Senior Product Designer", exact: true })
+    .getAttribute("href");
+  const postId = new URL(controlHref!, page.url()).pathname.split("/")[3]!;
+  await page.goto(`/jobs/${postId}`);
   await expect(
     page.getByText(`Only people at ${company} can see this post until it’s approved.`),
   ).toBeVisible();
@@ -129,6 +142,12 @@ test("a direct post needs a salary, goes to review, and stays private until appr
   await expect(page.getByRole("status")).toHaveText(
     "Listing removed from samepath. It won’t come back with the next import.",
   );
+  // Removed roles move to the Closed filter.
+  await expect(row).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Filter roles" })
+    .getByRole("link", { name: /Closed/ })
+    .click();
   await expect(row).toContainText("Removed");
 });
 
