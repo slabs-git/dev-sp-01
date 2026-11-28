@@ -24,7 +24,8 @@
     "pg-boss": "^12.40.0",
     "@samepath/members": "workspace:*",
     "@samepath/email": "workspace:*",
-    "@samepath/admin": "workspace:*"
+    "@samepath/admin": "workspace:*",
+    "@samepath/ops": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

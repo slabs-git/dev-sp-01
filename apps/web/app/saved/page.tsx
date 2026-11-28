@@ -28,11 +28,13 @@ export default async function SavedPage({ searchParams }: Props) {
     listSavedSearches(db(), userId),
   ]);
   const notice =
-    sp.error === "limit"
-      ? `You can keep up to ${MAX_SAVED_SEARCHES} saved searches. Remove one to add another.`
-      : sp.saved
-        ? NOTICE[sp.saved]
-        : undefined;
+    sp.error === "throttled"
+      ? "You’ve saved a lot of searches in the last hour. Try again later."
+      : sp.error === "limit"
+        ? `You can keep up to ${MAX_SAVED_SEARCHES} saved searches. Remove one to add another.`
+        : sp.saved
+          ? NOTICE[sp.saved]
+          : undefined;
 
   return (
     <div className="sw-container">

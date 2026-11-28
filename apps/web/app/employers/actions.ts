@@ -2,7 +2,9 @@
 
 import { confirmListing, isMember, PostInput, postJob, removeListing } from "@samepath/employers";
 import { redirect } from "next/navigation";
+import { track } from "@samepath/ops";
 import { db } from "@/lib/db";
+import { allow } from "@/lib/limits";
 import { requireUserId } from "@/lib/session";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -58,6 +60,12 @@ export async function postJobAction(formData: FormData) {
     for (const k of FIELDS) if (k !== "description" && input[k]) keep.set(k, input[k]);
     redirect(`/employers/post?${keep.toString()}`);
   }
-  await postJob(db(), companyId, parsed.data);
+  if (!(await allow("postPerCompany", companyId))) {
+    redirect(
+      `/employers/post?company=${companyId}&error=${encodeURIComponent("You’ve posted a lot of jobs today. Try again tomorrow, or contact us to raise the limit.")}`,
+    );
+  }
+  const jobId = await postJob(db(), companyId, parsed.data);
+  await track("job_posted", { jobId, companyId });
   redirect(`/employers/dashboard?company=${companyId}&done=posted`);
 }

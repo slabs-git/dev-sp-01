@@ -19,6 +19,12 @@ export function SiteFooter() {
             <Link href="/companies">Companies</Link>
           </li>
           <li>
+            <Link href="/privacy">Privacy</Link>
+          </li>
+          <li>
+            <Link href="/terms">Terms</Link>
+          </li>
+          <li>
             <Link href="/employers">For employers</Link>
           </li>
         </ul>

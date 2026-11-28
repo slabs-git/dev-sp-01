@@ -238,7 +238,7 @@ async function Reports() {
                 type="submit"
                 variant="danger"
                 size="sm"
-                aria-label={`Remove ${r.jobTitle} and resolve`}
+                aria-label={`Remove listing: ${r.jobTitle}`}
               >
                 Remove listing
               </Button>

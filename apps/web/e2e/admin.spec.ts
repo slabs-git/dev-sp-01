@@ -91,7 +91,7 @@ test("a reported listing can be removed, and restored", async ({ page, browser }
   const item = page.locator(".admin-item").filter({ hasText: title });
   await expect(item).toContainText("Scam or fake");
   await expect(item).toContainText("Asks for a deposit to apply");
-  await item.getByRole("button", { name: `Remove ${title} and resolve` }).click();
+  await item.getByRole("button", { name: `Remove listing: ${title}` }).click();
   await expect(page.getByRole("status")).toHaveText("Listing removed.");
   expect((await page.request.get(`/jobs/${jobId}`, { maxRedirects: 0 })).status()).toBe(404);
 

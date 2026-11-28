@@ -16,16 +16,21 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
+import { track } from "@samepath/ops";
 import { savedJobIds } from "@samepath/members";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
+import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string; slug: string }> };
+type Props = {
+  params: Promise<{ id: string; slug: string }>;
+  searchParams: Promise<{ report?: string }>;
+};
 
 const loadJob = cache((id: string) => getJob(db(), id));
 
@@ -128,8 +133,9 @@ function jobPostingJsonLd(job: JobDetail, description: string) {
   };
 }
 
-export default async function JobPage({ params }: Props) {
+export default async function JobPage({ params, searchParams }: Props) {
   const { id, slug } = await params;
+  const { report } = await searchParams;
   const job = await loadJob(id);
   if (!job) notFound();
   const canonical = jobPath(job);
@@ -142,6 +148,7 @@ export default async function JobPage({ params }: Props) {
   const userAgent = (await headers()).get("user-agent") ?? "";
   if (!unlisted && !/bot|crawl|spider|slurp|preview/i.test(userAgent)) {
     await recordJobEvent(db(), job.id, "view", userId);
+    void track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
   }
   const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
 
@@ -303,6 +310,7 @@ export default async function JobPage({ params }: Props) {
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>
           </Card>
+          {unlisted ? null : <ReportJob jobId={job.id} back={canonical} status={report} />}
         </aside>
       </div>
 

@@ -14,7 +14,20 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "off",
+    // The cookie notice is covered by its own test; everywhere else it starts dismissed.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: "samepath:cookie-notice-seen", value: "1" }],
+        },
+      ],
+    },
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /admin\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /admin\.spec\.ts/ },
@@ -37,6 +50,10 @@ export default defineConfig({
       AUTH_SECRET: E2E_SECRET,
       RESEND_API_KEY: "",
       MAIL_OUTBOX_DIR: OUTBOX,
+      // Every e2e sign-in comes from one machine; keep the per-IP limit out of the way (the
+      // per-email limit is tested as configured).
+      RATE_LIMIT_SIGNINPERIP: "100000",
+      RATE_LIMIT_REPORTPERIP: "100000",
     },
   },
 });

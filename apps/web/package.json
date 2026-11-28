@@ -28,7 +28,8 @@
     "zod": "^4.6.7",
     "@samepath/members": "workspace:*",
     "@samepath/employers": "workspace:*",
-    "@samepath/admin": "workspace:*"
+    "@samepath/admin": "workspace:*",
+    "@samepath/ops": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

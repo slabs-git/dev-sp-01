@@ -400,3 +400,14 @@ export const reports = pgTable(
     index("reports_job_idx").on(t.jobId),
   ],
 );
+
+/** Fixed-window counters for rate limiting mutations (sign-in links, reports, posts). Pruned daily. */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: ts("window_start").notNull(),
+    count: integer("count").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);

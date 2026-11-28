@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false } }
 const ERRORS: Record<string, string> = {
   email: "Enter an email address, like you@example.com.",
   send: "We couldn’t send the link just now. Try again in a minute.",
+  throttled: "That’s a lot of sign-in links in a short time. Wait a little, then try again.",
   Verification: "That link has expired or was already used. Ask for a new one below.",
   OAuthAccountNotLinked: "That email already uses a sign-in link. Sign in with your email instead.",
 };

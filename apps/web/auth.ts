@@ -5,6 +5,7 @@ import NextAuth from "next-auth";
 import type { Provider } from "next-auth/providers";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
+import { track } from "@samepath/ops";
 import { db } from "@/lib/db";
 
 const mailer = createMailer();
@@ -36,6 +37,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   providers,
   pages: { signIn: "/signin", verifyRequest: "/signin/check-email", error: "/signin" },
   trustHost: true,
+  events: {
+    async createUser({ user }) {
+      await track("signed_up", { userId: user.id ?? null });
+    },
+  },
   callbacks: {
     session({ session, user }) {
       session.user.id = user.id;

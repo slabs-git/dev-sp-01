@@ -1,4 +1,5 @@
 import { recordJobEvent } from "@samepath/employers";
+import { track } from "@samepath/ops";
 import { getJob } from "@samepath/search";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
@@ -14,7 +15,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!job || job.hiddenAt || !/^https?:\/\//i.test(job.applyUrl))
     return new Response("Not found", { status: 404 });
   const listed = !job.reviewStatus || job.reviewStatus === "approved";
-  if (listed) await recordJobEvent(db(), job.id, "apply_click", await currentUserId());
+  if (listed) {
+    const userId = await currentUserId();
+    await recordJobEvent(db(), job.id, "apply_click", userId);
+    await track("apply_clicked", { jobId: job.id, company: job.companyDomain, userId });
+  }
   return new Response(null, {
     status: 302,
     headers: { location: job.applyUrl, "cache-control": "no-store", "x-robots-tag": "noindex" },

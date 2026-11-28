@@ -37,7 +37,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       queue), confirm imported listings, stats (views, apply clicks from `events`), takedown request.
 - [x] **M9. Admin console.** Role-gated `/admin`: source health, review queue, duplicates, takedowns, abuse
       reports, manual close.
-- [ ] **M10. Trust, legal, observability.** Report-a-job button, privacy policy and terms drafts (marked for
+- [x] **M10. Trust, legal, observability.** Report-a-job button, privacy policy and terms drafts (marked for
       lawyer review), cookie notice, Sentry and PostHog behind env vars, event tracking (view, save,
       apply_click), rate limiting on mutations.
 - [ ] **M11. Launch hardening.** Full e2e journeys (search, save, alert, post-a-job), Lighthouse on job and
@@ -140,3 +140,16 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   e2e: admin tests run as their own Playwright project after desktop and mobile (they change listings);
   a global setup clears leftover e2e-* companies and resets feeds so every run starts from the demo data.
   143 e2e green. Also fixed: slug-less /jobs/<id> no longer redirects to a removed listing.
+
+- 2026-11-28 · M10 done (scheduled run). "Report this job" on every listed job page (works signed out,
+  reasons + details, feeds the admin Reports tab). Privacy policy and terms drafts at `/privacy` and
+  `/terms`, flagged "Draft for legal review" with [PLACEHOLDERS] for legal name, address, contact email,
+  liability cap and governing law; linked from the footer and sitemap. Cookie notice: one sign-in cookie,
+  no consent needed, dismissal kept in localStorage. `packages/ops`: Postgres fixed-window rate limits
+  (sign-in links per email 5/h and per IP 20/h, reports per IP 10/h, direct posts per company 20/day, saved
+  searches per user 30/h; each overridable with RATE_LIMIT_<NAME>; pruned daily by the worker); server-side
+  PostHog events with pseudonymous ids and no person profiles (job_viewed, job_saved, apply_clicked,
+  search_saved, signed_up, job_reported, job_posted), off without POSTHOG_KEY; Sentry error reports from
+  Next's onRequestError through the envelope API, off without SENTRY_DSN. 155 e2e green.
+  Decisions: analytics is server-side and cookieless, so there is no consent banner; Sentry without the SDK
+  keeps the CSP and bundle unchanged. Needs the user: lawyer review of both drafts and the placeholders.

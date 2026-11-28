@@ -5,6 +5,7 @@
 import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { PgBoss } from "pg-boss";
+import { pruneRateLimits } from "@samepath/ops";
 import { sendAlerts } from "./alerts.js";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
@@ -38,6 +39,7 @@ await boss.work("ingest-all", async () => {
 });
 await boss.work("prune-raw", async () => {
   console.log(`prune-raw: removed ${await rawStore.prune(30)} files`);
+  console.log(`prune-rate-limits: removed ${await pruneRateLimits(db)} windows`);
 });
 
 await boss.work("alerts-daily", async () => {
