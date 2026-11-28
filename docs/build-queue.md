@@ -74,3 +74,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   (`pnpm --filter @samepath/worker demo`) on `.example` domains drives 54 e2e tests including axe on every
   page in both themes; CI e2e job now has Postgres.
   Decisions: salary floor compares USD only (US-first); filtered and paginated result pages are noindex.
+
+- 2026-11-28 · Design system fix (user request). sourceWFM `terracotta-soft` (Linen) lightened from #F2DDD0
+  to #F4E1D5 in the design system itself, so terracotta text on it is 4.6:1 (was 4.45:1). samepath's tokens
+  re-synced; terracotta badges use the system's own terracotta text again, and the contrast test covers the pair.

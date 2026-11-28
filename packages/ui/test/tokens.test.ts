@@ -34,7 +34,7 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ["fern", "fern-soft"],
   ["on-fern", "fern"],
   ["on-terracotta", "terracotta"],
-  // terracotta on terracotta-soft is 4.45:1 in Linen, so samepath never sets text in that pair (see styles.css).
+  ["terracotta", "terracotta-soft"],
   ["ink", "terracotta-soft"],
   ["terracotta", "surface-raised"],
   ["ochre-ink", "ochre-soft"],

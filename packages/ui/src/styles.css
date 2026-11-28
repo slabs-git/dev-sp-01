@@ -252,14 +252,9 @@ svg {
   background: var(--berry-soft);
   color: var(--berry);
 }
-/* sourceWFM pairs terracotta text with terracotta-soft, which is 4.45:1 in Linen (just under AA).
-   samepath sets the words in ink and keeps the terracotta dot. */
 .sw-badge-terracotta {
   background: var(--terracotta-soft);
-  color: var(--ink);
-}
-.sw-badge-terracotta .sw-badge-dot {
-  background: var(--terracotta);
+  color: var(--terracotta);
 }
 
 /* StatCard */
