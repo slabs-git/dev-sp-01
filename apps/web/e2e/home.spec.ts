@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
+import { audit } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 const PAGES = ["/", "/employers"];
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} theme`, () => {
@@ -10,8 +9,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of PAGES) {
       test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
         await page.goto(path);
-        const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-        expect(results.violations).toEqual([]);
+        expect(await audit(page)).toEqual([]);
       });
     }
   });

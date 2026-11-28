@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
+import { audit } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Runs against the demo dataset: every landing page has fewer than 3 jobs, so all are thin.
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("robots.txt allows crawling and points at the sitemap", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
@@ -67,7 +66,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of ["/browse", "/browse/backend-engineer-jobs"]) {
       test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
         await page.goto(path);
-        expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+        expect(await audit(page)).toEqual([]);
       });
     }
   });

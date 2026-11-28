@@ -33,7 +33,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       remote preference, recruiter visibility opt-in).
 - [x] **M7. Email alerts.** Worker job builds daily/weekly digests of new matching jobs per saved search,
       sends through Resend (dry-run to file without a key), unsubscribe link, `last_alerted_at`.
-- [ ] **M8. Employers.** Claim a company by domain-verified email, post a job (salary required, review
+- [x] **M8. Employers.** Claim a company by domain-verified email, post a job (salary required, review
       queue), confirm imported listings, stats (views, apply clicks from `events`), takedown request.
 - [ ] **M9. Admin console.** Role-gated `/admin`: source health, review queue, duplicates, takedowns, abuse
       reports, manual close.
@@ -117,3 +117,16 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   POST. Worker: `pnpm --filter @samepath/worker alerts daily|weekly`, and pg-boss schedules daily at 14:07 UTC
   and weekly Mondays 14:13 UTC (9 am in New York). Verified end to end into the outbox. 124 e2e green.
   Blocked on the user (worked around): Resend key and sending domain, so alerts go to the outbox for now.
+
+- 2026-11-28 · M8 done (scheduled run). Migration 0001: `company_members`, and on jobs `review_status`,
+  `review_note`, `employer_confirmed_at`, `hidden_at`, `hidden_reason`. `packages/employers`: claim by
+  verified email domain (subdomains count, free-mail domains refused, unknown domains create a company, first
+  member is owner, claiming marks the company verified); listings with 30-day views, apply clicks and saves;
+  confirm and remove (removal survives re-imports); direct posts with required, sanity-checked USD salary
+  and https apply link, queued as pending. Search, company counts, stats and sitemap hide removed jobs and
+  unapproved posts; pending posts are visible only to their company, 404 for everyone else. Views are
+  recorded on job pages (crawlers skipped) and apply clicks through `/jobs/[id]/apply`, which redirects to
+  the employer. Pages: `/employers` (state-aware CTA), `/employers/claim`, `/employers/dashboard`,
+  `/employers/post`. 136 e2e green twice; shared `audit()` waits for streamed titles before axe.
+  Decisions: the magic-link email is the domain verification (no second email). Approval of direct posts
+  arrives with the admin console (M9).

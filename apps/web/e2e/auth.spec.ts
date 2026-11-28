@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { freshEmail, magicLinkFor, signIn, WCAG } from "./helpers";
+import { freshEmail, magicLinkFor, signIn, audit } from "./helpers";
 
 test("the account page asks you to sign in first, and comes back after", async ({ page }, info) => {
   await page.goto("/account");
@@ -87,13 +86,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of ["/signin", "/signin?error=email", "/signin/check-email"]) {
       test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
         await page.goto(path);
-        expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+        expect(await audit(page)).toEqual([]);
       });
     }
     test("/account has no WCAG 2.2 AA violations", async ({ page }, info) => {
       await signIn(page, freshEmail(info));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your account");
-      expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+      expect(await audit(page)).toEqual([]);
     });
   });
 }

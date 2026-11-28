@@ -13,7 +13,9 @@ import {
 } from "@samepath/search";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { headers } from "next/headers";
 import { cache } from "react";
+import { isMember, recordJobEvent } from "@samepath/employers";
 import { savedJobIds } from "@samepath/members";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
@@ -53,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${job.title} at ${job.companyName}`,
     description,
     alternates: { canonical: jobPath(job) },
-    robots: job.closedAt ? { index: false, follow: true } : undefined,
+    robots: job.closedAt || job.reviewStatus ? { index: false, follow: true } : undefined,
     openGraph: {
       title: `${job.title} at ${job.companyName}`,
       description,
@@ -133,6 +135,14 @@ export default async function JobPage({ params }: Props) {
   const canonical = jobPath(job);
   if (canonical !== `/jobs/${id}/${slug}`) permanentRedirect(canonical);
   const userId = await currentUserId();
+  // Removed listings are gone; direct posts awaiting review are visible only to their company.
+  if (job.hiddenAt) notFound();
+  const unlisted = job.reviewStatus === "pending" || job.reviewStatus === "rejected";
+  if (unlisted && !(userId && (await isMember(db(), userId, job.companyId)))) notFound();
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  if (!unlisted && !/bot|crawl|spider|slurp|preview/i.test(userAgent)) {
+    await recordJobEvent(db(), job.id, "view", userId);
+  }
   const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
 
   const description = sanitizeDescription(job.descriptionHtml);
@@ -172,7 +182,7 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <div className="sw-container job-page">
-      {job.closedAt ? null : (
+      {job.closedAt || unlisted ? null : (
         <script
           type="application/ld+json"
           // JSON-LD is data, not executable script; "<" is escaped so description HTML can't close the tag.
@@ -186,6 +196,18 @@ export default async function JobPage({ params }: Props) {
         <span aria-hidden="true"> / </span>
         <Link href={companyPath(job.companyDomain)}>{job.companyName}</Link>
       </nav>
+
+      {unlisted ? (
+        <div className="closed-notice review-notice" role="note">
+          <Badge tone="ochre">
+            {job.reviewStatus === "rejected" ? "Not approved" : "In review"}
+          </Badge>
+          <p>
+            Only people at {job.companyName} can see this post until it’s approved.{" "}
+            <Link href="/employers/dashboard">Back to your dashboard</Link>
+          </p>
+        </div>
+      ) : null}
 
       {job.closedAt ? (
         <div className="closed-notice" role="note">
@@ -260,7 +282,7 @@ export default async function JobPage({ params }: Props) {
             </dl>
             {job.closedAt ? null : (
               <ButtonLink
-                href={job.applyUrl}
+                href={`/jobs/${job.id}/apply`}
                 variant="primary"
                 block
                 target="_blank"

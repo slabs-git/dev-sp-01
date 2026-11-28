@@ -294,3 +294,37 @@ describe.skipIf(!testDb)("since", () => {
     expect(parseSearchParams({ since: "2020-01-01" }).since).toBeUndefined();
   });
 });
+
+describe.skipIf(!testDb)("listing visibility", () => {
+  it("leaves out removed jobs and direct posts that aren't approved", async () => {
+    const db = testDb!.db;
+    const [any] = await db.select().from(jobs).limit(1);
+    const base = {
+      ...any!,
+      id: undefined,
+      title: "Zebra Wrangler",
+      normalizedTitle: "zebra wrangler",
+      descriptionText: "zebra",
+      postedAt: NOW,
+      closedAt: null,
+    };
+    delete (base as { searchVector?: unknown }).searchVector;
+    const rows = await db
+      .insert(jobs)
+      .values([
+        { ...base, externalId: "v1", fingerprint: "v1", reviewStatus: "pending" as const },
+        { ...base, externalId: "v2", fingerprint: "v2", reviewStatus: "rejected" as const },
+        { ...base, externalId: "v3", fingerprint: "v3", hiddenAt: NOW },
+        { ...base, externalId: "v4", fingerprint: "v4", reviewStatus: "approved" as const },
+      ])
+      .returning({ id: jobs.id });
+    try {
+      const found = await searchJobs(db, parseSearchParams({ q: "zebra" }), NOW);
+      expect(found.total).toBe(1);
+      expect((await getJob(db, rows[0]!.id))?.reviewStatus).toBe("pending");
+      expect((await getJob(db, rows[2]!.id))?.hiddenAt).toEqual(NOW);
+    } finally {
+      await db.execute(sql`delete from jobs where external_id in ('v1','v2','v3','v4')`);
+    }
+  });
+});

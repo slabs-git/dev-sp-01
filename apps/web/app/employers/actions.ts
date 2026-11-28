@@ -1,0 +1,63 @@
+"use server";
+
+import { confirmListing, isMember, PostInput, postJob, removeListing } from "@samepath/employers";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { requireUserId } from "@/lib/session";
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "");
+
+async function memberOf(formData: FormData): Promise<string> {
+  const companyId = text(formData, "companyId");
+  const userId = await requireUserId("/employers/dashboard");
+  if (!(await isMember(db(), userId, companyId))) redirect("/employers/claim");
+  return companyId;
+}
+
+export async function confirmListingAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  await confirmListing(db(), companyId, text(formData, "jobId"));
+  redirect(`/employers/dashboard?company=${companyId}&done=confirmed`);
+}
+
+export async function removeListingAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  await removeListing(
+    db(),
+    companyId,
+    text(formData, "jobId"),
+    text(formData, "reason") || "Removed by employer",
+  );
+  redirect(`/employers/dashboard?company=${companyId}&done=removed`);
+}
+
+const FIELDS = [
+  "title",
+  "location",
+  "remoteType",
+  "employmentType",
+  "salaryMin",
+  "salaryMax",
+  "salaryPeriod",
+  "description",
+  "applyUrl",
+] as const;
+
+export async function postJobAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const input = Object.fromEntries(FIELDS.map((k) => [k, text(formData, k)]));
+  const parsed = PostInput.safeParse(input);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    // Keep what they typed (minus the long description, which can exceed URL limits) so they don't start over.
+    const keep = new URLSearchParams({
+      company: companyId,
+      error: issue?.message ?? "Check the form",
+      field: String(issue?.path[0] ?? ""),
+    });
+    for (const k of FIELDS) if (k !== "description" && input[k]) keep.set(k, input[k]);
+    redirect(`/employers/post?${keep.toString()}`);
+  }
+  await postJob(db(), companyId, parsed.data);
+  redirect(`/employers/dashboard?company=${companyId}&done=posted`);
+}

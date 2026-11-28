@@ -34,6 +34,9 @@ const ANNUAL_FACTOR = sql`case ${jobs.salaryPeriod} when 'hour' then 2080 when '
 /** Timestamps go into raw SQL as ISO strings; the postgres driver doesn't serialize Date there. */
 const at = (d: Date) => sql`${d.toISOString()}::timestamptz`;
 
+/** Listed: not removed, and either imported or an approved direct post. */
+const LISTED = sql`${jobs.hiddenAt} is null and (${jobs.reviewStatus} is null or ${jobs.reviewStatus} = 'approved')`;
+
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /** Conditions shared by search and counts: open, not stale, plus the user's filters. */
@@ -41,6 +44,7 @@ function conditions(p: SearchParams, now: Date): SQL[] {
   const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
   const where: SQL[] = [
     isNull(jobs.closedAt),
+    LISTED,
     sql`(${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})`,
   ];
   if (p.q && p.titleOnly) {
@@ -147,6 +151,9 @@ export interface JobDetail extends JobSummary {
   sourceName: string;
   companyId: string;
   companyVerified: boolean;
+  reviewStatus: "pending" | "approved" | "rejected" | null;
+  hiddenAt: Date | null;
+  employerConfirmedAt: Date | null;
 }
 
 /** One job by id, open or closed (closed jobs render a notice and are not indexed). */
@@ -176,6 +183,9 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       lastSeenAt: jobs.lastSeenAt,
       sourceKind: sources.kind,
       sourceName: sources.name,
+      reviewStatus: jobs.reviewStatus,
+      hiddenAt: jobs.hiddenAt,
+      employerConfirmedAt: jobs.employerConfirmedAt,
     })
     .from(jobs)
     .innerJoin(companies, eq(companies.id, jobs.companyId))
@@ -206,7 +216,7 @@ export async function getCompany(
       domain: companies.domain,
       atsType: companies.atsType,
       verified: sql<boolean>`${companies.verifiedAt} is not null`,
-      openJobs: sql<number>`(select count(distinct j.fingerprint)::int from jobs j where j.company_id = "companies"."id" and j.closed_at is null and (j.posted_at is null or j.posted_at >= ${at(staleCutoff)}))`,
+      openJobs: sql<number>`(select count(distinct j.fingerprint)::int from jobs j where j.company_id = "companies"."id" and j.closed_at is null and j.hidden_at is null and (j.review_status is null or j.review_status = 'approved') and (j.posted_at is null or j.posted_at >= ${at(staleCutoff)}))`,
     })
     .from(companies)
     .where(eq(companies.domain, domain.toLowerCase()));
@@ -228,6 +238,7 @@ export async function listCompanies(db: Db, limit = 200, now = new Date()) {
       and(
         eq(jobs.companyId, companies.id),
         isNull(jobs.closedAt),
+        LISTED,
         sql`(${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})`,
       ),
     )
@@ -245,7 +256,7 @@ export async function boardStats(db: Db, now = new Date()) {
       count(distinct ${jobs.companyId})::int as companies,
       count(distinct ${jobs.fingerprint}) filter (where ${jobs.salaryMin} is not null)::int as with_salary
     from ${jobs}
-    where ${jobs.closedAt} is null and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+    where ${jobs.closedAt} is null and ${LISTED} and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
   `);
   const total = row?.jobs ?? 0;
   return {
@@ -326,7 +337,7 @@ export async function jobsForSitemap(
     select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName",
       ${jobs.lastSeenAt} as "lastSeenAt"
     from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
-    where ${jobs.closedAt} is null and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+    where ${jobs.closedAt} is null and ${LISTED} and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
     order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last
     limit ${limit}
   `);

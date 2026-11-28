@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { completeSignIn, freshEmail, signIn, WCAG } from "./helpers";
+import { completeSignIn, freshEmail, signIn, audit } from "./helpers";
 
 test.describe("saved jobs", () => {
   test("saving while signed out asks you to sign in, then brings you back to the job", async ({
@@ -126,13 +125,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("saved, searches and profile have no WCAG 2.2 AA violations", async ({ page }, info) => {
       await signIn(page, freshEmail(info), "/jobs?q=engineer");
       await page.getByRole("button", { name: "Save Frontend Engineer" }).click();
-      expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+      expect(await audit(page)).toEqual([]);
       await page.getByRole("button", { name: "Save search" }).click();
       for (const path of ["/saved", "/saved?tab=searches", "/profile"]) {
         await page.goto(path);
-        expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations, path).toEqual(
-          [],
-        );
+        expect(await audit(page), path).toEqual([]);
       }
     });
   });

@@ -36,3 +36,13 @@ export async function signIn(page: Page, email: string, next = "/account") {
   await page.goto(`/signin?next=${encodeURIComponent(next)}`);
   await completeSignIn(page, email);
 }
+
+/**
+ * Run axe (WCAG 2.2 AA) once the page is complete. Next streams metadata for dynamic pages, so
+ * wait for the <title> first or axe can see a document without one.
+ */
+export async function audit(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  return (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations;
+}

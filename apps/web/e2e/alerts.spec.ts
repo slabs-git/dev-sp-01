@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { unsubscribeSignature } from "@samepath/members";
 import { E2E_SECRET } from "../playwright.config";
-import { freshEmail, signIn, WCAG } from "./helpers";
+import { freshEmail, signIn, audit } from "./helpers";
 
 /** Sign in, save a daily alert for "engineer", and return the saved search's id. */
 async function savedSearchId(page: Page, info: Parameters<typeof freshEmail>[0]): Promise<string> {
@@ -61,9 +60,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       "/alerts/unsubscribe?id=x&sig=y",
     ]) {
       await page.goto(path);
-      expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations, path).toEqual(
-        [],
-      );
+      expect(await audit(page), path).toEqual([]);
     }
   });
 }

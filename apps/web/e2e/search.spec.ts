@@ -1,8 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
+import { audit } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Runs against the demo dataset (`pnpm --filter @samepath/worker demo`): 14 open jobs at 4 companies.
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test.describe("search", () => {
   test("lists open jobs newest first and hides closed ones", async ({ page }) => {
@@ -76,7 +75,11 @@ test.describe("job page", () => {
     await expect(summary).toContainText("From Fernwood Labs’s Greenhouse board");
     await expect(page.getByText("Verified employer")).toBeVisible();
     const apply = summary.getByRole("link", { name: /Apply on Fernwood Labs’s site/ });
-    await expect(apply).toHaveAttribute("href", "https://fernwood.example/careers/demo-1");
+    // The apply link counts the click, then redirects to the employer's own application.
+    const applyHref = await apply.getAttribute("href");
+    expect(applyHref).toMatch(/^\/jobs\/[0-9a-f-]{36}\/apply$/);
+    const redirect = await page.request.get(applyHref!, { maxRedirects: 0 });
+    expect(redirect.headers().location).toBe("https://fernwood.example/careers/demo-1");
     await expect(apply).toHaveAttribute("target", "_blank");
     // The feed's <script> and onclick never reach the page.
     expect(
@@ -128,7 +131,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const path of ["/jobs", "/jobs?q=zzzz", "/companies", "/companies/fernwood.example"]) {
       test(`${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
         await page.goto(path);
-        expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+        expect(await audit(page)).toEqual([]);
       });
     }
     test("a job page has no WCAG 2.2 AA violations", async ({ page }) => {
@@ -137,7 +140,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // Next streams metadata for dynamic pages; wait for the <title> before auditing.
       await expect(page).toHaveTitle(/Senior Backend Engineer/);
-      expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+      expect(await audit(page)).toEqual([]);
     });
   });
 }

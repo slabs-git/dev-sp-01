@@ -63,6 +63,8 @@ export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
 export const blockType = pgEnum("block_type", ["experience", "project", "education"]);
 export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
 export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
+export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
+export const memberRole = pgEnum("member_role", ["owner", "recruiter"]);
 
 export const companies = pgTable(
   "companies",
@@ -129,6 +131,14 @@ export const jobs = pgTable(
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
     lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
     closedAt: ts("closed_at"),
+    /** Direct posts only: hidden from search until approved. Null for imported jobs. */
+    reviewStatus: reviewStatus("review_status"),
+    reviewNote: text("review_note"),
+    /** A verified employer confirmed this imported listing is theirs and current. */
+    employerConfirmedAt: ts("employer_confirmed_at"),
+    /** Removed by the employer or an admin. Ingestion never clears it, unlike closed_at. */
+    hiddenAt: ts("hidden_at"),
+    hiddenReason: text("hidden_reason"),
     /** sha256(company domain + normalized title + location), used to dedupe across sources. */
     fingerprint: text("fingerprint").notNull(),
     searchVector: tsvector("search_vector").generatedAlwaysAs(
@@ -339,4 +349,23 @@ export const events = pgTable(
     at: ts("at").notNull().defaultNow(),
   },
   (t) => [index("events_job_type_idx").on(t.jobId, t.type, t.at)],
+);
+
+/** People who can manage a company: verified by an email on the company's domain. */
+export const companyMembers = pgTable(
+  "company_members",
+  {
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: memberRole("role").notNull().default("recruiter"),
+    verifiedAt: ts("verified_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.userId] }),
+    index("company_members_user_idx").on(t.userId),
+  ],
 );
