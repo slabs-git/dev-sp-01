@@ -22,6 +22,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => ts("created_at").notNull().defaultNow();
@@ -302,6 +303,21 @@ export const profiles = pgTable(
   },
   (t) => [uniqueIndex("profiles_handle_key").on(sql`lower(${t.handle})`)],
 );
+
+/**
+ * Optional headshot for the public card. Stored here (a 480 px square JPEG is ~40 KB) so there is no
+ * extra storage service to run; served from a versioned, cacheable URL. Metadata is stripped on upload.
+ */
+export const profilePhotos = pgTable("profile_photos", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  image: bytea("image").notNull(),
+  contentType: text("content_type").notNull(),
+  /** Short content hash: the URL version, so a new photo is never served from a stale cache. */
+  version: text("version").notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
 
 export const profileBlocks = pgTable(
   "profile_blocks",

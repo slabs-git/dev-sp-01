@@ -29,7 +29,9 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ["postgres"],
+  serverExternalPackages: ["postgres", "sharp"],
+  // Profile photos are uploaded through a server action: allow up to 5 MB images plus form overhead.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   transpilePackages: ["@samepath/core", "@samepath/ui"],
   headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
 };

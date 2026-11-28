@@ -104,21 +104,44 @@ const initials = (name: string) =>
     .join("");
 
 /** The art window: nested arches (the sourceWFM motif) whose heights come from the handle. */
-function CardArt({ name, seed }: { name: string; seed: string }) {
+/**
+ * The art window: nested arches (the sourceWFM motif) whose heights come from the handle, around an
+ * arch-shaped portrait frame. The frame holds the person's headshot, or their initials when they
+ * haven't added one (photos are optional, and a card without one is complete).
+ */
+function CardArt({
+  name,
+  seed,
+  photoUrl,
+}: {
+  name: string;
+  seed: string;
+  photoUrl: string | null;
+}) {
   const [a = 0.5, b = 0.5, c = 0.5, d = 0.5] = seeded(seed, 4);
   const arch = (x: number, w: number, h: number, cls: string) => (
     <path className={cls} d={`M${x} 120V${120 - h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V120z`} />
   );
   return (
-    <div className="tcg-art" aria-hidden="true">
-      <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice">
+    <div className="tcg-art">
+      <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         {arch(-10 + a * 20, 90, 95 + b * 20, "art-a")}
         {arch(80 + c * 20, 120, 70 + d * 30, "art-b")}
         {arch(110 + b * 15, 70, 50 + a * 25, "art-c")}
         {arch(20 + d * 40, 46, 34 + c * 20, "art-d")}
       </svg>
-      <span className="tcg-foil" />
-      <span className="tcg-monogram">{initials(name) || "?"}</span>
+      <span className="tcg-foil" aria-hidden="true" />
+      <span className={photoUrl ? "tcg-portrait has-photo" : "tcg-portrait"}>
+        {photoUrl ? (
+          // Served from our own routes at a fixed 480 px square; next/image adds nothing here.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoUrl} alt={name} width={480} height={480} />
+        ) : (
+          <span className="tcg-monogram" aria-hidden="true">
+            {initials(name) || "?"}
+          </span>
+        )}
+      </span>
     </div>
   );
 }
@@ -177,6 +200,8 @@ export interface TradingCardProps {
   /** Heading level for the name: h1 on the public page, h2/h3 in previews. */
   as?: "h1" | "h2" | "h3";
   size?: "full" | "mini";
+  /** The headshot's URL, if they added one. */
+  photoUrl?: string | null;
 }
 
 export function TradingCard({
@@ -188,6 +213,7 @@ export function TradingCard({
   memberSince,
   as: H = "h2",
   size = "full",
+  photoUrl = null,
 }: TradingCardProps) {
   const types = summary.mix.slice(0, 2).map((m) => SKILL_TYPE_LABEL[m.type]);
   return (
@@ -202,7 +228,7 @@ export function TradingCard({
           <H className="tcg-name">{name}</H>
           <RarityMark rarity={summary.rarity} />
         </header>
-        <CardArt name={name} seed={handle} />
+        <CardArt name={name} seed={handle} photoUrl={photoUrl} />
         <p className="tcg-typeline">
           <span>{types.length ? `${types.join(" · ")} type` : "Unclassified"}</span>
           {summary.signature ? (

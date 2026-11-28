@@ -86,3 +86,12 @@ export {
   type RequestResult,
   type VerificationRequest,
 } from "./verification.js";
+export {
+  MAX_PHOTO_BYTES,
+  ownPhoto,
+  photoVersion,
+  publicPhoto,
+  removePhoto,
+  savePhoto,
+  type StoredPhoto,
+} from "./photo.js";

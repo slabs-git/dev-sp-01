@@ -14,9 +14,13 @@
   },
   "dependencies": {
     "@auth/drizzle-adapter": "1.11.3",
+    "@samepath/admin": "workspace:*",
     "@samepath/core": "workspace:*",
     "@samepath/db": "workspace:*",
     "@samepath/email": "workspace:*",
+    "@samepath/employers": "workspace:*",
+    "@samepath/members": "workspace:*",
+    "@samepath/ops": "workspace:*",
     "@samepath/search": "workspace:*",
     "@samepath/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",
@@ -25,11 +29,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
-    "zod": "^4.6.7",
-    "@samepath/members": "workspace:*",
-    "@samepath/employers": "workspace:*",
-    "@samepath/admin": "workspace:*",
-    "@samepath/ops": "workspace:*"
+    "sharp": "0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

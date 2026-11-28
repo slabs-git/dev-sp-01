@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import {
   cardSummary,
   getPublicProfile,
+  publicPhoto,
   RARITIES,
   RARITY_LABEL,
   SKILL_TYPE_LABEL,
@@ -55,13 +56,17 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
     );
   }
   const s = cardSummary(p);
+  const stored = p.photoVersion ? await publicPhoto(db(), p.handle) : null;
+  const photo = stored
+    ? `data:${stored.contentType};base64,${stored.image.toString("base64")}`
+    : null;
   const f = FINISH[p.cardFinish];
   const gilt = s.rarity === "grove" || s.rarity === "evergreen";
   const level = RARITIES.indexOf(s.rarity);
   const stat = (label: string, value: string | number) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1 }}>
-      <div style={{ fontSize: 40, color: "#2A2620", fontWeight: 600 }}>{String(value)}</div>
-      <div style={{ fontSize: 18, color: "#6B6255", textTransform: "uppercase", letterSpacing: 2 }}>
+      <div style={{ fontSize: 34, color: "#2A2620", fontWeight: 600 }}>{String(value)}</div>
+      <div style={{ fontSize: 13, color: "#6B6255", textTransform: "uppercase", letterSpacing: 1 }}>
         {label}
       </div>
     </div>
@@ -172,20 +177,33 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
                 opacity: 0.8,
               }}
             />
+            {/* The arch portrait frame, as on the card: the headshot, or initials without one. */}
             <div
               style={{
                 display: "flex",
-                fontSize: 96,
-                color: "#FFFBF4",
-                fontWeight: 600,
-                marginBottom: 20,
+                alignItems: "center",
+                justifyContent: "center",
+                width: 136,
+                height: 170,
+                overflow: "hidden",
+                borderRadius: "999px 999px 0 0",
+                border: `6px solid ${gilt ? "#C9962E" : "#FFFBF4"}`,
+                borderBottom: "none",
+                background: "#FFFBF4",
               }}
             >
-              {p.displayName
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((w) => w[0]?.toUpperCase() ?? "")
-                .join("")}
+              {photo ? (
+                // eslint-disable-next-line jsx-a11y/alt-text
+                <img src={photo} width={136} height={170} style={{ objectFit: "cover" }} />
+              ) : (
+                <div style={{ display: "flex", fontSize: 64, color: "#2A2620", fontWeight: 600 }}>
+                  {p.displayName
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() ?? "")
+                    .join("")}
+                </div>
+              )}
             </div>
           </div>
           <div style={{ display: "flex", padding: "14px 22px 0", fontSize: 20, color: "#6B6255" }}>

@@ -1330,7 +1330,7 @@ html[data-cookie-seen] .cookie-notice {
 .tcg-art {
   position: relative;
   flex: 1 1 auto;
-  min-height: 120px;
+  min-height: 184px;
   border-radius: 12px;
   overflow: hidden;
   background: var(--finish-soft);
@@ -1398,24 +1398,6 @@ html[data-cookie-seen] .cookie-notice {
 }
 .holo[data-active] .tcg[data-rarity="sprout"] .tcg-foil {
   opacity: 0.25;
-}
-.tcg-monogram {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 92px;
-  padding-top: 6px;
-  border-radius: 999px 999px 0 0;
-  background: var(--surface-raised);
-  box-shadow: 0 0 0 3px var(--finish);
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
-  font-size: 2.25rem;
-  color: var(--ink);
 }
 
 .tcg-typeline {
@@ -1537,15 +1519,17 @@ html[data-cookie-seen] .cookie-notice {
   letter-spacing: 0.04em;
 }
 .tcg-mini .tcg-art {
-  min-height: 96px;
+  min-height: 136px;
+}
+.tcg-mini .tcg-portrait {
+  width: 96px;
+  height: 120px;
+}
+.tcg-mini .tcg-monogram {
+  font-size: 1.75rem;
 }
 .tcg-mini .tcg-foot {
   flex-wrap: wrap;
-}
-.tcg-mini .tcg-monogram {
-  width: 64px;
-  height: 72px;
-  font-size: 1.75rem;
 }
 
 /* Public card page */
@@ -2183,4 +2167,82 @@ html[data-cookie-seen] .cookie-notice {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+/* Portrait frame: an arch, like the sourceWFM motif, sized for a standard head-and-shoulders photo */
+.tcg-portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 156px;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 3px var(--surface-raised),
+    0 0 0 6px var(--finish);
+}
+.tcg[data-rarity="grove"] .tcg-portrait,
+.tcg[data-rarity="evergreen"] .tcg-portrait {
+  box-shadow:
+    0 0 0 3px var(--surface-raised),
+    0 0 0 6px var(--ochre);
+}
+.tcg-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.tcg-monogram {
+  padding-top: 8px;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 2.5rem;
+  color: var(--ink);
+}
+
+/* Photo controls on /profile */
+.photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.photo-row form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.photo-row .sw-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.photo-file {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.photo-file::file-selector-button {
+  margin-right: var(--space-3);
+  padding: 6px var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

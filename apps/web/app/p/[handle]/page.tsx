@@ -89,6 +89,7 @@ export default async function PublicCardPage({ params }: Props) {
               finish={p.cardFinish}
               summary={summary}
               memberSince={p.memberSince}
+              photoUrl={p.photoVersion ? `/p/${p.handle}/photo?v=${p.photoVersion}` : null}
             />
           </HoloCard>
         </div>

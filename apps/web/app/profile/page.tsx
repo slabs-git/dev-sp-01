@@ -7,6 +7,7 @@ import {
   cardSummary,
   getProfile,
   getPublicSettings,
+  photoVersion,
   nextRarity,
   ownerVerifications,
   RARITY_LABEL,
@@ -26,7 +27,9 @@ import {
   removeVerificationAction,
   requestVouchAction,
   requestWorkEmailAction,
+  removePhotoAction,
   updateCardAction,
+  uploadPhotoAction,
   updateProfileAction,
 } from "./actions";
 
@@ -44,6 +47,8 @@ const SAVED: Record<string, string> = {
   "verify-sent": "Link sent. The block shows as verified once it’s confirmed.",
   "vouch-sent": "Request sent. We’ll show the vouch as soon as they confirm.",
   "verify-removed": "Removed.",
+  photo: "Photo saved.",
+  "photo-removed": "Photo removed.",
 };
 
 const STATUS: Record<OwnerVerification["status"], string> = {
@@ -75,10 +80,11 @@ const monthLabel = (ym: string | null) =>
 export default async function ProfilePage({ searchParams }: Props) {
   const userId = await requireUserId("/profile");
   const sp = await searchParams;
-  const [profile, card, requests] = await Promise.all([
+  const [profile, card, requests, photo] = await Promise.all([
     getProfile(db(), userId),
     getPublicSettings(db(), userId),
     ownerVerifications(db(), userId),
+    photoVersion(db(), userId),
   ]);
   const summary = cardSummary(profile);
   const next = nextRarity(profile);
@@ -113,6 +119,7 @@ export default async function ProfilePage({ searchParams }: Props) {
               finish={card.cardFinish}
               summary={summary}
               memberSince={new Date()}
+              photoUrl={photo ? `/profile/photo?v=${photo}` : null}
             />
           </HoloCard>
           {card.isPublic && card.handle ? (
@@ -195,6 +202,45 @@ export default async function ProfilePage({ searchParams }: Props) {
             </summary>
             <AchievementList items={summary.achievements} showLocked />
           </details>
+
+          <div className="photo-row" id="card-photo">
+            <form action={uploadPhotoAction} encType="multipart/form-data">
+              <div className="sw-field">
+                <label htmlFor="photo" className="sw-field-label">
+                  Photo (optional)
+                </label>
+                <input
+                  id="photo"
+                  name="photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="photo-file"
+                  aria-describedby="photo-hint"
+                  aria-invalid={errorFor("card-photo") ? true : undefined}
+                />
+                {errorFor("card-photo") ? (
+                  <span id="photo-hint" className="sw-field-error">
+                    {errorFor("card-photo")}
+                  </span>
+                ) : (
+                  <span id="photo-hint" className="sw-field-hint">
+                    A head-and-shoulders photo. JPG, PNG or WebP up to 5 MB. We crop it to fit and
+                    remove location data.
+                  </span>
+                )}
+              </div>
+              <Button type="submit" variant="secondary" size="sm">
+                {photo ? "Replace photo" : "Upload photo"}
+              </Button>
+            </form>
+            {photo ? (
+              <form action={removePhotoAction}>
+                <Button type="submit" variant="quiet" size="sm">
+                  Remove photo
+                </Button>
+              </form>
+            ) : null}
+          </div>
 
           <form action={updateCardAction} className="block-form card-form">
             <Checkbox

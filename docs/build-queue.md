@@ -200,3 +200,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   links expire (7 days for work email, 30 for vouches); one vouch per person per profile, no self-vouch,
   five open requests per block, 20 requests per user per day. Owners see and can withdraw or remove
   requests. Emails and names of people who vouch are never shown. 178 e2e green.
+
+- 2026-11-28 · Headshots on cards (optional). The card's art window now holds an arch-shaped portrait
+  frame sized for a head-and-shoulders photo; without a photo it shows initials, so a card without one is
+  complete. Upload on /profile (JPG, PNG or WebP, up to 5 MB): sharp decodes and re-encodes it (only real
+  images get through), turns it upright, crops a 480 px square around the most interesting region and
+  saves a ~40 KB JPEG with all metadata dropped, GPS included. Stored in Postgres (`profile_photos`,
+  migration 0006), so there's no storage service to run. Served at `/p/<handle>/photo?v=<hash>` (immutable
+  cache) only while the card is public; the owner's preview comes from `/profile/photo` (private,
+  no-store). The share image uses the photo too. 20 uploads per user per day. 182 e2e green.
+  Open: there is no way yet for admins to take down an inappropriate photo; worth adding before launch.

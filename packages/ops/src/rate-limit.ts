@@ -48,6 +48,8 @@ export const LIMITS = {
   saveSearchPerUser: { max: 30, windowSeconds: 3600 },
   /** Verification and vouch emails a user can trigger per day. */
   verifyPerUser: { max: 20, windowSeconds: 86_400 },
+  /** Profile photo uploads per user per day. */
+  photoPerUser: { max: 20, windowSeconds: 86_400 },
 } as const;
 
 /** Delete windows that ended more than a day ago. */

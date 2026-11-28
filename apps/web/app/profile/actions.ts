@@ -9,7 +9,9 @@ import {
   updateProfile,
   getPublicSettings,
   RELATIONSHIP_ASKED_AS,
+  removePhoto,
   removeVerification,
+  savePhoto,
   requestVouch,
   requestWorkEmail,
   updatePublicSettings,
@@ -19,6 +21,7 @@ import {
 import { vouchRequestEmail, workEmailVerificationEmail } from "@samepath/email";
 import { allow } from "@/lib/limits";
 import { mail } from "@/lib/mail";
+import { processPhoto } from "@/lib/photo";
 import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -161,4 +164,29 @@ export async function removeVerificationAction(formData: FormData) {
   const userId = await requireUserId("/profile");
   await removeVerification(db(), userId, text(formData, "id"));
   redirect(verifyBack(text(formData, "blockId"), "saved=verify-removed"));
+}
+
+export async function uploadPhotoAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  const back = (q: string) => `/profile?${q}&field=card-photo#card`;
+  const file = formData.get("photo");
+  if (!(file instanceof File))
+    redirect(back(`error=${encodeURIComponent("Choose a photo to upload.")}`));
+  if (!(await allow("photoPerUser", userId))) {
+    redirect(
+      back(
+        `error=${encodeURIComponent("That’s a lot of uploads for one day. Try again tomorrow.")}`,
+      ),
+    );
+  }
+  const result = await processPhoto(file);
+  if (!result.ok) redirect(back(`error=${encodeURIComponent(result.message)}`));
+  await savePhoto(db(), userId, result.image);
+  redirect("/profile?saved=photo#card");
+}
+
+export async function removePhotoAction() {
+  const userId = await requireUserId("/profile");
+  await removePhoto(db(), userId);
+  redirect("/profile?saved=photo-removed#card");
 }

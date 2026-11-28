@@ -1,4 +1,4 @@
-import { profiles, users, type Db } from "@samepath/db";
+import { profilePhotos, profiles, users, type Db } from "@samepath/db";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { CARD_FINISHES, type CardFinish } from "./card.js";
@@ -184,6 +184,8 @@ export interface PublicProfile {
   cardFinish: CardFinish;
   isIndexable: boolean;
   memberSince: Date;
+  /** Set when there is a headshot: the version for its URL (/p/<handle>/photo?v=...). */
+  photoVersion: string | null;
 }
 
 export async function getPublicProfile(db: Db, handle: string): Promise<PublicProfile | null> {
@@ -197,9 +199,11 @@ export async function getPublicProfile(db: Db, handle: string): Promise<PublicPr
       isIndexable: profiles.isIndexable,
       cardFinish: profiles.cardFinish,
       createdAt: users.createdAt,
+      photoVersion: profilePhotos.version,
     })
     .from(profiles)
     .innerJoin(users, eq(users.id, profiles.userId))
+    .leftJoin(profilePhotos, eq(profilePhotos.userId, profiles.userId))
     .where(
       and(
         sql`lower(${profiles.handle}) = ${h.data}`,
@@ -220,6 +224,7 @@ export async function getPublicProfile(db: Db, handle: string): Promise<PublicPr
     cardFinish: finish(row.cardFinish),
     isIndexable: row.isIndexable,
     memberSince: row.createdAt,
+    photoVersion: row.photoVersion,
   };
 }
 
