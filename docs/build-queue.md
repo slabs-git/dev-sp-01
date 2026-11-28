@@ -35,7 +35,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       sends through Resend (dry-run to file without a key), unsubscribe link, `last_alerted_at`.
 - [x] **M8. Employers.** Claim a company by domain-verified email, post a job (salary required, review
       queue), confirm imported listings, stats (views, apply clicks from `events`), takedown request.
-- [ ] **M9. Admin console.** Role-gated `/admin`: source health, review queue, duplicates, takedowns, abuse
+- [x] **M9. Admin console.** Role-gated `/admin`: source health, review queue, duplicates, takedowns, abuse
       reports, manual close.
 - [ ] **M10. Trust, legal, observability.** Report-a-job button, privacy policy and terms drafts (marked for
       lawyer review), cookie notice, Sentry and PostHog behind env vars, event tracking (view, save,
@@ -130,3 +130,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   `/employers/post`. 136 e2e green twice; shared `audit()` waits for streamed titles before axe.
   Decisions: the magic-link email is the domain verification (no second email). Approval of direct posts
   arrives with the admin console (M9).
+
+- 2026-11-28 · M9 done (scheduled run). Migration 0002: `reports`. `packages/admin`: grant admin by email
+  (CLI only: `pnpm --filter @samepath/worker admin you@example.com [--revoke]`), overview counts, review
+  queue (approve dates the post today; reject needs a note the employer sees), source health worst-first with
+  stale detection and pause/resume, reports (remove resolves every open report on the job; dismiss closes
+  one), duplicate groups and the duplicate rate, removed listings with restore, remove any job by id.
+  `/admin` with six tabs is a 404 for everyone but admins; the account page links admins to it.
+  e2e: admin tests run as their own Playwright project after desktop and mobile (they change listings);
+  a global setup clears leftover e2e-* companies and resets feeds so every run starts from the demo data.
+  143 e2e green. Also fixed: slug-less /jobs/<id> no longer redirects to a removed listing.

@@ -925,3 +925,56 @@
 .post-description {
   min-height: 220px;
 }
+
+/* Admin */
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.admin-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-item-main {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.admin-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.admin-reject {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.admin-note {
+  min-height: 32px;
+  width: 240px;
+}
+.admin-quote {
+  color: var(--ink);
+  font-style: italic;
+}
+.admin-remove-form {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 520px;
+  margin-bottom: var(--space-8);
+}
+.admin .notice {
+  margin-top: 0;
+}

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Badge, Button, Card, Checkbox } from "@samepath/ui";
 import { redirect } from "next/navigation";
+import { isAdmin } from "@samepath/admin";
+import Link from "next/link";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import { deleteAccountAction, signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -16,12 +19,19 @@ export default async function AccountPage({
   const session = await auth();
   if (!session?.user) redirect("/signin?next=/account");
   const { error } = await searchParams;
+  const admin = session.user.id ? await isAdmin(db(), session.user.id) : false;
   return (
     <div className="sw-container account-page">
       <header className="page-head">
         <h1 className="sw-h1">Your account</h1>
         <p>
           Signed in as <strong>{session.user.email}</strong>
+          {admin ? (
+            <>
+              {" · "}
+              <Link href="/admin">Admin console</Link>
+            </>
+          ) : null}
         </p>
       </header>
 

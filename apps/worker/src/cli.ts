@@ -3,6 +3,7 @@ import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
+import { setAdmin } from "@samepath/admin";
 import { sendAlerts } from "./alerts.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
@@ -14,6 +15,17 @@ try {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
   } else if (command === "demo") {
     console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
+  } else if (command === "admin") {
+    // Grant or revoke admin: `admin you@example.com` or `admin you@example.com --revoke`.
+    const [email, flag] = args;
+    if (!email) throw new Error("usage: cli.ts admin <email> [--revoke]");
+    const ok = await setAdmin(db, email, flag !== "--revoke");
+    console.log(
+      ok
+        ? `${email} is ${flag === "--revoke" ? "no longer" : "now"} an admin`
+        : `no user with email ${email}; they need to sign in once first`,
+    );
+    if (!ok) process.exitCode = 1;
   } else if (command === "alerts") {
     const frequency = args[0] === "weekly" ? "weekly" : "daily";
     await sendAlerts(db, frequency);
@@ -34,7 +46,9 @@ try {
       `\n${results.length} sources, ${total} jobs upserted in ${((Date.now() - started) / 1000).toFixed(1)}s`,
     );
   } else {
-    console.error("usage: cli.ts seed | demo | alerts daily|weekly | ingest [source-name…]");
+    console.error(
+      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | ingest [source-name…]",
+    );
     process.exitCode = 2;
   }
 } finally {

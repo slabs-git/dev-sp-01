@@ -46,3 +46,23 @@ export async function audit(page: Page) {
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   return (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations;
 }
+
+/** Direct database access for setup the UI deliberately can't do (granting admin, filing reports before M10's button). */
+export async function withDb<T>(fn: (db: import("@samepath/db").Db) => Promise<T>): Promise<T> {
+  const { createDb } = await import("@samepath/db");
+  const { db, close } = createDb(process.env.DATABASE_URL);
+  try {
+    return await fn(db);
+  } finally {
+    await close();
+  }
+}
+
+/** Sign in as a fresh admin (granted the way the CLI does) and land on `next`. */
+export async function signInAsAdmin(page: Page, next = "/admin") {
+  const email = `admin-${Date.now()}-${Math.floor(Math.random() * 1e6)}@samepath-staff.example`;
+  await signIn(page, email, "/account");
+  const { setAdmin } = await import("@samepath/admin");
+  await withDb((db) => setAdmin(db, email));
+  await page.goto(next);
+}

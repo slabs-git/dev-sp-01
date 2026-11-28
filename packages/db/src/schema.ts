@@ -65,6 +65,15 @@ export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekl
 export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
 export const memberRole = pgEnum("member_role", ["owner", "recruiter"]);
+export const reportReason = pgEnum("report_reason", [
+  "scam",
+  "closed",
+  "wrong_pay",
+  "duplicate",
+  "discriminatory",
+  "other",
+]);
+export const reportStatus = pgEnum("report_status", ["open", "resolved", "dismissed"]);
 
 export const companies = pgTable(
   "companies",
@@ -367,5 +376,27 @@ export const companyMembers = pgTable(
   (t) => [
     primaryKey({ columns: [t.companyId, t.userId] }),
     index("company_members_user_idx").on(t.userId),
+  ],
+);
+
+/** Reports about listings from job seekers (abuse, scams, wrong pay), worked through in /admin. */
+export const reports = pgTable(
+  "reports",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    reason: reportReason("reason").notNull(),
+    details: text("details"),
+    status: reportStatus("status").notNull().default("open"),
+    createdAt: createdAt(),
+    resolvedAt: ts("resolved_at"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("reports_status_idx").on(t.status, t.createdAt),
+    index("reports_job_idx").on(t.jobId),
   ],
 );

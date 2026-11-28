@@ -15,6 +15,13 @@
       "when": 1795851181472,
       "tag": "0001_employers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795854816608,
+      "tag": "0002_reports",
+      "breakpoints": true
     }
   ]
 }

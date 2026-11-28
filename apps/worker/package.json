@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "demo": "tsx src/cli.ts demo",
-    "alerts": "tsx src/cli.ts alerts"
+    "alerts": "tsx src/cli.ts alerts",
+    "admin": "tsx src/cli.ts admin"
   },
   "dependencies": {
     "@samepath/core": "workspace:*",
@@ -22,7 +23,8 @@
     "drizzle-orm": "^0.45.4",
     "pg-boss": "^12.40.0",
     "@samepath/members": "workspace:*",
-    "@samepath/email": "workspace:*"
+    "@samepath/email": "workspace:*",
+    "@samepath/admin": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

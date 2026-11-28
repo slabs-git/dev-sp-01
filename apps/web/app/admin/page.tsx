@@ -1,0 +1,427 @@
+import type { Metadata } from "next";
+import { Badge, Button, StatCard, type BadgeTone } from "@samepath/ui";
+import {
+  duplicateGroups,
+  duplicateRate,
+  openReports,
+  overview,
+  removedListings,
+  reviewQueue,
+  sourceHealth,
+} from "@samepath/admin";
+import { formatPosted, formatSalary } from "@samepath/search";
+import Link from "next/link";
+import { requireAdmin } from "@/lib/admin";
+import { db } from "@/lib/db";
+import {
+  approveAction,
+  rejectAction,
+  removeJobAction,
+  resolveReportAction,
+  restoreJobAction,
+  toggleSourceAction,
+} from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "review", label: "Review queue" },
+  { id: "reports", label: "Reports" },
+  { id: "sources", label: "Sources" },
+  { id: "duplicates", label: "Duplicates" },
+  { id: "removed", label: "Removed" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
+
+const DONE: Record<string, string> = {
+  approved: "Approved. The job is live and dated today.",
+  rejected: "Rejected. The employer sees your note on their dashboard.",
+  removed: "Listing removed.",
+  dismissed: "Report dismissed.",
+  restored: "Listing restored.",
+  updated: "Source updated.",
+};
+
+const REASON: Record<string, string> = {
+  scam: "Scam or fake",
+  closed: "Already closed",
+  wrong_pay: "Pay is wrong",
+  duplicate: "Duplicate",
+  discriminatory: "Discriminatory",
+  other: "Other",
+};
+
+const SOURCE_TONE: Record<string, BadgeTone> = {
+  active: "fern",
+  degraded: "ochre",
+  failing: "berry",
+  disabled: "neutral",
+};
+
+const ago = (d: Date | null) => formatPosted(d)?.replace("Posted ", "") ?? "never";
+
+type Props = { searchParams: Promise<{ tab?: string; done?: string; error?: string }> };
+
+export default async function AdminPage({ searchParams }: Props) {
+  await requireAdmin();
+  const sp = await searchParams;
+  const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : "overview";
+  const counts = await overview(db());
+  const badge: Partial<Record<Tab, number>> = {
+    review: counts.pendingReviews,
+    reports: counts.openReports,
+    sources: counts.failingSources + counts.degradedSources,
+  };
+
+  return (
+    <div className="sw-container admin">
+      <header className="page-head">
+        <p className="sw-label">samepath admin</p>
+        <h1 className="sw-h1">{TABS.find((t) => t.id === tab)?.label}</h1>
+      </header>
+      <nav className="tabs" aria-label="Admin sections">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={`/admin?tab=${t.id}`}
+            className={t.id === tab ? "tab is-active" : "tab"}
+            aria-current={t.id === tab ? "page" : undefined}
+          >
+            {t.label}
+            {badge[t.id] ? <span className="sw-numeric"> ({badge[t.id]})</span> : null}
+          </Link>
+        ))}
+      </nav>
+      {sp.done && DONE[sp.done] ? (
+        <p className="notice" role="status">
+          {DONE[sp.done]}
+        </p>
+      ) : null}
+      {sp.error ? (
+        <p className="sw-field-error" role="alert">
+          {sp.error}
+        </p>
+      ) : null}
+
+      {tab === "overview" ? <Overview counts={counts} /> : null}
+      {tab === "review" ? <Review /> : null}
+      {tab === "reports" ? <Reports /> : null}
+      {tab === "sources" ? <Sources /> : null}
+      {tab === "duplicates" ? <Duplicates /> : null}
+      {tab === "removed" ? <Removed /> : null}
+    </div>
+  );
+}
+
+async function Overview({ counts }: { counts: Awaited<ReturnType<typeof overview>> }) {
+  const dupRate = await duplicateRate(db());
+  return (
+    <div className="home-stats">
+      <StatCard label="Open jobs" value={counts.openJobs.toLocaleString("en-US")} />
+      <StatCard
+        label="Awaiting review"
+        value={counts.pendingReviews}
+        target="within 1 business day"
+      />
+      <StatCard label="Open reports" value={counts.openReports} />
+      <StatCard label="Failing sources" value={counts.failingSources} />
+      <StatCard
+        label="Duplicate rate"
+        value={(dupRate * 100).toFixed(1)}
+        unit="%"
+        target="under 2%"
+      />
+      <StatCard label="People signed up" value={counts.users.toLocaleString("en-US")} />
+      <StatCard label="Companies claimed" value={counts.companiesClaimed} />
+    </div>
+  );
+}
+
+async function Review() {
+  const queue = await reviewQueue(db());
+  if (!queue.length)
+    return (
+      <p className="sw-muted">
+        Nothing waiting. Direct posts appear here as soon as employers submit them.
+      </p>
+    );
+  return (
+    <ul className="admin-list">
+      {queue.map((j) => (
+        <li key={j.id} className="admin-item">
+          <div className="admin-item-main">
+            <Link href={`/jobs/${j.id}`} className="sw-body-strong">
+              {j.title}
+            </Link>
+            <span className="sw-small sw-muted">
+              {j.company} ({j.domain}) · {j.location} ·{" "}
+              {formatSalary(j.salaryMin, j.salaryMax, "USD", j.salaryPeriod)} · submitted{" "}
+              {ago(j.submittedAt)}
+            </span>
+            <span className="sw-small">
+              Applies at{" "}
+              <a href={j.applyUrl} rel="noopener nofollow" target="_blank">
+                {j.applyUrl}
+              </a>
+            </span>
+          </div>
+          <div className="admin-item-actions">
+            <form action={approveAction}>
+              <input type="hidden" name="jobId" value={j.id} />
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                aria-label={`Approve ${j.title} at ${j.company}`}
+              >
+                Approve
+              </Button>
+            </form>
+            <form action={rejectAction} className="admin-reject">
+              <input type="hidden" name="jobId" value={j.id} />
+              <label htmlFor={`note-${j.id}`} className="sw-visually-hidden">
+                Note to the employer about {j.title}
+              </label>
+              <input
+                id={`note-${j.id}`}
+                name="note"
+                className="sw-input admin-note"
+                placeholder="What should they fix?"
+                required
+                minLength={5}
+              />
+              <Button type="submit" size="sm" aria-label={`Reject ${j.title} at ${j.company}`}>
+                Reject
+              </Button>
+            </form>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function Reports() {
+  const list = await openReports(db());
+  if (!list.length) return <p className="sw-muted">No open reports.</p>;
+  return (
+    <ul className="admin-list">
+      {list.map((r) => (
+        <li key={r.id} className="admin-item">
+          <div className="admin-item-main">
+            <span className="sw-row">
+              <Badge
+                tone={r.reason === "scam" || r.reason === "discriminatory" ? "berry" : "ochre"}
+              >
+                {REASON[r.reason]}
+              </Badge>
+              <Link href={`/jobs/${r.jobId}`} className="sw-body-strong">
+                {r.jobTitle}
+              </Link>
+              <span className="sw-small sw-muted">{r.company}</span>
+            </span>
+            {r.details ? <q className="admin-quote">{r.details}</q> : null}
+            <span className="sw-small sw-muted">
+              Reported {ago(r.createdAt)}
+              {r.reportsOnJob > 1 ? ` · ${r.reportsOnJob} open reports on this job` : ""}
+              {r.jobHidden ? " · already removed" : ""}
+            </span>
+          </div>
+          <div className="admin-item-actions">
+            <form action={resolveReportAction}>
+              <input type="hidden" name="reportId" value={r.id} />
+              <input type="hidden" name="action" value="remove" />
+              <Button
+                type="submit"
+                variant="danger"
+                size="sm"
+                aria-label={`Remove ${r.jobTitle} and resolve`}
+              >
+                Remove listing
+              </Button>
+            </form>
+            <form action={resolveReportAction}>
+              <input type="hidden" name="reportId" value={r.id} />
+              <input type="hidden" name="action" value="dismiss" />
+              <Button
+                type="submit"
+                variant="quiet"
+                size="sm"
+                aria-label={`Dismiss report on ${r.jobTitle}`}
+              >
+                Dismiss
+              </Button>
+            </form>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function Sources() {
+  const list = await sourceHealth(db());
+  return (
+    <div className="table-box">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col">Status</th>
+            <th scope="col" className="num">
+              Errors
+            </th>
+            <th scope="col">Last run</th>
+            <th scope="col" className="num">
+              Open jobs
+            </th>
+            <th scope="col">
+              <span className="sw-visually-hidden">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((s) => (
+            <tr key={s.id}>
+              <th scope="row">
+                {s.name}
+                {s.company ? (
+                  <span className="sw-small sw-muted table-sub">{s.company}</span>
+                ) : null}
+              </th>
+              <td>
+                <Badge tone={SOURCE_TONE[s.status] ?? "neutral"}>{s.status}</Badge>
+                {s.stale ? <span className="sw-small table-sub">Not run in 12 h</span> : null}
+              </td>
+              <td className="num sw-numeric">{s.errorCount}</td>
+              <td>{s.kind === "direct" ? "—" : ago(s.lastRunAt)}</td>
+              <td className="num sw-numeric">{s.openJobs}</td>
+              <td className="actions">
+                {s.kind === "direct" ? null : (
+                  <form action={toggleSourceAction}>
+                    <input type="hidden" name="sourceId" value={s.id} />
+                    <input
+                      type="hidden"
+                      name="enable"
+                      value={s.status === "disabled" ? "1" : "0"}
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="quiet"
+                      aria-label={`${s.status === "disabled" ? "Resume" : "Pause"} ${s.name}`}
+                    >
+                      {s.status === "disabled" ? "Resume" : "Pause"}
+                    </Button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+async function Duplicates() {
+  const groups = await duplicateGroups(db());
+  if (!groups.length) return <p className="sw-muted">No duplicates among open listings.</p>;
+  return (
+    <>
+      <p className="sw-muted">
+        Search already shows each of these once. Remove a copy here only if it’s wrong.
+      </p>
+      <div className="table-box">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Company</th>
+              <th scope="col" className="num">
+                Copies
+              </th>
+              <th scope="col">Sources</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => (
+              <tr key={g.fingerprint}>
+                <th scope="row">{g.title}</th>
+                <td>{g.company}</td>
+                <td className="num sw-numeric">{g.copies}</td>
+                <td>{g.sources}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+async function Removed() {
+  const list = await removedListings(db());
+  return (
+    <>
+      <form
+        action={removeJobAction}
+        className="admin-remove-form"
+        aria-label="Remove a listing by id"
+      >
+        <input type="hidden" name="tab" value="removed" />
+        <label htmlFor="remove-job" className="sw-field-label">
+          Remove a listing by job id
+        </label>
+        <input
+          id="remove-job"
+          name="jobId"
+          className="sw-input"
+          required
+          pattern="[0-9a-fA-F-]{36}"
+          placeholder="00000000-0000-0000-0000-000000000000"
+        />
+        <label htmlFor="remove-reason" className="sw-field-label">
+          Reason
+        </label>
+        <input
+          id="remove-reason"
+          name="reason"
+          className="sw-input"
+          required
+          placeholder="e.g. Asks applicants for payment"
+        />
+        <div>
+          <Button type="submit" variant="danger" size="sm">
+            Remove listing
+          </Button>
+        </div>
+      </form>
+      {list.length ? (
+        <ul className="admin-list">
+          {list.map((j) => (
+            <li key={j.id} className="admin-item">
+              <div className="admin-item-main">
+                <span className="sw-body-strong">{j.title}</span>
+                <span className="sw-small sw-muted">
+                  {j.company} · removed {ago(j.hiddenAt)} · {j.reason}
+                </span>
+              </div>
+              <form action={restoreJobAction}>
+                <input type="hidden" name="jobId" value={j.id} />
+                <Button type="submit" size="sm" aria-label={`Restore ${j.title}`}>
+                  Restore
+                </Button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="sw-muted">Nothing removed.</p>
+      )}
+    </>
+  );
+}
