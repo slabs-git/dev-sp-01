@@ -1,0 +1,166 @@
+import { expect, test } from "@playwright/test";
+import { audit, freshEmail, signIn } from "./helpers";
+
+// Public profile cards. Uses the demo cards (`pnpm --filter @samepath/worker demo`):
+// demo-ren-okafor (legendary, indexable), demo-mae-lindqvist (rare), demo-ash-patel (common).
+
+const uniqueHandle = () =>
+  `e2e-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+test.describe("public cards", () => {
+  test("make a card public, then see it as a stranger", async ({ page, browser }, info) => {
+    await signIn(page, freshEmail(info), "/profile");
+    await page.getByLabel("Headline").fill("Platform engineer who keeps the lights on");
+    await page.getByLabel("Salary floor (USD a year)").fill("212,345");
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByRole("status")).toHaveText("Preferences saved.");
+    const form = page.locator("#add-block");
+    await form.getByLabel("Role or project").fill("Platform Engineer");
+    await form.getByLabel("Company or context").fill("Fernwood Labs");
+    await form.getByLabel("Started").fill("2020-02");
+    await form
+      .getByLabel("Outcomes, one per line")
+      .fill("Cut deploy time from 40 to 6 minutes\nRan 1,200 services, on budget");
+    await form.getByLabel("Skills used").fill("Go, Kubernetes, Terraform");
+    await form.getByRole("button", { name: "Add block" }).click();
+    await expect(page.getByRole("status")).toHaveText("Block added.");
+
+    // The owner sees strength, rarity and what to do next before going public.
+    const card = page.locator("#card");
+    await expect(card.getByText("Preview. Your card is private.")).toBeVisible();
+    await expect(card.locator(".strength-label")).toContainText("/100");
+    await expect(card.locator(".next-steps li").first()).toBeVisible();
+
+    // Going public needs a valid handle.
+    await card.getByLabel("Show my card publicly").check();
+    await card.getByLabel("Handle").fill("admin");
+    await card.getByLabel("Name on the card").fill("Pat Example");
+    await card.getByRole("button", { name: "Save card" }).click();
+    await expect(
+      page.locator("#card").getByText("That handle is reserved. Try another."),
+    ).toBeVisible();
+
+    const handle = uniqueHandle();
+    await page.locator("#card").getByLabel("Show my card publicly").check();
+    await page.locator("#card").getByLabel("Handle").fill(handle);
+    await page.locator("#card").getByLabel("Name on the card").fill("Pat Example");
+    await page.locator("#card").getByText("Sage", { exact: true }).click();
+    await page.locator("#card").getByRole("button", { name: "Save card" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Card settings saved.");
+    await page.getByRole("link", { name: "View your public card" }).click();
+    await expect(page).toHaveURL(new RegExp(`/p/${handle}$`));
+    await expect(page.getByText("This is your public card.")).toBeVisible();
+
+    // A stranger sees the card, never the salary floor or email, and it isn't indexed by default.
+    const stranger = await browser.newPage();
+    try {
+      await stranger.goto(`/p/${handle}`);
+      await expect(stranger.getByRole("heading", { level: 1, name: "Pat Example" })).toBeVisible();
+      await expect(stranger.locator(".tcg")).toHaveAttribute("data-finish", "sage");
+      await expect(stranger.getByText("This is your public card.")).toHaveCount(0);
+      await expect(stranger.locator(".deck-card")).toHaveCount(1);
+      await expect(stranger.locator(".deck-outcomes li")).toHaveText([
+        "Measured: Cut deploy time from 40 to 6 minutes",
+        "Measured: Ran 1,200 services, on budget",
+      ]);
+      const html = await stranger.content();
+      expect(html).not.toMatch(/212,?345/);
+      expect(html).not.toContain("@example.com");
+      await expect(stranger.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(stranger.getByRole("link", { name: "Start your profile" })).toBeVisible();
+    } finally {
+      await stranger.close();
+    }
+
+    // Turning it off takes it down.
+    await page.goto("/profile#card");
+    await page.locator("#card").getByLabel("Show my card publicly").uncheck();
+    await page.locator("#card").getByRole("button", { name: "Save card" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Card settings saved.");
+    expect((await page.request.get(`/p/${handle}`)).status()).toBe(404);
+  });
+
+  test("a handle belongs to one person", async ({ page }, info) => {
+    await signIn(page, freshEmail(info), "/profile");
+    const card = page.locator("#card");
+    await card.getByLabel("Show my card publicly").check();
+    await card.getByLabel("Handle").fill("Demo-Ren-Okafor");
+    await card.getByLabel("Name on the card").fill("Someone Else");
+    await card.getByRole("button", { name: "Save card" }).click();
+    await expect(
+      page.locator("#card").getByText("That handle is taken. Try another."),
+    ).toBeVisible();
+  });
+
+  test("cards show rarity, stats and earned achievements; opted-in ones are indexed", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/p/demo-ren-okafor");
+    await expect(page).toHaveTitle(/Ren Okafor \(@demo-ren-okafor\)/);
+    const tcg = page.locator(".tcg");
+    await expect(tcg).toHaveAttribute("data-rarity", "legendary");
+    await expect(tcg.getByText("Legendary")).toBeVisible();
+    await expect(tcg.locator(".tcg-stats")).toContainText("Skills13");
+    await expect(page.locator(".achievement")).toHaveCount(7);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /index, follow/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/p\/demo-ren-okafor\/opengraph-image/,
+    );
+
+    const og = await request.get("/p/demo-ren-okafor/opengraph-image");
+    expect(og.status()).toBe(200);
+    expect(og.headers()["content-type"]).toBe("image/png");
+
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/p/demo-ren-okafor");
+    expect(sitemap).not.toContain("/p/demo-mae-lindqvist");
+
+    await page.goto("/p/demo-ash-patel");
+    await expect(page.locator(".tcg")).toHaveAttribute("data-rarity", "common");
+    await expect(page.getByText("No achievements yet.")).toBeVisible();
+
+    expect((await request.get("/p/nobody-here")).status()).toBe(404);
+    expect((await request.get("/p/..%2Fadmin")).status()).toBe(404);
+  });
+
+  test("the card stays still for reduced motion and tilts otherwise", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "tilt follows a mouse pointer");
+    await page.goto("/p/demo-ren-okafor");
+    const tcg = page.locator(".tcg");
+    const box = (await tcg.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+    await expect.poll(() => tcg.evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+    await page.waitForTimeout(200);
+    expect(await tcg.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    expect(await tcg.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+
+  test("no horizontal scroll at phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/p/demo-ren-okafor");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+  });
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(`${colorScheme} theme accessibility`, () => {
+    test.use({ colorScheme });
+    test("public cards have no WCAG 2.2 AA violations", async ({ page }) => {
+      for (const h of ["demo-ren-okafor", "demo-mae-lindqvist", "demo-ash-patel"]) {
+        await page.goto(`/p/${h}`);
+        expect(await audit(page), h).toEqual([]);
+      }
+    });
+  });
+}

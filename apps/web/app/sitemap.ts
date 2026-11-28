@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { indexableHandles } from "@samepath/members";
 import { jobsForSitemap, listCompanies } from "@samepath/search";
 import { db } from "@/lib/db";
 import { indexableLandingPages } from "@/lib/landing";
@@ -6,13 +7,14 @@ import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
 
-/** Every open job, every company with open jobs, and every landing page with enough jobs. */
+/** Every open job, company with open jobs, landing page with enough jobs, and card its owner opted in. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const [jobs, companies, landing] = await Promise.all([
+  const [jobs, companies, landing, cards] = await Promise.all([
     jobsForSitemap(db()),
     listCompanies(db(), 5000),
     indexableLandingPages(),
+    indexableHandles(db()),
   ]);
   const now = new Date();
   return [
@@ -34,6 +36,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "daily" as const,
       priority: 0.5,
+    })),
+    ...cards.map((c) => ({
+      url: `${base}/p/${c.handle}`,
+      lastModified: c.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.3,
     })),
     ...jobs.map((j) => ({
       url: `${base}${jobPath(j)}`,

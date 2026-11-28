@@ -2,11 +2,11 @@ import { blockSkills, profileBlocks, profiles, skills, type Db } from "@samepath
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
-/** Comma- or newline-separated text to a trimmed, de-duplicated list. */
-const list = (max: number, itemMax: number) =>
+/** Comma- or newline-separated text (or newline only) to a trimmed, de-duplicated list. */
+const list = (max: number, itemMax: number, separator: RegExp = /[,\n]/) =>
   z
     .union([z.string(), z.array(z.string())])
-    .transform((v) => (Array.isArray(v) ? v : v.split(/[,\n]/)))
+    .transform((v) => (Array.isArray(v) ? v : v.split(separator)))
     .transform((v) => {
       // Case-insensitive de-duplication that keeps the first spelling: "Python, python" -> ["Python"].
       const seen = new Map<string, string>();
@@ -43,7 +43,8 @@ export const BlockInput = z
     org: z.string().trim().max(120).optional().default(""),
     start: yearMonth,
     end: yearMonth,
-    outcomes: list(5, 240).default([]),
+    // One per line: outcomes often contain commas ("1,400 users", "faster, cheaper").
+    outcomes: list(5, 240, /\n/).default([]),
     skills: list(20, 40).default([]),
   })
   .refine((b) => !b.start || !b.end || b.end >= b.start, {

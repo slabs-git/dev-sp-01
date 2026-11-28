@@ -5,6 +5,7 @@ import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 import { setAdmin } from "@samepath/admin";
 import { sendAlerts } from "./alerts.js";
+import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
 
@@ -15,6 +16,7 @@ try {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
   } else if (command === "demo") {
     console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
+    console.log(`loaded ${await loadDemoCards(db)} demo public cards`);
   } else if (command === "admin") {
     // Grant or revoke admin: `admin you@example.com` or `admin you@example.com --revoke`.
     const [email, flag] = args;

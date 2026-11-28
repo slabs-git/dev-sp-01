@@ -263,26 +263,38 @@ export const verificationTokens = pgTable(
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
 
-export const profiles = pgTable("profiles", {
-  userId: uuid("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  headline: text("headline"),
-  targetTitles: text("target_titles")
-    .array()
-    .notNull()
-    .default(sql`'{}'::text[]`),
-  salaryFloor: integer("salary_floor"),
-  salaryCurrency: text("salary_currency").default("USD"),
-  locations: text("locations")
-    .array()
-    .notNull()
-    .default(sql`'{}'::text[]`),
-  remotePref: remoteType("remote_pref").notNull().default("unknown"),
-  /** Recruiter visibility is opt-in (quality bar: privacy). */
-  visibleToRecruiters: boolean("visible_to_recruiters").notNull().default(false),
-  updatedAt: ts("updated_at").notNull().defaultNow(),
-});
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    headline: text("headline"),
+    targetTitles: text("target_titles")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    salaryFloor: integer("salary_floor"),
+    salaryCurrency: text("salary_currency").default("USD"),
+    locations: text("locations")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    remotePref: remoteType("remote_pref").notNull().default("unknown"),
+    /** Recruiter visibility is opt-in (quality bar: privacy). */
+    visibleToRecruiters: boolean("visible_to_recruiters").notNull().default(false),
+    /** Public profile card (opt-in). The handle is the /p/<handle> address, stored lower-case. */
+    handle: text("handle"),
+    displayName: text("display_name"),
+    isPublic: boolean("is_public").notNull().default(false),
+    /** Let search engines index the public page (separate opt-in; off by default). */
+    isIndexable: boolean("is_indexable").notNull().default(false),
+    /** Card finish the owner picks: fern, terracotta, ochre, sage or bark. */
+    cardFinish: text("card_finish").notNull().default("fern"),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("profiles_handle_key").on(sql`lower(${t.handle})`)],
+);
 
 export const profileBlocks = pgTable(
   "profile_blocks",

@@ -62,7 +62,8 @@
 }
 .site-footer-links {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1094,4 +1095,935 @@
 }
 html[data-cookie-seen] .cookie-notice {
   display: none;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Public profile cards. An original collectible-card look in sourceWFM materials: earthy foils,
+ * gilt edges for the top tiers and the arch motif in the art window. Text never sits under a
+ * foil, so contrast holds in both themes.
+ * ---------------------------------------------------------------------------------------- */
+
+@property --tcg-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+[data-finish="fern"] {
+  --finish: var(--fern);
+  --finish-soft: var(--fern-soft);
+}
+[data-finish="terracotta"] {
+  --finish: var(--terracotta);
+  --finish-soft: var(--terracotta-soft);
+}
+[data-finish="ochre"] {
+  --finish: var(--ochre);
+  --finish-soft: var(--ochre-soft);
+}
+[data-finish="sage"] {
+  --finish: var(--sage);
+  --finish-soft: var(--sage-soft);
+}
+[data-finish="bark"] {
+  --finish: var(--bark);
+  --finish-soft: var(--surface-sunk);
+}
+
+.type-code {
+  --type: var(--fern);
+}
+.type-data {
+  --type: var(--ochre);
+  --type-ink: var(--ochre-ink);
+}
+.type-cloud {
+  --type: var(--sage);
+}
+.type-design {
+  --type: var(--terracotta);
+}
+.type-product {
+  --type: var(--berry);
+}
+.type-people {
+  --type: var(--line-strong);
+}
+.type-ops {
+  --type: var(--bark);
+}
+.type-craft {
+  --type: var(--line-strong);
+}
+.type-glyph {
+  flex: none;
+  color: var(--type-ink, var(--type));
+}
+
+/* The tilt wrapper */
+.holo {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+}
+
+/* The card */
+.tcg {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 5 / 7;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--finish);
+  box-shadow: var(--shadow-float);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.holo[data-active] .tcg {
+  transition: transform 0.08s linear;
+}
+.tcg[data-rarity="common"] {
+  padding: 4px;
+  background: var(--line);
+}
+.tcg[data-rarity="rare"] {
+  background: linear-gradient(160deg, var(--finish), var(--finish-soft) 48%, var(--finish));
+}
+.tcg[data-rarity="epic"] {
+  background: linear-gradient(
+    135deg,
+    var(--ochre-ink),
+    var(--ochre) 22%,
+    var(--ochre-soft) 46%,
+    var(--ochre) 62%,
+    var(--ochre-ink)
+  );
+}
+.tcg[data-rarity="legendary"] {
+  padding: 7px;
+  background: conic-gradient(
+    from var(--tcg-angle),
+    var(--ochre),
+    var(--ochre-soft),
+    var(--finish),
+    var(--ochre),
+    var(--ochre-soft),
+    var(--finish-soft),
+    var(--ochre)
+  );
+  animation: tcg-spin 9s linear infinite;
+}
+@keyframes tcg-spin {
+  to {
+    --tcg-angle: 360deg;
+  }
+}
+/* Sheen that follows the pointer along the frame edge */
+.tcg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 0%),
+    rgb(255 251 244 / 0.75),
+    transparent 42%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.holo[data-active] .tcg::after {
+  opacity: 1;
+}
+.tcg-frame {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3);
+  background: var(--surface-raised);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.tcg[data-rarity="rare"] .tcg-frame,
+.tcg[data-rarity="epic"] .tcg-frame,
+.tcg[data-rarity="legendary"] .tcg-frame {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ochre) 55%, transparent);
+}
+.tcg-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgb(255 251 244 / 0.22),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.holo[data-active] .tcg-glare {
+  opacity: 1;
+}
+.tcg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--finish-soft);
+  border-radius: 12px;
+}
+.tcg-name {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rarity {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: none;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.rarity-gems {
+  display: inline-flex;
+  gap: 4px;
+}
+.gem {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.gem.is-on {
+  background: var(--finish);
+  box-shadow: none;
+}
+.rarity-epic .gem.is-on,
+.rarity-legendary .gem.is-on {
+  background: linear-gradient(135deg, var(--ochre-soft), var(--ochre) 60%, var(--ochre-ink));
+}
+
+/* Art window */
+.tcg-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--finish-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.tcg-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art-a {
+  fill: var(--finish);
+}
+.art-b {
+  fill: var(--ochre);
+  opacity: 0.85;
+}
+.art-c {
+  fill: var(--surface-raised);
+  opacity: 0.9;
+}
+.art-d {
+  fill: var(--terracotta);
+  opacity: 0.75;
+}
+[data-finish="terracotta"] .art-d {
+  fill: var(--sage);
+}
+.tcg-foil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background:
+    radial-gradient(
+      circle at var(--mx, 30%) var(--my, 20%),
+      rgb(255 251 244 / 0.7),
+      transparent 50%
+    ),
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 10px,
+      rgb(255 251 244 / 0.55) 10px 12px,
+      transparent 12px 22px,
+      color-mix(in srgb, var(--ochre) 60%, transparent) 22px 24px
+    );
+  background-size:
+    100% 100%,
+    200% 200%;
+  background-position:
+    center,
+    var(--mx, 50%) var(--my, 50%);
+  transition: opacity 0.3s;
+}
+.tcg[data-rarity="rare"] .tcg-foil {
+  opacity: 0.45;
+}
+.tcg[data-rarity="epic"] .tcg-foil {
+  opacity: 0.6;
+}
+.tcg[data-rarity="legendary"] .tcg-foil {
+  opacity: 0.8;
+}
+.holo[data-active] .tcg[data-rarity="uncommon"] .tcg-foil {
+  opacity: 0.25;
+}
+.tcg-monogram {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 92px;
+  padding-top: 6px;
+  border-radius: 999px 999px 0 0;
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 3px var(--finish);
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 2.25rem;
+  color: var(--ink);
+}
+
+.tcg-typeline {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.tcg-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+.tcg-headline {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tcg-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  border-radius: 10px;
+  background: var(--surface-sunk);
+}
+.tcg-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: var(--space-2) 0;
+}
+.tcg-stats div + div {
+  border-left: 1px solid var(--line);
+}
+.tcg-stats dt {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.tcg-stats dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.tcg-energy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.energy-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-sunk);
+}
+.energy-seg {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--type);
+}
+.energy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--ink);
+}
+.energy-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.energy-legend .sw-numeric {
+  color: var(--ink-muted);
+}
+.tcg-energy-empty {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+.tcg-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+}
+.tcg-mini {
+  max-width: 280px;
+}
+.tcg-mini .tcg-name {
+  font-size: 1.125rem;
+}
+.tcg-mini .tcg-stats dd {
+  font-size: 1.0625rem;
+}
+.tcg-mini .tcg-stats dt {
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+}
+.tcg-mini .tcg-art {
+  min-height: 96px;
+}
+.tcg-mini .tcg-foot {
+  flex-wrap: wrap;
+}
+.tcg-mini .tcg-monogram {
+  width: 64px;
+  height: 72px;
+  font-size: 1.75rem;
+}
+
+/* Public card page */
+.card-page {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-12);
+}
+.owner-notice a {
+  font-weight: 600;
+  color: var(--ink);
+}
+.card-hero {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .card-hero {
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+.card-stage {
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 42%, var(--finish-soft), transparent 68%), var(--surface-sunk);
+}
+.card-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.card-panel {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.panel-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--space-3);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.looking-line {
+  margin: 0;
+  color: var(--ink);
+}
+.looking-line + .looking-line {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+}
+.type-table {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.type-table li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.type-skills {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.type-share {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.achievement {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.achievement strong {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.achievement-desc {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+.medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.is-earned .medal {
+  color: var(--ochre-ink);
+  background: radial-gradient(circle at 35% 30%, var(--surface-raised), var(--ochre-soft) 60%);
+  box-shadow:
+    inset 0 0 0 2px var(--ochre),
+    0 0 0 3px var(--ochre-soft);
+}
+.is-locked .medal {
+  color: var(--ink-muted);
+  background: var(--surface-sunk);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.is-locked strong {
+  color: var(--ink-muted);
+}
+.card-share {
+  display: flex;
+}
+.copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The deck */
+.deck {
+  margin-top: var(--space-12);
+}
+.deck-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-4);
+}
+.deck-head p {
+  margin: 0;
+}
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--finish);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.deck-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+}
+.deck-card[data-kind="project"] {
+  border-top-color: var(--ochre);
+}
+.deck-card[data-kind="education"] {
+  border-top-color: var(--sage);
+}
+.deck-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+.deck-no {
+  letter-spacing: 0.04em;
+}
+.deck-kind {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.deck-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.deck-meta {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+.deck-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: 10px;
+  background: var(--surface-sunk);
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.deck-outcomes li {
+  position: relative;
+  padding-left: 1rem;
+}
+.deck-outcomes li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.deck-outcomes li.is-measured::before {
+  left: 0.1rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--ochre);
+}
+.deck-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+.skill-stars {
+  font-size: 0.625rem;
+  letter-spacing: -0.05em;
+  color: var(--ochre-ink);
+}
+.deck-power {
+  margin: auto 0 0;
+  align-self: flex-end;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ochre-ink);
+}
+.card-cta {
+  margin-top: var(--space-12);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--fern-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.card-cta p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink);
+}
+
+/* Owner settings on /profile */
+.card-settings {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+  margin-bottom: var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 900px) {
+  .card-settings {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+.card-settings-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 40%, var(--finish-soft, var(--fern-soft)), transparent 70%),
+    var(--surface-sunk);
+}
+.card-settings-preview p {
+  margin: 0;
+}
+.card-view-link {
+  font-weight: 600;
+  color: var(--ink);
+}
+.card-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+}
+.card-settings-body > p {
+  margin: 0;
+}
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.strength p {
+  margin: 0;
+}
+.strength-label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  color: var(--ink);
+}
+.strength-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+.strength-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--fern), var(--ochre));
+}
+.strength-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--surface-raised);
+}
+.next-tier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.next-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.step-points {
+  display: inline-block;
+  min-width: 2.25rem;
+  color: var(--fern);
+  font-weight: 500;
+}
+.card-achievements summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+.finish-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.finish-picker legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.finish-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 4px var(--space-3) 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  font-size: 0.875rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.finish-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.finish-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--finish-soft) 0 35%, var(--finish) 35%);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.finish-option:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 600;
+}
+.finish-option:has(input:focus-visible) {
+  outline: 2px solid var(--fern);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcg,
+  .holo[data-active] .tcg {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .tcg::after,
+  .tcg-glare {
+    display: none;
+  }
+  .deck-card,
+  .deck-card:hover {
+    transform: none;
+    transition: none;
+  }
 }

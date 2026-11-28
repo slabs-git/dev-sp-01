@@ -166,3 +166,18 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   All 11 milestones done. Needs the user before launch: hosting accounts (Vercel, Render, Neon), a Resend
   API key and verified sending domain, Google OAuth client (optional), Sentry and PostHog keys (optional),
   lawyer review of the privacy policy and terms (and their placeholders), and a penetration test.
+
+- 2026-11-28 · Public profile cards (user request after M11). Opt-in public pages at `/p/<handle>`, styled
+  as collectible cards in sourceWFM materials: a main card (name, rarity gems, arch art seeded from the
+  handle, signature skill, years / skills / outcomes / measured stats, a skill-type "energy" bar), a deck of
+  cards for the experience blocks (numbered, skills with 1–3 stars by how often they recur, measured
+  outcomes marked), and achievements earned from real data. Rarity (Common to Legendary) follows profile
+  strength, scored from ten checks; the owner sees a strength meter and the steps worth the most points on
+  /profile, where they also set the handle, display name, finish (fern, terracotta, ochre, sage, bark) and
+  whether search engines may list the card. Pointer-tracked tilt and foil sheen (still under
+  prefers-reduced-motion; foil never sits over text), a per-card share image, and opted-in cards in the
+  sitemap. Privacy: off by default, noindex by default, never shows email, salary floor or recruiter
+  visibility; 404 when off or the account is deleted; handles unique (case-insensitive) with a reserved
+  list. Logic in `packages/members` (`card.ts`, `public-profile.ts`, migration 0004); demo cards load with
+  `worker demo`. Also fixed: outcomes split on new lines only (commas inside an outcome survived as two),
+  and footer links wrap at phone width (360 px had horizontal scroll). 170 e2e green.

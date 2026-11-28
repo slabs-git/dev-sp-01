@@ -222,7 +222,7 @@ describe.skipIf(!testDb)("members", () => {
         title: "Senior Data Engineer",
         org: "Brightline",
         start: "2023-01",
-        outcomes: "Cut warehouse cost 38%",
+        outcomes: "Cut warehouse cost 38%\nGrew the platform to 1,400 users, on budget",
         skills: "Python, SQL, k8s, python",
       });
       await addBlock(db, alex, {
@@ -241,7 +241,8 @@ describe.skipIf(!testDb)("members", () => {
         org: "Brightline",
         start: "2023-01",
         end: null,
-        outcomes: ["Cut warehouse cost 38%"],
+        // Outcomes split on new lines only, so commas inside one survive.
+        outcomes: ["Cut warehouse cost 38%", "Grew the platform to 1,400 users, on budget"],
         skills: ["Kubernetes", "Python", "SQL"],
       });
       expect(profile.blocks[1]).toMatchObject({ type: "project", org: null, skills: ["Kafka"] });
