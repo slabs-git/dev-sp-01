@@ -14,7 +14,10 @@ import {
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
+import { savedJobIds } from "@samepath/members";
 import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/session";
+import { SaveJobButton } from "../../../_components/SaveJobButton";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 
@@ -129,6 +132,8 @@ export default async function JobPage({ params }: Props) {
   if (!job) notFound();
   const canonical = jobPath(job);
   if (canonical !== `/jobs/${id}/${slug}`) permanentRedirect(canonical);
+  const userId = await currentUserId();
+  const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
 
   const description = sanitizeDescription(job.descriptionHtml);
   const salary = formatSalaryParts(
@@ -265,6 +270,13 @@ export default async function JobPage({ params }: Props) {
                 <span className="sw-visually-hidden"> (opens in a new tab)</span>
               </ButtonLink>
             )}
+            <SaveJobButton
+              jobId={job.id}
+              saved={isSaved}
+              back={canonical}
+              title={job.title}
+              size="md"
+            />
             <p className="sw-small sw-muted">
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>

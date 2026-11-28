@@ -135,6 +135,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto("/jobs?q=senior+backend");
       await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Next streams metadata for dynamic pages; wait for the <title> before auditing.
+      await expect(page).toHaveTitle(/Senior Backend Engineer/);
       expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
     });
   });

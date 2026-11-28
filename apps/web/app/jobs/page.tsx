@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { EmptyState } from "@samepath/ui";
 import { parseSearchParams, searchJobs, toQueryString } from "@samepath/search";
 import Link from "next/link";
+import { savedJobIds } from "@samepath/members";
 import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/session";
+import { SaveSearchForm } from "./SaveSearchForm";
 import { JobCard } from "../_components/JobCard";
 import { Pagination } from "../_components/Pagination";
 import { SearchFilters } from "./SearchFilters";
@@ -35,7 +38,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function JobsPage({ searchParams }: Props) {
   const params = parseSearchParams(await searchParams);
-  const result = await searchJobs(db(), params);
+  const [result, userId] = await Promise.all([searchJobs(db(), params), currentUserId()]);
+  const saved = userId
+    ? await savedJobIds(
+        db(),
+        userId,
+        result.jobs.map((j) => j.id),
+      )
+    : new Set<string>();
+  const here = `/jobs${toQueryString(params)}`;
   const heading = params.q ? `${params.q} jobs` : "Tech jobs";
   return (
     <div className="sw-container">
@@ -57,6 +68,7 @@ export default async function JobsPage({ searchParams }: Props) {
             </>
           ) : null}
         </p>
+        <SaveSearchForm query={toQueryString({ ...params, sort: undefined, page: undefined })} />
       </div>
       <div className="search-layout">
         <aside className="search-filters" aria-label="Filters">
@@ -71,7 +83,7 @@ export default async function JobsPage({ searchParams }: Props) {
               <ol className="job-list">
                 {result.jobs.map((job) => (
                   <li key={job.id}>
-                    <JobCard job={job} />
+                    <JobCard job={job} save={{ saved: saved.has(job.id), back: here }} />
                   </li>
                 ))}
               </ol>

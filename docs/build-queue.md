@@ -28,7 +28,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
       `noindex` on closed jobs, landing pages by role family, remote and top locations.
 - [x] **M5. Accounts.** Auth.js with email magic link (Resend) and Google; sign-in page; session in header;
       account deletion and data export (privacy bar).
-- [ ] **M6. Saved jobs, saved searches, profile.** Save/unsave, "Saved" page, save the current search with
+- [x] **M6. Saved jobs, saved searches, profile.** Save/unsave, "Saved" page, save the current search with
       daily/weekly alert choice, light profile (headline, skills, target roles, salary floor, locations,
       remote preference, recruiter visibility opt-in).
 - [ ] **M7. Email alerts.** Worker job builds daily/weekly digests of new matching jobs per saved search,
@@ -97,3 +97,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   (cascade; activity events kept but unlinked). Open-redirect guard on `next`. CSP form-action allows
   accounts.google.com. 102 e2e tests green (sign-in, single-use links, export, sign-out, deletion, axe).
   Blocked on the user (worked around): Resend API key and a verified sending domain; Google OAuth client.
+
+- 2026-11-28 · M6 done (scheduled run). `packages/members`: saved jobs (idempotent, records a save event,
+  closed jobs kept 30 days), saved searches (no page/sort, deduped, max 20, daily/weekly/off, first alert
+  only covers jobs after saving), profile preferences and experience blocks with skills resolved against
+  the shared skills table (synonyms honoured, unknown skills added as "unreviewed"). Web: Save toggles on
+  results and job pages (no-JS forms, sign-in round trip), "Email me new jobs for this search", `/saved`
+  with jobs and searches tabs, `/profile` with blocks and preferences; header shows Saved, Profile, Account.
+  114 e2e tests green twice, axe on every new page in both themes.
+  Decisions: turned off two jsx-a11y lint rules that can't see htmlFor/id pairs (axe covers them at
+  runtime); e2e waits for streamed <title> before auditing.

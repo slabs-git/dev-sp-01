@@ -1,37 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { OUTBOX } from "../playwright.config";
-
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-/** A fresh address per test and project, so parallel workers never read each other's mail. */
-const freshEmail = (info: { project: { name: string }; title: string }) =>
-  `e2e-${info.project.name}-${info.title.replace(/\W+/g, "-").slice(0, 30)}-${Date.now()}@example.com`.toLowerCase();
-
-async function magicLinkFor(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const files = await readdir(OUTBOX).catch(() => [] as string[]);
-    for (const f of files.sort().reverse()) {
-      const mail = JSON.parse(await readFile(join(OUTBOX, f), "utf8")) as {
-        to: string;
-        text: string;
-      };
-      if (mail.to === email) return mail.text.match(/https?:\/\/\S+/)![0];
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`no magic link for ${email}`);
-}
-
-async function signIn(page: Page, email: string, next = "/account") {
-  await page.goto(`/signin?next=${encodeURIComponent(next)}`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  await page.goto(await magicLinkFor(email));
-}
+import { expect, test } from "@playwright/test";
+import { freshEmail, magicLinkFor, signIn, WCAG } from "./helpers";
 
 test("the account page asks you to sign in first, and comes back after", async ({ page }, info) => {
   await page.goto("/account");

@@ -1,0 +1,38 @@
+import { expect, type Page, type TestInfo } from "@playwright/test";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { OUTBOX } from "../playwright.config";
+
+export const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** A fresh address per test and project, so parallel workers never read each other's mail. */
+export const freshEmail = (info: Pick<TestInfo, "project" | "title">) =>
+  `e2e-${info.project.name}-${info.title.replace(/\W+/g, "-").slice(0, 30)}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`.toLowerCase();
+
+export async function magicLinkFor(email: string): Promise<string> {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const files = await readdir(OUTBOX).catch(() => [] as string[]);
+    for (const f of files.sort().reverse()) {
+      const mail = JSON.parse(await readFile(join(OUTBOX, f), "utf8")) as {
+        to: string;
+        text: string;
+      };
+      if (mail.to === email) return mail.text.match(/https?:\/\/\S+/)![0];
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`no magic link for ${email}`);
+}
+
+/** Request a link on the sign-in page (already there or at /signin?next=…) and follow it. */
+export async function completeSignIn(page: Page, email: string) {
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
+  await page.goto(await magicLinkFor(email));
+}
+
+export async function signIn(page: Page, email: string, next = "/account") {
+  await page.goto(`/signin?next=${encodeURIComponent(next)}`);
+  await completeSignIn(page, email);
+}

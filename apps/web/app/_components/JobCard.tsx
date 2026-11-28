@@ -8,9 +8,21 @@ import {
 } from "@samepath/search";
 import Link from "next/link";
 import { companyPath, jobPath } from "@/lib/urls";
+import { SaveJobButton } from "./SaveJobButton";
 
 /** One search result. The title is the link; salary sits first because it's the brand promise. */
-export function JobCard({ job, showCompany = true }: { job: JobSummary; showCompany?: boolean }) {
+export function JobCard({
+  job,
+  showCompany = true,
+  save,
+  closed = false,
+}: {
+  job: JobSummary;
+  showCompany?: boolean;
+  /** Show a Save toggle: whether it's saved, and where to come back to after toggling. */
+  save?: { saved: boolean; back: string };
+  closed?: boolean;
+}) {
   const salary = formatSalaryParts(
     job.salaryMin,
     job.salaryMax,
@@ -49,7 +61,11 @@ export function JobCard({ job, showCompany = true }: { job: JobSummary; showComp
           <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
         ) : null}
         {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
+        {closed ? <Badge tone="berry">Closed</Badge> : null}
         {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
+        {save ? (
+          <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
+        ) : null}
       </div>
     </article>
   );

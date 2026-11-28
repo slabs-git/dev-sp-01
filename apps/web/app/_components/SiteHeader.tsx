@@ -29,9 +29,17 @@ export async function SiteHeader() {
             ))}
             <li>
               {session?.user ? (
-                <Link href="/account" className="site-nav-link">
-                  Account
-                </Link>
+                <span className="site-nav-member">
+                  <Link href="/saved" className="site-nav-link">
+                    Saved
+                  </Link>
+                  <Link href="/profile" className="site-nav-link">
+                    Profile
+                  </Link>
+                  <Link href="/account" className="site-nav-link">
+                    Account
+                  </Link>
+                </span>
               ) : (
                 <Link href="/signin" className="sw-btn sw-btn-secondary sw-btn-sm site-signin">
                   Sign in
