@@ -1,0 +1,44 @@
+/**
+ * The long-running worker: pg-boss on the same Postgres (no Redis), scheduling ingestion of every
+ * board every 6 hours and pruning raw payloads older than 30 days once a day.
+ */
+import { createDb } from "@samepath/db";
+import { Http } from "@samepath/ingest";
+import { PgBoss } from "pg-boss";
+import { runAllSources } from "./ingest.js";
+import { DiskRawStore } from "./raw-store.js";
+
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("DATABASE_URL is not set");
+
+const { db, close } = createDb(url);
+const rawStore = new DiskRawStore(process.env.RAW_DIR ?? ".data/raw");
+const boss = new PgBoss(url);
+boss.on("error", (err) => {
+  console.error("pg-boss", err);
+});
+
+await boss.start();
+await boss.createQueue("ingest-all");
+await boss.createQueue("prune-raw");
+await boss.schedule("ingest-all", "17 */6 * * *");
+await boss.schedule("prune-raw", "43 4 * * *");
+
+await boss.work("ingest-all", async () => {
+  const results = await runAllSources(db, { http: new Http(), rawStore });
+  const failed = results.filter((r) => r.status !== "ok");
+  console.log(`ingest-all: ${results.length} sources, ${failed.length} not ok`);
+  for (const f of failed) console.warn(`  ${f.status} ${f.source} ${f.error ?? ""}`);
+});
+await boss.work("prune-raw", async () => {
+  console.log(`prune-raw: removed ${await rawStore.prune(30)} files`);
+});
+
+const shutdown = async () => {
+  await boss.stop();
+  await close();
+  process.exit(0);
+};
+process.on("SIGTERM", () => void shutdown());
+process.on("SIGINT", () => void shutdown());
+console.log("worker started");

@@ -4,15 +4,16 @@
  */
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { companies, createDb, jobs, sources } from "../src/index.js";
+import { companies, jobs, sources } from "../src/index.js";
+import { createTestDb } from "../src/testing.js";
 
 const url = process.env.DATABASE_URL;
 // Locally these skip without a database; in CI a missing DATABASE_URL is a failure, not a skip.
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
-const { db, close } = url ? createDb(url) : { db: undefined, close: () => Promise.resolve() };
+const testDb = url ? await createTestDb("db") : undefined;
 
-describe.skipIf(!db)("schema", () => {
-  const conn = db!;
+describe.skipIf(!testDb)("schema", () => {
+  const conn = testDb!.db;
   let companyId: string;
   let sourceId: string;
 
@@ -29,7 +30,7 @@ describe.skipIf(!db)("schema", () => {
     companyId = c!.id;
     sourceId = s!.id;
   });
-  afterAll(() => close());
+  afterAll(() => testDb?.close());
 
   const job = (
     externalId: string,

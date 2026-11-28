@@ -16,7 +16,7 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
 - [x] **M1. Design system + site shell.** `packages/ui` with sourceWFM tokens (Linen + Night garden themes
       as CSS variables), fonts via `next/font`, Button, Badge, StatCard, Input, Select, Checkbox, Card,
       EmptyState. Site header (wordmark, nav), footer, home page rebuilt in the system. axe clean in both themes.
-- [ ] **M2. Ingestion into Postgres.** `apps/worker`: load seeds into `companies`/`sources`, run each
+- [x] **M2. Ingestion into Postgres.** `apps/worker`: load seeds into `companies`/`sources`, run each
       adapter, upsert on (source_id, external_id), set `last_seen_at`, close jobs unseen for 24 h, apply the
       120-day cap, cross-source dedupe by fingerprint, per-source health (`status`, `error_count`), raw
       payloads saved to disk (R2 later). pg-boss schedule: every board every 6 h. Tests on a real DB.
@@ -54,3 +54,12 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   example), placeholder /jobs and /employers. axe clean on every page in both themes, desktop and mobile.
   Decision: sourceWFM's terracotta-on-terracotta-soft pair is 4.45:1 in Linen (just under AA), so samepath
   sets terracotta badge text in ink with a terracotta dot. The design system itself is unchanged; flagged to the user.
+
+- 2026-11-28 · M2 done. `apps/worker`: seed loader (`pnpm --filter @samepath/worker seed`), one-shot
+  `ingest`, and a pg-boss worker (`start`) that ingests every board every 6 h and prunes raw payloads older
+  than 30 days daily. Upsert on (source_id, external_id), close after 24 h unseen, reopen on return, close
+  all when a board 404s, source health (degraded after 1 error, failing after 3). Raw payloads gzipped to
+  disk (`RAW_DIR`). Live run: 68 sources, 11,515 jobs in ~20 s, idempotent on re-run. `@samepath/db/testing`
+  gives each test package its own migrated database so parallel suites don't collide.
+  Decisions: the 120-day staleness cap is applied at query time (M3), not at ingestion, so history and
+  stats keep every row; cross-source dedupe also happens at query time (one row per fingerprint).

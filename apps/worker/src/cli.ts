@@ -1,0 +1,35 @@
+/** One-off commands: `seed` loads data/seeds into the database; `ingest [source…]` runs ingestion once. */
+import { createDb } from "@samepath/db";
+import { Http } from "@samepath/ingest";
+import { runAllSources } from "./ingest.js";
+import { DiskRawStore } from "./raw-store.js";
+import { loadSeeds } from "./seed.js";
+
+const [command, ...args] = process.argv.slice(2);
+const { db, close } = createDb();
+try {
+  if (command === "seed") {
+    console.log(`loaded ${await loadSeeds(db)} seed companies`);
+  } else if (command === "ingest") {
+    const started = Date.now();
+    const results = await runAllSources(db, {
+      http: new Http(),
+      rawStore: new DiskRawStore(process.env.RAW_DIR ?? ".data/raw"),
+      only: args,
+    });
+    for (const r of results) {
+      console.log(
+        `${r.status.padEnd(9)} ${r.source.padEnd(24)} fetched ${String(r.fetched).padStart(4)}  upserted ${String(r.upserted).padStart(4)}  closed ${String(r.closed).padStart(3)}${r.normalizeErrors ? `  normalize errors ${r.normalizeErrors}` : ""}${r.error ? `  ${r.error}` : ""}`,
+      );
+    }
+    const total = results.reduce((n, r) => n + r.upserted, 0);
+    console.log(
+      `\n${results.length} sources, ${total} jobs upserted in ${((Date.now() - started) / 1000).toFixed(1)}s`,
+    );
+  } else {
+    console.error("usage: cli.ts seed | ingest [source-name…]");
+    process.exitCode = 2;
+  }
+} finally {
+  await close();
+}

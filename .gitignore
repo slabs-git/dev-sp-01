@@ -11,3 +11,4 @@ playwright-report
 test-results
 .lighthouseci
 tools/ats-spike/out
+.data
