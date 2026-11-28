@@ -181,3 +181,22 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   list. Logic in `packages/members` (`card.ts`, `public-profile.ts`, migration 0004); demo cards load with
   `worker demo`. Also fixed: outcomes split on new lines only (commas inside an outcome survived as two),
   and footer links wrap at phone width (360 px had horizontal scroll). 170 e2e green.
+
+- 2026-11-28 · Cards reward completion and verification, not tenure (user request: "people feel proud no
+  matter how their work history looks"). Scoring is now 65 points for completion (headline, target roles,
+  where to work, a first and second block of any kind, an outcome on every block, one outcome with a
+  number, five skills) and 35 for verification (first, second and third proof). Years, seniority and job
+  count earn nothing; career breaks never need outcomes or proof. Tiers renamed as growth, not scarcity:
+  Seed, Sprout (30), Bloom (55), Grove (75), Evergreen (90). Card stats are Blocks, Skills, Outcomes,
+  Verified (no Years). Tenure achievements (Long haul, Veteran) and the tech-only Polyglot are gone;
+  new ones are open to anyone (First card, Every story told, Always learning, Giving back, Whole story,
+  Verified, Vouched for, Fully complete). New block kinds: Volunteering and Career break; Education is
+  shown as Learning, Experience as Work.
+  Verification (`packages/members/src/verification.ts`, table `block_verifications`, migration 0005): a
+  work-email link (free mail refused; only the domain is shown) or a vouch from someone who knows the
+  work (colleague, manager, someone they managed, client, teacher or mentor, teammate, other), which covers
+  freelance, gig, volunteer and informal work. Recipients need no account; confirming is a deliberate
+  button press on `/verify/<token>` (noindex, no-referrer); tokens are 256-bit and stored as SHA-256;
+  links expire (7 days for work email, 30 for vouches); one vouch per person per profile, no self-vouch,
+  five open requests per block, 20 requests per user per day. Owners see and can withdraw or remove
+  requests. Emails and names of people who vouch are never shown. 178 e2e green.

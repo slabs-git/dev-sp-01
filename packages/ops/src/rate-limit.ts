@@ -46,6 +46,8 @@ export const LIMITS = {
   postPerCompany: { max: 20, windowSeconds: 86_400 },
   /** Saved searches created per user per hour. */
   saveSearchPerUser: { max: 30, windowSeconds: 3600 },
+  /** Verification and vouch emails a user can trigger per day. */
+  verifyPerUser: { max: 20, windowSeconds: 86_400 },
 } as const;
 
 /** Delete windows that ended more than a day ago. */

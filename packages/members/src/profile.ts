@@ -1,5 +1,12 @@
-import { blockSkills, profileBlocks, profiles, skills, type Db } from "@samepath/db";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import {
+  blockSkills,
+  blockVerifications,
+  profileBlocks,
+  profiles,
+  skills,
+  type Db,
+} from "@samepath/db";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 /** Comma- or newline-separated text (or newline only) to a trimmed, de-duplicated list. */
@@ -36,9 +43,23 @@ export const ProfileInput = z.object({
 });
 export type ProfileInput = z.input<typeof ProfileInput>;
 
+/**
+ * Every kind of work counts. "education" covers any learning (degrees, bootcamps, courses, self-taught);
+ * "break" lets people name a career break (caregiving, health, travel, study) instead of leaving a gap.
+ */
+export const BLOCK_TYPES = ["experience", "project", "education", "volunteer", "break"] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
+export const BLOCK_TYPE_LABEL: Record<BlockType, string> = {
+  experience: "Work",
+  project: "Project",
+  education: "Learning",
+  volunteer: "Volunteering",
+  break: "Career break",
+};
+
 export const BlockInput = z
   .object({
-    type: z.enum(["experience", "project", "education"]).default("experience"),
+    type: z.enum(BLOCK_TYPES).default("experience"),
     title: z.string().trim().min(1, "Give the block a title").max(120),
     org: z.string().trim().max(120).optional().default(""),
     start: yearMonth,
@@ -55,13 +76,15 @@ export type BlockInput = z.input<typeof BlockInput>;
 
 export interface ProfileBlock {
   id: string;
-  type: "experience" | "project" | "education";
+  type: BlockType;
   title: string;
   org: string | null;
   start: string | null;
   end: string | null;
   outcomes: string[];
   skills: string[];
+  /** Confirmed proof only: work-email domains, and the relationship of each person who vouched. */
+  verified: { domains: string[]; vouches: string[] };
 }
 
 export interface Profile {
@@ -105,6 +128,26 @@ export async function getProfile(db: Db, userId: string): Promise<Profile> {
           ),
         )
     : [];
+  const proofRows = blocks.length
+    ? await db
+        .select({
+          blockId: blockVerifications.blockId,
+          kind: blockVerifications.kind,
+          domain: blockVerifications.domain,
+          relationship: blockVerifications.relationship,
+        })
+        .from(blockVerifications)
+        .where(
+          and(
+            inArray(
+              blockVerifications.blockId,
+              blocks.map((b) => b.id),
+            ),
+            isNotNull(blockVerifications.confirmedAt),
+          ),
+        )
+        .orderBy(asc(blockVerifications.confirmedAt))
+    : [];
   return {
     headline: row.headline ?? "",
     targetTitles: row.targetTitles,
@@ -125,6 +168,18 @@ export async function getProfile(db: Db, userId: string): Promise<Profile> {
         .filter((s) => s.blockId === b.id)
         .map((s) => s.name)
         .sort((x, y) => x.localeCompare(y, "en", { sensitivity: "base" })),
+      verified: {
+        domains: [
+          ...new Set(
+            proofRows
+              .filter((v) => v.blockId === b.id && v.kind === "work_email" && v.domain)
+              .map((v) => v.domain ?? ""),
+          ),
+        ],
+        vouches: proofRows
+          .filter((v) => v.blockId === b.id && v.kind === "vouch")
+          .map((v) => v.relationship ?? "other"),
+      },
     })),
   };
 }

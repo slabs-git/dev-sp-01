@@ -6,6 +6,9 @@ export {
   ProfileInput,
   resolveSkills,
   updateProfile,
+  BLOCK_TYPE_LABEL,
+  BLOCK_TYPES,
+  type BlockType,
   type Profile,
   type ProfileBlock,
 } from "./profile.js";
@@ -48,7 +51,8 @@ export {
   skillType,
   strengthChecks,
   typeMix,
-  yearsOfExperience,
+  strengthByGroup,
+  verifiedCount,
   type Achievement,
   type CardFinish,
   type CardSummary,
@@ -67,3 +71,18 @@ export {
   type PublicSettings,
   type SaveSettingsResult,
 } from "./public-profile.js";
+export {
+  answerVerification,
+  getVerificationRequest,
+  ownerVerifications,
+  RELATIONSHIP_ASKED_AS,
+  RELATIONSHIP_LABEL,
+  RELATIONSHIPS,
+  removeVerification,
+  requestVouch,
+  requestWorkEmail,
+  type OwnerVerification,
+  type Relationship,
+  type RequestResult,
+  type VerificationRequest,
+} from "./verification.js";

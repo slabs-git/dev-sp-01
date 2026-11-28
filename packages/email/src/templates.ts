@@ -110,3 +110,52 @@ ${more}
   ].join("\n");
   return { subject, html, text };
 }
+
+const p = (text: string, muted = false) =>
+  `<p style="margin:0 0 16px;font-size:15px;line-height:22px;${muted ? `color:${COLORS.muted};` : ""}">${text}</p>`;
+
+const blockLine = (b: { title: string; org: string | null }) =>
+  b.org ? `${b.title} at ${b.org}` : b.title;
+
+/** Sent to a work address someone gave to verify a profile block. */
+export function workEmailVerificationEmail(d: {
+  url: string;
+  ownerName: string;
+  block: { title: string; org: string | null };
+  domain: string;
+}): { subject: string; html: string; text: string } {
+  const what = blockLine(d.block);
+  const subject = `Confirm your ${d.domain} address for samepath`;
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">Confirm this is your work address</h1>
+${p(`${esc(d.ownerName)} added “${esc(what)}” to their samepath profile and asked us to check it with this ${esc(d.domain)} address.`)}
+${p(`Confirming shows a small “verified with ${esc(d.domain)}” mark on that part of their profile. This address itself is never shown to anyone.`, true)}
+<p style="margin:0 0 24px;">${button(d.url, "Review and confirm")}</p>
+${p("The link works for 7 days. If this wasn’t you, ignore this email and nothing changes.", true)}`,
+  );
+  const text = `Confirm this is your work address\n\n${d.ownerName} added "${what}" to their samepath profile and asked us to check it with this ${d.domain} address. The address is never shown.\n\nReview and confirm (7 days):\n${d.url}\n\nIf this wasn't you, ignore this email and nothing changes.`;
+  return { subject, html, text };
+}
+
+/** Sent to someone asked to vouch for a profile block. */
+export function vouchRequestEmail(d: {
+  url: string;
+  ownerName: string;
+  block: { title: string; org: string | null };
+  /** How the recipient knows the person, as a phrase: "their manager", "a client of theirs". */
+  relationship: string;
+}): { subject: string; html: string; text: string } {
+  const what = blockLine(d.block);
+  const subject = `${d.ownerName} asked you to vouch for their work`;
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">Can you vouch for ${esc(d.ownerName)}?</h1>
+${p(`${esc(d.ownerName)} is building a profile on samepath, a job site, and listed you as ${esc(d.relationship)} for “${esc(what)}”.`)}
+${p("If you know their work there, one click confirms it. Their profile will show that someone vouched for it and how you know them. Your name and email are never shown, and you don’t need an account.", true)}
+<p style="margin:0 0 24px;">${button(d.url, "Review what they wrote")}</p>
+${p("You can also decline on that page. The link works for 30 days. If you don’t know this person, ignore this email.", true)}`,
+  );
+  const text = `Can you vouch for ${d.ownerName}?\n\n${d.ownerName} is building a profile on samepath and listed you as ${d.relationship} for "${what}". If you know their work there, one click confirms it. Your name and email are never shown, and you don't need an account.\n\nReview what they wrote (30 days):\n${d.url}\n\nIf you don't know this person, ignore this email.`;
+  return { subject, html, text };
+}

@@ -60,7 +60,14 @@ export const employmentType = pgEnum("employment_type", [
 export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
 export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
 export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
-export const blockType = pgEnum("block_type", ["experience", "project", "education"]);
+export const blockType = pgEnum("block_type", [
+  "experience",
+  "project",
+  "education",
+  "volunteer",
+  "break",
+]);
+export const verificationKind = pgEnum("verification_kind", ["work_email", "vouch"]);
 export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
 export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
@@ -315,6 +322,37 @@ export const profileBlocks = pgTable(
     position: integer("position").notNull(),
   },
   (t) => [index("profile_blocks_profile_idx").on(t.profileId, t.position)],
+);
+
+/**
+ * Proof behind a profile block: a confirmed work email on a company domain, or a vouch from
+ * someone who knows the work. Emails stay private; only the domain or the relationship is shown.
+ * Links carry a random token; only its SHA-256 hash is stored.
+ */
+export const blockVerifications = pgTable(
+  "block_verifications",
+  {
+    id: id(),
+    blockId: uuid("block_id")
+      .notNull()
+      .references(() => profileBlocks.id, { onDelete: "cascade" }),
+    kind: verificationKind("kind").notNull(),
+    /** Where the link went. Never shown on the public card. */
+    email: text("email").notNull(),
+    /** work_email: the domain shown on the card. */
+    domain: text("domain"),
+    /** vouch: how they know the person (colleague, manager, client, teacher, teammate, other). */
+    relationship: text("relationship"),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    confirmedAt: ts("confirmed_at"),
+    declinedAt: ts("declined_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("block_verifications_block_idx").on(t.blockId),
+    uniqueIndex("block_verifications_token_key").on(t.tokenHash),
+  ],
 );
 
 export const blockSkills = pgTable(

@@ -255,6 +255,9 @@ importers:
 
   packages/members:
     dependencies:
+      '@samepath/core':
+        specifier: workspace:*
+        version: link:../core
       '@samepath/db':
         specifier: workspace:*
         version: link:../db
@@ -361,6 +364,8 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+
+  tools/loadtest: {}
 
 packages:
 

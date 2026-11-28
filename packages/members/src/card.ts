@@ -1,8 +1,9 @@
 /**
- * Trading-card mechanics for public profiles. Everything here is derived from what the person
- * actually entered (no invented numbers), so the card rewards a complete, specific profile:
- * rarity rises with profile strength, achievements unlock from real signals, and the owner sees
- * which steps lead to the next tier.
+ * Trading-card mechanics for public profiles. Everything is derived from what the person entered
+ * (no invented numbers), and the card rewards two things anyone can do whatever their history:
+ * filling the profile in, and getting it verified. Years of experience, number of jobs and seniority
+ * earn nothing, so a first job, a career change, a career break or a non-linear path can reach the
+ * top tier as easily as a long career.
  */
 import type { Profile, ProfileBlock } from "./profile.js";
 
@@ -70,32 +71,6 @@ export function skillType(skill: string): SkillType {
 
 // --- Stats -----------------------------------------------------------------------------------
 
-const monthIndex = (ym: string) => {
-  const [y, m] = ym.split("-").map(Number);
-  return (y ?? 0) * 12 + ((m ?? 1) - 1);
-};
-
-/** Years of experience: the union of experience-block date ranges (overlaps count once). */
-export function yearsOfExperience(blocks: ProfileBlock[], now = new Date()): number {
-  const current = now.getUTCFullYear() * 12 + now.getUTCMonth();
-  const ranges = blocks
-    .flatMap((b) =>
-      b.type === "experience" && b.start
-        ? [[monthIndex(b.start), b.end ? monthIndex(b.end) + 1 : current + 1] as const]
-        : [],
-    )
-    .filter(([s, e]) => e > s)
-    .sort((a, b) => a[0] - b[0]);
-  let months = 0;
-  let reach = -Infinity;
-  for (const [s, e] of ranges) {
-    const from = Math.max(s, reach);
-    if (e > from) months += e - from;
-    reach = Math.max(reach, e);
-  }
-  return Math.round((months / 12) * 10) / 10;
-}
-
 /** An outcome "has a number" when it states a measurable result: 38%, $1.2M, 3x, 140 models. */
 export const isMeasurable = (outcome: string) => /\d/.test(outcome);
 
@@ -138,119 +113,160 @@ export function typeMix(skills: SkillStat[]): { type: SkillType; share: number }
     .sort((a, b) => b.share - a.share || SKILL_TYPES.indexOf(a.type) - SKILL_TYPES.indexOf(b.type));
 }
 
-// --- Strength and rarity ---------------------------------------------------------------------
+// --- Strength and tiers ----------------------------------------------------------------------
 
-export const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"] as const;
+/** Tiers are stages of growth, not scarcity: everyone starts as a seed. */
+export const RARITIES = ["seed", "sprout", "bloom", "grove", "evergreen"] as const;
 export type Rarity = (typeof RARITIES)[number];
 export const RARITY_LABEL: Record<Rarity, string> = {
-  common: "Common",
-  uncommon: "Uncommon",
-  rare: "Rare",
-  epic: "Epic",
-  legendary: "Legendary",
+  seed: "Seed",
+  sprout: "Sprout",
+  bloom: "Bloom",
+  grove: "Grove",
+  evergreen: "Evergreen",
 };
 const RARITY_FLOOR: Record<Rarity, number> = {
-  common: 0,
-  uncommon: 40,
-  rare: 60,
-  epic: 75,
-  legendary: 90,
+  seed: 0,
+  sprout: 30,
+  bloom: 55,
+  grove: 75,
+  evergreen: 90,
 };
+
+type CardInput = Pick<Profile, "headline" | "targetTitles" | "locations" | "remotePref" | "blocks">;
 
 interface StrengthCheck {
   id: string;
+  group: "complete" | "verified";
   points: number;
   met: boolean;
   /** What to do to earn it, shown to the owner only. */
   hint: string;
 }
 
-export function strengthChecks(
-  p: Pick<Profile, "headline" | "targetTitles" | "blocks">,
-): StrengthCheck[] {
+/** Confirmed proofs across the profile: each work-email domain and each person who vouched. */
+export const verifiedCount = (blocks: ProfileBlock[]) =>
+  blocks.reduce((n, b) => n + b.verified.domains.length + b.verified.vouches.length, 0);
+
+/** Career breaks never need outcomes or proof; everything else can have both. */
+const storyBlocks = (blocks: ProfileBlock[]) => blocks.filter((b) => b.type !== "break");
+
+export function strengthChecks(p: CardInput): StrengthCheck[] {
+  const stories = storyBlocks(p.blocks);
   const outcomes = p.blocks.flatMap((b) => b.outcomes);
   const skills = skillStats(p.blocks);
-  const experience = p.blocks.filter((b) => b.type === "experience");
+  const verified = verifiedCount(p.blocks);
   return [
     {
       id: "headline",
+      group: "complete",
       points: 10,
       met: p.headline.trim().length >= 20,
       hint: "Write a headline of at least 20 characters",
     },
     {
       id: "targets",
+      group: "complete",
       points: 5,
       met: p.targetTitles.length > 0,
       hint: "Add the roles you’re aiming for",
     },
     {
+      id: "where",
+      group: "complete",
+      points: 5,
+      met: p.locations.length > 0 || p.remotePref !== "unknown",
+      hint: "Say where you’d like to work, or that remote is fine",
+    },
+    {
       id: "first-block",
-      points: 15,
-      met: p.blocks.length >= 1,
-      hint: "Add your first experience block",
-    },
-    {
-      id: "three-blocks",
+      group: "complete",
       points: 10,
-      met: p.blocks.length >= 3,
-      hint: "Add at least three blocks",
+      met: p.blocks.length >= 1,
+      hint: "Add a block: a job, project, course, volunteering, anything you’re proud of",
     },
     {
-      id: "outcomes",
+      id: "second-block",
+      group: "complete",
+      points: 5,
+      met: p.blocks.length >= 2,
+      hint: "Add a second block of any kind",
+    },
+    {
+      id: "stories",
+      group: "complete",
       points: 15,
-      met: outcomes.length >= 3,
-      hint: "Describe at least three outcomes",
+      met: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
+      hint: "Add at least one outcome to every block",
     },
     {
       id: "measured",
-      points: 15,
-      met: outcomes.filter(isMeasurable).length >= 2,
-      hint: "Put a number on two outcomes (%, $, time saved)",
-    },
-    { id: "skills", points: 10, met: skills.length >= 5, hint: "Tag at least five skills" },
-    {
-      id: "skills-deep",
+      group: "complete",
       points: 5,
-      met: skills.length >= 10,
-      hint: "Tag ten or more skills across your blocks",
+      met: outcomes.some(isMeasurable),
+      hint: "Put a number on one outcome (people helped, time saved, %)",
     },
     {
-      id: "dated",
+      id: "skills",
+      group: "complete",
       points: 10,
-      met: experience.length > 0 && experience.every((b) => !!b.start),
-      hint: "Add start dates to every experience block",
+      met: skills.length >= 5,
+      hint: "Tag at least five skills",
     },
     {
-      id: "range",
+      id: "verified-1",
+      group: "verified",
+      points: 20,
+      met: verified >= 1,
+      hint: "Verify a block with a work email, or ask someone to vouch for it",
+    },
+    {
+      id: "verified-2",
+      group: "verified",
+      points: 10,
+      met: verified >= 2,
+      hint: "Get a second verification: another vouch or work email",
+    },
+    {
+      id: "verified-3",
+      group: "verified",
       points: 5,
-      met: p.blocks.some((b) => b.type !== "experience"),
-      hint: "Add a project or education block",
+      met: verified >= 3,
+      hint: "Get a third verification",
     },
   ];
 }
 
-export function profileStrength(p: Pick<Profile, "headline" | "targetTitles" | "blocks">): number {
+export function profileStrength(p: CardInput): number {
   return strengthChecks(p).reduce((n, c) => n + (c.met ? c.points : 0), 0);
 }
 
+/** Points earned and available per group, for the owner's two meters. */
+export function strengthByGroup(p: CardInput) {
+  const out = { complete: { earned: 0, max: 0 }, verified: { earned: 0, max: 0 } };
+  for (const c of strengthChecks(p)) {
+    out[c.group].max += c.points;
+    if (c.met) out[c.group].earned += c.points;
+  }
+  return out;
+}
+
 export function rarityFor(strength: number): Rarity {
-  return [...RARITIES].reverse().find((r) => strength >= RARITY_FLOOR[r]) ?? "common";
+  return [...RARITIES].reverse().find((r) => strength >= RARITY_FLOOR[r]) ?? "seed";
 }
 
 /** The next tier and the unmet steps worth the most points (owner's nudge). */
-export function nextRarity(p: Pick<Profile, "headline" | "targetTitles" | "blocks">) {
+export function nextRarity(p: CardInput) {
   const strength = profileStrength(p);
   const current = rarityFor(strength);
   const next = RARITIES[RARITIES.indexOf(current) + 1];
   if (!next) return null;
-  const needed = RARITY_FLOOR[next] - strength;
   const steps = strengthChecks(p)
     .filter((c) => !c.met)
     .sort((a, b) => b.points - a.points);
   return {
     rarity: next,
-    pointsNeeded: needed,
+    pointsNeeded: RARITY_FLOOR[next] - strength,
     steps: steps.slice(0, 3).map((c) => ({ hint: c.hint, points: c.points })),
   };
 }
@@ -264,65 +280,79 @@ export interface Achievement {
   earned: boolean;
 }
 
-export function achievements(p: Pick<Profile, "blocks">, now = new Date()): Achievement[] {
-  const outcomes = p.blocks.flatMap((b) => b.outcomes);
+/** Every achievement is open to anyone: none depends on years, seniority or how many jobs. */
+export function achievements(p: CardInput): Achievement[] {
+  const stories = storyBlocks(p.blocks);
   const skills = skillStats(p.blocks);
-  const languages = skills.filter((s) => s.type === "code").length;
   const types = new Set(skills.map((s) => s.type));
-  const longest = Math.max(
-    0,
-    ...p.blocks
-      .filter((b) => b.type === "experience" && b.start)
-      .map((b) => yearsOfExperience([{ ...b, type: "experience" }], now)),
-  );
+  const has = (t: ProfileBlock["type"]) => p.blocks.some((b) => b.type === t);
   return [
+    {
+      id: "first-block",
+      name: "First card",
+      description: "Added a first block",
+      earned: p.blocks.length > 0,
+    },
+    {
+      id: "stories",
+      name: "Every story told",
+      description: "An outcome on every block",
+      earned: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
+    },
     {
       id: "measured",
       name: "Measured impact",
-      description: "Three outcomes with a number on them",
-      earned: outcomes.filter(isMeasurable).length >= 3,
+      description: "An outcome with a number on it",
+      earned: p.blocks.some((b) => b.outcomes.some(isMeasurable)),
     },
     {
       id: "signature",
       name: "Signature skill",
-      description: "One skill used in three or more blocks",
-      earned: skills.some((s) => s.uses >= 3),
-    },
-    {
-      id: "polyglot",
-      name: "Polyglot",
-      description: "Three or more programming languages",
-      earned: languages >= 3,
+      description: "One skill used in two or more blocks",
+      earned: skills.some((s) => s.uses >= 2),
     },
     {
       id: "range",
       name: "Wide range",
-      description: "Skills across four or more types",
-      earned: types.size >= 4,
+      description: "Skills across three or more types",
+      earned: types.size >= 3,
+    },
+    { id: "builder", name: "Builder", description: "A project block", earned: has("project") },
+    {
+      id: "learner",
+      name: "Always learning",
+      description: "A learning block: a degree, course, bootcamp or self-taught",
+      earned: has("education"),
     },
     {
-      id: "long-haul",
-      name: "Long haul",
-      description: "Four or more years in one role",
-      earned: longest >= 4,
+      id: "giving",
+      name: "Giving back",
+      description: "A volunteering block",
+      earned: has("volunteer"),
     },
     {
-      id: "builder",
-      name: "Builder",
-      description: "Two or more project blocks",
-      earned: p.blocks.filter((b) => b.type === "project").length >= 2,
+      id: "whole-story",
+      name: "Whole story",
+      description: "Named a career break instead of leaving a gap",
+      earned: has("break"),
     },
     {
-      id: "scholar",
-      name: "Scholar",
-      description: "An education block",
-      earned: p.blocks.some((b) => b.type === "education"),
+      id: "verified",
+      name: "Verified",
+      description: "A block confirmed with a work email",
+      earned: p.blocks.some((b) => b.verified.domains.length > 0),
     },
     {
-      id: "veteran",
-      name: "Veteran",
-      description: "Ten or more years of experience",
-      earned: yearsOfExperience(p.blocks, now) >= 10,
+      id: "vouched",
+      name: "Vouched for",
+      description: "Someone vouched for your work",
+      earned: p.blocks.some((b) => b.verified.vouches.length > 0),
+    },
+    {
+      id: "complete",
+      name: "Fully complete",
+      description: "Every part of the profile filled in",
+      earned: strengthChecks(p).every((c) => c.group !== "complete" || c.met),
     },
   ];
 }
@@ -335,32 +365,29 @@ export type CardFinish = (typeof CARD_FINISHES)[number];
 export interface CardSummary {
   strength: number;
   rarity: Rarity;
-  years: number;
+  blocks: number;
   skills: SkillStat[];
   mix: { type: SkillType; share: number }[];
   /** The skill used most (the card's headline "type"). */
   signature: SkillStat | null;
   outcomes: number;
-  measured: number;
+  /** Confirmed proofs: work-email domains plus people who vouched. */
+  verified: number;
   achievements: Achievement[];
 }
 
-export function cardSummary(
-  p: Pick<Profile, "headline" | "targetTitles" | "blocks">,
-  now = new Date(),
-): CardSummary {
+export function cardSummary(p: CardInput): CardSummary {
   const skills = skillStats(p.blocks);
   const strength = profileStrength(p);
-  const outcomes = p.blocks.flatMap((b) => b.outcomes);
   return {
     strength,
     rarity: rarityFor(strength),
-    years: yearsOfExperience(p.blocks, now),
+    blocks: p.blocks.length,
     skills,
     mix: typeMix(skills),
     signature: skills[0] ?? null,
-    outcomes: outcomes.length,
-    measured: outcomes.filter(isMeasurable).length,
-    achievements: achievements(p, now),
+    outcomes: p.blocks.reduce((n, b) => n + b.outcomes.length, 0),
+    verified: verifiedCount(p.blocks),
+    achievements: achievements(p),
   };
 }

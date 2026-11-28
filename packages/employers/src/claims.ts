@@ -1,29 +1,8 @@
 import { companies, companyMembers, type Db } from "@samepath/db";
 import { asc, eq, sql } from "drizzle-orm";
+import { emailDomain, PERSONAL_DOMAINS } from "@samepath/core";
 
-/** Free mail providers can't prove you work somewhere. */
-export const PERSONAL_DOMAINS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "yahoo.com",
-  "outlook.com",
-  "hotmail.com",
-  "live.com",
-  "icloud.com",
-  "me.com",
-  "aol.com",
-  "proton.me",
-  "protonmail.com",
-  "gmx.com",
-  "fastmail.com",
-  "hey.com",
-  "yandex.com",
-  "zoho.com",
-]);
-
-export function emailDomain(email: string): string {
-  return (email.split("@")[1] ?? "").trim().toLowerCase();
-}
+export { emailDomain, PERSONAL_DOMAINS };
 
 /** "eng.acme.com" belongs to "acme.com"; "notacme.com" does not. */
 export function domainBelongsTo(domain: string, companyDomain: string): boolean {

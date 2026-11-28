@@ -1,19 +1,31 @@
 /**
- * Demo public cards for end-to-end tests and offline development: fictional people on
- * example.com addresses, one per rarity band so every card style can be seen.
+ * Demo public cards for end-to-end tests and offline development: fictional people on example.com
+ * addresses. They show that tiers follow completion and verification, not tenure: a career changer
+ * with a career break reaches Evergreen, a long career with gaps in the profile sits at Bloom, and a
+ * new graduate starts as a Seed.
  */
-import { users, type Db } from "@samepath/db";
-import { addBlock, updateProfile, updatePublicSettings, type CardFinish } from "@samepath/members";
+import { blockVerifications, users, type Db } from "@samepath/db";
+import {
+  addBlock,
+  updateProfile,
+  updatePublicSettings,
+  type BlockType,
+  type CardFinish,
+} from "@samepath/members";
 import { sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+
+type Proof = { domain: string } | { vouch: string };
 
 type DemoBlock = {
-  type: "experience" | "project" | "education";
+  type: BlockType;
   title: string;
   org: string;
   start?: string;
   end?: string;
   outcomes: string[];
   skills: string;
+  proofs?: Proof[];
 };
 
 const CARDS: {
@@ -28,12 +40,66 @@ const CARDS: {
   blocks: DemoBlock[];
 }[] = [
   {
+    handle: "demo-mae-lindqvist",
+    name: "Mae Lindqvist",
+    finish: "terracotta",
+    indexable: true,
+    headline: "Former teacher turned UX designer who makes forms people can finish",
+    targets: "UX designer, Product designer",
+    locations: "Chicago, IL",
+    remote: "hybrid",
+    blocks: [
+      {
+        type: "volunteer",
+        title: "Volunteer sign-up redesign",
+        org: "Northside Food Bank",
+        start: "2023-02",
+        end: "2023-08",
+        outcomes: [
+          "Finished sign-ups went from 40% to 85%",
+          "Cut no-shows by sending a reminder text",
+        ],
+        skills: "Figma, UX research, Prototyping",
+        proofs: [{ vouch: "client" }],
+      },
+      {
+        type: "education",
+        title: "UX design certificate",
+        org: "City College evening course",
+        start: "2022-01",
+        end: "2022-12",
+        outcomes: ["Capstone: an accessible bus-times app tested with 12 riders"],
+        skills: "Accessibility, Design systems, Figma",
+        proofs: [{ vouch: "teacher" }],
+      },
+      {
+        type: "break",
+        title: "Caring for a parent",
+        org: "",
+        start: "2019-07",
+        end: "2021-12",
+        outcomes: [],
+        skills: "",
+      },
+      {
+        type: "experience",
+        title: "Middle school science teacher",
+        org: "Lakeview School",
+        start: "2012-08",
+        end: "2019-06",
+        outcomes: ["Built a hands-on curriculum 300 students a year used"],
+        skills: "Communication, Public speaking, Mentoring",
+        proofs: [{ vouch: "colleague" }],
+      },
+    ],
+  },
+  {
     handle: "demo-ren-okafor",
     name: "Ren Okafor",
     finish: "fern",
-    indexable: true,
+    indexable: false,
     headline: "Data engineer who builds pipelines analysts actually trust",
-    targets: "Staff data engineer, Analytics engineering lead",
+    targets: "Staff data engineer",
     locations: "Denver, CO",
     remote: "remote",
     blocks: [
@@ -41,73 +107,28 @@ const CARDS: {
         type: "experience",
         title: "Senior Data Engineer",
         org: "Ochre Analytics",
-        start: "2021-03",
-        outcomes: [
-          "Cut warehouse spend 38% by moving hot tables to incremental models",
-          "Built the claims pipeline 60 analysts use every day",
-          "Brought on-call pages from 25 a month to 3",
-        ],
-        skills: "Python, SQL, dbt, Airflow, Snowflake, Mentoring",
+        start: "2016-03",
+        outcomes: ["Cut warehouse spend 38% by moving hot tables to incremental models"],
+        skills: "Python, SQL, dbt, Airflow, Snowflake",
+        proofs: [{ domain: "ochre.example" }],
       },
       {
         type: "experience",
         title: "Data Engineer",
         org: "Sage Payments",
-        start: "2016-01",
-        end: "2021-02",
-        outcomes: [
-          "Moved fraud scoring from nightly batch to streaming: 12 hours to 2 minutes",
-          "Wrote the data contracts every product team now ships with",
-        ],
-        skills: "Python, Kafka, Spark, SQL, AWS",
-      },
-      {
-        type: "project",
-        title: "Open-source dbt test package",
-        org: "Side project",
-        outcomes: ["1,400 GitHub stars and 30 contributors"],
-        skills: "dbt, Python, Testing",
+        start: "2009-01",
+        end: "2016-02",
+        outcomes: [],
+        skills: "Python, Kafka, Spark",
       },
       {
         type: "education",
         title: "BS Computer Science",
         org: "State University",
-        start: "2011-09",
-        end: "2015-06",
+        start: "2005-09",
+        end: "2009-06",
         outcomes: [],
-        skills: "Java, Go, Statistics",
-      },
-    ],
-  },
-  {
-    handle: "demo-mae-lindqvist",
-    name: "Mae Lindqvist",
-    finish: "terracotta",
-    indexable: false,
-    headline: "Product designer for complicated B2B tools",
-    targets: "Senior product designer",
-    locations: "Chicago, IL",
-    remote: "hybrid",
-    blocks: [
-      {
-        type: "experience",
-        title: "Product Designer",
-        org: "Terracotta Health",
-        start: "2022-05",
-        outcomes: [
-          "Redesigned intake so nurses finish it in 4 minutes instead of 11",
-          "Set up the design system the web and iOS apps share",
-        ],
-        skills: "Figma, Design systems, UX research, Accessibility",
-      },
-      {
-        type: "experience",
-        title: "UI Designer",
-        org: "Fernwood Labs",
-        start: "2020-01",
-        end: "2022-04",
-        outcomes: ["Shipped the onboarding flow"],
-        skills: "Figma, Prototyping, CSS",
+        skills: "Java",
       },
     ],
   },
@@ -116,17 +137,17 @@ const CARDS: {
     name: "Ash Patel",
     finish: "ochre",
     indexable: false,
-    headline: "Support lead",
+    headline: "New graduate looking for a first support role",
     targets: "",
     locations: "",
     remote: "unknown",
     blocks: [
       {
-        type: "experience",
-        title: "Support Lead",
-        org: "Sage Payments",
+        type: "education",
+        title: "Associate degree in Business",
+        org: "Riverside Community College",
         outcomes: [],
-        skills: "Zendesk",
+        skills: "Excel",
       },
     ],
   },
@@ -154,8 +175,8 @@ export async function loadDemoCards(db: Db): Promise<number> {
       remotePref: c.remote,
       visibleToRecruiters: false,
     });
-    for (const b of c.blocks) {
-      await addBlock(db, u.id, {
+    for (const [i, b] of c.blocks.entries()) {
+      const blockId = await addBlock(db, u.id, {
         type: b.type,
         title: b.title,
         org: b.org,
@@ -164,6 +185,19 @@ export async function loadDemoCards(db: Db): Promise<number> {
         outcomes: b.outcomes,
         skills: b.skills,
       });
+      // Demo proofs are inserted as already confirmed; real ones arrive through emailed links.
+      for (const [j, p] of (b.proofs ?? []).entries()) {
+        await db.insert(blockVerifications).values({
+          blockId,
+          kind: "domain" in p ? "work_email" : "vouch",
+          email: `demo-proof-${String(i)}-${String(j)}@${"domain" in p ? p.domain : "example.org"}`,
+          domain: "domain" in p ? p.domain : null,
+          relationship: "vouch" in p ? p.vouch : null,
+          tokenHash: randomUUID(),
+          expiresAt: new Date("2026-02-15T00:00:00Z"),
+          confirmedAt: new Date("2026-01-20T00:00:00Z"),
+        });
+      }
     }
     const saved = await updatePublicSettings(db, u.id, {
       isPublic: true,

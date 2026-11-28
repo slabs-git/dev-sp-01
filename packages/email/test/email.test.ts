@@ -2,7 +2,14 @@ import { mkdtemp, readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { alertDigestEmail, createMailer, escapeHtml, magicLinkEmail } from "../src/index.js";
+import {
+  alertDigestEmail,
+  createMailer,
+  escapeHtml,
+  magicLinkEmail,
+  vouchRequestEmail,
+  workEmailVerificationEmail,
+} from "../src/index.js";
 
 const email = { to: "alex@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi" };
 
@@ -127,5 +134,34 @@ describe("alertDigestEmail", () => {
     expect(m.html).toContain("1 new job this week");
     expect(m.html).toContain("Open this search");
     expect(m.text).toContain("Open this search: https://samepath.io/jobs?q=engineer");
+  });
+});
+
+describe("verification emails", () => {
+  it("asks a work address to confirm, saying the address stays private", () => {
+    const m = workEmailVerificationEmail({
+      url: "https://samepath.io/verify/abc",
+      ownerName: "Alex <b>",
+      block: { title: "Support Lead", org: "Acme" },
+      domain: "acme.com",
+    });
+    expect(m.subject).toBe("Confirm your acme.com address for samepath");
+    expect(m.html).toContain("Alex &lt;b&gt;");
+    expect(m.html).toContain("“Support Lead at Acme”");
+    expect(m.html).toContain("https://samepath.io/verify/abc");
+    expect(m.text).toContain("never shown");
+  });
+
+  it("asks someone to vouch without needing an account", () => {
+    const m = vouchRequestEmail({
+      url: "https://samepath.io/verify/xyz",
+      ownerName: "Alex",
+      block: { title: "Community garden app", org: null },
+      relationship: "a client of theirs",
+    });
+    expect(m.subject).toBe("Alex asked you to vouch for their work");
+    expect(m.html).toContain("listed you as a client of theirs for");
+    expect(m.html).toContain("“Community garden app”");
+    expect(m.text).toContain("don't need an account");
   });
 });

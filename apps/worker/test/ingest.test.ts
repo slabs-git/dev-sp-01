@@ -202,3 +202,21 @@ describe.skipIf(!testDb)("demo data", () => {
     expect(rows.filter((r) => r.closedAt)).toHaveLength(1);
   });
 });
+
+describe.skipIf(!testDb)("demo cards", () => {
+  it("loads idempotently, with tiers that follow completion and verification", async () => {
+    const { loadDemoCards } = await import("../src/demo-cards.js");
+    const { cardSummary, getPublicProfile } = await import("@samepath/members");
+    const db = testDb!.db;
+    expect(await loadDemoCards(db)).toBe(3);
+    expect(await loadDemoCards(db)).toBe(3);
+    const tier = async (handle: string) => {
+      const p = await getPublicProfile(db, handle);
+      if (!p) throw new Error(`no card ${handle}`);
+      return cardSummary(p);
+    };
+    expect(await tier("demo-mae-lindqvist")).toMatchObject({ rarity: "evergreen", verified: 3 });
+    expect(await tier("demo-ren-okafor")).toMatchObject({ rarity: "bloom", verified: 1 });
+    expect(await tier("demo-ash-patel")).toMatchObject({ rarity: "seed", verified: 0 });
+  });
+});

@@ -22,7 +22,8 @@
     "@samepath/search": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7",
-    "@samepath/email": "workspace:*"
+    "@samepath/email": "workspace:*",
+    "@samepath/core": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

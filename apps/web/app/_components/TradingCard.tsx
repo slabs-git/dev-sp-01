@@ -1,4 +1,5 @@
 import {
+  BLOCK_TYPE_LABEL,
   RARITIES,
   RARITY_LABEL,
   SKILL_TYPE_LABEL,
@@ -11,14 +12,20 @@ import type { ReactNode } from "react";
 
 /**
  * The samepath card: an original collectible-card layout in sourceWFM materials (earthy foils, the
- * arch motif). Every number on it comes from the person's own blocks. Server-rendered; `HoloCard`
- * adds the pointer-tracked tilt and sheen on top.
+ * arch motif). Every number on it comes from the person's own blocks, and none of them is about
+ * tenure: the card celebrates a complete, verified profile whatever the work history looks like.
+ * Server-rendered; `HoloCard` adds the pointer-tracked tilt and sheen on top.
  */
 
-const BLOCK_KIND: Record<ProfileBlock["type"], string> = {
-  experience: "Experience",
-  project: "Project",
-  education: "Education",
+/** How a vouch reads on a card. Names and emails of the people who vouch are never shown. */
+const VOUCHED_BY: Record<string, string> = {
+  colleague: "a colleague",
+  manager: "a manager",
+  report: "someone they managed",
+  client: "a client",
+  teacher: "a teacher or mentor",
+  teammate: "a teammate",
+  other: "someone who knows their work",
 };
 
 /** A small mark per skill type, so the energy legend never relies on colour alone. */
@@ -160,9 +167,6 @@ export function EnergyBar({ mix, legend = true }: { mix: CardSummary["mix"]; leg
   );
 }
 
-const fmtYears = (y: number) =>
-  y >= 10 ? Math.round(y).toString() : y.toFixed(1).replace(/\.0$/, "");
-
 export interface TradingCardProps {
   name: string;
   handle: string;
@@ -212,8 +216,8 @@ export function TradingCard({
         <p className="tcg-headline">{headline || "No headline yet."}</p>
         <dl className="tcg-stats">
           <div>
-            <dt>Years</dt>
-            <dd className="sw-numeric">{fmtYears(summary.years)}</dd>
+            <dt>Blocks</dt>
+            <dd className="sw-numeric">{summary.blocks}</dd>
           </div>
           <div>
             <dt>Skills</dt>
@@ -224,8 +228,8 @@ export function TradingCard({
             <dd className="sw-numeric">{summary.outcomes}</dd>
           </div>
           <div>
-            <dt>Measured</dt>
-            <dd className="sw-numeric">{summary.measured}</dd>
+            <dt>Verified</dt>
+            <dd className="sw-numeric">{summary.verified}</dd>
           </div>
         </dl>
         <EnergyBar mix={summary.mix} legend={size === "full"} />
@@ -263,9 +267,10 @@ export function DeckCard({
   skills: CardSummary["skills"];
 }) {
   const stars = new Map(skills.map((s) => [s.name.toLowerCase(), s]));
-  const measured = block.outcomes.filter((o) => /\d/.test(o)).length;
+  const { domains, vouches } = block.verified;
+  const proven = domains.length + vouches.length > 0;
   return (
-    <li className="deck-card" data-kind={block.type}>
+    <li className="deck-card" data-kind={block.type} data-verified={proven || undefined}>
       <div className="deck-top">
         <span className="deck-no sw-numeric">
           <span className="sw-visually-hidden">Card </span>
@@ -274,7 +279,7 @@ export function DeckCard({
           <span className="sw-visually-hidden"> of </span>
           {String(total).padStart(2, "0")}
         </span>
-        <span className="deck-kind">{BLOCK_KIND[block.type]}</span>
+        <span className="deck-kind">{BLOCK_TYPE_LABEL[block.type]}</span>
       </div>
       <h3 className="deck-title">{block.title}</h3>
       {block.org || block.start ? (
@@ -321,28 +326,48 @@ export function DeckCard({
           })}
         </ul>
       ) : null}
-      {measured ? (
-        <p className="deck-power sw-numeric">
-          Impact {measured}
-          <span className="sw-visually-hidden">
-            {" "}
-            measured {measured === 1 ? "outcome" : "outcomes"}
-          </span>
-        </p>
+      {proven ? (
+        <ul className="deck-proof" aria-label={`Verification for ${block.title}`}>
+          {domains.map((d) => (
+            <li key={d}>
+              <ProofMark />
+              Verified with work email at {d}
+            </li>
+          ))}
+          {vouches.map((v, i) => (
+            <li key={`${v}-${String(i)}`}>
+              <ProofMark />
+              Vouched for by {VOUCHED_BY[v] ?? VOUCHED_BY.other}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </li>
   );
 }
 
+function ProofMark() {
+  return (
+    <svg className="proof-mark" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M8 1.5 13.5 4v4c0 3.2-2.3 5.6-5.5 6.5C4.8 13.6 2.5 11.2 2.5 8V4z" />
+      <path d="m5.5 8.2 1.8 1.8 3.4-3.6" fill="none" />
+    </svg>
+  );
+}
+
 const MEDAL: Record<string, string> = {
+  "first-block": "1",
+  stories: "¶",
   measured: "%",
   signature: "★",
-  polyglot: "</>",
   range: "◆",
-  "long-haul": "4y",
   builder: "▲",
-  scholar: "§",
-  veteran: "10",
+  learner: "§",
+  giving: "♥",
+  "whole-story": "∞",
+  verified: "✓",
+  vouched: "“",
+  complete: "●",
 };
 
 export function AchievementList({

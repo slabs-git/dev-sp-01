@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { Badge, Button, Card, Checkbox, Input, Select } from "@samepath/ui";
 import {
+  BLOCK_TYPE_LABEL,
+  BLOCK_TYPES,
   CARD_FINISHES,
   cardSummary,
   getProfile,
   getPublicSettings,
   nextRarity,
+  ownerVerifications,
   RARITY_LABEL,
+  RELATIONSHIP_LABEL,
+  RELATIONSHIPS,
+  strengthByGroup,
+  type OwnerVerification,
 } from "@samepath/members";
 import Link from "next/link";
 import { AchievementList, TradingCard } from "../_components/TradingCard";
@@ -16,6 +23,9 @@ import { requireUserId } from "@/lib/session";
 import {
   addBlockAction,
   deleteBlockAction,
+  removeVerificationAction,
+  requestVouchAction,
+  requestWorkEmailAction,
   updateCardAction,
   updateProfileAction,
 } from "./actions";
@@ -31,6 +41,16 @@ const SAVED: Record<string, string> = {
   block: "Block added.",
   deleted: "Block removed.",
   card: "Card settings saved.",
+  "verify-sent": "Link sent. The block shows as verified once it’s confirmed.",
+  "vouch-sent": "Request sent. We’ll show the vouch as soon as they confirm.",
+  "verify-removed": "Removed.",
+};
+
+const STATUS: Record<OwnerVerification["status"], string> = {
+  open: "Waiting",
+  confirmed: "Confirmed",
+  declined: "Declined",
+  expired: "Expired",
 };
 
 const FINISH_LABEL: Record<(typeof CARD_FINISHES)[number], string> = {
@@ -41,18 +61,7 @@ const FINISH_LABEL: Record<(typeof CARD_FINISHES)[number], string> = {
   bark: "Bark",
 };
 
-const TIER_FLOORS = [
-  { at: 40, label: "Uncommon" },
-  { at: 60, label: "Rare" },
-  { at: 75, label: "Epic" },
-  { at: 90, label: "Legendary" },
-];
-
-const BLOCK_TYPE: Record<string, string> = {
-  experience: "Experience",
-  project: "Project",
-  education: "Education",
-};
+const TIER_FLOORS = [30, 55, 75, 90];
 
 const monthLabel = (ym: string | null) =>
   ym
@@ -66,12 +75,14 @@ const monthLabel = (ym: string | null) =>
 export default async function ProfilePage({ searchParams }: Props) {
   const userId = await requireUserId("/profile");
   const sp = await searchParams;
-  const [profile, card] = await Promise.all([
+  const [profile, card, requests] = await Promise.all([
     getProfile(db(), userId),
     getPublicSettings(db(), userId),
+    ownerVerifications(db(), userId),
   ]);
   const summary = cardSummary(profile);
   const next = nextRarity(profile);
+  const parts = strengthByGroup(profile);
   const errorFor = (field: string) => (sp.error && sp.field === field ? sp.error : undefined);
   const blockError = sp.error && sp.field?.startsWith("block-") ? sp.error : undefined;
 
@@ -84,7 +95,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           the better.
         </p>
       </header>
-      {sp.saved && SAVED[sp.saved] ? (
+      {sp.saved && SAVED[sp.saved] && !sp.field?.startsWith("verify-") ? (
         <p className="notice" role="status">
           {SAVED[sp.saved]}
         </p>
@@ -118,8 +129,10 @@ export default async function ProfilePage({ searchParams }: Props) {
             Your card
           </h2>
           <p className="sw-muted">
-            A collectible card built from your blocks. Its rarity rises as your profile gets more
-            specific. Your salary floor and email never appear on it.
+            A collectible card built from your blocks. It grows from Seed to Evergreen as you fill
+            in your profile and get it verified. Years of experience don’t count, so a first job, a
+            career change or a career break can reach Evergreen too. Your salary floor and email
+            never appear on it.
           </p>
 
           <div className="strength">
@@ -132,9 +145,23 @@ export default async function ProfilePage({ searchParams }: Props) {
             <div className="strength-track" aria-hidden="true">
               <span className="strength-fill" style={{ width: `${summary.strength}%` }} />
               {TIER_FLOORS.map((t) => (
-                <span key={t.at} className="strength-tick" style={{ left: `${t.at}%` }} />
+                <span key={t} className="strength-tick" style={{ left: `${t}%` }} />
               ))}
             </div>
+            <dl className="strength-parts">
+              <div>
+                <dt>Complete</dt>
+                <dd className="sw-numeric">
+                  {parts.complete.earned}/{parts.complete.max}
+                </dd>
+              </div>
+              <div>
+                <dt>Verified</dt>
+                <dd className="sw-numeric">
+                  {parts.verified.earned}/{parts.verified.max}
+                </dd>
+              </div>
+            </dl>
             {next ? (
               <div className="next-tier">
                 <p className="sw-small">
@@ -153,7 +180,9 @@ export default async function ProfilePage({ searchParams }: Props) {
                 </ul>
               </div>
             ) : (
-              <p className="sw-small">Legendary. Every part of your profile is filled in.</p>
+              <p className="sw-small">
+                Evergreen. Your profile is complete and verified. Be proud of it.
+              </p>
             )}
           </div>
 
@@ -181,7 +210,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                 maxLength={30}
                 autoCapitalize="none"
                 spellCheck={false}
-                hint="Your card’s address: /p/your-handle"
+                hint={`Your card’s address: /p/${card.handle ?? "your-handle"}`}
                 error={errorFor("card-handle")}
               />
               <Input
@@ -231,17 +260,21 @@ export default async function ProfilePage({ searchParams }: Props) {
       <div className="profile-layout">
         <section id="blocks" aria-labelledby="blocks-heading" className="profile-blocks">
           <h2 id="blocks-heading" className="sw-h2">
-            Experience blocks
+            Your blocks
           </h2>
+          <p className="sw-muted blocks-intro">
+            Jobs, projects, learning, volunteering and career breaks all count the same. Verify a
+            block with a work email, or ask someone who knows the work to vouch for it.
+          </p>
           {profile.blocks.length ? (
             <ol className="block-list">
               {profile.blocks.map((b) => (
-                <li key={b.id} className="block-card">
+                <li key={b.id} id={`block-${b.id}`} className="block-card">
                   <div className="block-head">
                     <div>
                       <h3 className="sw-h3">{b.title}</h3>
                       <p className="sw-muted">
-                        {[b.org, BLOCK_TYPE[b.type]].filter(Boolean).join(" · ")}
+                        {[b.org, BLOCK_TYPE_LABEL[b.type]].filter(Boolean).join(" · ")}
                         {b.start ? (
                           <span className="sw-numeric">
                             {" "}
@@ -278,11 +311,26 @@ export default async function ProfilePage({ searchParams }: Props) {
                       ))}
                     </ul>
                   ) : null}
+                  {b.type === "break" ? null : (
+                    <VerifyPanel
+                      blockId={b.id}
+                      title={b.title}
+                      requests={requests.filter((r) => r.blockId === b.id)}
+                      error={sp.field === `verify-${b.id}` ? sp.error : undefined}
+                      notice={
+                        sp.field === `verify-${b.id}` && sp.saved ? SAVED[sp.saved] : undefined
+                      }
+                      open={sp.field === `verify-${b.id}`}
+                    />
+                  )}
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="sw-muted">No blocks yet. Add your most recent role first.</p>
+            <p className="sw-muted">
+              No blocks yet. Start with anything you’re proud of: a job, a project, a course,
+              volunteering.
+            </p>
           )}
 
           <Card id="add-block" className="block-form-card">
@@ -297,11 +345,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                 <Select
                   name="type"
                   label="Kind"
-                  options={[
-                    { value: "experience", label: "Experience" },
-                    { value: "project", label: "Project" },
-                    { value: "education", label: "Education" },
-                  ]}
+                  options={BLOCK_TYPES.map((t) => ({ value: t, label: BLOCK_TYPE_LABEL[t] }))}
                   defaultValue="experience"
                 />
                 <Input name="title" label="Role or project" required maxLength={120} />
@@ -409,5 +453,108 @@ export default async function ProfilePage({ searchParams }: Props) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Per-block verification: a work email or a vouch, and the requests already sent. */
+function VerifyPanel({
+  blockId,
+  title,
+  requests,
+  error,
+  notice,
+  open,
+}: {
+  blockId: string;
+  title: string;
+  requests: OwnerVerification[];
+  error: string | undefined;
+  notice: string | undefined;
+  open: boolean;
+}) {
+  const confirmed = requests.filter((r) => r.status === "confirmed").length;
+  return (
+    <details className="verify-panel" open={open || undefined}>
+      <summary>
+        {confirmed ? `Verified ${String(confirmed)}×` : "Verify this block"}
+        <span className="sw-visually-hidden">: {title}</span>
+      </summary>
+      {error ? (
+        <p className="sw-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="notice verify-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
+      {requests.length ? (
+        <ul className="verify-requests" aria-label={`Verification requests for ${title}`}>
+          {requests.map((r) => (
+            <li key={r.id} data-status={r.status}>
+              <span>
+                {r.kind === "work_email"
+                  ? "Work email"
+                  : `Vouch (${RELATIONSHIP_LABEL[r.relationship ?? "other"].toLowerCase()})`}
+                {" · "}
+                <span className="verify-email">{r.email}</span>
+              </span>
+              <span className="verify-status">{STATUS[r.status]}</span>
+              <form action={removeVerificationAction}>
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="blockId" value={blockId} />
+                <Button
+                  type="submit"
+                  variant="quiet"
+                  size="sm"
+                  aria-label={`${r.status === "open" ? "Withdraw" : "Remove"} ${r.kind === "work_email" ? "work email" : "vouch"} ${r.email}`}
+                >
+                  {r.status === "open" ? "Withdraw" : "Remove"}
+                </Button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="verify-forms">
+        <form action={requestWorkEmailAction} className="verify-form">
+          <input type="hidden" name="blockId" value={blockId} />
+          <Input
+            name="email"
+            type="email"
+            label="Your work email there"
+            hint="We send a link to confirm. Only the domain is shown."
+            autoComplete="off"
+          />
+          <div>
+            <Button type="submit" variant="secondary" size="sm">
+              Send link
+            </Button>
+          </div>
+        </form>
+        <form action={requestVouchAction} className="verify-form">
+          <input type="hidden" name="blockId" value={blockId} />
+          <Input
+            name="email"
+            type="email"
+            label="Someone who knows this work"
+            hint="Their email. Their name and email are never shown."
+            autoComplete="off"
+          />
+          <Select
+            name="relationship"
+            label="How they know it"
+            options={RELATIONSHIPS.map((r) => ({ value: r, label: RELATIONSHIP_LABEL[r] }))}
+            defaultValue="colleague"
+          />
+          <div>
+            <Button type="submit" variant="secondary" size="sm">
+              Ask to vouch
+            </Button>
+          </div>
+        </form>
+      </div>
+    </details>
   );
 }

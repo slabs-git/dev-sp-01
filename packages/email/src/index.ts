@@ -5,6 +5,8 @@ export {
   escapeHtml,
   layout,
   magicLinkEmail,
+  vouchRequestEmail,
+  workEmailVerificationEmail,
   type AlertDigest,
   type DigestJob,
 } from "./templates.js";

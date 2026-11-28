@@ -2,13 +2,24 @@
 
 import {
   addBlock,
+  getProfile,
   BlockInput,
   deleteBlock,
   ProfileInput,
   updateProfile,
+  getPublicSettings,
+  RELATIONSHIP_ASKED_AS,
+  removeVerification,
+  requestVouch,
+  requestWorkEmail,
   updatePublicSettings,
   type CardFinish,
+  type Relationship,
 } from "@samepath/members";
+import { vouchRequestEmail, workEmailVerificationEmail } from "@samepath/email";
+import { allow } from "@/lib/limits";
+import { mail } from "@/lib/mail";
+import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -78,4 +89,76 @@ export async function updateCardAction(formData: FormData) {
     );
   }
   redirect("/profile?saved=card#card");
+}
+
+/** Where errors and confirmations for one block's verification land. */
+const verifyBack = (blockId: string, q: string) =>
+  `/profile?${q}&field=verify-${encodeURIComponent(blockId)}#block-${encodeURIComponent(blockId)}`;
+
+async function blockFor(userId: string, blockId: string) {
+  const profile = await getProfile(db(), userId);
+  return profile.blocks.find((b) => b.id === blockId);
+}
+
+async function ownerName(userId: string) {
+  return (await getPublicSettings(db(), userId)).displayName || "A samepath member";
+}
+
+export async function requestWorkEmailAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  const blockId = text(formData, "blockId");
+  if (!(await allow("verifyPerUser", userId))) {
+    redirect(
+      verifyBack(
+        blockId,
+        `error=${encodeURIComponent("That’s a lot of requests for one day. Try again tomorrow.")}`,
+      ),
+    );
+  }
+  const result = await requestWorkEmail(db(), userId, blockId, text(formData, "email"));
+  if (!result.ok) redirect(verifyBack(blockId, `error=${encodeURIComponent(result.message)}`));
+  const block = await blockFor(userId, blockId);
+  await mail().send({
+    to: result.email,
+    ...workEmailVerificationEmail({
+      url: `${siteUrl()}/verify/${result.token}`,
+      ownerName: await ownerName(userId),
+      block: { title: block?.title ?? "", org: block?.org ?? null },
+      domain: result.email.split("@")[1] ?? "",
+    }),
+  });
+  redirect(verifyBack(blockId, "saved=verify-sent"));
+}
+
+export async function requestVouchAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  const blockId = text(formData, "blockId");
+  if (!(await allow("verifyPerUser", userId))) {
+    redirect(
+      verifyBack(
+        blockId,
+        `error=${encodeURIComponent("That’s a lot of requests for one day. Try again tomorrow.")}`,
+      ),
+    );
+  }
+  const relationship = text(formData, "relationship");
+  const result = await requestVouch(db(), userId, blockId, text(formData, "email"), relationship);
+  if (!result.ok) redirect(verifyBack(blockId, `error=${encodeURIComponent(result.message)}`));
+  const block = await blockFor(userId, blockId);
+  await mail().send({
+    to: result.email,
+    ...vouchRequestEmail({
+      url: `${siteUrl()}/verify/${result.token}`,
+      ownerName: await ownerName(userId),
+      block: { title: block?.title ?? "", org: block?.org ?? null },
+      relationship: RELATIONSHIP_ASKED_AS[relationship as Relationship],
+    }),
+  });
+  redirect(verifyBack(blockId, "saved=vouch-sent"));
+}
+
+export async function removeVerificationAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  await removeVerification(db(), userId, text(formData, "id"));
+  redirect(verifyBack(text(formData, "blockId"), "saved=verify-removed"));
 }

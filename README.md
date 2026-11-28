@@ -9,16 +9,16 @@ is in [`docs/build-queue.md`](docs/build-queue.md).
 
 ## What's here
 
-| Area          | What it does                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Search        | Full-text + typo-tolerant search over open listings, filters for location, remote, seniority, salary floor, listed pay and posting date; one row per role across sources |
-| Job pages     | Salary first, source and last-checked date, JobPosting structured data, apply via the employer's own site, report a listing                                              |
-| SEO           | 180 role, remote and city landing pages (thin ones noindexed), sitemap, robots, share cards                                                                              |
-| Accounts      | Magic-link and Google sign-in, data export, immediate deletion                                                                                                           |
-| Job seekers   | Saved jobs, saved searches with daily or weekly alert emails, block profiles, opt-in public profile cards with rarity and achievements                                   |
-| Employers     | Claim a company with a work email, confirm or remove imported roles, post jobs with required salary, 30-day views and apply clicks                                       |
-| Admin         | Review queue, reports, feed health, duplicates, removals                                                                                                                 |
-| Trust and ops | Rate limits, privacy and terms drafts, server-side analytics and error reporting (off until configured)                                                                  |
+| Area          | What it does                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search        | Full-text + typo-tolerant search over open listings, filters for location, remote, seniority, salary floor, listed pay and posting date; one row per role across sources              |
+| Job pages     | Salary first, source and last-checked date, JobPosting structured data, apply via the employer's own site, report a listing                                                           |
+| SEO           | 180 role, remote and city landing pages (thin ones noindexed), sitemap, robots, share cards                                                                                           |
+| Accounts      | Magic-link and Google sign-in, data export, immediate deletion                                                                                                                        |
+| Job seekers   | Saved jobs, saved searches with daily or weekly alert emails, block profiles, opt-in public profile cards that reward completion and verification (work email or vouches), not tenure |
+| Employers     | Claim a company with a work email, confirm or remove imported roles, post jobs with required salary, 30-day views and apply clicks                                                    |
+| Admin         | Review queue, reports, feed health, duplicates, removals                                                                                                                              |
+| Trust and ops | Rate limits, privacy and terms drafts, server-side analytics and error reporting (off until configured)                                                                               |
 
 ## Layout
 

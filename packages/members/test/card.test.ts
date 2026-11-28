@@ -7,15 +7,14 @@ import {
   rarityFor,
   skillStats,
   skillType,
+  strengthByGroup,
   typeMix,
-  yearsOfExperience,
+  verifiedCount,
   type Profile,
+  type ProfileBlock,
 } from "../src/index.js";
 
-const NOW = new Date("2026-11-28T12:00:00Z");
-
-type Block = Profile["blocks"][number];
-const block = (b: Partial<Block>): Block => ({
+const block = (b: Partial<ProfileBlock>): ProfileBlock => ({
   id: crypto.randomUUID(),
   type: "experience",
   title: "Engineer",
@@ -24,152 +23,192 @@ const block = (b: Partial<Block>): Block => ({
   end: null,
   outcomes: [],
   skills: [],
+  verified: { domains: [], vouches: [] },
   ...b,
 });
 
-const empty: Profile = {
+type Card = Pick<Profile, "headline" | "targetTitles" | "locations" | "remotePref" | "blocks">;
+const empty: Card = {
   headline: "",
   targetTitles: [],
-  salaryFloor: null,
   locations: [],
   remotePref: "unknown",
-  visibleToRecruiters: false,
   blocks: [],
 };
+const basics = {
+  headline: "Support specialist moving into data analysis",
+  targetTitles: ["Data analyst"],
+  locations: [],
+  remotePref: "remote" as const,
+};
 
-const full: Profile = {
-  ...empty,
-  headline: "Data engineer who builds pipelines analysts trust",
-  targetTitles: ["Data engineer"],
+/** First job seeker: a bootcamp and one project, both vouched for. No paid work history at all. */
+const newcomer: Card = {
+  ...basics,
   blocks: [
     block({
-      title: "Senior Data Engineer",
-      start: "2021-03",
-      outcomes: ["Cut warehouse cost 38%", "Built the claims pipeline 60 analysts use"],
-      skills: ["Python", "SQL", "dbt", "Airflow", "AWS", "Mentoring"],
-    }),
-    block({
-      title: "Data Engineer",
-      start: "2016-01",
-      end: "2021-02",
-      outcomes: ["Moved batch to streaming, 12 h to 2 min"],
-      skills: ["Python", "Spark", "Kafka", "SQL"],
-    }),
-    block({
       type: "project",
-      title: "Open-source dbt package",
-      outcomes: [],
-      skills: ["Python", "dbt"],
+      title: "Library usage dashboard",
+      outcomes: ["Showed 3 branches where weekend hours were unused"],
+      skills: ["SQL", "Tableau", "Python"],
+      verified: { domains: [], vouches: ["client"] },
     }),
-    block({ type: "education", title: "BS Computer Science", skills: ["Java", "Go"] }),
+    block({
+      type: "education",
+      title: "Data analytics bootcamp",
+      outcomes: ["Capstone on transit delays"],
+      skills: ["Statistics", "Excel"],
+      verified: { domains: [], vouches: ["teacher"] },
+    }),
+  ],
+};
+
+/** Twenty years of work, but nothing filled in beyond titles and nothing verified. */
+const longCareer: Card = {
+  ...empty,
+  blocks: [
+    block({ title: "Principal Engineer", start: "2015-01", skills: ["Go"] }),
+    block({ title: "Senior Engineer", start: "2010-01", end: "2014-12" }),
+    block({ title: "Engineer", start: "2005-01", end: "2009-12" }),
   ],
 };
 
 describe("skills", () => {
   it("types skills, case-insensitively, defaulting to craft", () => {
-    expect([
-      skillType("Python"),
-      skillType("SQL"),
-      skillType("k8s"),
-      skillType("Figma"),
-      skillType("Mentoring"),
-      skillType("Zendesk"),
-      skillType("Basket weaving"),
-    ]).toEqual(["code", "data", "cloud", "design", "people", "ops", "craft"]);
+    expect(
+      ["Python", "SQL", "k8s", "Figma", "Mentoring", "Zendesk", "Basket weaving"].map(skillType),
+    ).toEqual(["code", "data", "cloud", "design", "people", "ops", "craft"]);
   });
 
   it("counts uses per skill across blocks, with stars capped at three", () => {
-    const stats = skillStats(full.blocks);
+    const stats = skillStats([
+      block({ skills: ["Python", "SQL"] }),
+      block({ skills: ["python"] }),
+      block({ skills: ["Python"] }),
+    ]);
     expect(stats[0]).toEqual({ name: "Python", type: "code", uses: 3, stars: 3 });
-    expect(stats.find((s) => s.name === "SQL")).toMatchObject({ uses: 2, stars: 2 });
-    expect(stats.find((s) => s.name === "Kafka")).toMatchObject({
-      uses: 1,
-      stars: 1,
-      type: "data",
-    });
-    // Same skill in different case within a block counts once.
+    expect(stats[1]).toMatchObject({ name: "SQL", uses: 1, stars: 1 });
     expect(skillStats([block({ skills: ["sql", "SQL"] })])).toEqual([
       { name: "sql", type: "data", uses: 1, stars: 1 },
     ]);
   });
 
   it("mixes types by share", () => {
-    const mix = typeMix(skillStats(full.blocks));
-    expect(mix[0]).toEqual({ type: "data", share: 7 / 14 });
+    const mix = typeMix(skillStats(newcomer.blocks));
+    expect(mix[0]).toEqual({ type: "data", share: 4 / 5 });
     expect(mix.reduce((n, m) => n + m.share, 0)).toBeCloseTo(1);
     expect(typeMix([])).toEqual([]);
   });
 });
 
-describe("experience", () => {
-  it("adds up experience ranges, counting overlaps once and open ranges to now", () => {
-    expect(yearsOfExperience(full.blocks, NOW)).toBeCloseTo(10.9, 1);
-    const overlapping = [
-      block({ start: "2020-01", end: "2021-12" }),
-      block({ start: "2021-01", end: "2022-12" }),
-    ];
-    expect(yearsOfExperience(overlapping, NOW)).toBe(3);
-    expect(
-      yearsOfExperience(
-        [block({ start: "2020-01", end: "2021-12" }), block({ start: "2020-06", end: "2020-09" })],
-        NOW,
-      ),
-    ).toBe(2);
-    expect(yearsOfExperience([block({ start: null })], NOW)).toBe(0);
-    expect(yearsOfExperience([block({ type: "project", start: "2010-01" })], NOW)).toBe(0);
+describe("strength rewards completion and verification, not tenure", () => {
+  it("lets a first job seeker reach the top tier", () => {
+    expect(profileStrength(newcomer)).toBe(95);
+    expect(rarityFor(profileStrength(newcomer))).toBe("evergreen");
+    expect(strengthByGroup(newcomer)).toEqual({
+      complete: { earned: 65, max: 65 },
+      verified: { earned: 30, max: 35 },
+    });
   });
-});
 
-describe("strength and rarity", () => {
-  it("scores an empty profile common and a full one legendary", () => {
+  it("gives a long career nothing for its length", () => {
+    // Two blocks' worth of points, the same as any two blocks would earn.
+    expect(profileStrength(longCareer)).toBe(15);
+    expect(rarityFor(profileStrength(longCareer))).toBe("seed");
+    const short = {
+      ...longCareer,
+      blocks: longCareer.blocks.map((b) => ({ ...b, start: null, end: null })),
+    };
+    expect(profileStrength(short)).toBe(profileStrength(longCareer));
+  });
+
+  it("doesn't ask career breaks for outcomes or proof", () => {
+    const withBreak: Card = {
+      ...newcomer,
+      blocks: [...newcomer.blocks, block({ type: "break", title: "Caring for family" })],
+    };
+    expect(profileStrength(withBreak)).toBe(profileStrength(newcomer));
+    expect(achievements(withBreak).find((a) => a.id === "whole-story")?.earned).toBe(true);
+  });
+
+  it("counts every work-email domain and every person who vouched", () => {
+    expect(
+      verifiedCount([
+        block({ verified: { domains: ["acme.com"], vouches: ["manager", "colleague"] } }),
+      ]),
+    ).toBe(3);
+    const third: Card = {
+      ...newcomer,
+      blocks: [
+        ...newcomer.blocks,
+        block({
+          outcomes: ["Answered 40 tickets a day"],
+          verified: { domains: ["acme.com"], vouches: [] },
+        }),
+      ],
+    };
+    expect(profileStrength(third)).toBe(100);
+  });
+
+  it("names tiers as growth and starts everyone as a seed", () => {
     expect(profileStrength(empty)).toBe(0);
-    expect(rarityFor(profileStrength(empty))).toBe("common");
-    expect(profileStrength(full)).toBe(100);
-    expect(rarityFor(100)).toBe("legendary");
-    expect([39, 40, 60, 75, 90].map(rarityFor)).toEqual([
-      "common",
-      "uncommon",
-      "rare",
-      "epic",
-      "legendary",
+    expect([0, 29, 30, 55, 75, 90].map(rarityFor)).toEqual([
+      "seed",
+      "seed",
+      "sprout",
+      "bloom",
+      "grove",
+      "evergreen",
     ]);
   });
 
   it("tells the owner the most valuable next steps", () => {
-    expect(nextRarity(full)).toBeNull();
+    expect(
+      nextRarity({
+        ...newcomer,
+        blocks: [
+          ...newcomer.blocks,
+          block({ outcomes: ["x"], verified: { domains: ["a.com"], vouches: [] } }),
+        ],
+      }),
+    ).toBeNull();
     const next = nextRarity(empty);
-    expect(next).toMatchObject({ rarity: "uncommon", pointsNeeded: 40 });
-    expect(next?.steps.map((s) => s.points)).toEqual([15, 15, 15]);
-    expect(next?.steps[0]?.hint).toBe("Add your first experience block");
+    expect(next).toMatchObject({ rarity: "sprout", pointsNeeded: 30 });
+    expect(next?.steps.map((s) => s.points)).toEqual([20, 15, 10]);
+    expect(next?.steps[0]?.hint).toMatch(/vouch/);
   });
 });
 
 describe("achievements", () => {
-  it("unlocks from real signals only", () => {
-    const earned = achievements(full, NOW)
+  it("unlocks from real signals, none of them tenure", () => {
+    const earned = achievements(newcomer)
       .filter((a) => a.earned)
       .map((a) => a.id);
     expect(earned).toEqual([
+      "first-block",
+      "stories",
       "measured",
-      "signature",
-      "polyglot",
-      "range",
-      "long-haul",
-      "scholar",
-      "veteran",
+      "builder",
+      "learner",
+      "vouched",
+      "complete",
     ]);
-    expect(achievements(empty, NOW).every((a) => !a.earned)).toBe(true);
+    expect(achievements(empty).every((a) => !a.earned)).toBe(true);
+    const ids = achievements(empty).map((a) => a.id);
+    expect(ids).not.toContain("veteran");
+    expect(ids).not.toContain("long-haul");
   });
 
   it("builds the whole card summary", () => {
-    const card = cardSummary(full, NOW);
-    expect(card).toMatchObject({
-      strength: 100,
-      rarity: "legendary",
-      outcomes: 3,
-      measured: 3,
-      signature: { name: "Python" },
+    expect(cardSummary(newcomer)).toMatchObject({
+      strength: 95,
+      rarity: "evergreen",
+      blocks: 2,
+      outcomes: 2,
+      verified: 2,
+      signature: { name: "Excel" },
     });
-    expect(cardSummary(empty, NOW)).toMatchObject({ signature: null, years: 0, rarity: "common" });
+    expect(cardSummary(empty)).toMatchObject({ signature: null, verified: 0, rarity: "seed" });
+    expect(cardSummary(empty)).not.toHaveProperty("years");
   });
 });

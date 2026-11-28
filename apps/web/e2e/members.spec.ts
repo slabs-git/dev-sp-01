@@ -100,7 +100,7 @@ test.describe("profile", () => {
     await expect(page.getByRole("status")).toHaveText("Block added.");
     const block = page.locator(".block-card").first();
     await expect(block.getByRole("heading")).toHaveText("Senior Data Engineer");
-    await expect(block).toContainText("Brightline Retail · Experience · Jan 2023 – now");
+    await expect(block).toContainText("Brightline Retail · Work · Jan 2023 – now");
     await expect(
       block
         .getByRole("list", { name: "Skills used in Senior Data Engineer" })

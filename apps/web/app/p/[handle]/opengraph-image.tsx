@@ -56,7 +56,7 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
   }
   const s = cardSummary(p);
   const f = FINISH[p.cardFinish];
-  const gilt = s.rarity === "epic" || s.rarity === "legendary";
+  const gilt = s.rarity === "grove" || s.rarity === "evergreen";
   const level = RARITIES.indexOf(s.rarity);
   const stat = (label: string, value: string | number) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1 }}>
@@ -198,9 +198,10 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
             {s.signature ? ` · ${s.signature.name}` : ""}
           </div>
           <div style={{ display: "flex", padding: "18px 10px 0" }}>
-            {stat("Years", s.years >= 10 ? Math.round(s.years) : s.years)}
+            {stat("Blocks", s.blocks)}
             {stat("Skills", s.skills.length)}
             {stat("Outcomes", s.outcomes)}
+            {stat("Verified", s.verified)}
           </div>
           <div
             style={{

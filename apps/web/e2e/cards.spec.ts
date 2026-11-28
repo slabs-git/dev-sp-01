@@ -92,34 +92,51 @@ test.describe("public cards", () => {
     ).toBeVisible();
   });
 
-  test("cards show rarity, stats and earned achievements; opted-in ones are indexed", async ({
+  test("tiers follow completion and verification, not years of experience", async ({
     page,
     request,
   }) => {
-    await page.goto("/p/demo-ren-okafor");
-    await expect(page).toHaveTitle(/Ren Okafor \(@demo-ren-okafor\)/);
+    // A career changer with a career break: complete and vouched for, so Evergreen.
+    await page.goto("/p/demo-mae-lindqvist");
+    await expect(page).toHaveTitle(/Mae Lindqvist \(@demo-mae-lindqvist\)/);
     const tcg = page.locator(".tcg");
-    await expect(tcg).toHaveAttribute("data-rarity", "legendary");
-    await expect(tcg.getByText("Legendary")).toBeVisible();
-    await expect(tcg.locator(".tcg-stats")).toContainText("Skills13");
-    await expect(page.locator(".achievement")).toHaveCount(7);
+    await expect(tcg).toHaveAttribute("data-rarity", "evergreen");
+    await expect(tcg.getByText("Evergreen")).toBeVisible();
+    await expect(tcg.locator(".tcg-stats")).toContainText("Verified3");
+    await expect(tcg.locator(".tcg-stats")).not.toContainText("Years");
+    await expect(page.locator(".deck-card[data-kind='break']")).toContainText("Career break");
+    await expect(page.locator(".deck-card[data-kind='volunteer'] .deck-proof")).toHaveText(
+      "Vouched for by a client",
+    );
+    await expect(page.getByText("Whole story")).toBeVisible();
+    await expect(page.locator(".achievement")).toHaveCount(9);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /index, follow/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /\/p\/demo-ren-okafor\/opengraph-image/,
+      /\/p\/demo-mae-lindqvist\/opengraph-image/,
     );
+    // Proof never exposes the people or addresses behind it.
+    expect(await page.content()).not.toContain("demo-proof");
 
-    const og = await request.get("/p/demo-ren-okafor/opengraph-image");
+    const og = await request.get("/p/demo-mae-lindqvist/opengraph-image");
     expect(og.status()).toBe(200);
     expect(og.headers()["content-type"]).toBe("image/png");
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/p/demo-ren-okafor");
-    expect(sitemap).not.toContain("/p/demo-mae-lindqvist");
+    expect(sitemap).toContain("/p/demo-mae-lindqvist");
+    expect(sitemap).not.toContain("/p/demo-ren-okafor");
 
+    // Seventeen years of work, but blocks without outcomes: Bloom, not the top.
+    await page.goto("/p/demo-ren-okafor");
+    await expect(page.locator(".tcg")).toHaveAttribute("data-rarity", "bloom");
+    await expect(page.locator(".deck-proof").first()).toHaveText(
+      "Verified with work email at ochre.example",
+    );
+
+    // A new graduate starts as a seed, with achievements already earned.
     await page.goto("/p/demo-ash-patel");
-    await expect(page.locator(".tcg")).toHaveAttribute("data-rarity", "common");
-    await expect(page.getByText("No achievements yet.")).toBeVisible();
+    await expect(page.locator(".tcg")).toHaveAttribute("data-rarity", "seed");
+    await expect(page.locator(".achievement strong")).toHaveText(["First card", "Always learning"]);
 
     expect((await request.get("/p/nobody-here")).status()).toBe(404);
     expect((await request.get("/p/..%2Fadmin")).status()).toBe(404);
