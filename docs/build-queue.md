@@ -264,3 +264,13 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   leads again once there's a block. Employer landing page: what employers get (control panel, open-to-work
   candidates, home page promotion, a fair first look). E2E setup clears test members from earlier runs.
   212 e2e green.
+
+- 2026-11-29 · Phone pass, measured on true phone emulation (Pixel 7) across every page.
+  Fixed: a page-wide overflow on /profile (a 16 px file input in a grid cell) and on the admin Sources
+  tab (a visually hidden label escaping a scrolling table), both of which made phone browsers zoom out
+  and misplace taps; a permanent e2e test now asserts no page is wider than the screen. The tab bar's
+  CSS class no longer collides with page tabs. Job pages keep pay and Apply in a bar above the tab bar.
+  People who manage a company get a Hiring tab in place of Saved. Stat tiles sit two to a row; page
+  tabs scroll sideways; tick rows, expanders and standalone links are at least 44 px; form fields use
+  16 px text so iPhones don't zoom. Installable: web manifest, maskable icons, apple touch icon,
+  viewport-fit=cover with safe-area padding; the favicon now uses the arch motif. 218 e2e green.

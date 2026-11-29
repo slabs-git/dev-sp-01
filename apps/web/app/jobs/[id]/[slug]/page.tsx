@@ -341,6 +341,34 @@ export default async function JobPage({ params, searchParams }: Props) {
           <Link href={companyPath(job.companyDomain)}>See all {job.companyName} jobs</Link>
         </section>
       ) : null}
+
+      {/* Phones: pay and Apply stay in reach while reading, just above the tab bar. */}
+      {job.closedAt || unlisted ? null : (
+        <div className="apply-bar">
+          <span className="apply-bar-pay">
+            {salary ? (
+              <>
+                <span className="sw-numeric">{salary.range}</span>{" "}
+                <span className="sw-small sw-muted">{salary.period}</span>
+              </>
+            ) : (
+              <span className="sw-small sw-muted">Pay not listed</span>
+            )}
+          </span>
+          <ButtonLink
+            href={`/jobs/${job.id}/apply`}
+            variant="primary"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            Apply
+            <span className="sw-visually-hidden">
+              {" "}
+              at {job.companyName}’s site (opens in a new tab)
+            </span>
+          </ButtonLink>
+        </div>
+      )}
     </div>
   );
 }

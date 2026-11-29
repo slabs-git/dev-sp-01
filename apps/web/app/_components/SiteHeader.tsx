@@ -1,3 +1,4 @@
+import { membershipsFor } from "@samepath/employers";
 import { unreadCount } from "@samepath/members";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -53,6 +54,8 @@ export async function SiteHeader() {
   const session = await auth();
   const userId = session?.user?.id;
   const unread = userId ? await unreadCount(db(), userId) : 0;
+  // People who manage a company get their dashboard in the tab bar, in place of Saved.
+  const hiring = userId ? (await membershipsFor(db(), userId)).length > 0 : false;
   const bellLabel = unread ? `Notifications, ${String(unread)} unread` : "Notifications";
   const count = unread ? (
     <span className="site-bell-count" aria-hidden="true">
@@ -69,7 +72,14 @@ export async function SiteHeader() {
           icon: ICONS.jobs,
           match: ["/jobs", "/browse", "/companies"],
         },
-        { href: "/saved", label: "Saved", icon: ICONS.saved },
+        hiring
+          ? {
+              href: "/employers/dashboard",
+              label: "Hiring",
+              icon: ICONS.employers,
+              match: ["/employers"],
+            }
+          : { href: "/saved", label: "Saved", icon: ICONS.saved },
         {
           href: "/notifications",
           label: "Notifications",
@@ -151,7 +161,7 @@ export async function SiteHeader() {
             <li key={t.href}>
               <NavLink
                 href={t.href}
-                className="tab"
+                className="tabbar-tab"
                 {...(t.match ? { match: t.match } : {})}
                 {...("unread" in t && t.unread ? { "aria-label": bellLabel } : {})}
               >

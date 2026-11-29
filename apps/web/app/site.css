@@ -3541,20 +3541,22 @@ html[data-cookie-seen] .cookie-notice {
     flex: 1 1 0;
     min-width: 0;
   }
-  .tab {
+  .tabbar-tab {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: 56px;
-    padding: 6px 2px;
+    box-sizing: border-box;
+    height: calc(var(--tabbar-h) - 1px);
+    padding: 4px 2px;
+    line-height: 1.2;
     color: var(--ink-muted);
     font-size: 0.6875rem;
     font-weight: 600;
     text-decoration: none;
   }
-  .tab[aria-current="page"] {
+  .tabbar-tab[aria-current="page"] {
     color: var(--fern);
   }
   .tab-glyph {
@@ -3565,7 +3567,7 @@ html[data-cookie-seen] .cookie-notice {
     height: 26px;
     border-radius: 999px;
   }
-  .tab[aria-current="page"] .tab-glyph {
+  .tabbar-tab[aria-current="page"] .tab-glyph {
     background: var(--fern-soft);
   }
   .tab-glyph[data-count]::after {
@@ -3589,10 +3591,10 @@ html[data-cookie-seen] .cookie-notice {
   }
   /* Room for the tab bar, so it never covers the end of a page. */
   body {
-    padding-bottom: calc(57px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   }
   .cookie-notice {
-    bottom: calc(57px + env(safe-area-inset-bottom) + var(--space-3));
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3));
   }
 }
 
@@ -3765,4 +3767,138 @@ html[data-cookie-seen] .cookie-notice {
   .filters > .filters-more {
     grid-row: 4;
   }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Phone pass: sticky apply bar, compact stat grids, comfortable tap targets, no input zoom.
+ * ---------------------------------------------------------------------------------------- */
+.apply-bar {
+  display: none;
+}
+@media (max-width: 759px) {
+  .apply-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    z-index: 14;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--line);
+    background: var(--surface-raised);
+    box-shadow: 0 -6px 16px rgb(59 47 37 / 0.08);
+  }
+  .apply-bar-pay .sw-numeric {
+    font-weight: 500;
+    font-size: 1.0625rem;
+  }
+  .apply-bar .sw-btn {
+    min-width: 132px;
+  }
+  /* Room at the end of the page for both bars. */
+  body:has(.apply-bar) {
+    padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom));
+  }
+
+  /* Stat tiles two to a row instead of one. */
+  .kpis,
+  .control-grid,
+  .home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .control-grid .metric-wide {
+    grid-column: 1 / -1;
+  }
+  .metric,
+  .home-stats .sw-stat {
+    padding: var(--space-3);
+  }
+  .metric-value {
+    font-size: 1.5rem;
+  }
+
+  /* iOS zooms the page when a focused field's text is under 16px. */
+  .sw-input,
+  .sw-select,
+  textarea.sw-input,
+  .photo-file {
+    font-size: 16px;
+  }
+
+  /* Tap targets: rows you tick, things you expand, and standalone links get at least 44px. */
+  .sw-check,
+  .sp-check,
+  .finish-option,
+  .promote-days label {
+    min-height: 44px;
+  }
+  .notif-type {
+    align-items: center;
+  }
+  details > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  details > summary.sw-btn {
+    display: inline-flex;
+  }
+  .site-footer-links a,
+  .rail-links a,
+  .crumbs a,
+  .attention li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-footer-links {
+    gap: 0 var(--space-4);
+  }
+
+  /* Page tabs scroll sideways instead of wrapping into rows. */
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs .tab {
+    flex: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* Grid children may shrink below their content's natural width (a 16px file input is wide). */
+.card-settings > *,
+.profile-layout > *,
+.notif-layout > *,
+.control-cols > *,
+.home-layout > *,
+.promote-grid > * {
+  min-width: 0;
+}
+.photo-file {
+  width: 100%;
+  min-width: 0;
+}
+.photo-row form,
+.photo-row .sw-field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Visually hidden labels inside a sideways-scrolling box must not widen the page. */
+.table-box,
+.tabs {
+  position: relative;
+}
+
+:root {
+  /* The phone tab bar's height including its top border; the apply bar and page padding use it. */
+  --tabbar-h: 59px;
 }

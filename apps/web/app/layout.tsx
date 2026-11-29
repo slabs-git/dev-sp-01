@@ -14,9 +14,12 @@ export const metadata: Metadata = {
   applicationName: "samepath",
   openGraph: { siteName: "samepath", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "samepath", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
+  // Lets the tab bar and apply bar pad themselves around a phone's home indicator.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F6F1E7" },
     { media: "(prefers-color-scheme: dark)", color: "#1C1A16" },

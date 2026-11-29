@@ -121,19 +121,21 @@ export function PromoteForm({
       <div className="promote-preview" aria-label="Preview of the slide">
         <p className="sw-label">Preview</p>
         <div className="promo-slide is-preview">
-          <p className="promo-kicker">
-            <span className="promo-tag">Promoted</span> {role?.company}
-          </p>
-          <p className="promo-headline">{headline || "Your headline goes here"}</p>
-          <p className="promo-pitch">
-            {pitch || "A sentence or two about the role, the team and the pay."}
-          </p>
-          <p className="promo-role">
-            <strong>{role?.title}</strong> · {role?.meta}
-          </p>
-          <span className="sw-btn sw-btn-primary sw-btn-md promo-cta" aria-hidden="true">
-            See the role
-          </span>
+          <div className="promo-copy">
+            <p className="promo-kicker">
+              <span className="promo-tag">Promoted</span> {role?.company}
+            </p>
+            <p className="promo-headline">{headline || "Your headline goes here"}</p>
+            <p className="promo-pitch">
+              {pitch || "A sentence or two about the role, the team and the pay."}
+            </p>
+            <p className="promo-role">
+              <strong>{role?.title}</strong> · {role?.meta}
+            </p>
+            <span className="sw-btn sw-btn-primary sw-btn-md promo-cta" aria-hidden="true">
+              See the role
+            </span>
+          </div>
         </div>
       </div>
     </div>
