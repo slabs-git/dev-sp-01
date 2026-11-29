@@ -8,13 +8,17 @@ import { notificationPrefs, notifications, pushSubscriptions, type Db } from "@s
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 export const NOTIFICATION_TYPES = {
-  invite: { label: "Employers inviting you to apply", mutable: true },
-  invite_reply: { label: "Replies to invites you sent", mutable: true },
-  matches: { label: "New jobs that match your skills", mutable: true },
-  saved_search: { label: "New jobs for your saved searches", mutable: true },
-  saved_job: { label: "Changes to jobs you saved", mutable: true },
-  verification: { label: "Verifications and vouches", mutable: true },
-  account: { label: "Account notices", mutable: false },
+  invite: { label: "Employers inviting you to apply", mutable: true, hiring: false },
+  message: { label: "Messages about roles", mutable: true, hiring: false },
+  matches: { label: "New jobs that match your skills", mutable: true, hiring: false },
+  saved_search: { label: "New jobs for your saved searches", mutable: true, hiring: false },
+  saved_job: { label: "Changes to jobs you saved", mutable: true, hiring: false },
+  verification: { label: "Verifications and vouches", mutable: true, hiring: false },
+  // For people on a hiring team.
+  invite_reply: { label: "Replies to invites you sent", mutable: true, hiring: true },
+  new_candidates: { label: "New candidates matching your roles", mutable: true, hiring: true },
+  team: { label: "Your team’s notes and votes on candidates", mutable: true, hiring: true },
+  account: { label: "Account notices", mutable: false, hiring: false },
 } as const;
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;
 

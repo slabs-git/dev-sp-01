@@ -4,7 +4,7 @@ import { Http } from "@samepath/ingest";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 import { setAdmin } from "@samepath/admin";
-import { sendAlerts, sendDailyNotifications } from "./alerts.js";
+import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alerts.js";
 import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
@@ -30,6 +30,7 @@ try {
     if (!ok) process.exitCode = 1;
   } else if (command === "notify") {
     await sendDailyNotifications(db);
+    await sendCandidateAlerts(db);
   } else if (command === "alerts") {
     const frequency = args[0] === "weekly" ? "weekly" : "daily";
     await sendAlerts(db, frequency);

@@ -204,7 +204,7 @@ export async function declineInviteAction(formData: FormData) {
       type: "invite_reply",
       title: "A candidate isn’t interested right now",
       body: `They replied to your invite for ${result.jobTitle}.`,
-      url: `/employers/jobs/${jobId}?company=${result.companyId}#candidates`,
+      url: `/employers/jobs/${jobId}/pipeline?company=${result.companyId}`,
       dedupeKey: `invite_reply:${jobId}:${userId}`,
     });
   }

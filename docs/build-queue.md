@@ -274,3 +274,21 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   tabs scroll sideways; tick rows, expanders and standalone links are at least 44 px; form fields use
   16 px text so iPhones don't zoom. Installable: web manifest, maskable icons, apple touch icon,
   viewport-fit=cover with safe-area padding; the favicon now uses the arch motif. 218 e2e green.
+
+- 2026-11-29 · Recruiter tools: what happens after a match.
+  Pipeline: each role has Matches and Pipeline views. Shortlist from the matches (or invite, which
+  adds them as contacted); stages are shortlisted, contacted, interviewing, hired, passed; a board
+  per role and a page per candidate. The team's notes and thumbs up/down are private to the company.
+  If someone turns "open to work" off, the team keeps their name and its own notes, nothing else.
+  Conversations: an invite is still one note. The candidate replies "I'm interested" (optionally with
+  a message) and a thread opens at /invitations/[id]; both sides get a notification, and an email for
+  the first message of a burst. The candidate can end it; their address is never shown. Declining or
+  ending moves them to passed.
+  Team seats: owners and recruiters invite teammates by email (company domain only, link good for 14
+  days, token stored hashed). Recruiters run every role; hiring managers see only the roles they're
+  added to, where they vote and leave notes. Posting, promoting, inviting, messaging and moving
+  stages stay with recruiters; a role you're not on is a 404.
+  New-match alerts: the daily worker job records strong matches per live role and tells that role's
+  team once (bell, push, and one email per person; mutable). New matches are flagged for 3 days.
+  Dashboard: pipeline count per role (in place of saves), "waiting on a reply" under Needs you, and
+  a hiring manager's dashboard is just their roles. Migration 0009. 226 e2e green. E2E setup now refuses to run against a database holding real jobs.

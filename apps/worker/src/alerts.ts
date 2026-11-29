@@ -1,5 +1,6 @@
 import type { Db } from "@samepath/db";
-import { createMailer } from "@samepath/email";
+import { createMailer, newCandidatesEmail } from "@samepath/email";
+import { notifyNewCandidates } from "@samepath/employers";
 import {
   notifyNewMatches,
   notifySavedJobsClosed,
@@ -42,4 +43,36 @@ export async function sendDailyNotifications(db: Db) {
     `notifications: ${String(matches)} match nudges, ${String(closed)} closed saved jobs, ${String(pruned)} pruned`,
   );
   return { matches, closed, pruned };
+}
+
+/** The hiring side's daily nudge: new strong matches for each live role, by bell and by email. */
+export async function sendCandidateAlerts(db: Db) {
+  const { siteUrl } = alertConfig();
+  const result = await notifyNewCandidates(db, { push: pushSender() });
+  const mailer = createMailer();
+  let emailed = 0;
+  for (const d of result.digests) {
+    try {
+      await mailer.send({
+        to: d.email,
+        ...newCandidatesEmail({
+          firstName: d.firstName,
+          companyName: d.companyName,
+          roles: d.roles.map((r) => ({
+            title: r.title,
+            count: r.count,
+            url: `${siteUrl}/employers/jobs/${r.jobId}?company=${d.companyId}#candidates`,
+          })),
+          settingsUrl: `${siteUrl}/notifications#settings`,
+        }),
+      });
+      emailed++;
+    } catch (err) {
+      console.error(`candidate alert to ${d.userId} failed:`, err);
+    }
+  }
+  console.log(
+    `candidate alerts: ${String(result.roles)} roles with new matches, ${String(result.notified)} notified, ${String(emailed)} emailed`,
+  );
+  return { ...result, emailed };
 }

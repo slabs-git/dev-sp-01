@@ -8,6 +8,9 @@ import {
   escapeHtml,
   inviteToApplyEmail,
   magicLinkEmail,
+  newCandidatesEmail,
+  newMessageEmail,
+  teamInviteEmail,
   vouchRequestEmail,
   workEmailVerificationEmail,
 } from "../src/index.js";
@@ -191,5 +194,105 @@ describe("invite email", () => {
     });
     expect(bare.html).not.toContain("blockquote");
     expect(bare.text.startsWith("C would like you to apply\n\nHi, C")).toBe(true);
+    expect(bare.text).not.toContain("interested");
+    const withReply = inviteToApplyEmail({
+      url: "u",
+      firstName: null,
+      companyName: "C",
+      jobTitle: "J",
+      note: null,
+      profileUrl: "p",
+      replyUrl: "https://samepath.io/invitations/1",
+    });
+    expect(withReply.html).toContain("Reply that you’re interested");
+    expect(withReply.text).toContain("https://samepath.io/invitations/1");
+  });
+
+  it("writes a new-message email for each side without leaking markup", () => {
+    const base = {
+      url: "https://samepath.io/invitations/1",
+      jobTitle: "Data Engineer",
+      body: "Does <Thursday> work?\nAny time after 2.",
+      settingsUrl: "https://samepath.io/notifications",
+    };
+    const toCandidate = newMessageEmail({
+      ...base,
+      senderName: "Dana at Fernwood Labs",
+      toCandidate: true,
+    });
+    expect(toCandidate.subject).toBe(
+      "Dana at Fernwood Labs sent you a message about Data Engineer",
+    );
+    expect(toCandidate.html).toContain("Does &lt;Thursday&gt; work?");
+    expect(toCandidate.html).toContain("They can’t see your email address.");
+    expect(toCandidate.text).toContain("They can't see your email address.");
+    const toTeam = newMessageEmail({ ...base, senderName: "Mae R.", toCandidate: false });
+    expect(toTeam.text).toContain("stays private unless they apply");
+    expect(toTeam.text).toContain("https://samepath.io/invitations/1");
+  });
+
+  it("invites teammates as recruiters or as hiring managers for named roles", () => {
+    const hm = teamInviteEmail({
+      url: "https://samepath.io/employers/join/t",
+      companyName: "Fernwood Labs",
+      inviterName: "Jordan Lee",
+      role: "hiring_manager",
+      jobTitles: ["Senior <Backend> Engineer"],
+      days: 14,
+    });
+    expect(hm.subject).toBe(
+      "Jordan Lee asked you to review candidates for Senior <Backend> Engineer",
+    );
+    expect(hm.html).toContain("<strong>Senior &lt;Backend&gt; Engineer</strong>");
+    expect(hm.text).toContain("thumbs up or down");
+    expect(hm.text).toContain("(14 days)");
+    const two = teamInviteEmail({
+      url: "u",
+      companyName: "Fernwood Labs",
+      inviterName: "Jordan Lee",
+      role: "hiring_manager",
+      jobTitles: ["A", "B"],
+      days: 14,
+    });
+    expect(two.subject).toBe("Jordan Lee invited you to Fernwood Labs’s hiring team on samepath");
+    expect(two.text).toContain("review candidates for A, B.");
+    const rec = teamInviteEmail({
+      url: "u",
+      companyName: "Fernwood Labs",
+      inviterName: null,
+      role: "recruiter",
+      jobTitles: [],
+      days: 14,
+    });
+    expect(rec.subject).toBe(
+      "Someone at Fernwood Labs invited you to Fernwood Labs’s hiring team on samepath",
+    );
+    expect(rec.html).toContain("help run hiring for Fernwood Labs");
+  });
+
+  it("summarises new strong matches per role", () => {
+    const one = newCandidatesEmail({
+      firstName: "Jordan",
+      companyName: "Fernwood Labs",
+      roles: [{ title: "Data <Engineer>", count: 1, url: "https://samepath.io/employers/jobs/1" }],
+      settingsUrl: "https://samepath.io/notifications",
+    });
+    expect(one.subject).toBe("1 new strong match for Data <Engineer>");
+    expect(one.html).toContain("Data &lt;Engineer&gt;");
+    expect(one.text).toContain("Hi Jordan, these people are open to work");
+    expect(one.text).toContain("your listing names");
+    const many = newCandidatesEmail({
+      firstName: null,
+      companyName: "Fernwood Labs",
+      roles: [
+        { title: "A", count: 2, url: "u1" },
+        { title: "B", count: 3, url: "u2" },
+      ],
+      settingsUrl: "s",
+    });
+    expect(many.subject).toBe("5 new strong matches across 2 roles at Fernwood Labs");
+    expect(many.text).toContain("A: 2 new strong matches\nu1");
+    expect(many.text).toContain("Hi, these people");
+    expect(many.text).toContain("Turn these off: s");
   });
 });

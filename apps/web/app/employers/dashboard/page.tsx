@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { Badge, Button, type BadgeTone } from "@samepath/ui";
 import {
+  collaboratorJobIds,
   companyListings,
   dailyViews,
   matchCounts,
+  pipelineCounts,
   siteApplyRate,
   summarize,
   type Listing,
   type ListingStatus,
+  type PipelineCount,
 } from "@samepath/employers";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -46,15 +49,23 @@ const pct = (r: number | null) =>
 
 export default async function DashboardPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const { membership, all } = await requireMembership(sp.company, "/employers/dashboard");
-  const listings = await companyListings(db(), membership.companyId);
-  const [daily, matches, siteRate] = await Promise.all([
+  const { userId, membership, all, manages } = await requireMembership(
+    sp.company,
+    "/employers/dashboard",
+  );
+  // A hiring manager's dashboard is just the roles they've been added to.
+  const seats = manages ? null : await collaboratorJobIds(db(), userId, membership.companyId);
+  const listings = (await companyListings(db(), membership.companyId)).filter(
+    (l) => !seats || seats.has(l.id),
+  );
+  const [daily, matches, siteRate, pipeline] = await Promise.all([
     dailyViews(
       db(),
       listings.map((l) => l.id),
     ),
     matchCounts(db(), membership.companyId),
     siteApplyRate(db()),
+    pipelineCounts(db(), membership.companyId),
   ]);
   const stats = summarize(listings);
   const q = `?company=${membership.companyId}`;
@@ -80,6 +91,20 @@ export default async function DashboardPage({ searchParams }: Props) {
     cta: string;
     tone: "fern" | "ochre" | "berry";
   }[] = [];
+  const waiting = live
+    .map((l) => ({ l, n: pipeline.get(l.id)?.awaitingReply ?? 0 }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n);
+  const waitingTotal = waiting.reduce((n, x) => n + x.n, 0);
+  if (waitingTotal && waiting[0]) {
+    attention.push({
+      id: "replies",
+      text: `${fmt(waitingTotal)} interested ${waitingTotal === 1 ? "candidate is" : "candidates are"} waiting on a reply`,
+      href: `/employers/jobs/${waiting[0].l.id}/pipeline${q}`,
+      cta: `Open ${waiting[0].l.title}`,
+      tone: "fern",
+    });
+  }
   if (strongTotal && topMatch) {
     attention.push({
       id: "matches",
@@ -90,7 +115,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     });
   }
   const rejected = listings.filter((l) => l.status === "rejected");
-  if (rejected.length) {
+  if (manages && rejected.length) {
     attention.push({
       id: "rejected",
       text: `${String(rejected.length)} ${rejected.length === 1 ? "post wasn’t" : "posts weren’t"} approved. The reviewer left a note.`,
@@ -100,7 +125,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     });
   }
   const unconfirmed = live.filter((l) => l.source === "imported" && !l.confirmed);
-  if (unconfirmed.length) {
+  if (manages && unconfirmed.length) {
     attention.push({
       id: "confirm",
       text: `${String(unconfirmed.length)} imported ${unconfirmed.length === 1 ? "role isn’t" : "roles aren’t"} confirmed yet. Confirmed roles show the verified employer badge.`,
@@ -110,7 +135,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     });
   }
   const noPay = live.filter((l) => !l.hasPay);
-  if (noPay.length) {
+  if (manages && noPay.length) {
     attention.push({
       id: "pay",
       text: `${String(noPay.length)} live ${noPay.length === 1 ? "role has" : "roles have"} no pay range. Listings with pay get more applies.`,
@@ -125,7 +150,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     <div className="sw-container control">
       <header className="page-head dashboard-head">
         <div>
-          <p className="sw-label">Employer dashboard</p>
+          <p className="sw-label">{manages ? "Employer dashboard" : "Roles you’re reviewing"}</p>
           <h1 className="sw-h1">{membership.name}</h1>
           <p className="sw-small">
             <Link href={companyPath(membership.domain)}>View your public page</Link>
@@ -144,14 +169,19 @@ export default async function DashboardPage({ searchParams }: Props) {
             ) : null}
           </p>
         </div>
-        <div className="head-actions">
-          <Link href={`/employers/promote${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
-            Promote a role
-          </Link>
-          <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
-            Post a job
-          </Link>
-        </div>
+        {manages ? (
+          <div className="head-actions">
+            <Link href={`/employers/team${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
+              Team
+            </Link>
+            <Link href={`/employers/promote${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
+              Promote a role
+            </Link>
+            <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
+              Post a job
+            </Link>
+          </div>
+        ) : null}
       </header>
       {notice ? (
         <p className="notice" role="status">
@@ -246,6 +276,8 @@ export default async function DashboardPage({ searchParams }: Props) {
                 companyId={membership.companyId}
                 daily={daily.get(l.id) ?? []}
                 matches={matches.get(l.id) ?? 0}
+                pipeline={pipeline.get(l.id)}
+                manages={manages}
                 q={q}
               />
             ))}
@@ -254,17 +286,21 @@ export default async function DashboardPage({ searchParams }: Props) {
           <p className="sw-muted">No closed roles.</p>
         ) : (
           <div className="empty-panel">
-            <p className="sw-body-strong">No active roles yet.</p>
+            <p className="sw-body-strong">
+              {manages ? "No active roles yet." : "You haven’t been added to any open roles yet."}
+            </p>
             <p className="sw-muted">
               Post your first role, or connect your hiring system and we’ll import them. Every role
               gets its own page here with views, apply rate, pay against the market and matching
               candidates.
             </p>
-            <div>
-              <Link href={`/employers/post${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
-                Post your first job
-              </Link>
-            </div>
+            {manages ? (
+              <div>
+                <Link href={`/employers/post${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
+                  Post your first job
+                </Link>
+              </div>
+            ) : null}
           </div>
         )}
         <p className="sw-small sw-muted">
@@ -281,12 +317,16 @@ function RoleRow({
   companyId,
   daily,
   matches,
+  pipeline,
+  manages,
   q,
 }: {
   l: Listing;
   companyId: string;
   daily: number[];
   matches: number;
+  pipeline: PipelineCount | undefined;
+  manages: boolean;
   q: string;
 }) {
   const rate = l.views ? l.applyClicks / l.views : null;
@@ -326,8 +366,19 @@ function RoleRow({
           <dd className="sw-numeric">{pct(rate)}</dd>
         </div>
         <div>
-          <dt>Saves</dt>
-          <dd className="sw-numeric">{fmt(l.saves)}</dd>
+          <dt>Pipeline</dt>
+          <dd className="sw-numeric">
+            {pipeline?.active ? (
+              <Link
+                href={`/employers/jobs/${l.id}/pipeline${q}`}
+                aria-label={`${String(pipeline.active)} in the pipeline for ${l.title}`}
+              >
+                {pipeline.active}
+              </Link>
+            ) : (
+              0
+            )}
+          </dd>
         </div>
         <div>
           <dt>Matches</dt>
@@ -353,7 +404,7 @@ function RoleRow({
         >
           Open
         </Link>
-        {l.status === "live" && l.source === "imported" && !l.confirmed ? (
+        {manages && l.status === "live" && l.source === "imported" && !l.confirmed ? (
           <form action={confirmListingAction}>
             <input type="hidden" name="companyId" value={companyId} />
             <input type="hidden" name="jobId" value={l.id} />
@@ -362,7 +413,7 @@ function RoleRow({
             </Button>
           </form>
         ) : null}
-        {l.status === "live" || l.status === "in_review" ? (
+        {manages && (l.status === "live" || l.status === "in_review") ? (
           <form action={removeListingAction}>
             <input type="hidden" name="companyId" value={companyId} />
             <input type="hidden" name="jobId" value={l.id} />

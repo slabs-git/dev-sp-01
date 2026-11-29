@@ -25,7 +25,8 @@
     "@samepath/members": "workspace:*",
     "@samepath/email": "workspace:*",
     "@samepath/admin": "workspace:*",
-    "@samepath/ops": "workspace:*"
+    "@samepath/ops": "workspace:*",
+    "@samepath/employers": "workspace:*"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

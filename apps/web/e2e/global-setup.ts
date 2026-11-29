@@ -7,6 +7,16 @@ import { withDb } from "./helpers";
 export default async function globalSetup() {
   await withDb(async (db) => {
     const { sql } = await import("drizzle-orm");
+    // This suite creates and deletes rows freely. Refuse to run against a database that holds
+    // real ingested jobs (anything not on a demo .example domain): that's a development or
+    // production database, not a test one.
+    const [real] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from jobs j join companies c on c.id = j.company_id where c.domain not like '%.example'`,
+    );
+    if (real && real.n > 0)
+      throw new Error(
+        `DATABASE_URL points at a database with ${String(real.n)} real jobs. Run e2e against a test database holding only the demo data (pnpm --filter @samepath/worker demo).`,
+      );
     await db.execute(
       sql`delete from jobs where company_id in (select id from companies where domain like 'e2e-%')`,
     );
@@ -20,6 +30,11 @@ export default async function globalSetup() {
     // Test members from earlier runs (profiles, cards, photos, notifications all cascade), so
     // candidate lists and moderation queues start from the demo people alone.
     await db.execute(sql`delete from users where email like 'e2e-%@example.com'`);
+    // Test employers sign in with addresses on the demo companies' .example domains. Clearing
+    // them keeps each company's team (and who gets its alerts) to the people in this run.
+    await db.execute(
+      sql`delete from users u using companies c where c.domain like '%.example' and u.email like '%@' || c.domain`,
+    );
     await db.execute(sql`delete from rate_limits`);
   });
 }

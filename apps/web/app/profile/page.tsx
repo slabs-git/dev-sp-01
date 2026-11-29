@@ -18,6 +18,7 @@ import {
   type OwnerVerification,
 } from "@samepath/members";
 import { invitesFor } from "@samepath/employers";
+import { interestedAction } from "../invitations/actions";
 import Link from "next/link";
 import { AchievementList, TradingCard } from "../_components/TradingCard";
 import { HoloCard } from "../_components/HoloCard";
@@ -497,11 +498,9 @@ export default async function ProfilePage({ searchParams }: Props) {
             <ul className="invites">
               {invites.map((i) => (
                 <li key={i.jobId}>
-                  {i.open ? (
-                    <Link href={`/jobs/${i.jobId}`}>{i.title}</Link>
-                  ) : (
-                    <span>{i.title}</span>
-                  )}
+                  <Link href={`/invitations/${i.id}`} className="invite-title">
+                    {i.title}
+                  </Link>
                   <span className="sw-small sw-muted">
                     {i.company} ·{" "}
                     {i.open
@@ -515,21 +514,46 @@ export default async function ProfilePage({ searchParams }: Props) {
                   {i.note ? <blockquote>{i.note}</blockquote> : null}
                   {i.response === "not_interested" ? (
                     <span className="sw-small sw-muted">You said you’re not interested.</span>
-                  ) : i.open ? (
-                    <form action={declineInviteAction} className="invite-reply">
-                      <input type="hidden" name="jobId" value={i.jobId} />
-                      <Button
-                        type="submit"
-                        variant="quiet"
-                        size="sm"
-                        aria-label={`Not interested in ${i.title} at ${i.company}`}
-                      >
-                        Not interested
-                      </Button>
-                      <span className="sw-small sw-muted">
-                        They’ll see your reply, nothing else.
+                  ) : i.response === "interested" ? (
+                    <span className="sw-small">
+                      <Link href={`/invitations/${i.id}`}>
+                        {i.awaitingYou
+                          ? "They replied. Open the conversation"
+                          : "Open the conversation"}
+                      </Link>{" "}
+                      <span className="sw-muted">
+                        · {i.messages} {i.messages === 1 ? "message" : "messages"}
                       </span>
-                    </form>
+                    </span>
+                  ) : i.open ? (
+                    <div className="invite-reply">
+                      <form action={interestedAction}>
+                        <input type="hidden" name="jobId" value={i.jobId} />
+                        <Button
+                          type="submit"
+                          variant="secondary"
+                          size="sm"
+                          aria-label={`I’m interested in ${i.title} at ${i.company}`}
+                        >
+                          I’m interested
+                        </Button>
+                      </form>
+                      <form action={declineInviteAction}>
+                        <input type="hidden" name="jobId" value={i.jobId} />
+                        <Button
+                          type="submit"
+                          variant="quiet"
+                          size="sm"
+                          aria-label={`Not interested in ${i.title} at ${i.company}`}
+                        >
+                          Not interested
+                        </Button>
+                      </form>
+                      <span className="sw-small sw-muted">
+                        Interested opens a conversation. Either way they see your reply, nothing
+                        else.
+                      </span>
+                    </div>
                   ) : null}
                 </li>
               ))}

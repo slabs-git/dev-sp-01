@@ -16,7 +16,12 @@ export interface ClaimingUser {
 }
 
 export type ClaimResult =
-  | { ok: true; companyId: string; created: boolean; role: "owner" | "recruiter" }
+  | {
+      ok: true;
+      companyId: string;
+      created: boolean;
+      role: "owner" | "recruiter" | "hiring_manager";
+    }
   | { ok: false; reason: "unverified" | "personal_email" | "name_required" };
 
 /**
@@ -84,7 +89,7 @@ export interface Membership {
   companyId: string;
   name: string;
   domain: string;
-  role: "owner" | "recruiter";
+  role: "owner" | "recruiter" | "hiring_manager";
 }
 
 export async function membershipsFor(db: Db, userId: string): Promise<Membership[]> {

@@ -142,13 +142,19 @@ test("signed in, For you explains each match, and the bell leads to notification
   );
   expect(await audit(page)).toEqual([]);
   await page.locator(".notif.is-unread").getByRole("link").click();
-  await expect(page).toHaveURL(/\/profile/);
-  await expect(page.locator("#invitations")).toContainText("Senior Backend Engineer");
+  await expect(page).toHaveURL(/\/invitations\//);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Fernwood Labs invited you to apply",
+  );
   await expect(page.getByRole("link", { name: "Notifications", exact: true })).toBeVisible();
 
   // "Not interested": the employer sees the reply and gets a notification of their own.
-  await page.getByRole("button", { name: /^Not interested in Senior Backend Engineer/ }).click();
-  await expect(page.getByRole("status").first()).toHaveText("Thanks for letting them know.");
+  await page.getByRole("button", { name: "Not interested" }).click();
+  await expect(page.getByRole("status").first()).toContainText(
+    "They’ve been told you’re not interested",
+  );
+  await page.goto("/profile");
+  await expect(page.locator("#invitations")).toContainText("Senior Backend Engineer");
   await expect(page.locator("#invitations")).toContainText("You said you’re not interested.");
   await employer.reload();
   await expect(employer.locator(".cand").filter({ hasText: blockTitle })).toContainText(

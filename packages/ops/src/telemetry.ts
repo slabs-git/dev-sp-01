@@ -37,7 +37,11 @@ export type ProductEvent =
   | "signed_up"
   | "job_reported"
   | "job_posted"
-  | "candidate_invited";
+  | "candidate_invited"
+  | "candidate_shortlisted"
+  | "candidate_moved"
+  | "message_sent"
+  | "teammate_invited";
 
 /**
  * Server-side product analytics. Sent to PostHog only when POSTHOG_KEY is set; no browser script

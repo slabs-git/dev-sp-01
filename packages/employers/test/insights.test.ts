@@ -223,7 +223,7 @@ describe.skipIf(!testDb)("employer insights", () => {
       invitedBy: recruiter,
       note: "  Loved your claims pipeline work.  ",
     });
-    expect(first).toEqual({
+    expect(first).toMatchObject({
       ok: true,
       email: "ren@example.com",
       firstName: "Ren",

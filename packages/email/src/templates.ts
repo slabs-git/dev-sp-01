@@ -168,6 +168,8 @@ export function inviteToApplyEmail(d: {
   jobTitle: string;
   note: string | null;
   profileUrl: string;
+  /** Where they can reply "I'm interested" and talk to the employer before applying. */
+  replyUrl?: string;
 }): { subject: string; html: string; text: string } {
   const subject = `${d.companyName} invited you to apply: ${d.jobTitle}`;
   const hello = d.firstName ? `Hi ${esc(d.firstName)},` : "Hi,";
@@ -177,9 +179,116 @@ export function inviteToApplyEmail(d: {
 ${p(`${hello} ${esc(d.companyName)} saw your samepath profile and invited you to apply for <strong>${esc(d.jobTitle)}</strong>.`)}
 ${d.note ? `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:3px solid ${COLORS.fern};background:${COLORS.surface};font-size:15px;line-height:22px;">${esc(d.note)}</blockquote>` : ""}
 <p style="margin:0 0 24px;">${button(d.url, "See the role and pay")}</p>
+${d.replyUrl ? p(`Want to ask something first? <a href="${esc(d.replyUrl)}" style="color:${COLORS.fern};">Reply that you’re interested</a> and you can message them on samepath.`) : ""}
 ${p("They found you because you’re open to work. They haven’t seen your email address or salary floor, and they only learn more if you apply.", true)}
 ${p(`Not looking right now? Turn off “open to work” on <a href="${esc(d.profileUrl)}" style="color:${COLORS.fern};">your profile</a>.`, true)}`,
   );
-  const text = `${d.companyName} would like you to apply\n\n${d.firstName ? `Hi ${d.firstName},` : "Hi,"} ${d.companyName} saw your samepath profile and invited you to apply for ${d.jobTitle}.\n${d.note ? `\n"${d.note}"\n` : ""}\nSee the role and pay:\n${d.url}\n\nThey haven't seen your email address or salary floor. Not looking right now? Turn off "open to work" on your profile: ${d.profileUrl}`;
+  const text = `${d.companyName} would like you to apply\n\n${d.firstName ? `Hi ${d.firstName},` : "Hi,"} ${d.companyName} saw your samepath profile and invited you to apply for ${d.jobTitle}.\n${d.note ? `\n"${d.note}"\n` : ""}\nSee the role and pay:\n${d.url}\n${d.replyUrl ? `\nWant to ask something first? Reply that you're interested and message them on samepath:\n${d.replyUrl}\n` : ""}\nThey haven't seen your email address or salary floor. Not looking right now? Turn off "open to work" on your profile: ${d.profileUrl}`;
+  return { subject, html, text };
+}
+
+const quote = (text: string) =>
+  `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:3px solid ${COLORS.fern};background:${COLORS.surface};font-size:15px;line-height:22px;white-space:pre-wrap;">${esc(text)}</blockquote>`;
+
+/** A new message in a conversation between a candidate and an employer. */
+export function newMessageEmail(d: {
+  url: string;
+  /** Who wrote it, as the reader knows them: "Dana at Fernwood Labs", or the candidate's name. */
+  senderName: string;
+  jobTitle: string;
+  body: string;
+  /** The reader is the candidate (true) or someone on the hiring team (false). */
+  toCandidate: boolean;
+  settingsUrl: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `${d.senderName} sent you a message about ${d.jobTitle}`;
+  const privacy = d.toCandidate
+    ? "Reply on samepath. They can’t see your email address."
+    : "Reply on samepath. The candidate’s email address stays private unless they apply.";
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">New message about ${esc(d.jobTitle)}</h1>
+${p(`${esc(d.senderName)} wrote:`)}
+${quote(d.body)}
+<p style="margin:0 0 24px;">${button(d.url, "Read and reply")}</p>
+${p(privacy, true)}
+${p(`Too many emails? <a href="${esc(d.settingsUrl)}" style="color:${COLORS.fern};">Change what we send you</a>.`, true)}`,
+  );
+  const text = `New message about ${d.jobTitle}\n\n${d.senderName} wrote:\n\n${d.body}\n\nRead and reply:\n${d.url}\n\n${privacy.replace(/’/g, "'")}\nChange what we send you: ${d.settingsUrl}`;
+  return { subject, html, text };
+}
+
+/** An invitation to join a company's hiring team on samepath. */
+export function teamInviteEmail(d: {
+  url: string;
+  companyName: string;
+  inviterName: string | null;
+  /** "recruiter" sees everything; a hiring manager reviews the roles named. */
+  role: "recruiter" | "hiring_manager";
+  jobTitles: string[];
+  days: number;
+}): { subject: string; html: string; text: string } {
+  const who = d.inviterName ?? `Someone at ${d.companyName}`;
+  const subject =
+    d.role === "hiring_manager" && d.jobTitles.length === 1
+      ? `${who} asked you to review candidates for ${d.jobTitles[0] ?? "a role"}`
+      : `${who} invited you to ${d.companyName}’s hiring team on samepath`;
+  const what =
+    d.role === "hiring_manager"
+      ? `review candidates for ${d.jobTitles.map((t) => `<strong>${esc(t)}</strong>`).join(", ")}. You’ll see the shortlist, and can leave a thumbs up or down and notes for the team`
+      : `help run hiring for ${esc(d.companyName)}: every role, its matches, pipeline and conversations`;
+  const whatText =
+    d.role === "hiring_manager"
+      ? `review candidates for ${d.jobTitles.join(", ")}. You'll see the shortlist, and can leave a thumbs up or down and notes for the team`
+      : `help run hiring for ${d.companyName}: every role, its matches, pipeline and conversations`;
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">Join ${esc(d.companyName)} on samepath</h1>
+${p(`${esc(who)} invited you to ${what}.`)}
+<p style="margin:0 0 24px;">${button(d.url, "Accept the invitation")}</p>
+${p(`Sign in with this email address to accept. The link works for ${String(d.days)} days. If you weren’t expecting this, ignore it and nothing changes.`, true)}`,
+  );
+  const text = `Join ${d.companyName} on samepath\n\n${who} invited you to ${whatText}.\n\nAccept the invitation (${String(d.days)} days):\n${d.url}\n\nSign in with this email address to accept. If you weren't expecting this, ignore it and nothing changes.`;
+  return { subject, html, text };
+}
+
+/** The daily note to a hiring team member: roles with new strong matches. */
+export function newCandidatesEmail(d: {
+  firstName: string | null;
+  companyName: string;
+  roles: { title: string; count: number; url: string }[];
+  settingsUrl: string;
+}): { subject: string; html: string; text: string } {
+  const total = d.roles.reduce((n, r) => n + r.count, 0);
+  const matches = (n: number) => `${String(n)} new strong ${n === 1 ? "match" : "matches"}`;
+  const [only] = d.roles;
+  const subject =
+    d.roles.length === 1 && only
+      ? `${matches(total)} for ${only.title}`
+      : `${matches(total)} across ${String(d.roles.length)} roles at ${d.companyName}`;
+  const hello = d.firstName ? `Hi ${d.firstName},` : "Hi,";
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">${esc(matches(total))}</h1>
+${p(`${esc(hello)} these people are open to work and have at least half the skills your ${d.roles.length === 1 ? "listing names" : "listings name"}.`)}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 24px;border-collapse:collapse;">
+${d.roles
+  .map(
+    (r) =>
+      `<tr><td style="padding:12px 0;border-top:1px solid ${COLORS.line};font-size:15px;line-height:22px;"><a href="${esc(r.url)}" style="color:${COLORS.fern};font-weight:600;">${esc(r.title)}</a></td><td style="padding:12px 0;border-top:1px solid ${COLORS.line};font-size:15px;line-height:22px;text-align:right;white-space:nowrap;">${esc(matches(r.count))}</td></tr>`,
+  )
+  .join("\n")}
+</table>
+${p("You see skills, work and verification. Never a photo or pay expectations.", true)}
+${p(`Don’t want these? <a href="${esc(d.settingsUrl)}" style="color:${COLORS.fern};">Turn off “New candidates matching your roles”</a>.`, true)}`,
+  );
+  const text = [
+    matches(total),
+    "",
+    `${hello} these people are open to work and have at least half the skills your ${d.roles.length === 1 ? "listing names" : "listings name"}.`,
+    "",
+    ...d.roles.flatMap((r) => [`${r.title}: ${matches(r.count)}`, r.url, ""]),
+    `Turn these off: ${d.settingsUrl}`,
+  ].join("\n");
   return { subject, html, text };
 }

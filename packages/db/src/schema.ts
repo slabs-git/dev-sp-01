@@ -72,7 +72,7 @@ export const verificationKind = pgEnum("verification_kind", ["work_email", "vouc
 export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
 export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
-export const memberRole = pgEnum("member_role", ["owner", "recruiter"]);
+export const memberRole = pgEnum("member_role", ["owner", "recruiter", "hiring_manager"]);
 export const reportReason = pgEnum("report_reason", [
   "scam",
   "closed",
@@ -395,7 +395,10 @@ export const jobInvites = pgTable(
       .references(() => companies.id, { onDelete: "cascade" }),
     invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
     note: text("note"),
-    /** The candidate's reply: "not_interested" (applying happens on the employer's own site). */
+    /**
+     * The candidate's reply: "interested" opens a conversation with the employer, "not_interested"
+     * closes it. Applying itself still happens on the employer's own site.
+     */
     response: text("response"),
     respondedAt: ts("responded_at"),
     createdAt: createdAt(),
@@ -410,6 +413,106 @@ export const jobInvites = pgTable(
  * In-app notifications: the bell in the header and /notifications. Also delivered as web push to
  * people who turned it on, for the types they haven't muted.
  */
+/** Messages between a candidate and the employer, once the candidate has said they're interested. */
+export const inviteMessages = pgTable(
+  "invite_messages",
+  {
+    id: id(),
+    inviteId: uuid("invite_id")
+      .notNull()
+      .references(() => jobInvites.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id").references(() => users.id, { onDelete: "set null" }),
+    fromCandidate: boolean("from_candidate").notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invite_messages_invite_idx").on(t.inviteId, t.createdAt)],
+);
+
+/** A candidate in a role's hiring pipeline. Private to the company. */
+export const pipelineEntries = pgTable(
+  "pipeline_entries",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    /** shortlisted, contacted, interviewing, hired or passed. */
+    stage: text("stage").notNull().default("shortlisted"),
+    addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    stageChangedAt: ts("stage_changed_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("pipeline_entries_job_user_key").on(t.jobId, t.userId),
+    index("pipeline_entries_company_idx").on(t.companyId),
+  ],
+);
+
+/** The hiring team's private notes on a candidate for a role. */
+export const candidateNotes = pgTable(
+  "candidate_notes",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("candidate_notes_job_user_idx").on(t.jobId, t.userId, t.createdAt)],
+);
+
+/** One teammate's thumbs up or down on a candidate for a role. */
+export const candidateVotes = pgTable(
+  "candidate_votes",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    vote: text("vote").notNull(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.jobId, t.userId, t.authorId] })],
+);
+
+/** Matches the hiring team has already been told about, so "new matches" means new. */
+export const jobMatchAlerts = pgTable(
+  "job_match_alerts",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.jobId, t.userId] })],
+);
+
 export const notifications = pgTable(
   "notifications",
   {
@@ -565,6 +668,55 @@ export const companyMembers = pgTable(
 );
 
 /** Reports about listings from job seekers (abuse, scams, wrong pay), worked through in /admin. */
+/** Hiring managers see only the roles they're added to. */
+export const jobCollaborators = pgTable(
+  "job_collaborators",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jobId, t.userId] }),
+    index("job_collaborators_user_idx").on(t.userId),
+  ],
+);
+
+/** An emailed invitation to join a company's hiring team. Only the token's hash is stored. */
+export const teamInvites = pgTable(
+  "team_invites",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: memberRole("role").notNull(),
+    /** The roles a hiring manager is being added to. */
+    jobIds: uuid("job_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
+    tokenHash: text("token_hash").notNull(),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    expiresAt: ts("expires_at").notNull(),
+    acceptedAt: ts("accepted_at"),
+  },
+  (t) => [
+    uniqueIndex("team_invites_token_key").on(t.tokenHash),
+    index("team_invites_company_idx").on(t.companyId),
+  ],
+);
+
 export const reports = pgTable(
   "reports",
   {

@@ -12,8 +12,11 @@ import {
   companies,
   sources,
   events,
+  inviteMessages,
   jobInvites,
+  jobMatchAlerts,
   jobs,
+  pipelineEntries,
   profileBlocks,
   profiles,
   skills,
@@ -70,7 +73,7 @@ export interface JobInsights {
   checklist: ChecklistItem[];
 }
 
-async function ownJob(db: Db, companyId: string, jobId: string) {
+export async function ownJob(db: Db, companyId: string, jobId: string) {
   if (!UUID.test(jobId) || !UUID.test(companyId)) return undefined;
   const [row] = await db
     .select()
@@ -79,7 +82,7 @@ async function ownJob(db: Db, companyId: string, jobId: string) {
   return row;
 }
 
-function statusOf(j: {
+export function statusOf(j: {
   hiddenAt: Date | null;
   reviewStatus: string | null;
   closedAt: Date | null;
@@ -258,6 +261,38 @@ export async function jobInsights(
   };
 }
 
+/** The few facts every page about a role shows in its header. */
+export type RoleSummary = Pick<
+  JobInsights,
+  "id" | "title" | "location" | "status" | "source" | "daysLive"
+>;
+
+export async function roleSummary(
+  db: Db,
+  companyId: string,
+  jobId: string,
+  now = new Date(),
+): Promise<RoleSummary | null> {
+  const job = await ownJob(db, companyId, jobId);
+  if (!job) return null;
+  const [source] = await db
+    .select({ kind: sources.kind })
+    .from(sources)
+    .where(eq(sources.id, job.sourceId));
+  const started = job.postedAt ?? job.firstSeenAt;
+  return {
+    id: job.id,
+    title: job.title,
+    location: job.location,
+    status: statusOf(job),
+    source: source?.kind === "direct" ? "direct" : "imported",
+    daysLive:
+      job.closedAt || !job.postedAt
+        ? null
+        : Math.max(0, Math.floor((now.getTime() - started.getTime()) / DAY)),
+  };
+}
+
 // --- Matching open-to-work candidates ---------------------------------------------------------
 
 interface PoolEntry {
@@ -301,6 +336,8 @@ const payFits = (entry: PoolEntry, jobMaxAnnual: number | null) =>
 /** A match counts as strong at half the listing's skills or more. */
 export const STRONG_MATCH = 50;
 
+export type Stage = "shortlisted" | "contacted" | "interviewing" | "hired" | "passed";
+
 export interface CandidateMatch {
   userId: string;
   name: string;
@@ -323,9 +360,27 @@ export interface CandidateMatch {
   activeAt: Date;
   /** They replied "not interested" to your invite. */
   declined: boolean;
+  /** They replied "interested": a conversation is open. */
+  interested: boolean;
+  /** Where they are in this role's pipeline, if anywhere. */
+  stage: Stage | null;
+  /** Surfaced as a strong match in the last few days and not yet acted on. */
+  isNew: boolean;
+  /**
+   * They've since turned "open to work" off. Unless they said they're interested, only their name
+   * stays visible and the rest of this is blank.
+   */
+  hidden: boolean;
 }
 
-const shownName = (displayName: string | null, isPublic: boolean, accountName: string | null) => {
+/** How long a newly surfaced match keeps its "New" flag. */
+export const NEW_MATCH_DAYS = 3;
+
+export const shownName = (
+  displayName: string | null,
+  isPublic: boolean,
+  accountName: string | null,
+) => {
   if (isPublic && displayName) return displayName;
   const parts = (accountName ?? "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "Open-to-work member";
@@ -333,12 +388,138 @@ const shownName = (displayName: string | null, isPublic: boolean, accountName: s
   return last ? `${first} ${last.charAt(0).toUpperCase()}.` : first;
 };
 
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+
+/** Skill match first; among equals, verified and complete profiles rise. */
+export const byBestMatch = (a: CandidateMatch, b: CandidateMatch) =>
+  b.score - a.score ||
+  b.verified - a.verified ||
+  b.strength - a.strength ||
+  b.activeAt.getTime() - a.activeAt.getTime();
+
+/**
+ * What an employer may see of these people for one role: skills against the listing, profile
+ * strength and proof, and where things stand between them (invite, reply, pipeline stage).
+ */
+export async function describeCandidates(
+  db: Db,
+  jobId: string,
+  jobSkills: string[],
+  userIds: string[],
+  now = new Date(),
+): Promise<CandidateMatch[]> {
+  if (!userIds.length) return [];
+  const [invites, staged, alerted, people] = await Promise.all([
+    db
+      .select({ userId: jobInvites.userId, response: jobInvites.response })
+      .from(jobInvites)
+      .where(eq(jobInvites.jobId, jobId)),
+    db
+      .select({ userId: pipelineEntries.userId, stage: pipelineEntries.stage })
+      .from(pipelineEntries)
+      .where(eq(pipelineEntries.jobId, jobId)),
+    db
+      .select({ userId: jobMatchAlerts.userId, at: jobMatchAlerts.createdAt })
+      .from(jobMatchAlerts)
+      .where(eq(jobMatchAlerts.jobId, jobId)),
+    db
+      .select({
+        userId: users.id,
+        accountName: users.name,
+        displayName: profiles.displayName,
+        handle: profiles.handle,
+        isPublic: profiles.isPublic,
+        open: profiles.visibleToRecruiters,
+        activeAt: profiles.updatedAt,
+      })
+      .from(users)
+      .innerJoin(profiles, eq(profiles.userId, users.id))
+      .where(and(inArray(users.id, userIds), isNull(users.deletedAt))),
+  ]);
+  const invited = new Map(invites.map((r) => [r.userId, r.response]));
+  const stages = new Map(staged.map((r) => [r.userId, r.stage as Stage]));
+  const alerts = new Map(alerted.map((r) => [r.userId, r.at]));
+  const byId = new Map(people.map((p) => [p.userId, p]));
+
+  const out: CandidateMatch[] = [];
+  for (const userId of userIds) {
+    const person = byId.get(userId);
+    if (!person) continue;
+    const name = shownName(person.displayName, person.isPublic, person.accountName);
+    const response = invited.get(userId);
+    const stage = stages.get(userId) ?? null;
+    const alertedAt = alerts.get(userId);
+    const base = {
+      userId,
+      name,
+      initials: initialsOf(name),
+      activeAt: person.activeAt,
+      invited: invited.has(userId),
+      declined: response === "not_interested",
+      interested: response === "interested",
+      stage,
+      isNew:
+        !stage &&
+        !invited.has(userId) &&
+        !!alertedAt &&
+        now.getTime() - alertedAt.getTime() < NEW_MATCH_DAYS * DAY,
+    };
+    if (!person.open && response !== "interested") {
+      out.push({
+        ...base,
+        isNew: false,
+        hidden: true,
+        headline: "",
+        handle: null,
+        tier: "seed",
+        strength: 0,
+        verified: 0,
+        score: 0,
+        matched: [],
+        missing: [],
+        workPref: "unknown",
+        locations: [],
+        recent: [],
+      });
+      continue;
+    }
+    const profile = await getProfile(db, userId);
+    const summary = cardSummary(profile);
+    const mine = new Set(profile.blocks.flatMap((b) => b.skills.map(skillKey)));
+    const matched = jobSkills.filter((s) => mine.has(s));
+    out.push({
+      ...base,
+      hidden: false,
+      headline: profile.headline,
+      handle: person.isPublic ? person.handle : null,
+      tier: summary.rarity,
+      strength: summary.strength,
+      verified: summary.verified,
+      score: jobSkills.length ? Math.round((matched.length / jobSkills.length) * 100) : 0,
+      matched,
+      missing: jobSkills.filter((s) => !matched.includes(s)),
+      workPref: profile.remotePref,
+      locations: profile.locations,
+      recent: profile.blocks
+        .filter((b) => b.type !== "break")
+        .slice(0, 3)
+        .map((b) => ({ title: b.title, org: b.org, type: b.type })),
+    });
+  }
+  return out;
+}
+
 /** Open-to-work candidates for one of the company's jobs, best first. */
 export async function matchCandidates(
   db: Db,
   companyId: string,
   jobId: string,
-  { limit = 12 } = {},
+  { limit = 12, now = new Date() } = {},
 ): Promise<{ jobSkills: string[]; candidates: CandidateMatch[] } | null> {
   const job = await ownJob(db, companyId, jobId);
   if (!job) return null;
@@ -351,87 +532,56 @@ export async function matchCandidates(
     .map(([userId, e]) => ({
       userId,
       activeAt: e.activeAt,
-      matched: jobSkills.filter((s) => e.skills.has(s)),
+      matched: jobSkills.filter((s) => e.skills.has(s)).length,
     }))
-    .filter((c) => c.matched.length > 0)
-    .sort(
-      (a, b) => b.matched.length - a.matched.length || b.activeAt.getTime() - a.activeAt.getTime(),
-    )
+    .filter((c) => c.matched > 0)
+    .sort((a, b) => b.matched - a.matched || b.activeAt.getTime() - a.activeAt.getTime())
     .slice(0, Math.max(limit * 3, 30));
-  if (!shortlist.length) return { jobSkills, candidates: [] };
-
-  const invited = new Map(
-    (
-      await db
-        .select({ userId: jobInvites.userId, response: jobInvites.response })
-        .from(jobInvites)
-        .where(eq(jobInvites.jobId, jobId))
-    ).map((r) => [r.userId, r.response]),
+  const candidates = await describeCandidates(
+    db,
+    jobId,
+    jobSkills,
+    shortlist.map((c) => c.userId),
+    now,
   );
-  const people = await db
-    .select({
-      userId: users.id,
-      accountName: users.name,
-      displayName: profiles.displayName,
-      handle: profiles.handle,
-      isPublic: profiles.isPublic,
-    })
-    .from(users)
-    .innerJoin(profiles, eq(profiles.userId, users.id))
-    .where(
-      inArray(
-        users.id,
-        shortlist.map((c) => c.userId),
-      ),
-    );
-  const byId = new Map(people.map((p) => [p.userId, p]));
-
-  const candidates: CandidateMatch[] = [];
-  for (const c of shortlist) {
-    const person = byId.get(c.userId);
-    if (!person) continue;
-    const profile = await getProfile(db, c.userId);
-    const summary = cardSummary(profile);
-    const name = shownName(person.displayName, person.isPublic, person.accountName);
-    candidates.push({
-      userId: c.userId,
-      name,
-      initials: name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((w) => w[0]?.toUpperCase() ?? "")
-        .join(""),
-      headline: profile.headline,
-      handle: person.isPublic ? person.handle : null,
-      tier: summary.rarity,
-      strength: summary.strength,
-      verified: summary.verified,
-      score: Math.round((c.matched.length / jobSkills.length) * 100),
-      matched: c.matched,
-      missing: jobSkills.filter((s) => !c.matched.includes(s)),
-      workPref: profile.remotePref,
-      locations: profile.locations,
-      recent: profile.blocks
-        .filter((b) => b.type !== "break")
-        .slice(0, 3)
-        .map((b) => ({ title: b.title, org: b.org, type: b.type })),
-      activeAt: c.activeAt,
-      invited: invited.has(c.userId),
-      declined: invited.get(c.userId) === "not_interested",
-    });
-  }
-  // Skill match first; among equals, verified and complete profiles rise.
-  candidates.sort(
-    (a, b) =>
-      b.score - a.score ||
-      b.verified - a.verified ||
-      b.strength - a.strength ||
-      b.activeAt.getTime() - a.activeAt.getTime(),
-  );
+  candidates.sort(byBestMatch);
   return { jobSkills, candidates: candidates.slice(0, limit) };
 }
 
-/** Strong matches per job, for the dashboard. Loads the candidate pool once for all jobs. */
+/**
+ * Everyone open to work who is a strong match for each of these jobs (half its skills or more,
+ * and the pay fits). One pass over the candidate pool for all jobs.
+ */
+export async function strongMatchIds(
+  db: Db,
+  rows: {
+    id: string;
+    title: string;
+    text: string;
+    max: number | null;
+    period: string | null;
+  }[],
+): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (!rows.length) return out;
+  const pool = await candidatePool(db);
+  for (const j of rows) {
+    const wanted = skillsInText(`${j.title}\n${j.text}`);
+    const maxAnnual = annual(j.max, j.period);
+    const ids: string[] = [];
+    if (wanted.length) {
+      for (const [userId, e] of pool) {
+        if (!payFits(e, maxAnnual)) continue;
+        const hit = wanted.filter((s) => e.skills.has(s)).length;
+        if ((hit / wanted.length) * 100 >= STRONG_MATCH) ids.push(userId);
+      }
+    }
+    out.set(j.id, ids);
+  }
+  return out;
+}
+
+/** Strong matches per live job, for the dashboard. Loads the candidate pool once for all jobs. */
 export async function matchCounts(db: Db, companyId: string): Promise<Map<string, number>> {
   if (!UUID.test(companyId)) return new Map();
   const rows = await db
@@ -444,28 +594,21 @@ export async function matchCounts(db: Db, companyId: string): Promise<Map<string
     })
     .from(jobs)
     .where(and(eq(jobs.companyId, companyId), isNull(jobs.closedAt), isNull(jobs.hiddenAt)));
-  const pool = await candidatePool(db);
-  const out = new Map<string, number>();
-  for (const j of rows) {
-    const wanted = skillsInText(`${j.title}\n${j.text}`);
-    const maxAnnual = annual(j.max, j.period);
-    let n = 0;
-    if (wanted.length) {
-      for (const e of pool.values()) {
-        if (!payFits(e, maxAnnual)) continue;
-        const hit = wanted.filter((s) => e.skills.has(s)).length;
-        if ((hit / wanted.length) * 100 >= STRONG_MATCH) n++;
-      }
-    }
-    out.set(j.id, n);
-  }
-  return out;
+  const ids = await strongMatchIds(db, rows);
+  return new Map([...ids].map(([id, list]) => [id, list.length]));
 }
 
 // --- Invites ----------------------------------------------------------------------------------
 
 export type InviteResult =
-  | { ok: true; email: string; firstName: string | null; jobTitle: string; companyName: string }
+  | {
+      ok: true;
+      inviteId: string;
+      email: string;
+      firstName: string | null;
+      jobTitle: string;
+      companyName: string;
+    }
   | { ok: false; message: string };
 
 /** Invite an open-to-work candidate to apply. They get an email; the employer never sees it. */
@@ -495,14 +638,30 @@ export async function inviteCandidate(
     })
     .onConflictDoNothing()
     .returning({ id: jobInvites.id });
-  if (!rows.length)
-    return { ok: false, message: "You’ve already invited this person to this role." };
+  const [made] = rows;
+  if (!made) return { ok: false, message: "You’ve already invited this person to this role." };
+  // An invited candidate is in the pipeline as contacted (and stays further along if they were).
+  await db
+    .insert(pipelineEntries)
+    .values({
+      jobId: input.jobId,
+      userId: input.userId,
+      companyId: input.companyId,
+      stage: "contacted",
+      addedBy: input.invitedBy,
+    })
+    .onConflictDoUpdate({
+      target: [pipelineEntries.jobId, pipelineEntries.userId],
+      set: { stage: "contacted", stageChangedAt: new Date() },
+      setWhere: eq(pipelineEntries.stage, "shortlisted"),
+    });
   const [company] = await db
     .select({ name: companies.name })
     .from(companies)
     .where(eq(companies.id, input.companyId));
   return {
     ok: true,
+    inviteId: made.id,
     email: person.email,
     firstName: person.name?.trim().split(/\s+/)[0] ?? null,
     jobTitle: job.title,
@@ -511,6 +670,7 @@ export async function inviteCandidate(
 }
 
 export interface ReceivedInvite {
+  id: string;
   jobId: string;
   title: string;
   company: string;
@@ -518,13 +678,20 @@ export interface ReceivedInvite {
   at: Date;
   open: boolean;
   /** Their reply, if any. */
-  response: "not_interested" | null;
+  response: "interested" | "not_interested" | null;
+  /** Messages in the conversation, and whether the employer wrote last. */
+  messages: number;
+  awaitingYou: boolean;
 }
+
+const replyOf = (r: string | null): ReceivedInvite["response"] =>
+  r === "interested" || r === "not_interested" ? r : null;
 
 /** Invites a candidate has received, newest first. */
 export async function invitesFor(db: Db, userId: string): Promise<ReceivedInvite[]> {
   const rows = await db
     .select({
+      id: jobInvites.id,
       jobId: jobs.id,
       title: jobs.title,
       company: companies.name,
@@ -533,6 +700,10 @@ export async function invitesFor(db: Db, userId: string): Promise<ReceivedInvite
       response: jobInvites.response,
       closedAt: jobs.closedAt,
       hiddenAt: jobs.hiddenAt,
+      messages: sql<number>`(select count(*)::int from ${inviteMessages} m where m.invite_id = ${jobInvites.id})`,
+      lastFromCandidate: sql<
+        boolean | null
+      >`(select m.from_candidate from ${inviteMessages} m where m.invite_id = ${jobInvites.id} order by m.created_at desc limit 1)`,
     })
     .from(jobInvites)
     .innerJoin(jobs, eq(jobs.id, jobInvites.jobId))
@@ -540,19 +711,23 @@ export async function invitesFor(db: Db, userId: string): Promise<ReceivedInvite
     .where(eq(jobInvites.userId, userId))
     .orderBy(sql`${jobInvites.createdAt} desc`);
   return rows.map((r) => ({
+    id: r.id,
     jobId: r.jobId,
     title: r.title,
     company: r.company,
     note: r.note,
     at: r.at,
     open: !r.closedAt && !r.hiddenAt,
-    response: r.response === "not_interested" ? ("not_interested" as const) : null,
+    response: replyOf(r.response),
+    messages: r.messages,
+    awaitingYou: r.response === "interested" && r.lastFromCandidate === false,
   }));
 }
 
 /**
- * The candidate says they're not interested. The employer sees the reply on the role page (and is
- * notified), and won't be able to invite them to that role again. Returns who to notify.
+ * The candidate says they're not interested, either straight away or to end a conversation. The
+ * employer sees the reply (and is notified), the candidate moves to "passed" in the pipeline, and
+ * the employer can't invite them to that role again. Returns who to notify.
  */
 export async function declineInvite(
   db: Db,
@@ -565,10 +740,24 @@ export async function declineInvite(
     .update(jobInvites)
     .set({ response: "not_interested", respondedAt: now })
     .where(
-      and(eq(jobInvites.userId, userId), eq(jobInvites.jobId, jobId), isNull(jobInvites.response)),
+      and(
+        eq(jobInvites.userId, userId),
+        eq(jobInvites.jobId, jobId),
+        sql`${jobInvites.response} is distinct from 'not_interested'`,
+      ),
     )
     .returning({ invitedBy: jobInvites.invitedBy, companyId: jobInvites.companyId });
   if (!row) return null;
+  await db
+    .update(pipelineEntries)
+    .set({ stage: "passed", stageChangedAt: now })
+    .where(
+      and(
+        eq(pipelineEntries.jobId, jobId),
+        eq(pipelineEntries.userId, userId),
+        sql`${pipelineEntries.stage} <> 'hired'`,
+      ),
+    );
   const [job] = await db.select({ title: jobs.title }).from(jobs).where(eq(jobs.id, jobId));
   return { invitedBy: row.invitedBy, companyId: row.companyId, jobTitle: job?.title ?? "" };
 }

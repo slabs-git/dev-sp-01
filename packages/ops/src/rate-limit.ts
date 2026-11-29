@@ -52,6 +52,10 @@ export const LIMITS = {
   photoPerUser: { max: 20, windowSeconds: 86_400 },
   /** Candidate invites a company can send per day. */
   invitePerCompany: { max: 50, windowSeconds: 86_400 },
+  /** Messages one person can send in conversations per hour. */
+  messagePerUser: { max: 40, windowSeconds: 3600 },
+  /** Teammate invitations a company can send per day. */
+  teamInvitePerCompany: { max: 30, windowSeconds: 86_400 },
   /** Promotion impression reports per IP per hour (one per page view at most). */
   promoImpressionPerIp: { max: 120, windowSeconds: 3600 },
 } as const;

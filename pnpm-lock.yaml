@@ -132,6 +132,9 @@ importers:
       '@samepath/email':
         specifier: workspace:*
         version: link:../../packages/email
+      '@samepath/employers':
+        specifier: workspace:*
+        version: link:../../packages/employers
       '@samepath/ingest':
         specifier: workspace:*
         version: link:../../packages/ingest

@@ -8,6 +8,7 @@ import {
   type Notification,
   type NotificationType,
 } from "@samepath/members";
+import { membershipsFor } from "@samepath/employers";
 import { vapidPublicKey } from "@samepath/ops";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -27,6 +28,9 @@ const MARK: Record<NotificationType, string> = {
   saved_job: "◷",
   verification: "✓",
   account: "!",
+  message: "✎",
+  new_candidates: "★",
+  team: "◎",
 };
 
 function when(d: Date, now: Date) {
@@ -57,10 +61,15 @@ function group(list: Notification[], now: Date) {
 export default async function NotificationsPage({ searchParams }: Props) {
   const userId = await requireUserId("/notifications");
   const sp = await searchParams;
-  const [list, prefs] = await Promise.all([
+  const [list, prefs, memberships] = await Promise.all([
     listNotifications(db(), userId),
     getNotificationPrefs(db(), userId),
+    membershipsFor(db(), userId),
   ]);
+  // The hiring-team types only make sense to people on a hiring team.
+  const types = (Object.keys(NOTIFICATION_TYPES) as NotificationType[]).filter(
+    (t) => memberships.length > 0 || !NOTIFICATION_TYPES[t].hiring,
+  );
   const now = new Date();
   const unread = list.filter((n) => !n.read).length;
   const publicKey = vapidPublicKey();
@@ -147,8 +156,9 @@ export default async function NotificationsPage({ searchParams }: Props) {
           <form action={savePrefsAction} className="notif-types">
             <fieldset>
               <legend className="sw-visually-hidden">Push these</legend>
-              {(Object.keys(NOTIFICATION_TYPES) as NotificationType[]).map((t) => (
+              {types.map((t) => (
                 <label key={t} className="sp-check notif-type">
+                  <input type="hidden" name="shown" value={t} />
                   <input
                     type="checkbox"
                     name="type"

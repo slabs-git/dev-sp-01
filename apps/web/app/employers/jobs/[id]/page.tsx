@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Badge, type BadgeTone } from "@samepath/ui";
 import { skillLabel } from "@samepath/members";
-import { jobInsights, matchCandidates, STRONG_MATCH, type JobInsights } from "@samepath/employers";
+import {
+  jobInsights,
+  jobTeam,
+  matchCandidates,
+  pipelineCounts,
+  STRONG_MATCH,
+  TEAM_ROLE_LABEL,
+} from "@samepath/employers";
 import { db } from "@/lib/db";
-import { requireMembership } from "@/lib/employer";
+import { requireJobAccess } from "@/lib/employer";
 import { CandidateCard } from "../../_components/CandidateCard";
+import { RoleHeader } from "../../_components/RoleHeader";
 import { ViewsChart } from "../../_components/ViewsChart";
 
 export const dynamic = "force-dynamic";
@@ -17,12 +24,10 @@ type Props = {
   searchParams: Promise<{ company?: string; done?: string; error?: string }>;
 };
 
-const STATUS: Record<JobInsights["status"], { label: string; tone: BadgeTone }> = {
-  live: { label: "Live", tone: "fern" },
-  in_review: { label: "In review", tone: "ochre" },
-  rejected: { label: "Not approved", tone: "berry" },
-  closed: { label: "Closed", tone: "neutral" },
-  removed: { label: "Removed", tone: "neutral" },
+const DONE: Record<string, string> = {
+  invited:
+    "Invite sent. We emailed them a link to the role. They’re in your pipeline as contacted, and you’ll hear if they reply.",
+  shortlisted: "Added to your shortlist. Find them under Pipeline.",
 };
 
 const pct = (r: number | null) =>
@@ -31,13 +36,19 @@ const money = (n: number) => `$${Math.round(n / 1000).toString()}k`;
 
 export default async function JobControlPage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const { membership } = await requireMembership(sp.company, `/employers/jobs/${id}`);
+  const { membership, access } = await requireJobAccess(sp.company, id, `/employers/jobs/${id}`);
   const insights = await jobInsights(db(), membership.companyId, id);
   if (!insights) notFound();
-  const matches = await matchCandidates(db(), membership.companyId, id, { limit: 12 });
+  const [matches, counts, team] = await Promise.all([
+    matchCandidates(db(), membership.companyId, id, { limit: 12 }),
+    pipelineCounts(db(), membership.companyId),
+    jobTeam(db(), membership.companyId, id),
+  ]);
   const candidates = matches?.candidates ?? [];
   const strong = candidates.filter((c) => c.score >= STRONG_MATCH).length;
+  const fresh = candidates.filter((c) => c.isNew).length;
   const live = insights.status === "live";
+  const manages = access === "manage";
   const q = `?company=${membership.companyId}`;
   const rateVsSite =
     insights.applyRate !== null && insights.siteApplyRate
@@ -47,41 +58,23 @@ export default async function JobControlPage({ params, searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      <nav aria-label="Breadcrumb" className="crumbs sw-small">
-        <Link href={`/employers/dashboard${q}`}>{membership.name}</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">{insights.title}</span>
-      </nav>
-
-      <header className="control-head">
-        <div>
-          <h1 className="sw-h1">{insights.title}</h1>
-          <p className="sw-muted control-meta">
-            <Badge tone={STATUS[insights.status].tone}>{STATUS[insights.status].label}</Badge>
-            {insights.location ? <span>{insights.location}</span> : null}
-            <span>
-              {insights.source === "direct" ? "Direct post" : "Imported from your hiring system"}
-            </span>
-            {insights.daysLive !== null ? (
-              <span className="sw-numeric">
-                {insights.daysLive === 0
-                  ? "Live since today"
-                  : `Live ${String(insights.daysLive)} ${insights.daysLive === 1 ? "day" : "days"}`}
-              </span>
-            ) : null}
-          </p>
-        </div>
+      <RoleHeader
+        role={insights}
+        company={{ id: membership.companyId, name: membership.name }}
+        tab="matches"
+        access={access}
+        pipelineCount={counts.get(id)?.active ?? 0}
+      >
         {live ? (
           <Link href={`/jobs/${insights.id}`} className="sw-btn sw-btn-secondary sw-btn-md">
             View listing
           </Link>
         ) : null}
-      </header>
+      </RoleHeader>
 
-      {sp.done === "invited" ? (
+      {sp.done && DONE[sp.done] ? (
         <p className="notice" role="status">
-          Invite sent. We emailed them a link to the role; you’ll see their application in your
-          hiring system if they apply.
+          {DONE[sp.done]}
         </p>
       ) : null}
       {sp.error ? (
@@ -155,6 +148,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
           <div className="section-head">
             <h2 id="cand-h" className="sw-h2">
               Open-to-work candidates
+              {fresh ? <span className="new-pill">{fresh} new</span> : null}
             </h2>
             <p className="sw-small sw-muted">
               People who asked to be found, ranked by the skills your listing names, then by how
@@ -179,6 +173,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
                   companyId={membership.companyId}
                   jobId={insights.id}
                   canInvite={live}
+                  manages={manages}
                 />
               ))}
             </ol>
@@ -193,6 +188,27 @@ export default async function JobControlPage({ params, searchParams }: Props) {
         </section>
 
         <aside className="control-aside" aria-label="Listing details">
+          <section className="side-panel" aria-labelledby="team-h">
+            <h2 id="team-h" className="side-title">
+              Team on this role <span className="sw-numeric">{team.length}</span>
+            </h2>
+            <ul className="role-team">
+              {team.map((t) => (
+                <li key={t.userId}>
+                  <span>{t.name?.trim() || t.email.split("@")[0]}</span>
+                  <span className="sw-small sw-muted">{TEAM_ROLE_LABEL[t.role]}</span>
+                </li>
+              ))}
+            </ul>
+            {manages ? (
+              <p className="sw-small">
+                <Link href={`/employers/team${q}&job=${insights.id}#invite`}>
+                  Add a hiring manager
+                </Link>{" "}
+                <span className="sw-muted">to get their take on the shortlist.</span>
+              </p>
+            ) : null}
+          </section>
           <section className="side-panel" aria-labelledby="health-h">
             <h2 id="health-h" className="side-title">
               Listing health{" "}

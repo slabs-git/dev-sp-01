@@ -6,7 +6,7 @@ import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { PgBoss } from "pg-boss";
 import { pruneRateLimits } from "@samepath/ops";
-import { sendAlerts, sendDailyNotifications } from "./alerts.js";
+import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alerts.js";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 
@@ -53,6 +53,7 @@ await boss.work("alerts-weekly", async () => {
 });
 await boss.work("notify-daily", async () => {
   await sendDailyNotifications(db);
+  await sendCandidateAlerts(db);
 });
 
 const shutdown = async () => {

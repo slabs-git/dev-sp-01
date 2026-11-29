@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Button, Card, Input, Select } from "@samepath/ui";
 import Link from "next/link";
-import { requireMembership } from "@/lib/employer";
+import { requireManager } from "@/lib/employer";
 import { postJobAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function PostJobPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const { membership } = await requireMembership(sp.company, "/employers/post");
+  const { membership } = await requireManager(sp.company, "/employers/post");
   const err = (field: string) => (sp.error && sp.field === field ? sp.error : undefined);
   const generalError =
     sp.error &&

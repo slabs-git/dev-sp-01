@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge, Button, type BadgeTone } from "@samepath/ui";
 import { companyListings, companyPromotions, type PromotionState } from "@samepath/employers";
 import { db } from "@/lib/db";
-import { requireMembership } from "@/lib/employer";
+import { requireManager } from "@/lib/employer";
 import { createPromotionAction, togglePromotionAction } from "../actions";
 import { PromoteForm } from "./PromoteForm";
 
@@ -34,7 +34,7 @@ const day = (d: Date) =>
 
 export default async function PromotePage({ searchParams }: Props) {
   const sp = await searchParams;
-  const { membership } = await requireMembership(sp.company, "/employers/promote");
+  const { membership } = await requireManager(sp.company, "/employers/promote");
   const [listings, promos] = await Promise.all([
     companyListings(db(), membership.companyId),
     companyPromotions(db(), membership.companyId),
