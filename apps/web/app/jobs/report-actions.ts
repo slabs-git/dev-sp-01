@@ -3,6 +3,7 @@
 import { fileReport, ReportInput } from "@samepath/admin";
 import { track } from "@samepath/ops";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { allow, requestIp } from "@/lib/limits";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -20,6 +21,6 @@ export async function reportJobAction(formData: FormData) {
   if (!(await allow("reportPerIp", await requestIp()))) redirect(`${back}?report=throttled#report`);
   const userId = await currentUserId();
   if (await fileReport(db(), jobId, input.data, userId))
-    await track("job_reported", { jobId, reason: input.data.reason });
+    after(() => track("job_reported", { jobId, reason: input.data.reason }));
   redirect(`${back}?report=sent#report`);
 }

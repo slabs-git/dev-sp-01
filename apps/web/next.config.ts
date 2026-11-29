@@ -30,8 +30,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["postgres", "sharp"],
-  // Profile photos are uploaded through a server action: allow up to 5 MB images plus form overhead.
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Profile photos are uploaded through a server action: up to 4 MB images plus form overhead.
+  // Keep this at or under Vercel's 4.5 MB function body limit.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   transpilePackages: ["@samepath/core", "@samepath/ui"],
   headers: () => Promise.resolve([{ source: "/:path*", headers: securityHeaders }]),
 };

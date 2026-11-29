@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
@@ -149,8 +150,12 @@ export default async function JobPage({ params, searchParams }: Props) {
   if (unlisted && !(userId && (await isMember(db(), userId, job.companyId)))) notFound();
   const userAgent = (await headers()).get("user-agent") ?? "";
   if (!unlisted && !/bot|crawl|spider|slurp|preview/i.test(userAgent)) {
-    await recordJobEvent(db(), job.id, "view", userId);
-    void track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
+    // After the response: view counting and analytics shouldn't hold up the page, and a bare
+    // promise would be dropped when the serverless function is frozen.
+    after(async () => {
+      await recordJobEvent(db(), job.id, "view", userId);
+      await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
+    });
   }
   const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
 

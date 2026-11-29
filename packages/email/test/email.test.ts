@@ -50,6 +50,21 @@ describe("createMailer", () => {
     }
   });
 
+  it("refuses to send in production without an API key or an explicit outbox", async () => {
+    const saved = { ...process.env };
+    try {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.MAIL_OUTBOX_DIR;
+      process.env.NODE_ENV = "production";
+      await expect(createMailer().send(email)).rejects.toThrow(/RESEND_API_KEY is not set/);
+      const dir = await mkdtemp(join(tmpdir(), "outbox-prod-"));
+      process.env.MAIL_OUTBOX_DIR = dir;
+      expect((await createMailer().send(email)).via).toBe("outbox");
+    } finally {
+      process.env = saved;
+    }
+  });
+
   it("posts to Resend with an API key", async () => {
     const calls: [string, RequestInit][] = [];
     const fetchImpl = ((url: string, init: RequestInit) => {

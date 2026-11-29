@@ -225,7 +225,7 @@ export default async function ProfilePage({ searchParams }: Props) {
               ) : (
                 <span id="photo-hint" className="sw-field-hint">
                   A head-and-shoulders photo of you, without text or contact details. JPG, PNG or
-                  WebP up to 5 MB. We crop it to fit and remove location data.
+                  WebP up to 4 MB. We crop it to fit and remove location data.
                 </span>
               )}
             </div>

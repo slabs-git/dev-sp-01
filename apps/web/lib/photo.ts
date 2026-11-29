@@ -1,8 +1,11 @@
 import "server-only";
 import sharp from "sharp";
 
-/** Uploads larger than this are refused before decoding. */
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+/**
+ * Uploads larger than this are refused before decoding. Vercel rejects function request bodies over
+ * 4.5 MB before our code runs, so the limit stays under that with room for the form fields.
+ */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const SIZE = 480;
 const MIN_SIDE = 160;
 const FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -17,7 +20,7 @@ export type PhotoResult = { ok: true; image: Buffer } | { ok: false; message: st
 export async function processPhoto(file: File): Promise<PhotoResult> {
   if (file.size === 0) return { ok: false, message: "Choose a photo to upload." };
   if (file.size > MAX_UPLOAD_BYTES)
-    return { ok: false, message: "That photo is over 5 MB. Try a smaller one." };
+    return { ok: false, message: "That photo is over 4 MB. Try a smaller one." };
   const input = Buffer.from(await file.arrayBuffer());
   try {
     const img = sharp(input, { limitInputPixels: 40_000_000, animated: false });

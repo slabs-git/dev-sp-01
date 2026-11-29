@@ -6,9 +6,10 @@ import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
 import { display, mono, sans } from "./fonts";
+import { siteUrl } from "@/lib/urls";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "samepath: tech jobs that show their pay", template: "%s · samepath" },
   description: "Tech jobs that are real, recent and show their pay. Free for job seekers.",
   applicationName: "samepath",
