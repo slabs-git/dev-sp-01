@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   candidateDetail,
   employerThread,
+  listTemplates,
   MESSAGE_MAX,
   pipelineCounts,
   roleSummary,
@@ -59,11 +60,12 @@ export default async function CandidatePage({ params, searchParams }: Props) {
     `/employers/jobs/${id}/candidates/${candidateId}`,
   );
   const companyId = membership.companyId;
-  const [role, detail, thread, counts] = await Promise.all([
+  const [role, detail, thread, counts, templates] = await Promise.all([
     roleSummary(db(), companyId, id),
     candidateDetail(db(), companyId, id, candidateId, userId),
     employerThread(db(), companyId, id, candidateId),
     pipelineCounts(db(), companyId),
+    listTemplates(db(), companyId),
   ]);
   if (!role || !detail) notFound();
   const c = detail.candidate;
@@ -163,8 +165,15 @@ export default async function CandidatePage({ params, searchParams }: Props) {
             </h2>
             {thread ? (
               <>
+                {thread.contactEmail ? (
+                  <p className="contact-shared">
+                    <span className="sw-small sw-muted">They shared their email with you: </span>
+                    <a href={`mailto:${thread.contactEmail}`}>{thread.contactEmail}</a>
+                  </p>
+                ) : null}
                 <p className="sw-small sw-muted">
                   Invited {when(thread.invitedAt)}
+                  {thread.viewedAt && !thread.response ? ` · Opened ${when(thread.viewedAt)}` : ""}
                   {thread.response === "interested"
                     ? " · They said they’re interested"
                     : thread.response === "not_interested"
@@ -225,7 +234,13 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                   Not invited yet. An invite is one short note. If they reply that they’re
                   interested, the conversation opens here.
                 </p>
-                <InviteForm c={c} companyId={companyId} jobId={id} from="candidate" />
+                <InviteForm
+                  c={c}
+                  companyId={companyId}
+                  jobId={id}
+                  from="candidate"
+                  templates={templates}
+                />
               </>
             ) : (
               <p className="sw-muted">Not invited yet.</p>

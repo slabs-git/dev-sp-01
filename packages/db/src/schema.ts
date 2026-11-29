@@ -93,6 +93,8 @@ export const companies = pgTable(
     atsType: atsType("ats_type"),
     atsSlug: text("ats_slug"),
     logoUrl: text("logo_url"),
+    /** A short public description the company writes for its samepath page. */
+    about: text("about"),
     verifiedAt: ts("verified_at"),
     createdAt: createdAt(),
   },
@@ -401,6 +403,12 @@ export const jobInvites = pgTable(
      */
     response: text("response"),
     respondedAt: ts("responded_at"),
+    /** Why they said no, if they chose to say: pay, location, timing, role, company or other. */
+    declineReason: text("decline_reason"),
+    /** First time the candidate opened the invitation on samepath. */
+    viewedAt: ts("viewed_at"),
+    /** The candidate chose to share their email address with this employer. */
+    contactSharedAt: ts("contact_shared_at"),
     createdAt: createdAt(),
   },
   (t) => [
@@ -428,6 +436,58 @@ export const inviteMessages = pgTable(
   },
   (t) => [index("invite_messages_invite_idx").on(t.inviteId, t.createdAt)],
 );
+
+/** Reusable invite notes a company's recruiters share. */
+export const inviteTemplates = pgTable(
+  "invite_templates",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invite_templates_company_idx").on(t.companyId)],
+);
+
+/** A recruiter's saved search across everyone open to work. */
+export const candidateSearches = pgTable(
+  "candidate_searches",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** The filters, as the search page's query string. */
+    query: text("query").notNull(),
+    lastViewedAt: ts("last_viewed_at").notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("candidate_searches_user_idx").on(t.userId, t.companyId)],
+);
+
+/** How a role ended: filled through samepath, filled elsewhere, or not filled. */
+export const jobOutcomes = pgTable("job_outcomes", {
+  jobId: uuid("job_id")
+    .primaryKey()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  companyId: uuid("company_id")
+    .notNull()
+    .references(() => companies.id, { onDelete: "cascade" }),
+  /** samepath, elsewhere or not_filled. */
+  outcome: text("outcome").notNull(),
+  /** The samepath candidate hired, when the outcome is samepath. */
+  hiredUserId: uuid("hired_user_id").references(() => users.id, { onDelete: "set null" }),
+  recordedBy: uuid("recorded_by").references(() => users.id, { onDelete: "set null" }),
+  recordedAt: ts("recorded_at").notNull().defaultNow(),
+});
 
 /** A candidate in a role's hiring pipeline. Private to the company. */
 export const pipelineEntries = pgTable(

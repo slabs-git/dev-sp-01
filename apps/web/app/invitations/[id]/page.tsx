@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { candidateThread, MESSAGE_MAX } from "@samepath/employers";
+import {
+  candidateThread,
+  DECLINE_REASON_LABEL,
+  DECLINE_REASONS,
+  markInviteViewed,
+  MESSAGE_MAX,
+} from "@samepath/employers";
 import { Button, Card } from "@samepath/ui";
 import { Thread } from "@/app/_components/Thread";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
-import { interestedAction, notInterestedAction, sendReplyAction } from "../actions";
+import {
+  interestedAction,
+  notInterestedAction,
+  sendReplyAction,
+  shareContactAction,
+} from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitation", robots: { index: false } };
@@ -20,6 +31,8 @@ const DONE: Record<string, string> = {
   interested: "They know you’re interested. You can message each other here.",
   sent: "Message sent.",
   declined: "Done. They’ve been told you’re not interested, and nothing else.",
+  shared: "Shared. They can now email you directly.",
+  unshared: "Stopped sharing. They can’t see your email address any more.",
 };
 
 export default async function InvitationPage({ params, searchParams }: Props) {
@@ -27,6 +40,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
   const userId = await requireUserId(`/invitations/${id}`);
   const thread = await candidateThread(db(), userId, id);
   if (!thread) notFound();
+  await markInviteViewed(db(), userId, thread.id);
   const open = thread.response === "interested";
   const ids = (
     <>
@@ -113,6 +127,20 @@ export default async function InvitationPage({ params, searchParams }: Props) {
           ) : (
             <p className="sw-muted">This role has closed, so the conversation is closed too.</p>
           )}
+          <form action={shareContactAction} className="share-contact">
+            <input type="hidden" name="inviteId" value={thread.id} />
+            <input type="hidden" name="share" value={thread.contactShared ? "0" : "1"} />
+            <p className="sw-small">
+              {thread.contactShared
+                ? `${thread.company} can see your email address.`
+                : `Ready to talk outside samepath? Share your email address with ${thread.company}. Only them, and you can stop any time.`}
+            </p>
+            <div>
+              <Button type="submit" variant="secondary" size="sm">
+                {thread.contactShared ? "Stop sharing my email" : "Share my email"}
+              </Button>
+            </div>
+          </form>
           <form action={notInterestedAction} className="invitation-end">
             {ids}
             <Button type="submit" variant="quiet" size="sm">
@@ -167,12 +195,25 @@ export default async function InvitationPage({ params, searchParams }: Props) {
             </p>
           </form>
           {thread.response === "not_interested" ? null : (
-            <form action={notInterestedAction} className="invitation-end">
+            <form action={notInterestedAction} className="invitation-end decline-form">
               {ids}
-              <Button type="submit" variant="quiet" size="sm">
-                Not interested
-              </Button>
-              <span className="sw-small sw-muted">They’ll see your reply, nothing else.</span>
+              <label htmlFor="decline-reason" className="sw-small">
+                Not interested? Saying why is optional. They only ever see totals, never who said
+                what.
+              </label>
+              <select id="decline-reason" name="reason" className="sw-input">
+                <option value="">Rather not say</option>
+                {DECLINE_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {DECLINE_REASON_LABEL[r]}
+                  </option>
+                ))}
+              </select>
+              <div>
+                <Button type="submit" variant="quiet" size="sm">
+                  Not interested
+                </Button>
+              </div>
             </form>
           )}
         </Card>

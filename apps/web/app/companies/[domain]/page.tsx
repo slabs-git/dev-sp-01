@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState } from "@samepath/ui";
 import { getCompany, parseSearchParams, searchJobs } from "@samepath/search";
+import { companyFacts } from "@samepath/employers";
+import { CompanyFactsList } from "./CompanyFacts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -34,7 +36,10 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   if (!company) notFound();
   const sp = await searchParams;
   const search = parseSearchParams({ company: company.domain, page: sp.page, sort: "newest" });
-  const result = await searchJobs(db(), search);
+  const [result, facts] = await Promise.all([
+    searchJobs(db(), search),
+    company.verified ? companyFacts(db(), company.id) : null,
+  ]);
   return (
     <div className="sw-container">
       <nav aria-label="Breadcrumb" className="breadcrumb sw-small">
@@ -53,6 +58,16 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
         </p>
       </header>
+      {facts &&
+      (facts.about ||
+        facts.payListed !== null ||
+        facts.replyHours !== null ||
+        facts.hiresThroughSamepath) ? (
+        <section className="company-about" aria-label={`About ${company.name}`}>
+          {facts.about ? <p className="company-about-text">{facts.about}</p> : null}
+          <CompanyFactsList facts={facts} />
+        </section>
+      ) : null}
       <h2 className="sw-visually-hidden">Open roles</h2>
       {result.jobs.length ? (
         <>

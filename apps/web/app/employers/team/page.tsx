@@ -10,6 +10,7 @@ import {
   removeTeammateAction,
   revokeTeamInviteAction,
 } from "../actions";
+import { EmployerNav } from "../_components/EmployerNav";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Hiring team", robots: { index: false } };
@@ -54,11 +55,7 @@ export default async function TeamPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      <nav aria-label="Breadcrumb" className="crumbs sw-small">
-        <Link href={`/employers/dashboard${q}`}>{membership.name}</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">Team</span>
-      </nav>
+      <EmployerNav companyId={companyId} current="team" />
       <header className="control-head">
         <div>
           <h1 className="sw-h1">Hiring team</h1>

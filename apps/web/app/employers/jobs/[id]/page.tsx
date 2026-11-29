@@ -3,6 +3,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { skillLabel } from "@samepath/members";
 import {
+  DECLINE_REASON_LABEL,
+  declineReasons,
+  getOutcome,
+  inviteStats,
+  jobPipeline,
+  listTemplates,
+  OUTCOME_LABEL,
   jobInsights,
   jobTeam,
   matchCandidates,
@@ -12,6 +19,8 @@ import {
 } from "@samepath/employers";
 import { db } from "@/lib/db";
 import { requireJobAccess } from "@/lib/employer";
+import { Button } from "@samepath/ui";
+import { clearOutcomeAction, recordOutcomeAction } from "../../actions";
 import { CandidateCard } from "../../_components/CandidateCard";
 import { RoleHeader } from "../../_components/RoleHeader";
 import { ViewsChart } from "../../_components/ViewsChart";
@@ -28,6 +37,9 @@ const DONE: Record<string, string> = {
   invited:
     "Invite sent. We emailed them a link to the role. They’re in your pipeline as contacted, and you’ll hear if they reply.",
   shortlisted: "Added to your shortlist. Find them under Pipeline.",
+  outcome: "Outcome recorded.",
+  "outcome-closed": "Outcome recorded, and the listing is closed on samepath.",
+  "outcome-cleared": "Outcome cleared.",
 };
 
 const pct = (r: number | null) =>
@@ -36,14 +48,31 @@ const money = (n: number) => `$${Math.round(n / 1000).toString()}k`;
 
 export default async function JobControlPage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const { membership, access } = await requireJobAccess(sp.company, id, `/employers/jobs/${id}`);
+  const { userId, membership, access } = await requireJobAccess(
+    sp.company,
+    id,
+    `/employers/jobs/${id}`,
+  );
   const insights = await jobInsights(db(), membership.companyId, id);
   if (!insights) notFound();
-  const [matches, counts, team] = await Promise.all([
-    matchCandidates(db(), membership.companyId, id, { limit: 12 }),
-    pipelineCounts(db(), membership.companyId),
-    jobTeam(db(), membership.companyId, id),
-  ]);
+  const [matches, counts, team, outreach, reasons, outcome, templates, pipeline] =
+    await Promise.all([
+      matchCandidates(db(), membership.companyId, id, { limit: 12 }),
+      pipelineCounts(db(), membership.companyId),
+      jobTeam(db(), membership.companyId, id),
+      inviteStats(db(), membership.companyId, { jobId: id, days: 365 }),
+      declineReasons(db(), membership.companyId, id),
+      getOutcome(db(), membership.companyId, id),
+      listTemplates(db(), membership.companyId),
+      jobPipeline(db(), membership.companyId, id, userId),
+    ]);
+  const inPipeline = (pipeline ?? [])
+    .flatMap((c) => c.cards)
+    .filter((c) => !c.candidate.hidden || c.stage === "hired")
+    .sort((a, b) => Number(b.stage === "hired") - Number(a.stage === "hired"));
+  const hiredName = outcome?.hiredUserId
+    ? inPipeline.find((c) => c.candidate.userId === outcome.hiredUserId)?.candidate.name
+    : undefined;
   const candidates = matches?.candidates ?? [];
   const strong = candidates.filter((c) => c.score >= STRONG_MATCH).length;
   const fresh = candidates.filter((c) => c.isNew).length;
@@ -174,6 +203,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
                   jobId={insights.id}
                   canInvite={live}
                   manages={manages}
+                  templates={templates}
                 />
               ))}
             </ol>
@@ -188,6 +218,133 @@ export default async function JobControlPage({ params, searchParams }: Props) {
         </section>
 
         <aside className="control-aside" aria-label="Listing details">
+          {manages || outcome ? (
+            <section id="outcome" className="side-panel" aria-labelledby="outcome-h">
+              <h2 id="outcome-h" className="side-title">
+                Outcome
+              </h2>
+              {outcome ? (
+                <>
+                  <p className="sw-body-strong">
+                    {OUTCOME_LABEL[outcome.outcome]}
+                    {hiredName ? `: ${hiredName}` : ""}
+                  </p>
+                  <p className="sw-small sw-muted">
+                    {outcome.daysToFill !== null
+                      ? `${String(outcome.daysToFill)} ${outcome.daysToFill === 1 ? "day" : "days"} from posting. `
+                      : ""}
+                    Recorded{" "}
+                    {outcome.recordedAt.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      timeZone: "UTC",
+                    })}
+                    .
+                  </p>
+                  {manages ? (
+                    <form action={clearOutcomeAction}>
+                      <input type="hidden" name="companyId" value={membership.companyId} />
+                      <input type="hidden" name="jobId" value={id} />
+                      <button type="submit" className="link-button">
+                        Clear the outcome
+                      </button>
+                    </form>
+                  ) : null}
+                </>
+              ) : (
+                <details
+                  className="outcome-details"
+                  open={!live || inPipeline.some((c) => c.stage === "hired")}
+                >
+                  <summary className="sw-small">Record how this role ended</summary>
+                  <form action={recordOutcomeAction} className="note-form">
+                    <input type="hidden" name="companyId" value={membership.companyId} />
+                    <input type="hidden" name="jobId" value={id} />
+                    <fieldset className="team-fieldset">
+                      <legend className="sw-small sw-muted">
+                        When the role is done, record how it ended. It feeds your hiring report and
+                        the hires count on your company page.
+                      </legend>
+                      {inPipeline.length ? (
+                        <label className="sw-check">
+                          <input type="radio" name="outcome" value="samepath" defaultChecked />
+                          <span>Hired someone from samepath</span>
+                        </label>
+                      ) : null}
+                      <label className="sw-check">
+                        <input
+                          type="radio"
+                          name="outcome"
+                          value="elsewhere"
+                          defaultChecked={!inPipeline.length}
+                        />
+                        <span>Filled another way</span>
+                      </label>
+                      <label className="sw-check">
+                        <input type="radio" name="outcome" value="not_filled" />
+                        <span>Not filled</span>
+                      </label>
+                    </fieldset>
+                    {inPipeline.length ? (
+                      <>
+                        <label htmlFor="hired" className="sw-field-label">
+                          Who you hired from samepath
+                        </label>
+                        <select id="hired" name="hiredUserId" className="sw-input">
+                          {inPipeline.map((c) => (
+                            <option key={c.candidate.userId} value={c.candidate.userId}>
+                              {c.candidate.name}
+                              {c.stage === "hired" ? " (Hired)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </>
+                    ) : null}
+                    <div>
+                      <Button type="submit" variant="secondary" size="sm">
+                        Record outcome
+                      </Button>
+                    </div>
+                  </form>
+                </details>
+              )}
+            </section>
+          ) : null}
+          {outreach.sent ? (
+            <section className="side-panel" aria-labelledby="out-h">
+              <h2 id="out-h" className="side-title">
+                Invites
+              </h2>
+              <dl className="mini-stats">
+                <div>
+                  <dt>Sent</dt>
+                  <dd className="sw-numeric">{outreach.sent}</dd>
+                </div>
+                <div>
+                  <dt>Opened</dt>
+                  <dd className="sw-numeric">{outreach.viewed}</dd>
+                </div>
+                <div>
+                  <dt>Interested</dt>
+                  <dd className="sw-numeric">{outreach.interested}</dd>
+                </div>
+                <div>
+                  <dt>Not now</dt>
+                  <dd className="sw-numeric">{outreach.declined}</dd>
+                </div>
+              </dl>
+              {reasons.length ? (
+                <p className="sw-small">
+                  <span className="sw-muted">Why not: </span>
+                  {reasons
+                    .map(
+                      (r) => `${DECLINE_REASON_LABEL[r.reason].toLowerCase()} (${String(r.count)})`,
+                    )
+                    .join(", ")}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
           <section className="side-panel" aria-labelledby="team-h">
             <h2 id="team-h" className="side-title">
               Team on this role <span className="sw-numeric">{team.length}</span>

@@ -79,6 +79,16 @@ export default async function PipelinePage({ params, searchParams }: Props) {
 
       {total ? (
         <>
+          {access === "manage" ? (
+            <p className="pipe-export sw-small">
+              <a href={`/employers/jobs/${id}/pipeline/export${q}`} download>
+                Download as CSV
+              </a>{" "}
+              <span className="sw-muted">
+                for your hiring system. Emails are included only for people who chose to share them.
+              </span>
+            </p>
+          ) : null}
           <p className="sw-small sw-muted pipe-summary">
             {active} in play
             {waiting

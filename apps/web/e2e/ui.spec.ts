@@ -266,9 +266,27 @@ test("phones: no page is wider than the screen", async ({ page, isMobile, browse
   await employer.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await employer.waitForURL(/dashboard/);
   await fits(employer, "dashboard");
-  for (const path of ["/employers/promote", "/employers/post"]) {
+  for (const path of [
+    "/employers/promote",
+    "/employers/post",
+    "/employers/candidates?skills=Go",
+    "/employers/outreach",
+    "/employers/team",
+    "/employers/company",
+  ]) {
     await employer.goto(path);
     await fits(employer, path);
   }
+  await employer.goto("/employers/dashboard");
+  await employer
+    .locator(".roles .role")
+    .filter({ hasText: "Senior Backend Engineer" })
+    .getByRole("link", { name: "Senior Backend Engineer", exact: true })
+    .click();
+  await fits(employer, "role page");
+  await employer.goto(
+    `${employer.url().replace(/\?.*$/, "")}/pipeline${new URL(employer.url()).search}`,
+  );
+  await fits(employer, "pipeline");
   await ctx.close();
 });

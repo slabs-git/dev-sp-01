@@ -1,5 +1,5 @@
 import { RARITY_LABEL, skillLabel } from "@samepath/members";
-import { STAGE_LABEL, type CandidateMatch } from "@samepath/employers";
+import { STAGE_LABEL, type CandidateMatch, type InviteTemplate } from "@samepath/employers";
 import { Button } from "@samepath/ui";
 import Link from "next/link";
 import { inviteCandidateAction, shortlistAction } from "../actions";
@@ -103,11 +103,13 @@ export function InviteForm({
   companyId,
   jobId,
   from,
+  templates,
 }: {
   c: CandidateMatch;
   companyId: string;
   jobId: string;
   from: "matches" | "candidate";
+  templates: InviteTemplate[];
 }) {
   return (
     <details className="cand-invite">
@@ -117,6 +119,21 @@ export function InviteForm({
         <input type="hidden" name="jobId" value={jobId} />
         <input type="hidden" name="userId" value={c.userId} />
         <input type="hidden" name="from" value={from} />
+        {templates.length ? (
+          <>
+            <label htmlFor={`tpl-${c.userId}`} className="sw-field-label">
+              Start from a template
+            </label>
+            <select id={`tpl-${c.userId}`} name="templateId" className="sw-input">
+              <option value="">No template</option>
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : null}
         <label htmlFor={`note-${c.userId}`} className="sw-field-label">
           A short note (optional)
         </label>
@@ -132,6 +149,11 @@ export function InviteForm({
               : `What caught your eye about ${c.name.split(" ")[0] ?? "their"}’s work?`
           }
         />
+        {templates.length ? (
+          <p className="sw-small sw-muted">
+            A note you write here is sent instead of the template.
+          </p>
+        ) : null}
         <p className="sw-small sw-muted">
           We email them for you. If they reply that they’re interested, you can message each other
           here. You won’t see their address unless they apply.
@@ -156,6 +178,7 @@ export function CandidateCard({
   jobId,
   canInvite,
   manages,
+  templates,
 }: {
   c: CandidateMatch;
   companyId: string;
@@ -163,6 +186,7 @@ export function CandidateCard({
   canInvite: boolean;
   /** Owners and recruiters act on candidates; hiring managers look. */
   manages: boolean;
+  templates: InviteTemplate[];
 }) {
   const detail = `/employers/jobs/${jobId}/candidates/${c.userId}?company=${companyId}`;
   return (
@@ -212,7 +236,13 @@ export function CandidateCard({
         ) : !manages ? (
           <p className="sw-small sw-muted">A recruiter on your team sends invites.</p>
         ) : canInvite ? (
-          <InviteForm c={c} companyId={companyId} jobId={jobId} from="matches" />
+          <InviteForm
+            c={c}
+            companyId={companyId}
+            jobId={jobId}
+            from="matches"
+            templates={templates}
+          />
         ) : (
           <p className="sw-small sw-muted">Invites open once the listing is live.</p>
         )}

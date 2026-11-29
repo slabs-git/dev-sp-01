@@ -29,6 +29,18 @@ import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f-]{36}$/i;
 
+/** Why a candidate said no, when they chose to say. Shown to employers only as totals. */
+export const DECLINE_REASONS = ["pay", "location", "timing", "role", "company", "other"] as const;
+export type DeclineReason = (typeof DECLINE_REASONS)[number];
+export const DECLINE_REASON_LABEL: Record<DeclineReason, string> = {
+  pay: "The pay",
+  location: "Location or remote setup",
+  timing: "Not the right time",
+  role: "The role isn’t a fit",
+  company: "The company isn’t a fit",
+  other: "Something else",
+};
+
 /** Pay periods to a year, for comparing listings. */
 export const ANNUAL: Record<string, number> = {
   year: 1,
@@ -734,11 +746,13 @@ export async function declineInvite(
   userId: string,
   jobId: string,
   now = new Date(),
+  reason?: string,
 ): Promise<{ invitedBy: string | null; companyId: string; jobTitle: string } | null> {
   if (!UUID.test(jobId)) return null;
+  const why = reason && (DECLINE_REASONS as readonly string[]).includes(reason) ? reason : null;
   const [row] = await db
     .update(jobInvites)
-    .set({ response: "not_interested", respondedAt: now })
+    .set({ response: "not_interested", respondedAt: now, declineReason: why })
     .where(
       and(
         eq(jobInvites.userId, userId),

@@ -2,6 +2,7 @@
 
 import {
   declineInvite,
+  setContactShared,
   replyInterested,
   sendCandidateMessage,
   type MessageNotice,
@@ -86,7 +87,7 @@ export async function notInterestedAction(formData: FormData) {
   const userId = await requireUserId("/profile");
   const jobId = text(formData, "jobId");
   const inviteId = text(formData, "inviteId");
-  const result = await declineInvite(db(), userId, jobId);
+  const result = await declineInvite(db(), userId, jobId, new Date(), text(formData, "reason"));
   if (result?.invitedBy) {
     await tell({
       userId: result.invitedBy,
@@ -102,4 +103,24 @@ export async function notInterestedAction(formData: FormData) {
       ? `/invitations/${inviteId}?done=declined`
       : "/profile?saved=declined#invitations",
   );
+}
+
+/** Share (or stop sharing) the candidate's email address with the employer. */
+export async function shareContactAction(formData: FormData) {
+  const userId = await requireUserId("/profile");
+  const inviteId = text(formData, "inviteId");
+  const share = text(formData, "share") === "1";
+  const result = await setContactShared(db(), userId, inviteId, share);
+  const back = `/invitations/${enc(inviteId)}`;
+  if (!result.ok) redirect(`${back}?error=${enc(result.message)}`);
+  if (share && result.invitedBy) {
+    await tell({
+      userId: result.invitedBy,
+      type: "invite_reply",
+      title: "A candidate shared their email with you",
+      body: result.jobTitle,
+      url: `/employers/jobs/${result.jobId}/candidates/${userId}?company=${result.companyId}#conversation`,
+    });
+  }
+  redirect(`${back}?done=${share ? "shared" : "unshared"}`);
 }

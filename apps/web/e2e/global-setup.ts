@@ -35,6 +35,13 @@ export default async function globalSetup() {
     await db.execute(
       sql`delete from users u using companies c where c.domain like '%.example' and u.email like '%@' || c.domain`,
     );
+    // Company-level recruiting data from earlier runs: templates (capped per company), recorded
+    // outcomes and the company description.
+    await db.execute(sql`delete from invite_templates`);
+    await db.execute(sql`delete from job_outcomes`);
+    // Promotions the admin spec creates (its headlines start "Promo "); the demo ones stay.
+    await db.execute(sql`delete from promotions where headline like 'Promo %'`);
+    await db.execute(sql`update companies set about = null where about is not null`);
     await db.execute(sql`delete from rate_limits`);
   });
 }

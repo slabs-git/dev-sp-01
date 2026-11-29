@@ -292,3 +292,21 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   team once (bell, push, and one email per person; mutable). New matches are flagged for 3 days.
   Dashboard: pipeline count per role (in place of saves), "waiting on a reply" under Needs you, and
   a hiring manager's dashboard is just their roles. Migration 0009. 226 e2e green. E2E setup now refuses to run against a database holding real jobs.
+
+- 2026-11-29 · Recruiter tools, part two.
+  Find candidates: search everyone open to work by skills, place, arrangement, verified work and
+  card tier; shortlist straight into a role; saved searches (10 per person) count who's new or
+  updated since you last looked. Outreach: invite templates shared by the team (20 per company,
+  {first_name}/{role}/{company} filled in); invites record when the candidate opens them on
+  samepath; response rate and reply time per role and against the samepath average; candidates can
+  say why they're passing (pay, location, timing, role, company, other), shown to employers as
+  totals only. Handoff: once interested, a candidate can share (and stop sharing) their email with
+  the employer; a role's pipeline downloads as CSV (formula-safe, emails only where shared).
+  Outcomes: record a role as filled through samepath (pick the hire from the pipeline), filled
+  another way, or not filled; direct posts close; the dashboard shows hiring results for 90 days
+  and nudges when someone is marked hired with no outcome. Company page: an About section the
+  company writes, plus measured facts for verified employers (share of roles listing pay, typical
+  reply time to candidates, hires through samepath), each shown only with enough data. A Hiring
+  sub-navigation (Roles, Find candidates, Outreach, Team, Company page). Migration 0010.
+  E2E setup also clears templates, outcomes, company descriptions and test promotions between runs.
+  233 e2e green.

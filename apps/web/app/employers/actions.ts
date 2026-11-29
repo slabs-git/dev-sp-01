@@ -2,6 +2,16 @@
 
 import {
   addCandidateNote,
+  clearOutcome,
+  deleteTalentSearch,
+  deleteTemplate,
+  fillTemplate,
+  parseTalentFilters,
+  recordOutcome,
+  saveTalentSearch,
+  saveTemplate,
+  setCompanyAbout,
+  templateBody,
   canManage,
   createPromotion,
   setPromotionPaused,
@@ -27,7 +37,7 @@ import {
   teamRole,
   type JobAccess,
 } from "@samepath/employers";
-import { users } from "@samepath/db";
+import { jobInvites, users } from "@samepath/db";
 import { inviteToApplyEmail, newMessageEmail, teamInviteEmail } from "@samepath/email";
 import { eq } from "drizzle-orm";
 import { mail } from "@/lib/mail";
@@ -78,6 +88,11 @@ const candidatePath = (jobId: string, companyId: string, userId: string, q = "",
 const backTo = (formData: FormData, jobId: string, companyId: string, q: string, hash = "") => {
   const from = text(formData, "from");
   const candidateId = text(formData, "userId");
+  if (from === "search") {
+    const query = new URLSearchParams(text(formData, "query"));
+    query.delete("company");
+    return `/employers/candidates?company=${companyId}&${query.toString()}&${q}`;
+  }
   return from === "candidate"
     ? candidatePath(jobId, companyId, candidateId, q, hash)
     : from === "pipeline"
@@ -159,14 +174,27 @@ export async function inviteCandidateAction(formData: FormData) {
       ),
     );
   }
+  // A typed note wins; otherwise the chosen template, filled in for this person and role.
+  const typed = text(formData, "note").trim();
+  const template = typed ? null : await templateBody(db(), companyId, text(formData, "templateId"));
   const result = await inviteCandidate(db(), {
     companyId,
     jobId,
     userId: text(formData, "userId"),
     invitedBy: userId,
-    note: text(formData, "note"),
+    note: typed,
   });
   if (!result.ok) redirect(back(`error=${encodeURIComponent(result.message)}`));
+  const note = template
+    ? fillTemplate(template, {
+        firstName: result.firstName,
+        role: result.jobTitle,
+        company: result.companyName,
+      }).slice(0, 500)
+    : typed || null;
+  if (template) {
+    await db().update(jobInvites).set({ note }).where(eq(jobInvites.id, result.inviteId));
+  }
   await mail().send({
     to: result.email,
     ...inviteToApplyEmail({
@@ -174,7 +202,7 @@ export async function inviteCandidateAction(formData: FormData) {
       firstName: result.firstName,
       companyName: result.companyName,
       jobTitle: result.jobTitle,
-      note: text(formData, "note").trim() || null,
+      note,
       profileUrl: `${siteUrl()}/profile`,
       replyUrl: `${siteUrl()}/invitations/${result.inviteId}`,
     }),
@@ -437,4 +465,83 @@ export async function removeCollaboratorAction(formData: FormData) {
   const companyId = await memberOf(formData);
   await removeCollaborator(db(), companyId, text(formData, "jobId"), text(formData, "userId"));
   redirect(`/employers/team?company=${companyId}&done=unassigned`);
+}
+
+// --- Candidate search -------------------------------------------------------------------------
+
+export async function saveTalentSearchAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const userId = await requireUserId("/employers/candidates");
+  const query = text(formData, "query");
+  const result = await saveTalentSearch(db(), {
+    companyId,
+    userId,
+    name: text(formData, "name"),
+    filters: parseTalentFilters(new URLSearchParams(query)),
+  });
+  redirect(
+    `/employers/candidates?company=${companyId}&${query}&${result.ok ? `saved=${result.id}` : `error=${enc(result.message)}`}`,
+  );
+}
+
+export async function deleteTalentSearchAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const userId = await requireUserId("/employers/candidates");
+  await deleteTalentSearch(db(), userId, text(formData, "id"));
+  redirect(`/employers/candidates?company=${companyId}&done=deleted`);
+}
+
+// --- Outreach ---------------------------------------------------------------------------------
+
+export async function saveTemplateAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const userId = await requireUserId("/employers/outreach");
+  const result = await saveTemplate(db(), {
+    companyId,
+    createdBy: userId,
+    title: text(formData, "title"),
+    body: text(formData, "body"),
+  });
+  if (!result.ok)
+    redirect(
+      `/employers/outreach?company=${companyId}&error=${enc(result.message)}&field=${result.field}&title=${enc(text(formData, "title"))}#templates`,
+    );
+  redirect(`/employers/outreach?company=${companyId}&done=template#templates`);
+}
+
+export async function deleteTemplateAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  await deleteTemplate(db(), companyId, text(formData, "id"));
+  redirect(`/employers/outreach?company=${companyId}&done=deleted#templates`);
+}
+
+// --- Outcomes and the company page ------------------------------------------------------------
+
+export async function recordOutcomeAction(formData: FormData) {
+  const { companyId, jobId, userId } = await onJob(formData, "manage");
+  const hiredUserId = text(formData, "hiredUserId");
+  const result = await recordOutcome(db(), {
+    companyId,
+    jobId,
+    outcome: text(formData, "outcome"),
+    recordedBy: userId,
+    ...(hiredUserId ? { hiredUserId } : {}),
+  });
+  const back = (q: string) => `/employers/jobs/${enc(jobId)}?company=${companyId}&${q}#outcome`;
+  if (!result.ok) redirect(back(`error=${enc(result.message)}`));
+  redirect(back(`done=${result.closed ? "outcome-closed" : "outcome"}`));
+}
+
+export async function clearOutcomeAction(formData: FormData) {
+  const { companyId, jobId } = await onJob(formData, "manage");
+  await clearOutcome(db(), companyId, jobId);
+  redirect(`/employers/jobs/${enc(jobId)}?company=${companyId}&done=outcome-cleared#outcome`);
+}
+
+export async function saveAboutAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  const result = await setCompanyAbout(db(), companyId, text(formData, "about"));
+  redirect(
+    `/employers/company?company=${companyId}&${result.ok ? "done=saved" : `error=${enc(result.message)}`}`,
+  );
 }

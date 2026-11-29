@@ -71,6 +71,13 @@
       "when": 1795928886649,
       "tag": "0009_recruiter_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795969521636,
+      "tag": "0010_recruiter_insights",
+      "breakpoints": true
     }
   ]
 }

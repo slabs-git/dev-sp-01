@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, Button, type BadgeTone } from "@samepath/ui";
 import {
+  hiringReport,
   collaboratorJobIds,
   companyListings,
   dailyViews,
@@ -18,6 +19,7 @@ import { requireMembership } from "@/lib/employer";
 import { companyPath } from "@/lib/urls";
 import { confirmListingAction, removeListingAction } from "../actions";
 import { ViewsChart } from "../_components/ViewsChart";
+import { EmployerNav } from "../_components/EmployerNav";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +60,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const listings = (await companyListings(db(), membership.companyId)).filter(
     (l) => !seats || seats.has(l.id),
   );
-  const [daily, matches, siteRate, pipeline] = await Promise.all([
+  const [daily, matches, siteRate, pipeline, report] = await Promise.all([
     dailyViews(
       db(),
       listings.map((l) => l.id),
@@ -66,6 +68,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     matchCounts(db(), membership.companyId),
     siteApplyRate(db()),
     pipelineCounts(db(), membership.companyId),
+    hiringReport(db(), membership.companyId, seats ? { jobIds: [...seats] } : {}),
   ]);
   const stats = summarize(listings);
   const q = `?company=${membership.companyId}`;
@@ -114,6 +117,19 @@ export default async function DashboardPage({ searchParams }: Props) {
       tone: "fern",
     });
   }
+  const awaiting = report.awaiting[0];
+  if (manages && awaiting) {
+    attention.push({
+      id: "outcome",
+      text:
+        report.awaiting.length === 1
+          ? `You marked someone hired for ${awaiting.title}. Record the outcome to count the hire.`
+          : `${String(report.awaiting.length)} roles have someone marked hired. Record the outcomes to count the hires.`,
+      href: `/employers/jobs/${awaiting.jobId}${q}#outcome`,
+      cta: "Record outcome",
+      tone: "fern",
+    });
+  }
   const rejected = listings.filter((l) => l.status === "rejected");
   if (manages && rejected.length) {
     attention.push({
@@ -148,6 +164,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
+      {manages ? <EmployerNav companyId={membership.companyId} current="roles" /> : null}
       <header className="page-head dashboard-head">
         <div>
           <p className="sw-label">{manages ? "Employer dashboard" : "Roles you’re reviewing"}</p>
@@ -171,9 +188,6 @@ export default async function DashboardPage({ searchParams }: Props) {
         </div>
         {manages ? (
           <div className="head-actions">
-            <Link href={`/employers/team${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
-              Team
-            </Link>
             <Link href={`/employers/promote${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
               Promote a role
             </Link>
@@ -246,6 +260,53 @@ export default async function DashboardPage({ searchParams }: Props) {
           </div>
         </div>
       </section>
+
+      {report.filled || report.notFilled || report.invites.sent ? (
+        <section aria-labelledby="results-h" className="dashboard-section">
+          <h2 id="results-h" className="sw-label">
+            Hiring results · 90 days
+          </h2>
+          <div className="kpis">
+            <div className="metric">
+              <p className="metric-label">Roles filled</p>
+              <p className="metric-value sw-numeric">{report.filled}</p>
+              <p className="metric-note">
+                {report.notFilled
+                  ? `${String(report.notFilled)} closed without a hire`
+                  : "With an outcome recorded"}
+              </p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Hired through samepath</p>
+              <p className="metric-value sw-numeric">{report.fromSamepath}</p>
+              <p className="metric-note">{report.elsewhere} filled another way</p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Time to fill</p>
+              <p className="metric-value sw-numeric">
+                {report.medianDaysToFill === null ? "–" : `${String(report.medianDaysToFill)} d`}
+              </p>
+              <p className="metric-note">Median, posting to hire</p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Invite response</p>
+              <p className="metric-value sw-numeric">{pct(report.invites.responseRate)}</p>
+              <p className="metric-note">
+                {report.invites.sent} sent
+                {report.invites.siteResponseRate !== null
+                  ? ` · samepath average ${pct(report.invites.siteResponseRate)}`
+                  : ""}
+                {manages ? (
+                  <>
+                    {" · "}
+                    <Link href={`/employers/outreach${q}`}>Outreach</Link>
+                  </>
+                ) : null}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="listings-heading" id="listings" className="dashboard-section">
         <div className="section-head section-head-row">

@@ -288,6 +288,8 @@ export interface CandidateThread {
   /** The role is still listed. */
   jobOpen: boolean;
   response: "interested" | "not_interested" | null;
+  /** They've shared their email address with the employer. */
+  contactShared: boolean;
   messages: ThreadMessage[];
 }
 
@@ -310,6 +312,7 @@ export async function candidateThread(
     invitedAt: ctx.invite.createdAt,
     jobOpen: !ctx.closedAt && !ctx.hiddenAt,
     response: r === "interested" || r === "not_interested" ? r : null,
+    contactShared: !!ctx.invite.contactSharedAt,
     messages: await messagesOf(db, inviteId, { candidate: "You", company: ctx.companyName }),
   };
 }
@@ -320,6 +323,9 @@ export interface EmployerThread {
   invitedAt: Date;
   response: "interested" | "not_interested" | null;
   respondedAt: Date | null;
+  viewedAt: Date | null;
+  /** Their email address, only once they chose to share it and while they're interested. */
+  contactEmail: string | null;
   messages: ThreadMessage[];
 }
 
@@ -350,6 +356,8 @@ export async function employerThread(
     invitedAt: ctx.invite.createdAt,
     response: r === "interested" || r === "not_interested" ? r : null,
     respondedAt: ctx.invite.respondedAt,
+    viewedAt: ctx.invite.viewedAt,
+    contactEmail: ctx.invite.contactSharedAt && r === "interested" ? ctx.candidateEmail : null,
     messages: await messagesOf(db, ctx.invite.id, {
       candidate: ctx.candidateName,
       company: ctx.companyName,
