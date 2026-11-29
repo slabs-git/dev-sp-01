@@ -4646,3 +4646,18 @@ html[data-cookie-seen] .cookie-notice {
 .outcome-details[open] summary {
   margin-bottom: var(--space-3);
 }
+
+/* Phones: the time sits under the text instead of in its own column, so titles get the full
+   width rather than wrapping into a narrow block. */
+@media (max-width: 600px) {
+  .notif {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 2px var(--space-3);
+  }
+  .notif-mark {
+    grid-row: span 2;
+  }
+  .notif-when {
+    grid-column: 2;
+  }
+}
