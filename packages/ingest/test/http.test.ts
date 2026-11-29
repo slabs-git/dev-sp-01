@@ -30,6 +30,22 @@ describe("Http", () => {
     await expect(http.getJson("https://example.com/a")).rejects.toBeInstanceOf(HttpError);
   });
 
+  it("retries network errors and timeouts, then gives up", async () => {
+    let calls = 0;
+    const flaky: FetchLike = () => {
+      calls++;
+      return calls < 2
+        ? Promise.reject(new TypeError("fetch failed"))
+        : Promise.resolve(new Response("{}", { status: 200 }));
+    };
+    const http = new Http({ fetch: flaky, sleep: () => Promise.resolve() });
+    expect(await http.getJson("https://example.com/a")).toEqual({});
+    expect(calls).toBe(2);
+    const down: FetchLike = () => Promise.reject(new TypeError("fetch failed"));
+    const http2 = new Http({ fetch: down, retries: 1, sleep: () => Promise.resolve() });
+    await expect(http2.getJson("https://example.com/a")).rejects.toThrow("fetch failed");
+  });
+
   it("does not retry other 4xx", async () => {
     const { fetchImpl, calls } = sequence([403]);
     const http = new Http({ fetch: fetchImpl, sleep: () => Promise.resolve() });

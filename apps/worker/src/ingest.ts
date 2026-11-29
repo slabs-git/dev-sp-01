@@ -103,11 +103,15 @@ export async function runSource(
   }
 
   if (raw === null) {
-    // The board is gone: the company left this ATS or renamed its slug. Close everything from it.
-    const closed = await closeStale(db, source.id, now, 0);
+    // The board is gone: the company left this ATS or renamed its slug. A single 404 can be a
+    // blip on the ATS side, so jobs are only closed once it has been missing FAILING_AFTER runs
+    // in a row (closing them sends "saved job closed" notifications that can't be taken back).
+    const errorCount = source.errorCount + 1;
+    const gone = errorCount >= FAILING_AFTER;
+    const closed = gone ? await closeStale(db, source.id, now, 0) : 0;
     await db
       .update(sources)
-      .set({ lastRunAt: now, status: "failing", errorCount: source.errorCount + 1 })
+      .set({ lastRunAt: now, status: gone ? "failing" : "degraded", errorCount })
       .where(eq(sources.id, source.id));
     return { ...result, status: "not_found", closed };
   }
@@ -205,7 +209,20 @@ export async function runAllSources(
     { length: Math.min(deps.concurrency ?? 6, queue.length) },
     async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
-        results.push(await runSource(db, next.source, next.company, deps));
+        // One source's database or storage error mustn't fail the whole run.
+        try {
+          results.push(await runSource(db, next.source, next.company, deps));
+        } catch (err) {
+          results.push({
+            source: next.source.name,
+            status: "error",
+            fetched: 0,
+            upserted: 0,
+            normalizeErrors: 0,
+            closed: 0,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
       }
     },
   );

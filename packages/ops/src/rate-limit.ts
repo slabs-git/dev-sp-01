@@ -52,6 +52,8 @@ export const LIMITS = {
   photoPerUser: { max: 20, windowSeconds: 86_400 },
   /** Candidate invites a company can send per day. */
   invitePerCompany: { max: 50, windowSeconds: 86_400 },
+  /** Counted promotion clicks per IP per hour (more still redirect, they just don't count). */
+  promoClickPerIp: { max: 30, windowSeconds: 3600 },
   /** Promotion impression reports per IP per hour (one per page view at most). */
   promoImpressionPerIp: { max: 120, windowSeconds: 3600 },
 } as const;

@@ -204,6 +204,15 @@ describe.skipIf(!testDb)("employer insights", () => {
     expect(names?.sort()).toEqual(["Open-to-work member", "Sam J."]);
   });
 
+  it("shows no matches for a listing that isn't live yet", async () => {
+    await person("ren@example.com", "Ren", { skills: "Python, SQL, dbt, Airflow" });
+    await db.update(jobs).set({ reviewStatus: "pending" }).where(eq(jobs.id, jobId));
+    expect((await matchCandidates(db, company, jobId))?.candidates).toEqual([]);
+    expect((await matchCounts(db, company)).has(jobId)).toBe(false);
+    await db.update(jobs).set({ reviewStatus: "approved" }).where(eq(jobs.id, jobId));
+    expect((await matchCandidates(db, company, jobId))?.candidates).toHaveLength(1);
+  });
+
   it("returns no matches when a listing names no skills", async () => {
     await person("ren@example.com", "Ren", { skills: "Python" });
     await db

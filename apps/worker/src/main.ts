@@ -10,7 +10,9 @@ import { sendAlerts, sendDailyNotifications } from "./alerts.js";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 
-const url = process.env.DATABASE_URL;
+// A long-running process with a job queue: use the direct connection when there is one, not the
+// transaction pooler (pg-boss relies on session-level behaviour).
+const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
 
 const { db, close } = createDb(url);

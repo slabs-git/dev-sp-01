@@ -60,6 +60,8 @@ function resendMailer(apiKey: string, from: string, fetchImpl: typeof fetch): Ma
           text: email.text,
           headers: email.headers,
         }),
+        // A hung request mustn't stall a whole alert run or a sign-in.
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
       const body = (await res.json()) as { id?: string };

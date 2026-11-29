@@ -142,6 +142,7 @@ describe.skipIf(!testDb)("promotions", () => {
     await recordPromotionImpressions(db, [made.id, made.id, "nope"]);
     await recordPromotionImpressions(db, []);
     expect(await recordPromotionClick(db, made.id)).toBe(job);
+    expect(await recordPromotionClick(db, made.id, { count: false })).toBe(job);
     expect(await recordPromotionClick(db, "nope")).toBeNull();
     expect((await companyPromotions(db, company, later))[0]).toMatchObject({
       state: "running",

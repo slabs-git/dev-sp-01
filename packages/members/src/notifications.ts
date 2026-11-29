@@ -204,7 +204,18 @@ export interface PushSubscriptionInput {
   keys: { p256dh: string; auth: string };
 }
 
-/** Save a browser's push subscription. Only https push-service endpoints are accepted. */
+/**
+ * Browser push services. Endpoints come from the browser, but a user can post any URL, and the
+ * server later POSTs to it: only the real push services are accepted.
+ */
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/, // Chrome, Edge (Chromium), Opera, Samsung
+  /^updates\.push\.services\.mozilla\.com$/, // Firefox
+  /^(?:[a-z0-9-]+\.)*push\.apple\.com$/, // Safari
+  /^(?:[a-z0-9-]+\.)*notify\.windows\.com$/, // legacy Edge
+];
+
+/** Save a browser's push subscription. Only https endpoints on known push services are accepted. */
 export async function savePushSubscription(
   db: Db,
   userId: string,
@@ -217,7 +228,13 @@ export async function savePushSubscription(
     return false;
   }
   const key = /^[A-Za-z0-9_-]{16,200}={0,2}$/;
-  if (url.protocol !== "https:" || !key.test(sub.keys.p256dh) || !key.test(sub.keys.auth))
+  if (
+    url.protocol !== "https:" ||
+    url.port !== "" ||
+    !PUSH_HOSTS.some((host) => host.test(url.hostname)) ||
+    !key.test(sub.keys.p256dh) ||
+    !key.test(sub.keys.auth)
+  )
     return false;
   await db
     .insert(pushSubscriptions)

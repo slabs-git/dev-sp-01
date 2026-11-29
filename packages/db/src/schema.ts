@@ -169,6 +169,10 @@ export const jobs = pgTable(
     index("jobs_open_posted_idx")
       .on(t.postedAt.desc())
       .where(sql`${t.closedAt} is null`),
+    // The home feed's "new this week" queries.
+    index("jobs_open_first_seen_idx")
+      .on(t.firstSeenAt.desc())
+      .where(sql`${t.closedAt} is null`),
     index("jobs_search_idx").using("gin", t.searchVector),
     index("jobs_title_trgm_idx").using("gin", sql`${t.normalizedTitle} gin_trgm_ops`),
     check("jobs_salary_range_chk", sql`${t.salaryMin} is null or ${t.salaryMax} >= ${t.salaryMin}`),
@@ -542,7 +546,11 @@ export const events = pgTable(
     type: eventType("type").notNull(),
     at: ts("at").notNull().defaultNow(),
   },
-  (t) => [index("events_job_type_idx").on(t.jobId, t.type, t.at)],
+  (t) => [
+    index("events_job_type_idx").on(t.jobId, t.type, t.at),
+    // Trending this week scans events by time across all jobs.
+    index("events_at_idx").on(t.at),
+  ],
 );
 
 /** People who can manage a company: verified by an email on the company's domain. */

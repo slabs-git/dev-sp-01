@@ -7,6 +7,7 @@ import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import { track } from "@samepath/ops";
 import { db } from "@/lib/db";
+import { allow, requestIp } from "@/lib/limits";
 
 const mailer = createMailer();
 
@@ -43,6 +44,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
     },
   },
   callbacks: {
+    // Throttle magic links by address and by machine, so nobody can flood an inbox or our sending
+    // quota. Here rather than in the form action, so direct POSTs to /api/auth/signin/resend are
+    // limited too. Returning a path redirects there instead of sending.
+    async signIn({ user, email }) {
+      if (!email?.verificationRequest) return true;
+      const address = (user.email ?? "").toLowerCase();
+      const ok =
+        (await allow("signInPerEmail", address)) && (await allow("signInPerIp", await requestIp()));
+      return ok || "/signin?error=throttled";
+    },
     session({ session, user }) {
       session.user.id = user.id;
       return session;

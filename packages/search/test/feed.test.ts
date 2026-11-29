@@ -84,6 +84,12 @@ describe.skipIf(!testDb)("feed queries", () => {
     expect(recent.find((r) => r.text.startsWith("Role a"))?.text).toContain("About a");
   });
 
+  it("keeps the newest jobs when the limit cuts the list", async () => {
+    // Fingerprint order is a, b, c, x; by recency, c (3 days old) is the one to drop.
+    const recent = await recentJobsWithText(db, { now: NOW, limit: 3 });
+    expect(recent.map((r) => r.text.split("\n")[0]).sort()).toEqual(["Role a", "Role b", "Role x"]);
+  });
+
   it("returns summaries in the order asked, skipping unlisted ones", async () => {
     const s = await jobSummariesByIds(db, [ids.c!, ids.closed!, ids.a!]);
     expect(s.map((j) => j.title)).toEqual(["Role c", "Role a"]);

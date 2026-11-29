@@ -93,7 +93,20 @@ export async function runAlerts(
     );
 
   const result: AlertRunResult = { due: due.length, sent: 0, empty: 0, failed: 0 };
+  const isDue = or(
+    isNull(savedSearches.lastAlertedAt),
+    lte(savedSearches.lastAlertedAt, dueBefore),
+  );
   for (const { search, email } of due) {
+    // Claim the search before sending, so overlapping runs (a manual run during the scheduled
+    // one, a queue retry) can't both email it. If the process dies mid-send, that period's alert
+    // is skipped rather than sent twice.
+    const [claimed] = await db
+      .update(savedSearches)
+      .set({ lastAlertedAt: now })
+      .where(and(eq(savedSearches.id, search.id), isDue))
+      .returning({ id: savedSearches.id });
+    if (!claimed) continue;
     try {
       const params = parseSearchParams(search.queryJson as Record<string, string>);
       const since = search.lastAlertedAt ?? search.createdAt;
@@ -128,7 +141,8 @@ export async function runAlerts(
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
         });
-        // The same news in the app (and as push), so people who live in the app see it too.
+        // The same news in the app (and as push), so people who live in the app see it too. The
+        // email has gone, so a failure here is logged, not retried.
         const label = describeSearch(params);
         await notify(
           db,
@@ -146,17 +160,19 @@ export async function runAlerts(
             dedupeKey: `saved_search:${search.id}:${now.toISOString().slice(0, 10)}`,
           },
           { push: opts.push ?? null },
-        );
+        ).catch((err: unknown) => {
+          console.error(`in-app notice for saved search ${search.id} failed:`, err);
+        });
         result.sent++;
       } else {
         result.empty++;
       }
+    } catch (err) {
+      // Release the claim so the next run retries this search.
       await db
         .update(savedSearches)
-        .set({ lastAlertedAt: now })
-        .where(eq(savedSearches.id, search.id));
-    } catch (err) {
-      // Leave lastAlertedAt alone so the next run retries this search.
+        .set({ lastAlertedAt: search.lastAlertedAt })
+        .where(and(eq(savedSearches.id, search.id), eq(savedSearches.lastAlertedAt, now)));
       result.failed++;
       console.error(`alert for saved search ${search.id} failed:`, err);
     }

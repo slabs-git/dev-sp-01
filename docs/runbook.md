@@ -14,6 +14,8 @@ limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
 | Variable                               | Web | Worker | Notes                                                                    |
 | -------------------------------------- | --- | ------ | ------------------------------------------------------------------------ |
 | `DATABASE_URL`                         | yes | yes    | Neon pooled connection string                                            |
+| `DATABASE_URL_UNPOOLED`                | yes | yes    | Neon direct connection; used for migrations and the worker's queue       |
+| `DATABASE_POOL_MAX`                    | opt | opt    | Connections per process (default 10); 5 is plenty per Vercel instance    |
 | `NEXT_PUBLIC_SITE_URL`                 | yes | yes    | e.g. `https://samepath.io`; used in links, sitemap, emails               |
 | `AUTH_SECRET`                          | yes | yes    | `openssl rand -base64 32`; signs sessions                                |
 | `ALERTS_SECRET`                        | yes | yes    | Signs unsubscribe links; must match on both. Falls back to `AUTH_SECRET` |
@@ -23,10 +25,17 @@ limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT`     | yes | yes    | Optional error reporting                                                 |
 | `POSTHOG_KEY`, `POSTHOG_HOST`          | yes | –      | Optional server-side analytics                                           |
 | `RATE_LIMIT_<NAME>`                    | yes | –      | Optional overrides, e.g. `RATE_LIMIT_SIGNINPERIP=50`                     |
+| `MIGRATE_PREVIEWS`                     | opt | –      | `1` on Vercel's Preview environment only, with a Neon branch per preview |
+
+Missing `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL` or `RESEND_API_KEY` is logged as
+`[config] missing environment variables` when a production server starts. Without `RESEND_API_KEY`,
+production refuses to send mail (sign-in fails loudly) unless `MAIL_OUTBOX_DIR` is set on purpose.
 
 ## First deploy
 
-1. **Database:** create a Neon project (Postgres 16) and copy the pooled connection string.
+1. **Database:** create a Neon project (Postgres 16) in AWS us-east-1, next to the web functions
+   (`iad1` in `vercel.json`); a cross-region database adds latency to every query. Copy both the
+   pooled and the direct connection strings (Neon's Vercel integration sets both for you).
 2. **Email:** in Resend, verify the sending domain (SPF, DKIM, DMARC records) and create an API key.
 3. **Worker:** in Render, "New Blueprint" from this repository (`render.yaml`), then set the secrets.
    Its build runs `pnpm db:migrate`, so the schema is created on first deploy.
@@ -34,7 +43,9 @@ limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
    `pnpm --filter @samepath/worker seed`, then `pnpm --filter @samepath/worker ingest`
    (about 20 seconds for the 68 seed boards).
 5. **Web:** in Vercel, import the repository with root directory `apps/web` (`vercel.json` holds the
-   monorepo build commands) and set the web variables. Add the domain.
+   monorepo build commands) and set the web variables for Production (and Preview, with a separate
+   database). Set `ENABLE_EXPERIMENTAL_COREPACK=1` so the build uses the pnpm version pinned in
+   `package.json`. Node comes from `apps/web/package.json` (`22.x`). Add the domain.
 6. **Google sign-in (optional):** OAuth client of type "Web application", redirect URI
    `<NEXT_PUBLIC_SITE_URL>/api/auth/callback/google`.
 7. **Admin:** sign in once on the site, then `pnpm --filter @samepath/worker admin you@example.com`.
@@ -44,9 +55,15 @@ limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
 ## Routine deploys
 
 Merging to `main` deploys both apps once CI is green (lint, typecheck, unit and database tests, e2e with
-axe, Lighthouse budgets, security scans). Migrations run in the worker's build and must stay additive
-(add columns and tables; drop only in a later release), because Vercel can finish deploying the web app
-before the worker build applies them.
+axe, Lighthouse budgets, security scans). Migrations run at the start of both the Vercel production build
+and the Render worker build, so whichever deploys first finds the schema ready; an advisory lock makes
+the two take turns, and a 15-second `lock_timeout` stops a migration from queueing behind live traffic.
+Migrations must stay additive (add columns and tables; drop only in a later release), because the
+previous release keeps serving until each deploy finishes. Build an index on a large table with
+`create index concurrently` by hand first, then commit the migration with `if not exists`.
+
+Preview deployments don't migrate unless `MIGRATE_PREVIEWS=1` is set on the Preview environment. Only
+set it when every preview gets its own Neon branch, never when previews share the production database.
 
 To add a migration: change `packages/db/src/schema.ts`, run `pnpm db:generate`, review the SQL in
 `packages/db/drizzle/`, commit both. CI fails if the schema and migrations drift.

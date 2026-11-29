@@ -7,7 +7,7 @@ import { Http, type FetchLike } from "@samepath/ingest";
 import { eq, isNull, sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { runAllSources, runSource } from "../src/ingest.js";
+import { FAILING_AFTER, runAllSources, runSource } from "../src/ingest.js";
 import { DiskRawStore, nullRawStore } from "../src/raw-store.js";
 import { loadSeeds, parseSeedCsv } from "../src/seed.js";
 
@@ -145,12 +145,21 @@ describe.skipIf(!testDb)("ingestion", () => {
     }
   });
 
-  it("closes every job when the board disappears", async () => {
+  it("closes every job once the board has stayed gone", async () => {
     let status = 200;
     const http = httpReturning(() => [status, fixture("ashby")]);
     const { source, company } = await rampSource();
     await runSource(db, source, company, { http, rawStore: nullRawStore });
     status = 404;
+    // One 404 can be a blip: the jobs stay open until the board is missing FAILING_AFTER times.
+    for (let run = 1; run < FAILING_AFTER; run++) {
+      const r = await runSource(db, (await rampSource()).source, company, {
+        http,
+        rawStore: nullRawStore,
+      });
+      expect(r).toMatchObject({ status: "not_found", closed: 0 });
+      expect((await rampSource()).source.status).toBe("degraded");
+    }
     const r = await runSource(db, (await rampSource()).source, company, {
       http,
       rawStore: nullRawStore,
@@ -168,6 +177,10 @@ describe.skipIf(!testDb)("ingestion", () => {
     ]);
     const only = await runAllSources(db, { http, rawStore: nullRawStore, only: ["ashby:ramp"] });
     expect(only).toHaveLength(1);
+    // A storage or database error is reported for that source instead of failing the whole run.
+    const broken = { ...nullRawStore, put: () => Promise.reject(new Error("disk full")) };
+    const failed = await runAllSources(db, { http, rawStore: broken, only: ["ashby:ramp"] });
+    expect(failed).toMatchObject([{ source: "ashby:ramp", status: "error", error: "disk full" }]);
   });
 });
 
