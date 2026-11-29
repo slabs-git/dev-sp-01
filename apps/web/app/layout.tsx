@@ -5,7 +5,7 @@ import "./site.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
-import { display, mono, sans } from "./fonts";
+import { display, sans } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -28,11 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         {/* Sets data-cookie-seen before paint; inline scripts are allowed by the CSP. */}
         <script dangerouslySetInnerHTML={{ __html: cookieNoticeHeadScript }} />

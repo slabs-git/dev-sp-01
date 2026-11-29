@@ -193,7 +193,8 @@
   border-radius: 50%;
   background: var(--fern-soft);
   color: var(--fern);
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   margin-bottom: var(--space-3);
 }
@@ -484,7 +485,8 @@
   margin-top: var(--space-1) !important;
 }
 .job-salary-range {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 22px;
   line-height: 28px;
   font-weight: 500;
@@ -1047,8 +1049,9 @@
   padding-bottom: var(--space-12);
 }
 .legal h2 {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 24px;
   line-height: 30px;
   margin: var(--space-8) 0 var(--space-3);
@@ -1315,8 +1318,9 @@ html[data-cookie-seen] .cookie-notice {
 }
 .tcg-name {
   margin: 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 1.375rem;
   line-height: 1.15;
   color: var(--ink);
@@ -1678,7 +1682,8 @@ html[data-cookie-seen] .cookie-notice {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -1775,8 +1780,9 @@ html[data-cookie-seen] .cookie-notice {
 }
 .deck-title {
   margin: 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 1.1875rem;
   line-height: 1.2;
   color: var(--ink);
@@ -2231,8 +2237,9 @@ html[data-cookie-seen] .cookie-notice {
 }
 .tcg-monogram {
   padding-top: 8px;
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 2.5rem;
   color: var(--ink);
 }
@@ -2739,7 +2746,9 @@ html[data-cookie-seen] .cookie-notice {
   height: 52px;
   border-radius: 999px 999px 0 0;
   background: var(--sage-soft);
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 1.125rem;
   color: var(--ink);
 }
@@ -3164,11 +3173,11 @@ html[data-cookie-seen] .cookie-notice {
   color: var(--ink-muted);
 }
 .promo-headline {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
   font-size: clamp(1.75rem, 3.4vw, 2.5rem);
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 .promo-pitch {
@@ -3616,7 +3625,9 @@ html[data-cookie-seen] .cookie-notice {
   height: 52px;
   padding-top: 4px;
   border-radius: 999px 999px 6px 6px;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 1.0625rem;
   color: var(--ink);
   background: var(--fern-soft);
@@ -4613,7 +4624,9 @@ html[data-cookie-seen] .cookie-notice {
   margin: 0;
 }
 .company-fact-value {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   font-size: 1.375rem;
 }
 @media (max-width: 760px) {

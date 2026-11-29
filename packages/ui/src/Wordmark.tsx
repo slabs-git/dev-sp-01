@@ -1,4 +1,4 @@
-/** The samepath wordmark: Fraunces 500 with a terracotta full stop (the one terracotta moment in the header). */
+/** The samepath wordmark: Inter Tight 700 with a terracotta full stop (the one terracotta moment in the header). */
 export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <a href={href} className="sw-wordmark" aria-label="samepath home">

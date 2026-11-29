@@ -1,5 +1,5 @@
 /* samepath UI — sourceWFM design system. Fonts are provided by the app as
-   --font-display (Fraunces), --font-sans (DM Sans) and --font-mono (DM Mono). */
+   --font-display (Inter Tight, headings) and --font-sans (Inter, text and tabular numbers). */
 @import "./tokens.css";
 
 *,
@@ -51,26 +51,27 @@ svg {
 
 /* Type styles (tokens.json → type.groups) */
 .sw-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: clamp(36px, 6vw, 48px);
   line-height: 1.08;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 .sw-h1 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 32px;
   line-height: 38px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 .sw-h2 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
   font-size: 24px;
   line-height: 30px;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
 }
 .sw-h3 {
@@ -95,7 +96,8 @@ svg {
   color: var(--ink-muted);
 }
 .sw-numeric {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -278,7 +280,8 @@ svg {
   color: var(--ink-muted);
 }
 .sw-stat-value {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 32px;
   line-height: 36px;
   font-weight: 500;
@@ -441,11 +444,11 @@ svg {
 
 /* Wordmark */
 .sw-wordmark {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
   font-size: 24px;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-decoration: none;
   display: inline-flex;
