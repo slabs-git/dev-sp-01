@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "For employers",
   description:
-    "Claim your company on samepath to confirm imported roles, post new ones free and see views and apply clicks.",
+    "Claim your company on samepath: see how each role performs, meet open-to-work candidates who match it, and promote roles on the home page.",
   alternates: { canonical: "/employers" },
 };
 
@@ -29,6 +29,25 @@ const STEPS = [
   },
 ];
 
+const WHAT_YOU_GET = [
+  {
+    title: "A control panel for every role",
+    body: "Views over time, apply rate against the samepath average, saves, and your pay against similar open roles. A “Needs you” list says what to do next.",
+  },
+  {
+    title: "Candidates who asked to be found",
+    body: "People who are open to work, ranked by the skills your listing names and by how complete and verified their profile is. Invite them in one click; we send the email.",
+  },
+  {
+    title: "The top of the home page",
+    body: "Promote a role in the carousel job seekers see first. You get how often it was seen, clicks and click rate, and can pause it any time.",
+  },
+  {
+    title: "A fair first look",
+    body: "You see skills, outcomes and verification, never photos or pay expectations. Good people stop being filtered out for the wrong reasons.",
+  },
+];
+
 export default async function EmployersPage() {
   const userId = await currentUserId();
   const managing = userId ? await membershipsFor(db(), userId) : [];
@@ -38,8 +57,8 @@ export default async function EmployersPage() {
         <h1 className="sw-h1">Hire from a board that job seekers trust</h1>
         <p>
           Your public roles are already on samepath if you use Greenhouse, Lever or Ashby. Claim
-          your company page to confirm them, post new roles for free and see how many people view
-          and apply.
+          your company to see how each role performs, meet open-to-work candidates who match it, and
+          put your best roles at the top of the home page.
         </p>
         <div className="sw-row">
           {managing.length ? (
@@ -64,6 +83,19 @@ export default async function EmployersPage() {
           </li>
         ))}
       </ol>
+      <section aria-labelledby="get-h" className="employers-get">
+        <h2 id="get-h" className="sw-h2">
+          What you get
+        </h2>
+        <ul className="employers-features">
+          {WHAT_YOU_GET.map((f) => (
+            <li key={f.title}>
+              <h3 className="sw-h3">{f.title}</h3>
+              <p>{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
       <Card className="employers-card">
         <h2 className="sw-h2">Free while we grow</h2>
         <p className="sw-muted">

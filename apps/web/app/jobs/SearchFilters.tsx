@@ -25,6 +25,12 @@ const SORT = [
 
 /** A plain GET form: works without JavaScript, and the URL is the search state. */
 export function SearchFilters({ params }: { params: SearchParams }) {
+  const active =
+    params.remote.length +
+    params.seniority.length +
+    (params.salary ? 1 : 0) +
+    (params.paid ? 1 : 0) +
+    (params.posted ? 1 : 0);
   return (
     <form
       className="filters"
@@ -47,49 +53,63 @@ export function SearchFilters({ params }: { params: SearchParams }) {
         placeholder="City or remote"
         autoComplete="off"
       />
-      <fieldset className="filters-group">
-        <legend className="sw-field-label">Work arrangement</legend>
-        {REMOTE_OPTIONS.map((r) => (
-          <Checkbox
-            key={r}
-            name="remote"
-            value={r}
-            label={REMOTE_LABEL[r]}
-            defaultChecked={params.remote.includes(r)}
-          />
-        ))}
-      </fieldset>
-      <Select
-        name="salary"
-        label="Minimum salary (USD a year)"
-        options={SALARY}
-        defaultValue={params.salary ? String(params.salary) : ""}
+      {/* On phones the rest folds away so results come first. A checkbox and its label do the
+          toggling, so it works without JavaScript; it has no name, so it never reaches the URL. */}
+      <input
+        type="checkbox"
+        id="filters-more-toggle"
+        className="filters-toggle"
+        defaultChecked={active > 0}
       />
-      <Checkbox
-        name="paid"
-        value="1"
-        label="Only jobs that list pay"
-        defaultChecked={params.paid}
-      />
-      <fieldset className="filters-group">
-        <legend className="sw-field-label">Seniority</legend>
-        {SENIORITY_OPTIONS.map((s) => (
-          <Checkbox
-            key={s}
-            name="seniority"
-            value={s}
-            label={SENIORITY_LABEL[s]}
-            defaultChecked={params.seniority.includes(s)}
-          />
-        ))}
-      </fieldset>
-      <Select name="posted" label="Posted" options={POSTED} defaultValue={params.posted ?? ""} />
-      <Select
-        name="sort"
-        label="Sort by"
-        options={SORT}
-        defaultValue={params.sort ?? "relevance"}
-      />
+      <label htmlFor="filters-more-toggle" className="filters-toggle-label">
+        More filters
+        {active ? <span className="sw-numeric"> · {active} on</span> : null}
+      </label>
+      <div className="filters-more">
+        <fieldset className="filters-group">
+          <legend className="sw-field-label">Work arrangement</legend>
+          {REMOTE_OPTIONS.map((r) => (
+            <Checkbox
+              key={r}
+              name="remote"
+              value={r}
+              label={REMOTE_LABEL[r]}
+              defaultChecked={params.remote.includes(r)}
+            />
+          ))}
+        </fieldset>
+        <Select
+          name="salary"
+          label="Minimum salary (USD a year)"
+          options={SALARY}
+          defaultValue={params.salary ? String(params.salary) : ""}
+        />
+        <Checkbox
+          name="paid"
+          value="1"
+          label="Only jobs that list pay"
+          defaultChecked={params.paid}
+        />
+        <fieldset className="filters-group">
+          <legend className="sw-field-label">Seniority</legend>
+          {SENIORITY_OPTIONS.map((s) => (
+            <Checkbox
+              key={s}
+              name="seniority"
+              value={s}
+              label={SENIORITY_LABEL[s]}
+              defaultChecked={params.seniority.includes(s)}
+            />
+          ))}
+        </fieldset>
+        <Select name="posted" label="Posted" options={POSTED} defaultValue={params.posted ?? ""} />
+        <Select
+          name="sort"
+          label="Sort by"
+          options={SORT}
+          defaultValue={params.sort ?? "relevance"}
+        />
+      </div>
       {params.company ? <input type="hidden" name="company" value={params.company} /> : null}
       <Button type="submit" variant="primary" block>
         Update results

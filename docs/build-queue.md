@@ -251,3 +251,16 @@ source, closed within 24 h of disappearing, hidden if posted > 120 days ago unle
   Invites: candidates can reply "Not interested"; the employer sees it on the role page and gets a
   notification. Candidate cards show recent activity; equal matches rank recently active people first.
   Locations: "Denver, CO" stays one place; semicolons and new lines separate places. 200 e2e green.
+
+- 2026-11-29 · UI pass after a visual audit (desktop and phone screenshots of every main page).
+  Navigation: links show the current section; on phones the header is one line and a tab bar is fixed
+  to the bottom (Home, Jobs, Saved, Notifications, Profile when signed in; Home, Jobs, Companies, For
+  employers when not), with 56 px targets, safe-area padding and room left at the end of each page.
+  Search on phones: role and location stay visible, the other filters fold behind "More filters"
+  (a checkbox and label, so no JavaScript; open when any are applied), and results reach the first
+  screen. Job cards: a company monogram in an arch, one colour per company. Job page: "How you match"
+  with the skills the listing names that are and aren't on your profile (prompts when signed out or
+  without skills). New profiles lead with the first block and a short welcome; the card follows, and
+  leads again once there's a block. Employer landing page: what employers get (control panel, open-to-work
+  candidates, home page promotion, a fair first look). E2E setup clears test members from earlier runs.
+  212 e2e green.

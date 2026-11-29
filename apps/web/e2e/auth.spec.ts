@@ -8,8 +8,9 @@ test("the account page asks you to sign in first, and comes back after", async (
   await signIn(page, email);
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  // Signed-in navigation: the header on wide screens, the tab bar on phones.
   await expect(
-    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Account" }),
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" }),
   ).toBeVisible();
 });
 

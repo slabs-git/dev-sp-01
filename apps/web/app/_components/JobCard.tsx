@@ -10,6 +10,23 @@ import Link from "next/link";
 import { companyPath, jobPath } from "@/lib/urls";
 import { SaveJobButton } from "./SaveJobButton";
 
+const TONES = ["fern", "terracotta", "ochre", "sage"] as const;
+
+/** A stable colour per company, so the same employer looks the same everywhere. */
+function toneOf(domain: string) {
+  let h = 0;
+  for (const ch of domain) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+}
+
+const monogram = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z0-9]/.test(w))
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+
 /** One search result. The title is the link; salary sits first because it's the brand promise. */
 export function JobCard({
   job,
@@ -34,6 +51,11 @@ export function JobCard({
   const seniority = SENIORITY_LABEL[job.seniority];
   return (
     <article className="job-card">
+      {showCompany ? (
+        <span className="job-card-mark" data-tone={toneOf(job.companyDomain)} aria-hidden="true">
+          {monogram(job.companyName)}
+        </span>
+      ) : null}
       <h3 className="sw-h3 job-card-title">
         <Link href={jobPath(job)}>{job.title}</Link>
       </h3>

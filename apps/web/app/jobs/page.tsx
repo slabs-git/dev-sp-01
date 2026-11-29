@@ -72,10 +72,8 @@ export default async function JobsPage({ searchParams }: Props) {
       </div>
       <div className="search-layout">
         <aside className="search-filters" aria-label="Filters">
-          <details className="filters-disclosure" open>
-            <summary className="sw-h3">Filters</summary>
-            <SearchFilters params={params} />
-          </details>
+          <h2 className="sw-h3 filters-title">Filters</h2>
+          <SearchFilters params={params} />
         </aside>
         <section aria-labelledby="results-heading" className="search-results">
           <h2 id="results-heading" className="sw-visually-hidden">

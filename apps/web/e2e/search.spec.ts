@@ -24,6 +24,9 @@ test.describe("search", () => {
   test("filters combine and survive a reload", async ({ page }) => {
     await page.goto("/jobs");
     const filters = page.getByRole("search", { name: "Search and filter jobs" });
+    // Phones fold the extra filters away so results come first; open them there.
+    const more = filters.getByText("More filters");
+    if (await more.isVisible()) await more.click();
     await filters.getByLabel("Remote", { exact: true }).check();
     await filters.getByLabel("Minimum salary (USD a year)").selectOption("150000");
     await filters.getByRole("button", { name: "Update results" }).click();

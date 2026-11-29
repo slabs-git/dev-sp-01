@@ -17,13 +17,15 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
-import { savedJobIds } from "@samepath/members";
+import { getProfile, savedJobIds, skillKey, skillsInText } from "@samepath/members";
+import { htmlToText } from "@samepath/core";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
+import { MatchPanel } from "../../../_components/MatchPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -153,6 +155,13 @@ export default async function JobPage({ params, searchParams }: Props) {
   const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
 
   const description = sanitizeDescription(job.descriptionHtml);
+  const wanted = job.closedAt
+    ? []
+    : skillsInText(`${job.title}\n${htmlToText(job.descriptionHtml)}`);
+  const mine =
+    userId && wanted.length
+      ? new Set((await getProfile(db(), userId)).blocks.flatMap((b) => b.skills).map(skillKey))
+      : null;
   const salary = formatSalaryParts(
     job.salaryMin,
     job.salaryMax,
@@ -238,6 +247,7 @@ export default async function JobPage({ params, searchParams }: Props) {
             </h1>
             <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
           </header>
+          <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
           {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
           <h2 className="sw-visually-hidden">About the role</h2>
           <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />

@@ -17,5 +17,9 @@ export default async function globalSetup() {
     await db.execute(
       sql`update sources set status = 'active', error_count = 0 where status <> 'active'`,
     );
+    // Test members from earlier runs (profiles, cards, photos, notifications all cascade), so
+    // candidate lists and moderation queues start from the demo people alone.
+    await db.execute(sql`delete from users where email like 'e2e-%@example.com'`);
+    await db.execute(sql`delete from rate_limits`);
   });
 }
