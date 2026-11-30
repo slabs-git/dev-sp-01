@@ -15,6 +15,7 @@ import { moveCandidateAction } from "../../../actions";
 import { CandidateStatus } from "../../../_components/CandidateCard";
 import { RoleHeader } from "../../../_components/RoleHeader";
 import { Thumb } from "../../../_components/Thumb";
+import { PipelineDrag } from "../../../_components/PipelineDrag";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Pipeline", robots: { index: false } };
@@ -96,36 +97,43 @@ export default async function PipelinePage({ params, searchParams }: Props) {
               : ""}
             . Only your team sees this page. Candidates never see their stage, notes or votes.
           </p>
-          <div className="pipe">
-            {columns.map((col) => (
-              <section
-                key={col.stage}
-                className="pipe-col"
-                data-stage={col.stage}
-                aria-labelledby={`stage-${col.stage}`}
-              >
-                <h2 id={`stage-${col.stage}`} className="pipe-col-title">
-                  {col.label} <span className="sw-numeric">{col.cards.length}</span>
-                </h2>
-                <p className="pipe-col-hint">{STAGE_HINT[col.stage]}</p>
-                {col.cards.length ? (
-                  <ul className="pipe-cards">
-                    {col.cards.map((card) => (
-                      <PipeCard
-                        key={card.candidate.userId}
-                        card={card}
-                        jobId={id}
-                        companyId={membership.companyId}
-                        manages={access === "manage"}
-                      />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="pipe-empty">Nobody here yet</p>
-                )}
-              </section>
-            ))}
-          </div>
+          {access === "manage" ? (
+            <p className="sw-small sw-muted pipe-hint">
+              Drag a card to another column to move it, or use the menu on the card.
+            </p>
+          ) : null}
+          <PipelineDrag>
+            <div className="pipe">
+              {columns.map((col) => (
+                <section
+                  key={col.stage}
+                  className="pipe-col"
+                  data-stage={col.stage}
+                  aria-labelledby={`stage-${col.stage}`}
+                >
+                  <h2 id={`stage-${col.stage}`} className="pipe-col-title">
+                    {col.label} <span className="sw-numeric">{col.cards.length}</span>
+                  </h2>
+                  <p className="pipe-col-hint">{STAGE_HINT[col.stage]}</p>
+                  {col.cards.length ? (
+                    <ul className="pipe-cards">
+                      {col.cards.map((card) => (
+                        <PipeCard
+                          key={card.candidate.userId}
+                          card={card}
+                          jobId={id}
+                          companyId={membership.companyId}
+                          manages={access === "manage"}
+                        />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="pipe-empty">Nobody here yet</p>
+                  )}
+                </section>
+              ))}
+            </div>
+          </PipelineDrag>
         </>
       ) : (
         <div className="empty-panel">
@@ -163,7 +171,12 @@ function PipeCard({
   const c = card.candidate;
   const href = `/employers/jobs/${jobId}/candidates/${c.userId}?company=${companyId}`;
   return (
-    <li className="pipe-card" data-waiting={card.awaitingReply ? "true" : undefined}>
+    <li
+      className="pipe-card"
+      data-waiting={card.awaitingReply ? "true" : undefined}
+      draggable={manages ? true : undefined}
+      data-name={c.name}
+    >
       <div className="pipe-card-head">
         <Link href={href} className="pipe-card-name">
           {c.name}

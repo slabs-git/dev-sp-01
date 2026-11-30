@@ -4661,3 +4661,34 @@ html[data-cookie-seen] .cookie-notice {
     grid-column: 2;
   }
 }
+
+/* Pipeline drag and drop. Cards lift while dragged; the column under the pointer lights up. */
+.pipe-hint {
+  margin: 0 0 var(--space-2);
+}
+.pipe-card[draggable="true"] {
+  cursor: grab;
+}
+.pipe-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+.pipe-card.is-dragging {
+  opacity: 0.45;
+}
+.pipe-card.is-saving {
+  box-shadow: 0 0 0 2px var(--fern);
+}
+.pipe-col {
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+.pipe-col.is-drop-target {
+  background: var(--fern-soft);
+  box-shadow: inset 0 0 0 2px var(--fern);
+}
+@media (hover: none) {
+  .pipe-hint {
+    display: none;
+  }
+}

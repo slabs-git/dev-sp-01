@@ -316,3 +316,44 @@ test("an invitation link only works for the invited, signed-in address", async (
   await page.goto("/invitations/00000000-0000-4000-8000-000000000000");
   await expect(page).toHaveURL(/\/signin/);
 });
+
+test("a recruiter drags a candidate to another stage", async ({ page, browser }, info) => {
+  test.skip(
+    !!info.project.use.isMobile,
+    "Browsers don't support drag and drop with touch; phones use the menu.",
+  );
+  const tag = unique();
+  const headline = `Drag-and-drop engineer ${tag}`;
+  const candidate = await openCandidate(browser, info, headline);
+  await candidate.page.close();
+
+  await recruiterOnRole(page, `drag-${tag}@fernwood.example`);
+  await page
+    .locator(".cand")
+    .filter({ hasText: headline })
+    .getByRole("button", { name: /^Shortlist/ })
+    .click();
+  await expect(page.getByRole("status").first()).toContainText("Added to your shortlist.");
+  await page.getByRole("navigation", { name: "Views of this role" }).getByText("Pipeline").click();
+  await page.waitForURL(/\/pipeline/);
+  await page.waitForLoadState("networkidle");
+
+  const card = page
+    .locator(".pipe-col")
+    .filter({ hasText: "Shortlisted" })
+    .locator(".pipe-card")
+    .filter({ hasText: headline });
+  await expect(card).toHaveAttribute("draggable", "true");
+  await card.dragTo(page.locator(".pipe-col[data-stage='interviewing']"));
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Interviewing.");
+  await expect(
+    page.locator(".pipe-col[data-stage='interviewing'] .pipe-card").filter({ hasText: headline }),
+  ).toBeVisible();
+  // Dropping on the column it's already in does nothing.
+  const moved = page
+    .locator(".pipe-col[data-stage='interviewing'] .pipe-card")
+    .filter({ hasText: headline });
+  await moved.dragTo(page.locator(".pipe-col[data-stage='interviewing']"));
+  await expect(page).not.toHaveURL(/done=moved.*done=moved/);
+  expect(await audit(page)).toEqual([]);
+});
