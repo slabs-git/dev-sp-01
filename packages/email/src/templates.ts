@@ -19,7 +19,7 @@ export function layout(title: string, body: string): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${COLORS.raised};border:1px solid ${COLORS.line};border-radius:20px;">
 <tr><td style="padding:32px;">
-<p style="margin:0 0 24px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;">samepath<span style="color:#A44A2F;">.</span></p>
+<p style="margin:0 0 24px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;">samepath</p>
 ${body}
 </td></tr></table>
 <p style="margin:16px 0 0;font-size:12px;color:${COLORS.muted};">samepath · tech jobs that are real, recent and show their pay</p>

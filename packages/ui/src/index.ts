@@ -6,3 +6,4 @@ export { EmptyState } from "./EmptyState";
 export { Checkbox, Input, Select, type SelectOption } from "./Field";
 export { StatCard, type StatCardProps } from "./StatCard";
 export { Wordmark } from "./Wordmark";
+export { LEAF_PATH, LEAF_PATH_SMALL, LEAF_VIEWBOX, LeafMark } from "./LeafMark";

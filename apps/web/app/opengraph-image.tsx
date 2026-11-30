@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OgLeaf } from "./_components/OgLeaf";
 
 export const alt = "samepath: tech jobs that are real, recent and show their pay";
 export const size = { width: 1200, height: 630 };
@@ -25,8 +26,19 @@ export default function OpengraphImage() {
           width: 640,
         }}
       >
-        <div style={{ display: "flex", fontSize: 44, color: "#2A2620", fontWeight: 600 }}>
-          samepath<span style={{ color: "#A44A2F" }}>.</span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            fontSize: 44,
+            color: "#2A2620",
+            fontWeight: 700,
+            letterSpacing: -1.5,
+          }}
+        >
+          <OgLeaf size={58} />
+          samepath
         </div>
         <div
           style={{

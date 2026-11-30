@@ -9,6 +9,7 @@ import {
   type CardFinish,
 } from "@samepath/members";
 import { db } from "@/lib/db";
+import { OgLeaf } from "@/app/_components/OgLeaf";
 
 export const alt = "A samepath profile card";
 export const size = { width: 1200, height: 630 };
@@ -50,7 +51,8 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
           color: "#2A2620",
         }}
       >
-        samepath<span style={{ color: "#A44A2F" }}>.</span>
+        <OgLeaf size={72} />
+        samepath
       </div>,
       size,
     );
@@ -289,8 +291,18 @@ export default async function CardImage({ params }: { params: Promise<{ handle: 
             {p.headline.slice(0, 120)}
           </div>
         ) : null}
-        <div style={{ display: "flex", fontSize: 28, color: "#6B6255", marginTop: 16 }}>
-          samepath<span style={{ color: "#A44A2F" }}>.</span>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            fontSize: 28,
+            color: "#6B6255",
+            marginTop: 16,
+          }}
+        >
+          <OgLeaf size={36} />
+          samepath
         </div>
       </div>
     </div>,

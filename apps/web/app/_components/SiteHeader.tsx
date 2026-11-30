@@ -1,4 +1,5 @@
 import { membershipsFor } from "@samepath/employers";
+import { LeafMark } from "@samepath/ui";
 import { unreadCount } from "@samepath/members";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -105,10 +106,8 @@ export async function SiteHeader() {
       <header className="site-header">
         <div className="sw-container site-header-inner">
           <Link href="/" className="sw-wordmark" aria-label="samepath home">
+            <LeafMark size={32} className="sw-wordmark-leaf" />
             samepath
-            <span className="sw-wordmark-dot" aria-hidden="true">
-              .
-            </span>
           </Link>
           <nav aria-label="Main" className="site-nav-wide">
             <ul className="site-nav">

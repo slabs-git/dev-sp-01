@@ -445,16 +445,18 @@ svg {
 /* Wordmark */
 .sw-wordmark {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 24px;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   color: var(--ink);
   text-decoration: none;
   display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
+  align-items: center;
+  gap: 2px;
 }
-.sw-wordmark-dot {
-  color: var(--terracotta);
+.sw-wordmark-leaf {
+  flex: none;
+  margin-left: -3px;
+  color: var(--fern);
 }
