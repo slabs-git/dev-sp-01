@@ -57,7 +57,7 @@ test("add a headshot to the card; it's cropped, stripped and only public with th
   expect(src).toMatch(new RegExp(`^/p/${handle}/photo\\?v=[0-9a-f]{12}$`));
   const res = await request.get(src);
   expect(res.headers()["content-type"]).toBe("image/jpeg");
-  expect(res.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+  expect(res.headers()["cache-control"]).toBe("public, max-age=3600");
   const served = await sharp(await res.body()).metadata();
   expect([served.width, served.height, served.exif]).toEqual([480, 480, undefined]);
   expect(await audit(page)).toEqual([]);

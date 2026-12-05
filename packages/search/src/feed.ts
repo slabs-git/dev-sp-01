@@ -15,11 +15,16 @@ export async function recentJobsWithText(
   db: Db,
   { now = new Date(), days = 14, limit = 500 } = {},
 ): Promise<{ id: string; text: string; firstSeenAt: Date }[]> {
+  // Dedupe first, then take the newest: a limit on the distinct-on query itself would keep the
+  // first fingerprints in hash order, not the most recent jobs.
   const rows = await db.execute<{ id: string; text: string; first_seen_at: string }>(sql`
-    select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.title} || E'\\n' || ${jobs.descriptionText} as text, ${jobs.firstSeenAt} as first_seen_at
-    from ${jobs}
-    where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - days * DAY))}
-    order by ${jobs.fingerprint}, ${jobs.firstSeenAt} desc
+    select id, text, first_seen_at from (
+      select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.title} || E'\\n' || ${jobs.descriptionText} as text, ${jobs.firstSeenAt} as first_seen_at
+      from ${jobs}
+      where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - days * DAY))}
+      order by ${jobs.fingerprint}, ${jobs.firstSeenAt} desc
+    ) recent
+    order by first_seen_at desc
     limit ${limit}
   `);
   return rows.map((r) => ({ id: r.id, text: r.text, firstSeenAt: new Date(r.first_seen_at) }));

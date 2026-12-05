@@ -193,6 +193,13 @@ export default async function JobControlPage({ params, searchParams }: Props) {
                 profiles. Name the ones the role uses and matches appear here.
               </p>
             </div>
+          ) : !live ? (
+            <div className="empty-panel">
+              <p className="sw-body-strong">Matches appear once this listing is live.</p>
+              <p className="sw-muted">
+                We show open-to-work candidates for approved, open listings only.
+              </p>
+            </div>
           ) : candidates.length ? (
             <ol className="cand-list">
               {candidates.map((c) => (

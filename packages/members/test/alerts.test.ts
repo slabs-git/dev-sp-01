@@ -178,6 +178,22 @@ describe.skipIf(!testDb)("runAlerts", () => {
     ).toMatchObject({ due: 0 });
   });
 
+  it("sends once when two runs overlap", async () => {
+    await addSearch("engineer", "daily", 24);
+    const { sent, mailer: capture } = captureMailer();
+    // A slow send, so the second run looks for due searches while the first is still sending.
+    const mailer: Mailer = {
+      send: async (email) => {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return capture.send(email);
+      },
+    };
+    const run = () => runAlerts(db, "daily", { mailer, siteUrl: SITE, secret: SECRET, now: NOW });
+    const results = await Promise.all([run(), run()]);
+    expect(sent).toHaveLength(1);
+    expect(results.reduce((n, r) => n + r.sent, 0)).toBe(1);
+  });
+
   it("caps an email at 10 jobs and links to the rest", async () => {
     const [c] = await db.select().from(companies);
     const [s] = await db.select().from(sources);

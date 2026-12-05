@@ -58,10 +58,18 @@ export class Http {
     const host = new URL(url).host;
     for (let attempt = 0; ; attempt++) {
       await this.waitForSlot(host);
-      const res = await this.fetchImpl(url, {
-        headers: { accept: "application/json", "user-agent": "samepath-ingest/0.1" },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
+      let res: Response;
+      try {
+        res = await this.fetchImpl(url, {
+          headers: { accept: "application/json", "user-agent": "samepath-ingest/0.1" },
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+      } catch (err) {
+        // Network errors and timeouts are retried like a 5xx.
+        if (attempt >= this.retries) throw err;
+        await this.sleep(500 * 2 ** attempt);
+        continue;
+      }
       if (res.ok) return res.json();
       if (res.status === 404) return null;
       const retryable = res.status === 429 || res.status >= 500;

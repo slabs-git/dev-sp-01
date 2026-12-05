@@ -107,7 +107,12 @@ export function PromoCarousel({ slides }: { slides: PromoSlide[] }) {
                   {s.details ? ` · ${s.details}` : ""}
                   {s.salary ? <span className="promo-salary sw-numeric"> · {s.salary}</span> : null}
                 </p>
-                <Link href={`/promo/${s.id}`} className="sw-btn sw-btn-primary sw-btn-md promo-cta">
+                <Link
+                  href={`/promo/${s.id}`}
+                  // The route counts a click: prefetching it would count every view.
+                  prefetch={false}
+                  className="sw-btn sw-btn-primary sw-btn-md promo-cta"
+                >
                   See the role and pay
                   <span className="sw-visually-hidden">
                     : {s.role} at {s.company}

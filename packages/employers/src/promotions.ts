@@ -309,13 +309,28 @@ export async function recordPromotionImpressions(db: Db, ids: string[]): Promise
     .where(and(inArray(promotions.id, valid), eq(promotions.status, "approved")));
 }
 
-/** Count a click and return the role to send them to. */
-export async function recordPromotionClick(db: Db, id: string): Promise<string | null> {
+/**
+ * Return the role a promotion links to, counting the click when `count` is set and the promotion
+ * is approved (clicks on pending, rejected or paused-at-review promotions don't count).
+ */
+export async function recordPromotionClick(
+  db: Db,
+  id: string,
+  { count = true }: { count?: boolean } = {},
+): Promise<string | null> {
   if (!UUID.test(id)) return null;
+  if (count) {
+    const [counted] = await db
+      .update(promotions)
+      .set({ clicks: sql`${promotions.clicks} + 1` })
+      .where(and(eq(promotions.id, id), eq(promotions.status, "approved")))
+      .returning({ jobId: promotions.jobId });
+    if (counted) return counted.jobId;
+  }
   const [row] = await db
-    .update(promotions)
-    .set({ clicks: sql`${promotions.clicks} + 1` })
+    .select({ jobId: promotions.jobId })
+    .from(promotions)
     .where(eq(promotions.id, id))
-    .returning({ jobId: promotions.jobId });
+    .limit(1);
   return row?.jobId ?? null;
 }

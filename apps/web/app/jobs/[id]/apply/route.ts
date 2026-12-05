@@ -1,6 +1,7 @@
 import { recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
 import { getJob } from "@samepath/search";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 
@@ -19,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new Response("Not found", { status: 404 });
   const userId = await currentUserId();
   await recordJobEvent(db(), job.id, "apply_click", userId);
-  await track("apply_clicked", { jobId: job.id, company: job.companyDomain, userId });
+  after(() => track("apply_clicked", { jobId: job.id, company: job.companyDomain, userId }));
   return new Response(null, {
     status: 302,
     headers: { location: job.applyUrl, "cache-control": "no-store", "x-robots-tag": "noindex" },

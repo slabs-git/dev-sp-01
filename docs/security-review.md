@@ -6,7 +6,8 @@ range M1–M11. A professional penetration test is still required before public 
 
 ## Summary
 
-No open high or medium findings. One low finding was fixed during the review (apply links of posts
+No open high or medium findings (see the second review below, which found and fixed some). One low
+finding was fixed during the first review (apply links of posts
 awaiting review). Five items are accepted risks or need action outside the code, listed at the end.
 
 ## What was checked
@@ -31,6 +32,38 @@ awaiting review). Five items are accepted risks or need action outside the code,
 - **Low: apply links of posts awaiting review were reachable.** `/jobs/<id>/apply` redirected to the
   employer's apply URL for posts still in review (it only skipped counting the click). It now returns
   404 for anything not approved, like the job page. Covered by an e2e test.
+
+## Second review (29 November 2026, before the Vercel launch)
+
+A second pass, reading every server action and route handler, found issues the first review missed.
+All are fixed and covered by tests unless noted.
+
+- **High: sign-in links weren't rate limited at the Auth.js endpoint.** The limits lived only in the
+  form's server action, so POSTing to `/api/auth/signin/resend` sent unlimited links. The limits now
+  run in Auth.js's `signIn` callback, which covers every path before a token is made or a mail sent.
+- **Medium: open redirect via `/signin?next=/%09/evil.com`.** Browsers strip tabs, so `/\t/evil.com`
+  became `//evil.com`. `safeRedirect` now rejects control characters and backslashes and requires the
+  resolved URL to stay on our origin.
+- **Medium: unreviewed job posts listed matching candidates.** A new company could post roles with
+  varied pay ranges that never pass review and see who drops out, revealing private salary floors.
+  Candidate matches and match counts now only exist for live (approved, open) listings.
+- **Low: push subscriptions accepted any https URL**, which the server and worker later POST to.
+  Only the browser push services (FCM, Mozilla, Apple, Windows) are accepted now.
+- **Low: promotion clicks** counted router prefetches, unapproved promotions and scripted repeats.
+  Prefetches are ignored, only approved promotions count, and counted clicks are limited per IP.
+- **Low: public photos were cached for a year**, so a takedown or a card made private kept showing
+  in caches. They're cached for an hour now.
+
+Still open, by decision or for later:
+
+- Photos are moderated after they go live (by design, see the build log); consider holding a new
+  photo off the public card until it's approved.
+- Verification and vouch emails can go to any address with some user-written text in them, limited to
+  20 a day per account. Add a per-recipient limit before opening sign-ups widely.
+- The data export (`/account`) leaves out photos, notifications, verification requests, invites and
+  push subscriptions. Add them before relying on it for GDPR access requests.
+- The free-mail domain list used for company claims is short (16 domains); companies with a
+  disposable or free domain can claim a page. Consider admin approval of new companies.
 
 ## Accepted risks and follow-ups
 

@@ -54,7 +54,9 @@ export async function notifyNewCandidates(
         LISTED,
         sql`exists (select 1 from ${companyMembers} cm where cm.company_id = ${jobs.companyId})`,
       ),
-    );
+    )
+    // Oldest role first, so digests list roles in a stable order.
+    .orderBy(jobs.firstSeenAt, jobs.id);
   if (!live.length) return { roles: 0, notified: 0, digests: [] };
   const strong = await strongMatchIds(db, live);
   const jobIds = live.map((j) => j.id);

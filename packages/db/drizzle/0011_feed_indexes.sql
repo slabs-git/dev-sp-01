@@ -1,0 +1,2 @@
+CREATE INDEX "events_at_idx" ON "events" USING btree ("at");--> statement-breakpoint
+CREATE INDEX "jobs_open_first_seen_idx" ON "jobs" USING btree ("first_seen_at" DESC NULLS LAST) WHERE "jobs"."closed_at" is null;

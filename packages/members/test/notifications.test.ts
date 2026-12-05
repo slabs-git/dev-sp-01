@@ -27,7 +27,7 @@ afterAll(() => testDb?.close());
 const NOW = new Date("2026-11-28T12:00:00Z");
 const DAY = 86_400_000;
 const sub = {
-  endpoint: "https://push.example.com/send/abc",
+  endpoint: "https://fcm.googleapis.com/fcm/send/abc",
   keys: {
     p256dh:
       "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
@@ -95,6 +95,15 @@ describe.skipIf(!testDb)("notifications", () => {
     expect(await savePushSubscription(db, alex, sub)).toBe(true);
     expect(
       await savePushSubscription(db, alex, { ...sub, endpoint: "http://insecure.example" }),
+    ).toBe(false);
+    expect(
+      await savePushSubscription(db, alex, { ...sub, endpoint: "https://internal.example/hook" }),
+    ).toBe(false);
+    expect(
+      await savePushSubscription(db, alex, {
+        ...sub,
+        endpoint: "https://fcm.googleapis.com.evil.example/x",
+      }),
     ).toBe(false);
     expect(await savePushSubscription(db, alex, { ...sub, endpoint: "not a url" })).toBe(false);
     expect(

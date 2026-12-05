@@ -24,7 +24,7 @@ import {
   type Db,
 } from "@samepath/db";
 import { cardSummary, getProfile, skillKey, skillsInText, type Rarity } from "@samepath/members";
-import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -536,7 +536,9 @@ export async function matchCandidates(
   const job = await ownJob(db, companyId, jobId);
   if (!job) return null;
   const jobSkills = skillsInText(`${job.title}\n${job.descriptionText}`);
-  if (!jobSkills.length) return { jobSkills, candidates: [] };
+  // Only live listings see candidates: otherwise unreviewed posts with varied pay ranges could be
+  // used to work out people's private salary floors.
+  if (!jobSkills.length || statusOf(job) !== "live") return { jobSkills, candidates: [] };
   const maxAnnual = annual(job.salaryMax, job.salaryPeriod);
   const pool = await candidatePool(db);
   const shortlist = [...pool.entries()]
@@ -605,7 +607,15 @@ export async function matchCounts(db: Db, companyId: string): Promise<Map<string
       period: jobs.salaryPeriod,
     })
     .from(jobs)
-    .where(and(eq(jobs.companyId, companyId), isNull(jobs.closedAt), isNull(jobs.hiddenAt)));
+    .where(
+      and(
+        eq(jobs.companyId, companyId),
+        isNull(jobs.closedAt),
+        isNull(jobs.hiddenAt),
+        // Live listings only, as in matchCandidates.
+        or(isNull(jobs.reviewStatus), eq(jobs.reviewStatus, "approved")),
+      ),
+    );
   const ids = await strongMatchIds(db, rows);
   return new Map([...ids].map(([id, list]) => [id, list.length]));
 }

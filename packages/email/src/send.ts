@@ -29,7 +29,21 @@ export function createMailer(config: MailerConfig = {}): Mailer {
   const apiKey = config.apiKey ?? process.env.RESEND_API_KEY;
   const from = config.from ?? process.env.EMAIL_FROM ?? DEFAULT_FROM;
   if (apiKey) return resendMailer(apiKey, from, config.fetch ?? fetch);
-  return outboxMailer(config.outboxDir ?? process.env.MAIL_OUTBOX_DIR ?? ".data/outbox", from);
+  const outboxDir = config.outboxDir ?? process.env.MAIL_OUTBOX_DIR;
+  // In production the outbox is opt-in: a missing API key must not silently swallow sign-in links
+  // (and serverless filesystems are read-only anyway). Checked on send, so builds still work.
+  if (!outboxDir && process.env.NODE_ENV === "production") return unconfiguredMailer();
+  return outboxMailer(outboxDir ?? ".data/outbox", from);
+}
+
+function unconfiguredMailer(): Mailer {
+  return {
+    send() {
+      return Promise.reject(
+        new Error("RESEND_API_KEY is not set. Set it, or set MAIL_OUTBOX_DIR to use the outbox."),
+      );
+    },
+  };
 }
 
 function resendMailer(apiKey: string, from: string, fetchImpl: typeof fetch): Mailer {
@@ -46,6 +60,8 @@ function resendMailer(apiKey: string, from: string, fetchImpl: typeof fetch): Ma
           text: email.text,
           headers: email.headers,
         }),
+        // A hung request mustn't stall a whole alert run or a sign-in.
+        signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
       const body = (await res.json()) as { id?: string };

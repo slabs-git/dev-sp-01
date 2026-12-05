@@ -44,6 +44,7 @@ import { mail } from "@/lib/mail";
 import { tell } from "@/lib/notify";
 import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { track } from "@samepath/ops";
 import { db } from "@/lib/db";
 import { allow } from "@/lib/limits";
@@ -158,7 +159,7 @@ export async function postJobAction(formData: FormData) {
     );
   }
   const jobId = await postJob(db(), companyId, parsed.data);
-  await track("job_posted", { jobId, companyId });
+  after(() => track("job_posted", { jobId, companyId }));
   redirect(`/employers/dashboard?company=${companyId}&done=posted`);
 }
 
@@ -215,7 +216,7 @@ export async function inviteCandidateAction(formData: FormData) {
     url: `/invitations/${result.inviteId}`,
     dedupeKey: `invite:${jobId}`,
   });
-  await track("candidate_invited", { userId, companyId, jobId });
+  after(() => track("candidate_invited", { userId, companyId, jobId }));
   redirect(back("done=invited"));
 }
 
