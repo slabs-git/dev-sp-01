@@ -1,0 +1,32 @@
+{
+  "name": "@samepath/members",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signed-in features: saved jobs, saved searches with alerts, and the block profile.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@samepath/db": "workspace:*",
+    "@samepath/search": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7",
+    "@samepath/email": "workspace:*",
+    "@samepath/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

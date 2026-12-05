@@ -1,0 +1,108 @@
+import type { Metadata } from "next";
+import { Card } from "@samepath/ui";
+import { membershipsFor } from "@samepath/employers";
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "For employers",
+  description:
+    "Claim your company on samepath: see how each role performs, meet open-to-work candidates who match it, and promote roles on the home page.",
+  alternates: { canonical: "/employers" },
+};
+
+const STEPS = [
+  {
+    title: "Sign in with your work email",
+    body: "Your company email is the verification. Nobody outside your domain can claim your page.",
+  },
+  {
+    title: "Confirm your imported roles",
+    body: "If you use Greenhouse, Lever or Ashby, your public roles are already here. Confirm them to show the verified badge.",
+  },
+  {
+    title: "Post new roles free",
+    body: "Direct posts need a salary range and go live after a quick review, usually within one business day.",
+  },
+];
+
+const WHAT_YOU_GET = [
+  {
+    title: "A control panel for every role",
+    body: "Views over time, apply rate against the samepath average, saves, and your pay against similar open roles. A “Needs you” list says what to do next.",
+  },
+  {
+    title: "Candidates who asked to be found",
+    body: "People who are open to work, ranked by the skills your listing names and by how complete and verified their profile is. Invite them in one click; we send the email.",
+  },
+  {
+    title: "The top of the home page",
+    body: "Promote a role in the carousel job seekers see first. You get how often it was seen, clicks and click rate, and can pause it any time.",
+  },
+  {
+    title: "A fair first look",
+    body: "You see skills, outcomes and verification, never photos or pay expectations. Good people stop being filtered out for the wrong reasons.",
+  },
+];
+
+export default async function EmployersPage() {
+  const userId = await currentUserId();
+  const managing = userId ? await membershipsFor(db(), userId) : [];
+  return (
+    <div className="sw-container">
+      <div className="page-head employers-head">
+        <h1 className="sw-h1">Hire from a board that job seekers trust</h1>
+        <p>
+          Your public roles are already on samepath if you use Greenhouse, Lever or Ashby. Claim
+          your company to see how each role performs, meet open-to-work candidates who match it, and
+          put your best roles at the top of the home page.
+        </p>
+        <div className="sw-row">
+          {managing.length ? (
+            <Link href="/employers/dashboard" className="sw-btn sw-btn-primary sw-btn-md">
+              Go to your dashboard
+            </Link>
+          ) : (
+            <Link
+              href={userId ? "/employers/claim" : "/signin?next=/employers/claim"}
+              className="sw-btn sw-btn-primary sw-btn-md"
+            >
+              Claim your company
+            </Link>
+          )}
+        </div>
+      </div>
+      <ol className="home-steps employers-steps">
+        {STEPS.map((s) => (
+          <li key={s.title}>
+            <h2 className="sw-h3">{s.title}</h2>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <section aria-labelledby="get-h" className="employers-get">
+        <h2 id="get-h" className="sw-h2">
+          What you get
+        </h2>
+        <ul className="employers-features">
+          {WHAT_YOU_GET.map((f) => (
+            <li key={f.title}>
+              <h3 className="sw-h3">{f.title}</h3>
+              <p>{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Card className="employers-card">
+        <h2 className="sw-h2">Free while we grow</h2>
+        <p className="sw-muted">
+          Direct posts are free during launch. Every post needs a salary range: it keeps you
+          compliant with pay-transparency laws, and it’s why job seekers come here.
+        </p>
+      </Card>
+    </div>
+  );
+}

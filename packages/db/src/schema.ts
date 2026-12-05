@@ -1,0 +1,818 @@
+/**
+ * The samepath data model (see the build plan's "Core data model").
+ * Conventions: UUID primary keys, timestamptz everywhere, soft-close for jobs (closed_at).
+ * Postgres is the source of truth; search indexes and caches are rebuilt from it.
+ */
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  customType,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () => ts("created_at").notNull().defaultNow();
+
+export const atsType = pgEnum("ats_type", [
+  "greenhouse",
+  "lever",
+  "ashby",
+  "smartrecruiters",
+  "workable",
+  "recruitee",
+]);
+export const sourceKind = pgEnum("source_kind", ["ats", "aggregator", "direct"]);
+export const sourceStatus = pgEnum("source_status", ["active", "degraded", "failing", "disabled"]);
+export const remoteType = pgEnum("remote_type", ["remote", "hybrid", "onsite", "unknown"]);
+export const seniority = pgEnum("seniority", [
+  "intern",
+  "entry",
+  "mid",
+  "senior",
+  "staff",
+  "principal",
+  "manager",
+  "director",
+  "executive",
+  "unknown",
+]);
+export const employmentType = pgEnum("employment_type", [
+  "full_time",
+  "part_time",
+  "contract",
+  "internship",
+  "temporary",
+  "unknown",
+]);
+export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
+export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
+export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
+export const blockType = pgEnum("block_type", [
+  "experience",
+  "project",
+  "education",
+  "volunteer",
+  "break",
+]);
+export const verificationKind = pgEnum("verification_kind", ["work_email", "vouch"]);
+export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
+export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
+export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
+export const memberRole = pgEnum("member_role", ["owner", "recruiter", "hiring_manager"]);
+export const reportReason = pgEnum("report_reason", [
+  "scam",
+  "closed",
+  "wrong_pay",
+  "duplicate",
+  "discriminatory",
+  "other",
+]);
+export const reportStatus = pgEnum("report_status", ["open", "resolved", "dismissed"]);
+
+export const companies = pgTable(
+  "companies",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    /** Dedupe key for employers. Stored lower-case without "www.". */
+    domain: text("domain").notNull(),
+    atsType: atsType("ats_type"),
+    atsSlug: text("ats_slug"),
+    logoUrl: text("logo_url"),
+    /** A short public description the company writes for its samepath page. */
+    about: text("about"),
+    verifiedAt: ts("verified_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("companies_domain_key").on(t.domain),
+    uniqueIndex("companies_ats_key").on(t.atsType, t.atsSlug),
+  ],
+);
+
+export const sources = pgTable(
+  "sources",
+  {
+    id: id(),
+    kind: sourceKind("kind").notNull(),
+    /** e.g. "greenhouse:airbnb", "adzuna", "direct". */
+    name: text("name").notNull(),
+    companyId: uuid("company_id").references(() => companies.id, { onDelete: "cascade" }),
+    lastRunAt: ts("last_run_at"),
+    status: sourceStatus("status").notNull().default("active"),
+    errorCount: integer("error_count").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("sources_name_key").on(t.name)],
+);
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id),
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    normalizedTitle: text("normalized_title").notNull(),
+    descriptionHtml: text("description_html").notNull(),
+    /** Plain text used for search and tagging; never rendered. */
+    descriptionText: text("description_text").notNull(),
+    location: text("location"),
+    remoteType: remoteType("remote_type").notNull().default("unknown"),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    salaryCurrency: text("salary_currency"),
+    salaryPeriod: salaryPeriod("salary_period"),
+    salaryFromText: boolean("salary_from_text").notNull().default(false),
+    seniority: seniority("seniority").notNull().default("unknown"),
+    employmentType: employmentType("employment_type").notNull().default("unknown"),
+    applyUrl: text("apply_url").notNull(),
+    postedAt: ts("posted_at"),
+    firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
+    lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
+    closedAt: ts("closed_at"),
+    /** Direct posts only: hidden from search until approved. Null for imported jobs. */
+    reviewStatus: reviewStatus("review_status"),
+    reviewNote: text("review_note"),
+    /** A verified employer confirmed this imported listing is theirs and current. */
+    employerConfirmedAt: ts("employer_confirmed_at"),
+    /** Removed by the employer or an admin. Ingestion never clears it, unlike closed_at. */
+    hiddenAt: ts("hidden_at"),
+    hiddenReason: text("hidden_reason"),
+    /** sha256(company domain + normalized title + location), used to dedupe across sources. */
+    fingerprint: text("fingerprint").notNull(),
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('english', coalesce(title, '')), 'A') || setweight(to_tsvector('english', coalesce(description_text, '')), 'C')`,
+    ),
+  },
+  (t) => [
+    uniqueIndex("jobs_source_external_key").on(t.sourceId, t.externalId),
+    index("jobs_fingerprint_idx").on(t.fingerprint),
+    index("jobs_company_idx").on(t.companyId),
+    index("jobs_open_posted_idx")
+      .on(t.postedAt.desc())
+      .where(sql`${t.closedAt} is null`),
+    // The home feed's "new this week" queries.
+    index("jobs_open_first_seen_idx")
+      .on(t.firstSeenAt.desc())
+      .where(sql`${t.closedAt} is null`),
+    index("jobs_search_idx").using("gin", t.searchVector),
+    index("jobs_title_trgm_idx").using("gin", sql`${t.normalizedTitle} gin_trgm_ops`),
+    check("jobs_salary_range_chk", sql`${t.salaryMin} is null or ${t.salaryMax} >= ${t.salaryMin}`),
+    check(
+      "jobs_salary_complete_chk",
+      sql`(${t.salaryMin} is null) = (${t.salaryCurrency} is null) and (${t.salaryMin} is null) = (${t.salaryPeriod} is null)`,
+    ),
+  ],
+);
+
+export const skills = pgTable(
+  "skills",
+  {
+    id: id(),
+    canonicalName: text("canonical_name").notNull(),
+    category: text("category").notNull(),
+    synonyms: text("synonyms")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+  },
+  (t) => [
+    uniqueIndex("skills_canonical_name_key").on(sql`lower(${t.canonicalName})`),
+    index("skills_synonyms_idx").using("gin", t.synonyms),
+  ],
+);
+
+export const jobSkills = pgTable(
+  "job_skills",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    skillId: uuid("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    importance: skillImportance("importance").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jobId, t.skillId] }),
+    index("job_skills_skill_idx").on(t.skillId),
+  ],
+);
+
+/** Users. name/email_verified/image are the columns the Auth.js Drizzle adapter expects. */
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    name: text("name"),
+    email: text("email").notNull(),
+    emailVerified: ts("email_verified"),
+    image: text("image"),
+    role: userRole("role").notNull().default("seeker"),
+    createdAt: createdAt(),
+    deletedAt: ts("deleted_at"),
+  },
+  (t) => [uniqueIndex("users_email_key").on(sql`lower(${t.email})`)],
+);
+
+// --- Auth.js adapter tables (magic link + Google). Shapes follow @auth/drizzle-adapter. ---
+export const accounts = pgTable(
+  "accounts",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    provider: text("provider").notNull(),
+    providerAccountId: text("provider_account_id").notNull(),
+    refresh_token: text("refresh_token"),
+    access_token: text("access_token"),
+    expires_at: integer("expires_at"),
+    token_type: text("token_type"),
+    scope: text("scope"),
+    id_token: text("id_token"),
+    session_state: text("session_state"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.providerAccountId] }),
+    index("accounts_user_idx").on(t.userId),
+  ],
+);
+
+export const sessions = pgTable("sessions", {
+  sessionToken: text("session_token").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expires: ts("expires").notNull(),
+});
+
+export const verificationTokens = pgTable(
+  "verification_tokens",
+  {
+    identifier: text("identifier").notNull(),
+    token: text("token").notNull(),
+    expires: ts("expires").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);
+
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    headline: text("headline"),
+    targetTitles: text("target_titles")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    salaryFloor: integer("salary_floor"),
+    salaryCurrency: text("salary_currency").default("USD"),
+    locations: text("locations")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    remotePref: remoteType("remote_pref").notNull().default("unknown"),
+    /** Recruiter visibility is opt-in (quality bar: privacy). */
+    visibleToRecruiters: boolean("visible_to_recruiters").notNull().default(false),
+    /** Public profile card (opt-in). The handle is the /p/<handle> address, stored lower-case. */
+    handle: text("handle"),
+    displayName: text("display_name"),
+    isPublic: boolean("is_public").notNull().default(false),
+    /** Let search engines index the public page (separate opt-in; off by default). */
+    isIndexable: boolean("is_indexable").notNull().default(false),
+    /** Card finish the owner picks: fern, terracotta, ochre, sage or bark. */
+    cardFinish: text("card_finish").notNull().default("fern"),
+    /** Set when an admin took the photo down; the owner sees the reason until they upload again. */
+    photoRemovedAt: ts("photo_removed_at"),
+    photoRemovedReason: text("photo_removed_reason"),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("profiles_handle_key").on(sql`lower(${t.handle})`)],
+);
+
+/**
+ * Optional headshot for the public card. Stored here (a 480 px square JPEG is ~40 KB) so there is no
+ * extra storage service to run; served from a versioned, cacheable URL. Metadata is stripped on upload.
+ */
+export const profilePhotos = pgTable("profile_photos", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  image: bytea("image").notNull(),
+  contentType: text("content_type").notNull(),
+  /** Short content hash: the URL version, so a new photo is never served from a stale cache. */
+  version: text("version").notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+  /** Set when an admin has looked at this photo; new uploads start unreviewed. */
+  reviewedAt: ts("reviewed_at"),
+});
+
+export const profileBlocks = pgTable(
+  "profile_blocks",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    type: blockType("type").notNull(),
+    title: text("title").notNull(),
+    org: text("org"),
+    startDate: date("start_date", { mode: "string" }),
+    endDate: date("end_date", { mode: "string" }),
+    outcomes: text("outcomes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    position: integer("position").notNull(),
+  },
+  (t) => [index("profile_blocks_profile_idx").on(t.profileId, t.position)],
+);
+
+/**
+ * Proof behind a profile block: a confirmed work email on a company domain, or a vouch from
+ * someone who knows the work. Emails stay private; only the domain or the relationship is shown.
+ * Links carry a random token; only its SHA-256 hash is stored.
+ */
+export const blockVerifications = pgTable(
+  "block_verifications",
+  {
+    id: id(),
+    blockId: uuid("block_id")
+      .notNull()
+      .references(() => profileBlocks.id, { onDelete: "cascade" }),
+    kind: verificationKind("kind").notNull(),
+    /** Where the link went. Never shown on the public card. */
+    email: text("email").notNull(),
+    /** work_email: the domain shown on the card. */
+    domain: text("domain"),
+    /** vouch: how they know the person (colleague, manager, client, teacher, teammate, other). */
+    relationship: text("relationship"),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    confirmedAt: ts("confirmed_at"),
+    declinedAt: ts("declined_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("block_verifications_block_idx").on(t.blockId),
+    uniqueIndex("block_verifications_token_key").on(t.tokenHash),
+  ],
+);
+
+/**
+ * An employer inviting an open-to-work candidate to apply. The candidate gets an email through
+ * samepath; the employer never sees their address. One invite per job and person.
+ */
+export const jobInvites = pgTable(
+  "job_invites",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    /**
+     * The candidate's reply: "interested" opens a conversation with the employer, "not_interested"
+     * closes it. Applying itself still happens on the employer's own site.
+     */
+    response: text("response"),
+    respondedAt: ts("responded_at"),
+    /** Why they said no, if they chose to say: pay, location, timing, role, company or other. */
+    declineReason: text("decline_reason"),
+    /** First time the candidate opened the invitation on samepath. */
+    viewedAt: ts("viewed_at"),
+    /** The candidate chose to share their email address with this employer. */
+    contactSharedAt: ts("contact_shared_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("job_invites_job_user_key").on(t.jobId, t.userId),
+    index("job_invites_user_idx").on(t.userId),
+  ],
+);
+
+/**
+ * In-app notifications: the bell in the header and /notifications. Also delivered as web push to
+ * people who turned it on, for the types they haven't muted.
+ */
+/** Messages between a candidate and the employer, once the candidate has said they're interested. */
+export const inviteMessages = pgTable(
+  "invite_messages",
+  {
+    id: id(),
+    inviteId: uuid("invite_id")
+      .notNull()
+      .references(() => jobInvites.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id").references(() => users.id, { onDelete: "set null" }),
+    fromCandidate: boolean("from_candidate").notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invite_messages_invite_idx").on(t.inviteId, t.createdAt)],
+);
+
+/** Reusable invite notes a company's recruiters share. */
+export const inviteTemplates = pgTable(
+  "invite_templates",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("invite_templates_company_idx").on(t.companyId)],
+);
+
+/** A recruiter's saved search across everyone open to work. */
+export const candidateSearches = pgTable(
+  "candidate_searches",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** The filters, as the search page's query string. */
+    query: text("query").notNull(),
+    lastViewedAt: ts("last_viewed_at").notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("candidate_searches_user_idx").on(t.userId, t.companyId)],
+);
+
+/** How a role ended: filled through samepath, filled elsewhere, or not filled. */
+export const jobOutcomes = pgTable("job_outcomes", {
+  jobId: uuid("job_id")
+    .primaryKey()
+    .references(() => jobs.id, { onDelete: "cascade" }),
+  companyId: uuid("company_id")
+    .notNull()
+    .references(() => companies.id, { onDelete: "cascade" }),
+  /** samepath, elsewhere or not_filled. */
+  outcome: text("outcome").notNull(),
+  /** The samepath candidate hired, when the outcome is samepath. */
+  hiredUserId: uuid("hired_user_id").references(() => users.id, { onDelete: "set null" }),
+  recordedBy: uuid("recorded_by").references(() => users.id, { onDelete: "set null" }),
+  recordedAt: ts("recorded_at").notNull().defaultNow(),
+});
+
+/** A candidate in a role's hiring pipeline. Private to the company. */
+export const pipelineEntries = pgTable(
+  "pipeline_entries",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    /** shortlisted, contacted, interviewing, hired or passed. */
+    stage: text("stage").notNull().default("shortlisted"),
+    addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    stageChangedAt: ts("stage_changed_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("pipeline_entries_job_user_key").on(t.jobId, t.userId),
+    index("pipeline_entries_company_idx").on(t.companyId),
+  ],
+);
+
+/** The hiring team's private notes on a candidate for a role. */
+export const candidateNotes = pgTable(
+  "candidate_notes",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("candidate_notes_job_user_idx").on(t.jobId, t.userId, t.createdAt)],
+);
+
+/** One teammate's thumbs up or down on a candidate for a role. */
+export const candidateVotes = pgTable(
+  "candidate_votes",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    vote: text("vote").notNull(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.jobId, t.userId, t.authorId] })],
+);
+
+/** Matches the hiring team has already been told about, so "new matches" means new. */
+export const jobMatchAlerts = pgTable(
+  "job_match_alerts",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.jobId, t.userId] })],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    /** Where tapping it goes (a path on this site). */
+    url: text("url").notNull(),
+    /** Collapses repeats: one unread notification per key (e.g. one "new matches" a day). */
+    dedupeKey: text("dedupe_key"),
+    createdAt: createdAt(),
+    readAt: ts("read_at"),
+  },
+  (t) => [
+    index("notifications_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("notifications_dedupe_key").on(t.userId, t.dedupeKey),
+  ],
+);
+
+/** Which notification types someone muted for push, and whether push is on at all. */
+export const notificationPrefs = pgTable("notification_prefs", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  muted: text("muted")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+/** Browser push subscriptions (Web Push). One person can have several devices. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("push_subscriptions_endpoint_key").on(t.endpoint)],
+);
+
+/**
+ * A promoted slot in the home page carousel. Always labelled "Promoted" on the page; reviewed by an
+ * admin before it runs, like direct posts.
+ */
+export const promotions = pgTable(
+  "promotions",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    headline: text("headline").notNull(),
+    pitch: text("pitch").notNull(),
+    /** pending → approved (runs between startsAt and endsAt) or rejected; paused by the employer. */
+    status: text("status").notNull().default("pending"),
+    reviewNote: text("review_note"),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at").notNull(),
+    impressions: integer("impressions").notNull().default(0),
+    clicks: integer("clicks").notNull().default(0),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("promotions_live_idx").on(t.status, t.startsAt, t.endsAt)],
+);
+
+export const blockSkills = pgTable(
+  "block_skills",
+  {
+    blockId: uuid("block_id")
+      .notNull()
+      .references(() => profileBlocks.id, { onDelete: "cascade" }),
+    skillId: uuid("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    level: integer("level"),
+  },
+  (t) => [primaryKey({ columns: [t.blockId, t.skillId] })],
+);
+
+export const savedJobs = pgTable(
+  "saved_jobs",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
+);
+
+export const savedSearches = pgTable(
+  "saved_searches",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    queryJson: jsonb("query_json").notNull(),
+    alertFrequency: alertFrequency("alert_frequency").notNull().default("weekly"),
+    lastAlertedAt: ts("last_alerted_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("saved_searches_user_idx").on(t.userId)],
+);
+
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    jobId: uuid("job_id").references(() => jobs.id, { onDelete: "cascade" }),
+    type: eventType("type").notNull(),
+    at: ts("at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("events_job_type_idx").on(t.jobId, t.type, t.at),
+    // Trending this week scans events by time across all jobs.
+    index("events_at_idx").on(t.at),
+  ],
+);
+
+/** People who can manage a company: verified by an email on the company's domain. */
+export const companyMembers = pgTable(
+  "company_members",
+  {
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: memberRole("role").notNull().default("recruiter"),
+    verifiedAt: ts("verified_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.companyId, t.userId] }),
+    index("company_members_user_idx").on(t.userId),
+  ],
+);
+
+/** Reports about listings from job seekers (abuse, scams, wrong pay), worked through in /admin. */
+/** Hiring managers see only the roles they're added to. */
+export const jobCollaborators = pgTable(
+  "job_collaborators",
+  {
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jobId, t.userId] }),
+    index("job_collaborators_user_idx").on(t.userId),
+  ],
+);
+
+/** An emailed invitation to join a company's hiring team. Only the token's hash is stored. */
+export const teamInvites = pgTable(
+  "team_invites",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: memberRole("role").notNull(),
+    /** The roles a hiring manager is being added to. */
+    jobIds: uuid("job_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
+    tokenHash: text("token_hash").notNull(),
+    invitedBy: uuid("invited_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    expiresAt: ts("expires_at").notNull(),
+    acceptedAt: ts("accepted_at"),
+  },
+  (t) => [
+    uniqueIndex("team_invites_token_key").on(t.tokenHash),
+    index("team_invites_company_idx").on(t.companyId),
+  ],
+);
+
+export const reports = pgTable(
+  "reports",
+  {
+    id: id(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    reason: reportReason("reason").notNull(),
+    details: text("details"),
+    status: reportStatus("status").notNull().default("open"),
+    createdAt: createdAt(),
+    resolvedAt: ts("resolved_at"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    index("reports_status_idx").on(t.status, t.createdAt),
+    index("reports_job_idx").on(t.jobId),
+  ],
+);
+
+/** Fixed-window counters for rate limiting mutations (sign-in links, reports, posts). Pruned daily. */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").notNull(),
+    windowStart: ts("window_start").notNull(),
+    count: integer("count").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);

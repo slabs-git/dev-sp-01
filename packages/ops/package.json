@@ -1,0 +1,30 @@
+{
+  "name": "@samepath/ops",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Operations: rate limiting (Postgres), product analytics (PostHog) and error reporting (Sentry), each off until configured.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@samepath/db": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "@types/web-push": "3.6.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

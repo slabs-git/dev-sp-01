@@ -1,0 +1,292 @@
+import { devices, expect, test } from "@playwright/test";
+import { audit, freshEmail, signIn } from "./helpers";
+
+// Navigation, phone layout and the smaller touches: current-page state, the tab bar, folded
+// filters, company monograms, "how you match" and the new-profile order.
+
+test("navigation shows where you are; phones get a tab bar within thumb reach", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/jobs");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Jobs" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Companies" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  if (isMobile) {
+    await expect(nav).toHaveClass(/tabbar/);
+    // Fixed to the bottom edge, with tap targets of at least 44px.
+    const box = (await nav.boundingBox())!;
+    const viewport = page.viewportSize()!;
+    expect(Math.round(box.y + box.height)).toBe(viewport.height);
+    const tab = (await nav.getByRole("link", { name: "Jobs" }).boundingBox())!;
+    expect(tab.height).toBeGreaterThanOrEqual(44);
+    // The page's last content clears the bar.
+    await page.locator(".site-footer").scrollIntoViewIfNeeded();
+    const footer = (await page.locator(".site-footer-links").boundingBox())!;
+    expect(footer.y + footer.height).toBeLessThanOrEqual(box.y + 1);
+  }
+  await nav.getByRole("link", { name: "Companies" }).click();
+  await expect(page).toHaveURL(/\/companies$/);
+  await expect(nav.getByRole("link", { name: "Companies" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("on phones, results come before filters; the extra filters open on request", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/jobs?q=engineer");
+  const form = page.getByRole("search", { name: "Search and filter jobs" });
+  await expect(form.getByLabel("Role or skill")).toBeVisible();
+  const remote = form.getByLabel("Remote", { exact: true });
+  if (isMobile) {
+    await expect(remote).toBeHidden();
+    // The first result is on the first screen.
+    const first = (await page.locator(".job-card").first().boundingBox())!;
+    expect(first.y).toBeLessThan(page.viewportSize()!.height);
+    await form.getByText("More filters").click();
+    await expect(remote).toBeVisible();
+  } else {
+    await expect(remote).toBeVisible();
+    await expect(form.getByText("More filters")).toBeHidden();
+  }
+  // With a filter applied, the section stays open and says how many are on.
+  await page.goto("/jobs?remote=remote&paid=1");
+  await expect(form.getByLabel("Remote", { exact: true })).toBeVisible();
+  if (isMobile) await expect(form.getByText(/More filters · 2 on/)).toBeVisible();
+});
+
+test("job cards carry a company monogram that stays the same colour", async ({ page }) => {
+  await page.goto("/jobs?q=engineer");
+  const marks = page.locator(".job-card", { hasText: "Fernwood Labs" }).locator(".job-card-mark");
+  await expect(marks.first()).toHaveText("FL");
+  const tones = await marks.evaluateAll((els) => [
+    ...new Set(els.map((e) => e.getAttribute("data-tone"))),
+  ]);
+  expect(tones).toHaveLength(1);
+});
+
+test("a job page shows how your skills match, and a new profile starts with its first block", async ({
+  page,
+}, info) => {
+  // Signed out: a quiet prompt.
+  await page.goto("/jobs?q=Senior+Backend+Engineer");
+  await page.locator(".job-card a", { hasText: "Senior Backend Engineer" }).first().click();
+  await expect(page.getByRole("region", { name: "How you match" })).toContainText(
+    "Sign in to see how you match",
+  );
+  const jobUrl = page.url();
+
+  await signIn(page, freshEmail(info), "/profile");
+  // New profile: the first block comes before the card.
+  await expect(page.locator(".profile-welcome")).toBeVisible();
+  const order = await page.evaluate(() => {
+    const blocks = document.querySelector("#blocks")!;
+    const card = document.querySelector("#card")!;
+    return !!(blocks.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+
+  await page.goto(jobUrl);
+  await expect(page.getByRole("region", { name: "How you match" })).toContainText(
+    "Add your skills to see how you match",
+  );
+
+  await page.goto("/profile");
+  const form = page.locator("#add-block");
+  await form.getByLabel("Role or project").fill("Backend Engineer");
+  await form.getByLabel("Skills used").fill("Go, Kafka");
+  await form.getByRole("button", { name: "Add block" }).click();
+  await expect(page.getByRole("status")).toHaveText("Block added.");
+  // With a block, the card leads again.
+  await expect(page.locator(".profile-welcome")).toHaveCount(0);
+
+  await page.goto(jobUrl);
+  const match = page.locator(".match");
+  await expect(match.getByRole("heading")).toHaveText("You have 2 of 3 skills this role names");
+  await expect(match.locator(".has")).toHaveText([
+    "✓ Go (on your profile)",
+    "✓ Kafka (on your profile)",
+  ]);
+  await expect(match.locator(".lacks")).toHaveText(["PostgreSQL (not on your profile)"]);
+  expect(await audit(page)).toEqual([]);
+});
+
+test("the employer page says what employers get", async ({ page }) => {
+  await page.goto("/employers");
+  const get = page.getByRole("region", { name: "What you get" });
+  await expect(get.getByRole("heading", { level: 3 })).toHaveText([
+    "A control panel for every role",
+    "Candidates who asked to be found",
+    "The top of the home page",
+    "A fair first look",
+  ]);
+  expect(await audit(page)).toEqual([]);
+});
+
+test("phones keep pay and Apply in reach on a job page", async ({ page, isMobile }) => {
+  await page.goto("/jobs?q=Senior+Backend+Engineer");
+  await page.locator(".job-card a", { hasText: "Senior Backend Engineer" }).first().click();
+  await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
+  const bar = page.locator(".apply-bar");
+  if (!isMobile) {
+    await expect(bar).toBeHidden();
+    return;
+  }
+  await expect(bar).toContainText("$180K – $220K");
+  const apply = bar.getByRole("link", { name: /^Apply at Fernwood Labs’s site/ });
+  await expect(apply).toHaveAttribute("href", /\/jobs\/[0-9a-f-]{36}\/apply$/);
+  // It sits directly above the tab bar and stays there while scrolling.
+  const nav = (await page.getByRole("navigation", { name: "Main" }).boundingBox())!;
+  const before = (await bar.boundingBox())!;
+  expect(Math.round(before.y + before.height)).toBe(Math.round(nav.y));
+  await page.mouse.wheel(0, 900);
+  await expect
+    .poll(async () => Math.round((await bar.boundingBox())!.y))
+    .toBe(Math.round(before.y));
+  // The end of the page clears both bars.
+  await page.locator(".site-footer-links").scrollIntoViewIfNeeded();
+  const footer = (await page.locator(".site-footer-links").boundingBox())!;
+  expect(footer.y + footer.height).toBeLessThanOrEqual(before.y + 1);
+  expect(await audit(page)).toEqual([]);
+});
+
+test("phones: employers get a Hiring tab, page tabs stay readable, and rows are easy to tap", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone layout");
+  await signIn(page, `tabs-${String(Date.now())}@fernwood.example`, "/employers/claim");
+  await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
+  await page.waitForURL(/dashboard/);
+  await page.reload();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Hiring" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Saved" })).toHaveCount(0);
+  // Stat tiles sit two to a row.
+  const tiles = await page
+    .locator(".kpis .metric")
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(tiles[0]).toBe(tiles[1]);
+  expect(tiles[2]).toBeGreaterThan(tiles[0]!);
+
+  // Page tabs (Saved) keep their normal text size: the tab bar's styles don't leak into them.
+  await page.goto("/saved");
+  const size = await page
+    .locator(".tabs .tab")
+    .first()
+    .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(size).toBeGreaterThanOrEqual(14);
+
+  // Tick rows are at least 44px tall, and fields don't trigger iOS zoom.
+  await page.goto("/notifications");
+  const row = (await page.locator(".notif-type").first().boundingBox())!;
+  expect(row.height).toBeGreaterThanOrEqual(44);
+  await page.goto("/profile");
+  const font = await page
+    .getByLabel("Headline")
+    .evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(font).toBeGreaterThanOrEqual(16);
+});
+
+test("the site can be added to a phone's home screen", async ({ page, request }) => {
+  const res = await request.get("/manifest.webmanifest");
+  expect(res.status()).toBe(200);
+  const manifest = (await res.json()) as {
+    display: string;
+    start_url: string;
+    icons: { src: string; purpose?: string }[];
+  };
+  expect(manifest).toMatchObject({ display: "standalone", start_url: "/" });
+  expect(manifest.icons.some((i) => i.purpose === "maskable")).toBe(true);
+  for (const icon of manifest.icons)
+    expect((await request.get(icon.src)).headers()["content-type"]).toBe("image/png");
+  await page.goto("/");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+    "href",
+    "/manifest.webmanifest",
+  );
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    "content",
+    /viewport-fit=cover/,
+  );
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
+test("phones: no page is wider than the screen", async ({ page, isMobile, browser }) => {
+  test.skip(!isMobile, "phone layout");
+  test.setTimeout(90_000);
+  const device = page.viewportSize()!.width;
+  // A page wider than the screen makes phone browsers zoom out, which shrinks text and
+  // misplaces taps; innerWidth grows past the device width when that happens.
+  const fits = async (p: typeof page, name: string) => {
+    await p.waitForLoadState("networkidle");
+    const w = await p.evaluate(() =>
+      Math.max(window.innerWidth, document.documentElement.scrollWidth),
+    );
+    expect(w, name).toBeLessThanOrEqual(device);
+  };
+  for (const path of [
+    "/",
+    "/jobs?q=engineer",
+    "/companies/fernwood.example",
+    "/browse",
+    "/p/demo-mae-lindqvist",
+    "/employers",
+    "/privacy",
+  ]) {
+    await page.goto(path);
+    await fits(page, path);
+  }
+  await signIn(page, freshEmail(test.info()), "/profile");
+  await fits(page, "new profile");
+  const form = page.locator("#add-block");
+  await form.getByLabel("Role or project").fill("Backend Engineer");
+  await form.getByLabel("Skills used").fill("Go, Kafka");
+  await form.getByRole("button", { name: "Add block" }).click();
+  await expect(page.getByRole("status")).toHaveText("Block added.");
+  await page.locator(".block-card").getByText("Verify this block").click();
+  await fits(page, "profile with verification open");
+  for (const path of ["/saved", "/notifications", "/account"]) {
+    await page.goto(path);
+    await fits(page, path);
+  }
+  const ctx = await browser.newContext({
+    ...devices["Pixel 7"],
+    baseURL: test.info().project.use.baseURL ?? "",
+  });
+  const employer = await ctx.newPage();
+  await signIn(employer, `fit-${String(Date.now())}@fernwood.example`, "/employers/claim");
+  await employer.getByRole("button", { name: "Claim Fernwood Labs" }).click();
+  await employer.waitForURL(/dashboard/);
+  await fits(employer, "dashboard");
+  for (const path of [
+    "/employers/promote",
+    "/employers/post",
+    "/employers/candidates?skills=Go",
+    "/employers/outreach",
+    "/employers/team",
+    "/employers/company",
+  ]) {
+    await employer.goto(path);
+    await fits(employer, path);
+  }
+  await employer.goto("/employers/dashboard");
+  await employer
+    .locator(".roles .role")
+    .filter({ hasText: "Senior Backend Engineer" })
+    .getByRole("link", { name: "Senior Backend Engineer", exact: true })
+    .click();
+  await fits(employer, "role page");
+  await employer.goto(
+    `${employer.url().replace(/\?.*$/, "")}/pipeline${new URL(employer.url()).search}`,
+  );
+  await fits(employer, "pipeline");
+  await ctx.close();
+});

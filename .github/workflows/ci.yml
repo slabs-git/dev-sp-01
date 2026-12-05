@@ -1,0 +1,130 @@
+name: CI
+
+# Cost notes: every job runs on Linux (cheapest runner minutes). Pushes to main get only the
+# quality job; e2e/Lighthouse and security scans run on pull requests that are ready for review.
+# Docs-only changes skip CI, and a new push cancels the run it replaces.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: samepath
+          POSTGRES_PASSWORD: samepath
+          POSTGRES_DB: samepath
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U samepath" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://samepath:samepath@localhost:5432/samepath
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Check migrations match the schema
+        run: pnpm db:generate && git diff --exit-code packages/db/drizzle
+      - run: pnpm db:migrate
+      - name: Tests (80% coverage floor on core packages)
+        run: pnpm test:coverage
+      - run: pnpm build
+
+  e2e:
+    name: End-to-end, accessibility, performance budget
+    # Heaviest job (~15 min): pull requests only, and not while the PR is a draft.
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: samepath
+          POSTGRES_PASSWORD: samepath
+          POSTGRES_DB: samepath
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U samepath" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://samepath:samepath@localhost:5432/samepath
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @samepath/web exec playwright install --with-deps chromium
+      - name: Install Playwright system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @samepath/web exec playwright install-deps chromium
+      - run: pnpm turbo run build --filter=@samepath/web --filter=@samepath/worker...
+      - name: Database with demo data
+        run: pnpm db:migrate && pnpm --filter @samepath/worker demo
+      - name: Playwright + axe (WCAG 2.2 AA), journeys and admin flows
+        run: pnpm --filter @samepath/web test:e2e --trace off
+      - name: Lighthouse CI (LCP < 2.5 s on mobile, a11y 100)
+        run: |
+          export LHCI_JOB_PATH="/jobs/$(psql "$DATABASE_URL" -Atc "select id from jobs where external_id = 'demo-1'")"
+          export LHCI_COMPANY_PATH="/companies/fernwood.example"
+          pnpm --filter @samepath/web lhci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: e2e-reports
+          path: |
+            apps/web/playwright-report
+            apps/web/.lighthouseci
+          retention-days: 7
+
+  security:
+    name: Security scans
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      # pnpm audit reads the lockfile, so no install is needed here.
+      - name: Dependency audit (high and critical)
+        run: pnpm audit --audit-level high --prod
+      - name: Secret scan
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          extra_args: --results=verified,unknown
+      - name: Semgrep (OWASP Top 10, TypeScript, secrets)
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:1.140.0 \
+            semgrep scan --config p/owasp-top-ten --config p/typescript --config p/secrets --error --metrics off

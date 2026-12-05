@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.next
+.turbo
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+.lighthouseci
+tools/ats-spike/out
+.data

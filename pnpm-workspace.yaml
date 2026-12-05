@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+onlyBuiltDependencies:
+  - esbuild
+  - simple-git-hooks
+  - sharp
+  - unrs-resolver
+# Supply-chain guards: wait a week before taking new releases, refuse exotic (git/tarball)
+# transitive sources, and refuse updates that drop a package's publishing trust level.
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustPolicy: no-downgrade

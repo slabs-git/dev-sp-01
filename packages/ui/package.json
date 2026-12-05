@@ -1,0 +1,31 @@
+{
+  "name": "@samepath/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "samepath UI kit, built on the sourceWFM design system.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "tokens": "tsx scripts/build-tokens.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

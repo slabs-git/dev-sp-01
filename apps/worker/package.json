@@ -1,0 +1,36 @@
+{
+  "name": "@samepath/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Background jobs: listing ingestion (and, later, alert emails).",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "seed": "tsx src/cli.ts seed",
+    "ingest": "tsx src/cli.ts ingest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "demo": "tsx src/cli.ts demo",
+    "alerts": "tsx src/cli.ts alerts",
+    "admin": "tsx src/cli.ts admin"
+  },
+  "dependencies": {
+    "@samepath/core": "workspace:*",
+    "@samepath/db": "workspace:*",
+    "@samepath/ingest": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "pg-boss": "^12.40.0",
+    "@samepath/members": "workspace:*",
+    "@samepath/email": "workspace:*",
+    "@samepath/admin": "workspace:*",
+    "@samepath/ops": "workspace:*",
+    "@samepath/employers": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  }
+}

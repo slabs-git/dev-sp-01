@@ -1,0 +1,386 @@
+import type { Metadata } from "next";
+import { Badge, ButtonLink, Card } from "@samepath/ui";
+import {
+  formatPosted,
+  formatSalary,
+  formatSalaryParts,
+  getJob,
+  REMOTE_LABEL,
+  sanitizeDescription,
+  searchJobs,
+  SENIORITY_LABEL,
+  type JobDetail,
+} from "@samepath/search";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { cache } from "react";
+import { isMember, recordJobEvent } from "@samepath/employers";
+import { track } from "@samepath/ops";
+import { getProfile, savedJobIds, skillKey, skillsInText } from "@samepath/members";
+import { htmlToText } from "@samepath/core";
+import { db } from "@/lib/db";
+import { currentUserId } from "@/lib/session";
+import { ReportJob } from "../../../_components/ReportJob";
+import { SaveJobButton } from "../../../_components/SaveJobButton";
+import { companyPath, jobPath, siteUrl } from "@/lib/urls";
+import { JobCard } from "../../../_components/JobCard";
+import { MatchPanel } from "../../../_components/MatchPanel";
+
+export const dynamic = "force-dynamic";
+
+/** Phones: room at the end of the page so the footer clears the tab bar and the apply bar. */
+const APPLY_BAR_ROOM =
+  "@media (max-width: 759px) { body { padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom)); } }";
+
+type Props = {
+  params: Promise<{ id: string; slug: string }>;
+  searchParams: Promise<{ report?: string }>;
+};
+
+const loadJob = cache((id: string) => getJob(db(), id));
+
+const EMPLOYMENT_LABEL: Record<string, string> = {
+  full_time: "Full-time",
+  part_time: "Part-time",
+  contract: "Contract",
+  internship: "Internship",
+  temporary: "Temporary",
+};
+
+const ATS_LABEL: Record<string, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const job = await loadJob(id);
+  if (!job) return { title: "Job not found", robots: { index: false } };
+  const salary = formatSalary(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod);
+  const description = [`${job.title} at ${job.companyName}`, job.location, salary]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    title: `${job.title} at ${job.companyName}`,
+    description,
+    alternates: { canonical: jobPath(job) },
+    robots: job.closedAt || job.reviewStatus ? { index: false, follow: true } : undefined,
+    openGraph: {
+      title: `${job.title} at ${job.companyName}`,
+      description,
+      type: "website",
+      url: jobPath(job),
+    },
+  };
+}
+
+/** schema.org JobPosting, so open listings can appear in Google for Jobs. */
+function jobPostingJsonLd(job: JobDetail, description: string) {
+  const unit: Record<string, string> = {
+    year: "YEAR",
+    month: "MONTH",
+    week: "WEEK",
+    day: "DAY",
+    hour: "HOUR",
+  };
+  const type: Record<string, string> = {
+    full_time: "FULL_TIME",
+    part_time: "PART_TIME",
+    contract: "CONTRACTOR",
+    internship: "INTERN",
+    temporary: "TEMPORARY",
+  };
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description,
+    identifier: { "@type": "PropertyValue", name: job.companyName, value: job.id },
+    datePosted: (job.postedAt ?? job.lastSeenAt).toISOString(),
+    validThrough: new Date(job.lastSeenAt.getTime() + 30 * 86_400_000).toISOString(),
+    hiringOrganization: {
+      "@type": "Organization",
+      name: job.companyName,
+      sameAs: `https://${job.companyDomain}`,
+    },
+    url: `${siteUrl()}${jobPath(job)}`,
+    directApply: false,
+    ...(type[job.employmentType] ? { employmentType: type[job.employmentType] } : {}),
+    ...(job.remoteType === "remote"
+      ? {
+          jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: { "@type": "Country", name: "USA" },
+        }
+      : {}),
+    ...(job.location
+      ? {
+          jobLocation: {
+            "@type": "Place",
+            address: { "@type": "PostalAddress", addressLocality: job.location },
+          },
+        }
+      : {}),
+    ...(job.salaryMin !== null && job.salaryCurrency && job.salaryPeriod
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: job.salaryCurrency,
+            value: {
+              "@type": "QuantitativeValue",
+              minValue: job.salaryMin,
+              maxValue: job.salaryMax,
+              unitText: unit[job.salaryPeriod],
+            },
+          },
+        }
+      : {}),
+  };
+}
+
+export default async function JobPage({ params, searchParams }: Props) {
+  const { id, slug } = await params;
+  const { report } = await searchParams;
+  const job = await loadJob(id);
+  if (!job) notFound();
+  const canonical = jobPath(job);
+  if (canonical !== `/jobs/${id}/${slug}`) permanentRedirect(canonical);
+  const userId = await currentUserId();
+  // Removed listings are gone; direct posts awaiting review are visible only to their company.
+  if (job.hiddenAt) notFound();
+  const unlisted = job.reviewStatus === "pending" || job.reviewStatus === "rejected";
+  if (unlisted && !(userId && (await isMember(db(), userId, job.companyId)))) notFound();
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  if (!unlisted && !/bot|crawl|spider|slurp|preview/i.test(userAgent)) {
+    // After the response: view counting and analytics shouldn't hold up the page, and a bare
+    // promise would be dropped when the serverless function is frozen.
+    after(async () => {
+      await recordJobEvent(db(), job.id, "view", userId);
+      await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
+    });
+  }
+  const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
+
+  const description = sanitizeDescription(job.descriptionHtml);
+  const wanted = job.closedAt
+    ? []
+    : skillsInText(`${job.title}\n${htmlToText(job.descriptionHtml)}`);
+  const mine =
+    userId && wanted.length
+      ? new Set((await getProfile(db(), userId)).blocks.flatMap((b) => b.skills).map(skillKey))
+      : null;
+  const salary = formatSalaryParts(
+    job.salaryMin,
+    job.salaryMax,
+    job.salaryCurrency,
+    job.salaryPeriod,
+  );
+  const posted = formatPosted(job.postedAt);
+  const remote = REMOTE_LABEL[job.remoteType];
+  const seniority = SENIORITY_LABEL[job.seniority];
+  const employment = EMPLOYMENT_LABEL[job.employmentType];
+  const [ats] = job.sourceName.split(":");
+  const source =
+    job.sourceKind === "direct"
+      ? "Posted directly by the employer"
+      : `From ${job.companyName}’s ${ATS_LABEL[ats ?? ""] ?? "hiring system"} board`;
+  const more = job.closedAt
+    ? null
+    : (
+        await searchJobs(db(), {
+          q: "",
+          l: "",
+          remote: [],
+          seniority: [],
+          paid: false,
+          company: job.companyDomain,
+          salary: undefined,
+          posted: undefined,
+          sort: undefined,
+          page: undefined,
+        })
+      ).jobs
+        .filter((j) => j.id !== job.id)
+        .slice(0, 4);
+
+  return (
+    <div className="sw-container job-page">
+      {job.closedAt || unlisted ? null : (
+        <script
+          type="application/ld+json"
+          // JSON-LD is data, not executable script; "<" is escaped so description HTML can't close the tag.
+          dangerouslySetInnerHTML={{
+            // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: JSON, not HTML, with "<" escaped
+            __html: JSON.stringify(jobPostingJsonLd(job, description)).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <nav aria-label="Breadcrumb" className="breadcrumb sw-small">
+        <Link href="/jobs">Jobs</Link>
+        <span aria-hidden="true"> / </span>
+        <Link href={companyPath(job.companyDomain)}>{job.companyName}</Link>
+      </nav>
+
+      {unlisted ? (
+        <div className="closed-notice review-notice" role="note">
+          <Badge tone="ochre">
+            {job.reviewStatus === "rejected" ? "Not approved" : "In review"}
+          </Badge>
+          <p>
+            Only people at {job.companyName} can see this post until it’s approved.{" "}
+            <Link href="/employers/dashboard">Back to your dashboard</Link>
+          </p>
+        </div>
+      ) : null}
+
+      {job.closedAt ? (
+        <div className="closed-notice" role="note">
+          <Badge tone="berry">Closed</Badge>
+          <p>
+            {job.companyName} stopped accepting applications for this role.{" "}
+            <Link href={`/jobs?q=${encodeURIComponent(job.title)}`}>See similar open jobs</Link>.
+          </p>
+        </div>
+      ) : null}
+
+      <div className="job-layout">
+        <article className="job-main" aria-labelledby="job-title">
+          <header className="job-header">
+            <p className="job-company">
+              <Link href={companyPath(job.companyDomain)}>{job.companyName}</Link>
+              {job.companyVerified ? <Badge tone="fern">Verified employer</Badge> : null}
+            </p>
+            <h1 id="job-title" className="sw-h1">
+              {job.title}
+            </h1>
+            <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
+          </header>
+          <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
+          {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
+          <h2 className="sw-visually-hidden">About the role</h2>
+          {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}
+          <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />
+        </article>
+
+        <aside className="job-aside" aria-label="Job summary">
+          <Card className="job-summary">
+            <div>
+              <p className="sw-label">Salary</p>
+              {salary ? (
+                <p className="job-salary">
+                  <span className="job-salary-range">{salary.range}</span>{" "}
+                  <span className="sw-small sw-muted">{salary.period}</span>
+                </p>
+              ) : (
+                <p className="sw-muted">Not listed by the employer</p>
+              )}
+              {salary && job.salaryFromText ? (
+                <p className="sw-small sw-muted">Taken from the job description.</p>
+              ) : null}
+            </div>
+            <dl className="job-facts">
+              {employment ? (
+                <>
+                  <dt>Type</dt>
+                  <dd>{employment}</dd>
+                </>
+              ) : null}
+              {seniority ? (
+                <>
+                  <dt>Level</dt>
+                  <dd>{seniority}</dd>
+                </>
+              ) : null}
+              {remote ? (
+                <>
+                  <dt>Arrangement</dt>
+                  <dd>{remote}</dd>
+                </>
+              ) : null}
+              {posted ? (
+                <>
+                  <dt>Posted</dt>
+                  <dd>{posted.replace("Posted ", "")}</dd>
+                </>
+              ) : null}
+              <dt>Source</dt>
+              <dd>{source}</dd>
+              <dt>Last checked</dt>
+              <dd>{formatPosted(job.lastSeenAt)?.replace("Posted ", "") ?? "recently"}</dd>
+            </dl>
+            {job.closedAt ? null : (
+              <ButtonLink
+                href={`/jobs/${job.id}/apply`}
+                variant="primary"
+                block
+                target="_blank"
+                rel="noopener nofollow"
+              >
+                Apply on {job.companyName}’s site
+                <span className="sw-visually-hidden"> (opens in a new tab)</span>
+              </ButtonLink>
+            )}
+            <SaveJobButton
+              jobId={job.id}
+              saved={isSaved}
+              back={canonical}
+              title={job.title}
+              size="md"
+            />
+            <p className="sw-small sw-muted">
+              You’ll apply on the employer’s own site. samepath never sees your application.
+            </p>
+          </Card>
+          {unlisted ? null : <ReportJob jobId={job.id} back={canonical} status={report} />}
+        </aside>
+      </div>
+
+      {more?.length ? (
+        <section className="more-jobs" aria-labelledby="more-heading">
+          <h2 id="more-heading" className="sw-h2">
+            More at {job.companyName}
+          </h2>
+          <ol className="job-list">
+            {more.map((j) => (
+              <li key={j.id}>
+                <JobCard job={j} showCompany={false} />
+              </li>
+            ))}
+          </ol>
+          <Link href={companyPath(job.companyDomain)}>See all {job.companyName} jobs</Link>
+        </section>
+      ) : null}
+
+      {/* Phones: pay and Apply stay in reach while reading, just above the tab bar. */}
+      {job.closedAt || unlisted ? null : <style>{APPLY_BAR_ROOM}</style>}
+      {job.closedAt || unlisted ? null : (
+        <div className="apply-bar">
+          <span className="apply-bar-pay">
+            {salary ? (
+              <>
+                <span className="sw-numeric">{salary.range}</span>{" "}
+                <span className="sw-small sw-muted">{salary.period}</span>
+              </>
+            ) : (
+              <span className="sw-small sw-muted">Pay not listed</span>
+            )}
+          </span>
+          <ButtonLink
+            href={`/jobs/${job.id}/apply`}
+            variant="primary"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            Apply
+            <span className="sw-visually-hidden">
+              {" "}
+              at {job.companyName}’s site (opens in a new tab)
+            </span>
+          </ButtonLink>
+        </div>
+      )}
+    </div>
+  );
+}

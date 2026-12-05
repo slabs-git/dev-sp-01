@@ -1,0 +1,88 @@
+/* sourceWFM tokens — generated from tokens.json by scripts/build-tokens.ts. Do not edit. */
+:root {
+  color-scheme: light;
+  --surface: #F6F1E7;
+  --surface-raised: #FFFBF4;
+  --surface-sunk: #EDE5D6;
+  --line: #D8CCB7;
+  --line-strong: #8F8370;
+  --ink: #2A2620;
+  --ink-muted: #6B6255;
+  --fern: #3F6B4A;
+  --fern-soft: #DCE6D3;
+  --on-fern: #FFFBF4;
+  --terracotta: #A44A2F;
+  --terracotta-soft: #F4E1D5;
+  --on-terracotta: #FFFBF4;
+  --ochre: #C9962E;
+  --ochre-ink: #7A5810;
+  --ochre-soft: #F3E6C4;
+  --berry: #9B2F3A;
+  --berry-soft: #F2D6D6;
+  --sage: #7C8C6B;
+  --sage-soft: #E3E6D8;
+  --bark: #3B2F25;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-arch: 999px;
+  --shadow-soft: 0 1px 2px rgba(59,47,37,0.06), 0 6px 16px rgba(59,47,37,0.06);
+  --shadow-float: 0 4px 8px rgba(59,47,37,0.08), 0 16px 40px rgba(59,47,37,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1C1A16;
+    --surface-raised: #26231D;
+    --surface-sunk: #15130F;
+    --line: #3A352C;
+    --line-strong: #7D735F;
+    --ink: #F1EADC;
+    --ink-muted: #B3A894;
+    --fern: #8DBF8F;
+    --fern-soft: #2A3A2B;
+    --on-fern: #13200F;
+    --terracotta: #E08A68;
+    --terracotta-soft: #3D2A22;
+    --on-terracotta: #24120B;
+    --ochre: #D9AE55;
+    --ochre-ink: #E2BC6A;
+    --ochre-soft: #3A3020;
+    --berry: #E88A92;
+    --berry-soft: #3E2226;
+    --sage: #93A381;
+    --sage-soft: #2E3328;
+    --bark: #EADFCB;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1C1A16;
+  --surface-raised: #26231D;
+  --surface-sunk: #15130F;
+  --line: #3A352C;
+  --line-strong: #7D735F;
+  --ink: #F1EADC;
+  --ink-muted: #B3A894;
+  --fern: #8DBF8F;
+  --fern-soft: #2A3A2B;
+  --on-fern: #13200F;
+  --terracotta: #E08A68;
+  --terracotta-soft: #3D2A22;
+  --on-terracotta: #24120B;
+  --ochre: #D9AE55;
+  --ochre-ink: #E2BC6A;
+  --ochre-soft: #3A3020;
+  --berry: #E88A92;
+  --berry-soft: #3E2226;
+  --sage: #93A381;
+  --sage-soft: #2E3328;
+  --bark: #EADFCB;
+}

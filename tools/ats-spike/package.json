@@ -1,0 +1,20 @@
+{
+  "name": "@samepath/ats-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 0 spike: verify seed company boards and measure ATS field coverage.",
+  "scripts": {
+    "discover": "tsx src/discover.ts",
+    "start": "tsx src/run.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@samepath/core": "workspace:*",
+    "@samepath/ingest": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}

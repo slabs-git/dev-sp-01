@@ -1,0 +1,462 @@
+/* samepath UI — sourceWFM design system. Fonts are provided by the app as
+   --font-display (Inter Tight, headings) and --font-sans (Inter, text and tabular numbers). */
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family:
+    var(--font-sans),
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--fern);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--fern);
+  outline-offset: 2px;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Type styles (tokens.json → type.groups) */
+.sw-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(36px, 6vw, 48px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.sw-h1 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.sw-h2 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  margin: 0;
+}
+.sw-h3 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+.sw-body-strong {
+  font-weight: 600;
+}
+.sw-small {
+  font-size: 13px;
+  line-height: 18px;
+}
+.sw-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.sw-numeric {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.sw-muted {
+  color: var(--ink-muted);
+}
+.sw-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout */
+.sw-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+@media (min-width: 768px) {
+  .sw-container {
+    padding: 0 var(--space-8);
+  }
+}
+.sw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Button */
+.sw-btn {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+.sw-btn-md {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 15px;
+}
+.sw-btn-sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+.sw-btn:hover {
+  background: var(--surface-sunk);
+}
+.sw-btn-primary {
+  background: var(--fern);
+  border-color: var(--fern);
+  color: var(--on-fern);
+}
+.sw-btn-primary:hover {
+  background: var(--fern);
+  filter: brightness(1.08);
+}
+.sw-btn-accent {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--on-terracotta);
+}
+.sw-btn-accent:hover {
+  background: var(--terracotta);
+  filter: brightness(1.08);
+}
+.sw-btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fern);
+}
+.sw-btn-quiet:hover {
+  background: var(--fern-soft);
+}
+.sw-btn-danger {
+  background: var(--surface-raised);
+  border-color: var(--berry);
+  color: var(--berry);
+}
+.sw-btn:disabled,
+.sw-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: none;
+}
+.sw-btn-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.sw-btn-block {
+  width: 100%;
+}
+
+/* Badge */
+.sw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-arch);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.sw-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.sw-badge-fern {
+  background: var(--fern-soft);
+  color: var(--fern);
+}
+.sw-badge-ochre {
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+}
+.sw-badge-berry {
+  background: var(--berry-soft);
+  color: var(--berry);
+}
+.sw-badge-terracotta {
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+}
+
+/* StatCard */
+.sw-stat {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sw-stat-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.sw-stat-value {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.sw-stat-unit {
+  font-size: 15px;
+  margin-left: 2px;
+  color: var(--ink-muted);
+}
+.sw-stat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: 13px;
+  line-height: 18px;
+}
+.sw-stat-delta {
+  font-weight: 600;
+}
+.sw-stat-good {
+  color: var(--fern);
+}
+.sw-stat-bad {
+  color: var(--berry);
+}
+.sw-stat-flat,
+.sw-stat-target {
+  color: var(--ink-muted);
+}
+
+/* Card */
+.sw-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-6);
+}
+.sw-card-flat {
+  box-shadow: none;
+}
+
+/* Form controls */
+.sw-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.sw-field-label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sw-field-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+.sw-field-error {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--berry);
+  font-weight: 600;
+}
+.sw-input,
+.sw-select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  width: 100%;
+  transition: border-color 0.15s ease-out;
+}
+.sw-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+.sw-input:hover,
+.sw-select:hover {
+  border-color: var(--ink-muted);
+}
+.sw-input:focus-visible,
+.sw-select:focus-visible {
+  outline: 2px solid var(--fern);
+  outline-offset: 1px;
+  border-color: var(--fern);
+}
+.sw-input[aria-invalid="true"] {
+  border-color: var(--berry);
+}
+.sw-select {
+  appearance: none;
+  padding-right: var(--space-8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.sw-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 24px;
+}
+.sw-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--fern);
+  flex: none;
+}
+
+/* Empty state — the arch motif lives here */
+.sw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-6);
+}
+.sw-empty-arch {
+  width: 96px;
+  height: 72px;
+  border-radius: var(--radius-arch) var(--radius-arch) 0 0;
+  background: var(--fern-soft);
+  position: relative;
+  overflow: hidden;
+}
+.sw-empty-arch::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 36px;
+  border-radius: var(--radius-arch) var(--radius-arch) 0 0;
+  background: var(--ochre);
+  opacity: 0.55;
+}
+.sw-empty p {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--ink-muted);
+}
+
+/* Wordmark */
+.sw-wordmark {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.sw-wordmark-leaf {
+  flex: none;
+  margin-left: -3px;
+  color: var(--fern);
+}

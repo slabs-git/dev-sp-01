@@ -1,0 +1,31 @@
+{
+  "name": "@samepath/employers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Employer side: company claims by email domain, direct posts, listing stats and controls.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@samepath/core": "workspace:*",
+    "@samepath/db": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7",
+    "@samepath/members": "workspace:*"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

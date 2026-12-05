@@ -1,0 +1,12 @@
+{
+  "name": "@samepath/loadtest",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Load test for search and job pages against a running server: concurrency, latency percentiles, errors.",
+  "scripts": {
+    "start": "node load.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-27",
+  "stats": {
+    "greenhouse": {
+      "companies": 32,
+      "companiesFailed": [],
+      "jobs": 7786,
+      "normalizeErrors": 0,
+      "salaryStructured": 3718,
+      "salaryText": 1090,
+      "salaryUsd": 3939,
+      "location": 7786,
+      "remoteKnown": 2532,
+      "remote": 1854,
+      "employmentKnown": 829,
+      "seniorityKnown": 5232,
+      "postedAt": 7786,
+      "olderThan45d": 4321,
+      "duplicateFingerprints": 184
+    },
+    "lever": {
+      "companies": 11,
+      "companiesFailed": [],
+      "jobs": 948,
+      "normalizeErrors": 0,
+      "salaryStructured": 266,
+      "salaryText": 294,
+      "salaryUsd": 535,
+      "location": 948,
+      "remoteKnown": 948,
+      "remote": 110,
+      "employmentKnown": 927,
+      "seniorityKnown": 540,
+      "postedAt": 948,
+      "olderThan45d": 695,
+      "duplicateFingerprints": 2
+    },
+    "ashby": {
+      "companies": 25,
+      "companiesFailed": [],
+      "jobs": 2779,
+      "normalizeErrors": 0,
+      "salaryStructured": 1826,
+      "salaryText": 136,
+      "salaryUsd": 1817,
+      "location": 2779,
+      "remoteKnown": 2298,
+      "remote": 667,
+      "employmentKnown": 2779,
+      "seniorityKnown": 1499,
+      "postedAt": 2779,
+      "olderThan45d": 1512,
+      "duplicateFingerprints": 15
+    }
+  }
+}
