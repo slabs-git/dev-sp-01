@@ -71,7 +71,7 @@ export async function pruneRateLimits(db: Db, now = new Date()): Promise<number>
   return rows.length;
 }
 
-/** The client IP from proxy headers (Vercel and Render set x-forwarded-for), else "unknown". */
+/** The client IP from proxy headers (Render sets x-forwarded-for), else "unknown". */
 export function clientIp(headers: { get(name: string): string | null }): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || headers.get("x-real-ip")?.trim() || "unknown";

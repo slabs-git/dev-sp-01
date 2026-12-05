@@ -62,4 +62,4 @@ tests with an 80% coverage floor, a migration drift check, Playwright end-to-end
 (WCAG 2.2 AA) on desktop and mobile in both themes, cross-role journeys, Lighthouse budgets (LCP < 2.5 s
 on mobile, accessibility 100) on the main pages, a dependency audit, a secret scan and Semgrep.
 
-Deploying: see [the runbook](docs/runbook.md) (Vercel for the site, Render for the worker, Neon for Postgres).
+Deploying: see [the runbook](docs/runbook.md) (Render for the site, scheduled GitHub Actions for background jobs, Neon for Postgres, Cloudflare DNS).
