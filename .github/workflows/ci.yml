@@ -1,9 +1,15 @@
 name: CI
 
+# Cost notes: every job runs on Linux (cheapest runner minutes). Pushes to main get only the
+# quality job; e2e/Lighthouse and security scans run on pull requests that are ready for review.
+# Docs-only changes skip CI, and a new push cancels the run it replaces.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,6 +22,7 @@ jobs:
   quality:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -46,7 +53,10 @@ jobs:
 
   e2e:
     name: End-to-end, accessibility, performance budget
+    # Heaviest job (~15 min): pull requests only, and not while the PR is a draft.
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -65,7 +75,18 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @samepath/web exec playwright install --with-deps chromium
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @samepath/web exec playwright install --with-deps chromium
+      - name: Install Playwright system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @samepath/web exec playwright install-deps chromium
       - run: pnpm turbo run build --filter=@samepath/web --filter=@samepath/worker...
       - name: Database with demo data
         run: pnpm db:migrate && pnpm --filter @samepath/worker demo
@@ -87,14 +108,16 @@ jobs:
 
   security:
     name: Security scans
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with: { node-version-file: .nvmrc, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
+        with: { node-version-file: .nvmrc }
+      # pnpm audit reads the lockfile, so no install is needed here.
       - name: Dependency audit (high and critical)
         run: pnpm audit --audit-level high --prod
       - name: Secret scan
