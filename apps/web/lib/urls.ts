@@ -7,12 +7,10 @@ export const companyPath = (domain: string) => `/companies/${encodeURIComponent(
 
 /**
  * The site's public origin for canonical links, sitemaps and emails. NEXT_PUBLIC_SITE_URL wins;
- * on Vercel without it, the project's production domain; localhost in development.
+ * on Render without it, the service's onrender.com URL; localhost in development.
  */
 export const siteUrl = () => {
-  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const url =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
+    process.env.NEXT_PUBLIC_SITE_URL ?? process.env.RENDER_EXTERNAL_URL ?? "http://localhost:3000";
   return url.replace(/\/$/, "");
 };

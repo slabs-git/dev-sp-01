@@ -1,4 +1,4 @@
-# 0002. Hosting: Vercel + Render + Neon
+# 0002. Hosting: Render + Neon (originally Vercel + Render + Neon)
 
 - Status: Accepted
 - Date: 2026-11-27
@@ -28,3 +28,12 @@ Before launch we moved the background jobs from an always-on Render worker to sc
 have cost about $8 a month, and by polling the queue around the clock it would also have kept Neon
 awake past the free plan's compute hours. The jobs only run a few times a day, so nothing needs to stay
 up between them. `render.yaml` stays as the fallback if runs get too long or need tighter timing.
+
+## Update 2026-12-05: the site moves from Vercel to Render
+
+Vercel is no longer an option for us (Hobby doesn't allow commercial use, and we chose not to use Pro). The
+site runs as a Render web service ($7 a month, Virginia, next to Neon in us-east-1) with `next start`,
+defined in `render.yaml`. We considered Cloudflare Workers through OpenNext ($5 a month on the paid plan;
+the free plan's 10 ms CPU limit is too low for server rendering), but `sharp` (photo processing) can't run
+there and web push would need rework. Render runs the app unchanged. We lose per-PR preview deployments;
+CI still runs on every pull request. Migrations run as Render's pre-deploy command.

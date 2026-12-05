@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "28 November 2026";
+const UPDATED = "5 December 2026";
 
 /** Processors we use or plan to use; each only receives what its job needs. */
 const PROCESSORS = [
@@ -18,8 +18,13 @@ const PROCESSORS = [
     where: "United States",
   },
   {
-    name: "Vercel and Render",
-    what: "Host the website and background jobs.",
+    name: "Render",
+    what: "Hosts the website.",
+    where: "United States",
+  },
+  {
+    name: "GitHub (Actions)",
+    what: "Runs our scheduled background jobs, such as importing listings and sending the alert emails you ask for.",
     where: "United States",
   },
   {
