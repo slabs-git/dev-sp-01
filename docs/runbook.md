@@ -4,8 +4,9 @@ How to deploy, operate and fix samepath. Commands run from the repository root u
 
 ## Architecture in one paragraph
 
-`apps/web` (Next.js) serves every page and form, on Vercel. `apps/worker` (Node + pg-boss) runs on
-Render: ingestion of every ATS board every 6 hours, alert emails (daily 14:07 UTC, weekly Mondays
+`apps/web` (Next.js) serves every page and form, on Vercel. `apps/worker`'s jobs run on a timetable in
+GitHub Actions (`.github/workflows/jobs.yml`, free on a public repository; see "Background jobs" below):
+ingestion of every ATS board every 6 hours, alert emails (daily 14:07 UTC, weekly Mondays
 14:13 UTC) and daily pruning. Both talk to one Postgres (Neon), which also holds the job queue, rate
 limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
 
@@ -37,8 +38,11 @@ production refuses to send mail (sign-in fails loudly) unless `MAIL_OUTBOX_DIR` 
    (`iad1` in `vercel.json`); a cross-region database adds latency to every query. Copy both the
    pooled and the direct connection strings (Neon's Vercel integration sets both for you).
 2. **Email:** in Resend, verify the sending domain (SPF, DKIM, DMARC records) and create an API key.
-3. **Worker:** in Render, "New Blueprint" from this repository (`render.yaml`), then set the secrets.
-   Its build runs `pnpm db:migrate`, so the schema is created on first deploy.
+3. **Background jobs:** in GitHub, Settings → Secrets and variables → Actions, add `DATABASE_URL`
+   (Neon's direct connection), `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET` (same as Vercel) and
+   `RESEND_API_KEY`; optionally `ALERTS_SECRET`, `EMAIL_FROM`, `SENTRY_DSN` and the `VAPID_*` keys.
+   Until `DATABASE_URL` is set, scheduled runs skip. The schema is created by the first Vercel
+   production build (or run `pnpm db:migrate` with `DATABASE_URL` set).
 4. **Seed and first import** (from a shell with `DATABASE_URL` set to production):
    `pnpm --filter @samepath/worker seed`, then `pnpm --filter @samepath/worker ingest`
    (about 20 seconds for the 68 seed boards).
@@ -54,10 +58,9 @@ production refuses to send mail (sign-in fails loudly) unless `MAIL_OUTBOX_DIR` 
 
 ## Routine deploys
 
-Merging to `main` deploys both apps once CI is green (lint, typecheck, unit and database tests, e2e with
-axe, Lighthouse budgets, security scans). Migrations run at the start of both the Vercel production build
-and the Render worker build, so whichever deploys first finds the schema ready; an advisory lock makes
-the two take turns, and a 15-second `lock_timeout` stops a migration from queueing behind live traffic.
+Merging to `main` deploys the site once CI is green, and the next scheduled job run uses the new code (lint, typecheck, unit and database tests, e2e with
+axe, Lighthouse budgets, security scans). Migrations run at the start of the Vercel production build (and of the
+Render worker build, if you use that instead); an advisory lock makes concurrent runs take turns, and a 15-second `lock_timeout` stops a migration from queueing behind live traffic.
 Migrations must stay additive (add columns and tables; drop only in a later release), because the
 previous release keeps serving until each deploy finishes. Build an index on a large table with
 `create index concurrently` by hand first, then commit the migration with `if not exists`.
@@ -68,6 +71,20 @@ set it when every preview gets its own Neon branch, never when previews share th
 To add a migration: change `packages/db/src/schema.ts`, run `pnpm db:generate`, review the SQL in
 `packages/db/drizzle/`, commit both. CI fails if the schema and migrations drift.
 
+## Background jobs
+
+`.github/workflows/jobs.yml` runs one worker CLI command per scheduled time, on the same timetable as
+the long-running worker (`apps/worker/src/main.ts`): `ingest` every 6 hours, `notify` at 12:37 UTC,
+`alerts daily` at 14:07, `alerts weekly` Mondays 14:13, `prune` at 04:43. Nothing runs between jobs,
+so Neon's database can sleep and stays inside the free compute allowance. Caveats: GitHub can start a
+scheduled run several minutes late; raw feed payloads are not kept between runs (the Render disk kept
+them for 30 days, for debugging only); and GitHub turns schedules off after 60 days without a commit
+to the repository, emailing the owner first (re-enable from the Actions tab). A run that fails, such
+as every feed failing at once, shows red and GitHub emails you.
+
+If the site outgrows this, `render.yaml` still deploys the always-on worker (about $8 a month). Don't
+run both, or alerts are sent twice.
+
 ## Everyday operations
 
 | Task                  | How                                                                                                                                             |
@@ -76,6 +93,7 @@ To add a migration: change `packages/db/src/schema.ts`, run `pnpm db:generate`, 
 | Act on reports        | `/admin?tab=reports`                                                                                                                            |
 | Add companies         | Append to `data/seeds/tech-companies.csv` (check with `pnpm --filter @samepath/ats-spike discover`), then `pnpm --filter @samepath/worker seed` |
 | Pause a noisy feed    | `/admin?tab=sources` → Pause                                                                                                                    |
+| Run a job now (cloud) | GitHub → Actions → "Scheduled jobs" → Run workflow, pick the job                                                                                |
 | Run ingestion now     | `pnpm --filter @samepath/worker ingest [greenhouse:stripe …]`                                                                                   |
 | Send alerts now       | `pnpm --filter @samepath/worker alerts daily` (safe to repeat: sent searches aren't due again)                                                  |
 | Grant or revoke admin | `pnpm --filter @samepath/worker admin <email> [--revoke]`                                                                                       |
@@ -89,10 +107,10 @@ every page: check Neon's status and connection limits.
 
 **Ingestion failing.** `/admin?tab=sources` shows failing feeds worst-first. One feed: the company
 probably renamed its board slug or left that ATS; fix the seed row or pause it. Every feed at once:
-check the worker logs on Render (network, or the database). Jobs are only closed after 24 hours unseen,
+check the "Scheduled jobs" runs in GitHub Actions (network, or the database). Jobs are only closed after 24 hours unseen,
 so a few hours of failure never empties the board.
 
-**Alert emails not arriving.** Check Resend's dashboard for bounces and the worker logs for
+**Alert emails not arriving.** Check Resend's dashboard for bounces and the "Scheduled jobs" logs for
 `alerts daily: … failed`. A failed send leaves the search due, so the next run retries it. If a run was
 missed, run `alerts daily` by hand.
 
@@ -107,7 +125,7 @@ redeploy; defaults are in `packages/ops/src/rate-limit.ts`.
 ## Backups and restore
 
 Neon keeps point-in-time history (7 days on the free tier, 30 on paid). To restore, create a branch
-at a timestamp before the incident, check it, then point `DATABASE_URL` at it in Vercel and Render.
+at a timestamp before the incident, check it, then point `DATABASE_URL` at it in Vercel and in the GitHub Actions secrets.
 Practice this once a quarter on a staging branch (the plan's "quarterly restore drill").
 
 ## Data requests

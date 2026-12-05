@@ -1,6 +1,11 @@
-/** One-off commands: `seed` loads data/seeds into the database; `ingest [source…]` runs ingestion once. */
+/**
+ * One-off commands: `seed` loads data/seeds into the database; `ingest [source…]` runs ingestion once.
+ * The scheduled GitHub workflow (.github/workflows/jobs.yml) runs `ingest`, `prune`, `alerts` and
+ * `notify` on the same timetable as the long-running worker in main.ts, so no always-on server is needed.
+ */
 import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
+import { pruneRateLimits } from "@samepath/ops";
 import { runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 import { setAdmin } from "@samepath/admin";
@@ -28,6 +33,10 @@ try {
         : `no user with email ${email}; they need to sign in once first`,
     );
     if (!ok) process.exitCode = 1;
+  } else if (command === "prune") {
+    const rawStore = new DiskRawStore(process.env.RAW_DIR ?? ".data/raw");
+    console.log(`prune-raw: removed ${await rawStore.prune(30)} files`);
+    console.log(`prune-rate-limits: removed ${await pruneRateLimits(db)} windows`);
   } else if (command === "notify") {
     await sendDailyNotifications(db);
     await sendCandidateAlerts(db);
@@ -50,9 +59,12 @@ try {
     console.log(
       `\n${results.length} sources, ${total} jobs upserted in ${((Date.now() - started) / 1000).toFixed(1)}s`,
     );
+    // Every source failing points at the network or the database, not one company's board: fail the
+    // run so the scheduled workflow shows red and GitHub emails the repository owner.
+    if (results.length > 0 && results.every((r) => r.status !== "ok")) process.exitCode = 1;
   } else {
     console.error(
-      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [source-name…]",
+      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | prune | ingest [source-name…]",
     );
     process.exitCode = 2;
   }

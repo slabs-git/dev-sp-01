@@ -1,3 +1,6 @@
+# Optional: the background jobs normally run as scheduled GitHub Actions (.github/workflows/jobs.yml),
+# which costs nothing. Use this always-on worker instead only if that stops being enough, and then
+# delete the schedule from jobs.yml so alerts aren't sent twice.
 # Render blueprint: the background worker (ingestion every 6 h, alerts, pruning).
 # The web app deploys to Vercel (apps/web/vercel.json). Secrets marked sync: false are set in the dashboard.
 services:
