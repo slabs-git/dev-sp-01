@@ -50,19 +50,27 @@ export function JobCard({
   const remote = REMOTE_LABEL[job.remoteType];
   const seniority = SENIORITY_LABEL[job.seniority];
   return (
-    <article className="job-card">
+    <article className={showCompany ? "job-card job-card-with-mark" : "job-card"}>
       {showCompany ? (
         <span className="job-card-mark" data-tone={toneOf(job.companyDomain)} aria-hidden="true">
           {monogram(job.companyName)}
         </span>
       ) : null}
       <h3 className="sw-h3 job-card-title">
-        <Link href={jobPath(job)}>{job.title}</Link>
+        {/* No viewport prefetch: a feed has dozens of cards, and each prefetch costs a request and
+            main-thread time while the page is loading. Navigation still works as normal. */}
+        <Link href={jobPath(job)} prefetch={false}>
+          {job.title}
+        </Link>
       </h3>
       <p className="job-card-meta">
         {showCompany ? (
           <>
-            <Link href={companyPath(job.companyDomain)} className="job-card-company">
+            <Link
+              href={companyPath(job.companyDomain)}
+              className="job-card-company"
+              prefetch={false}
+            >
               {job.companyName}
             </Link>
             {job.location ? <span aria-hidden="true"> · </span> : null}

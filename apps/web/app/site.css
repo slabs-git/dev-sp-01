@@ -3608,12 +3608,13 @@ html[data-cookie-seen] .cookie-notice {
 }
 
 /* Company monogram on job cards: an arch, in a colour that stays with the company. */
-.job-card:has(.job-card-mark) {
+/* A class rather than :has(), which makes the browser re-check cards on every DOM change. */
+.job-card-with-mark {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   column-gap: var(--space-4);
 }
-.job-card:has(.job-card-mark) > :not(.job-card-mark) {
+.job-card-with-mark > :not(.job-card-mark) {
   grid-column: 2;
 }
 .job-card-mark {
@@ -3809,10 +3810,8 @@ html[data-cookie-seen] .cookie-notice {
   .apply-bar .sw-btn {
     min-width: 132px;
   }
-  /* Room at the end of the page for both bars. */
-  body:has(.apply-bar) {
-    padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom));
-  }
+  /* Room at the end of the page for both bars: set by the job page itself (see APPLY_BAR_ROOM),
+     since body:has(.apply-bar) made the browser re-check the whole page on every DOM change. */
 
   /* Stat tiles two to a row instead of one. */
   .kpis,

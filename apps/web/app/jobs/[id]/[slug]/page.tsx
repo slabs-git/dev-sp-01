@@ -30,6 +30,10 @@ import { MatchPanel } from "../../../_components/MatchPanel";
 
 export const dynamic = "force-dynamic";
 
+/** Phones: room at the end of the page so the footer clears the tab bar and the apply bar. */
+const APPLY_BAR_ROOM =
+  "@media (max-width: 759px) { body { padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom)); } }";
+
 type Props = {
   params: Promise<{ id: string; slug: string }>;
   searchParams: Promise<{ report?: string }>;
@@ -208,6 +212,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           type="application/ld+json"
           // JSON-LD is data, not executable script; "<" is escaped so description HTML can't close the tag.
           dangerouslySetInnerHTML={{
+            // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: JSON, not HTML, with "<" escaped
             __html: JSON.stringify(jobPostingJsonLd(job, description)).replace(/</g, "\\u003c"),
           }}
         />
@@ -255,6 +260,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
           {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
           <h2 className="sw-visually-hidden">About the role</h2>
+          {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}
           <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />
         </article>
 
@@ -348,6 +354,7 @@ export default async function JobPage({ params, searchParams }: Props) {
       ) : null}
 
       {/* Phones: pay and Apply stay in reach while reading, just above the tab bar. */}
+      {job.closedAt || unlisted ? null : <style>{APPLY_BAR_ROOM}</style>}
       {job.closedAt || unlisted ? null : (
         <div className="apply-bar">
           <span className="apply-bar-pay">
