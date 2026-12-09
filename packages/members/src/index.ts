@@ -130,6 +130,25 @@ export {
   profileSkillSets,
 } from "./digests.js";
 export {
+  ApplicationNote,
+  APPLICATION_STAGES,
+  ApplicationStage,
+  applyClicksToConfirm,
+  clickedApply,
+  CLOSED_STAGES,
+  CONFIRM_WINDOW_DAYS,
+  getApplication,
+  listApplications,
+  markApplied,
+  MAX_NOTE_LENGTH,
+  removeApplication,
+  STAGE_LABEL,
+  updateApplication,
+  type ApplicationStatus,
+  type ApplyClick,
+  type TrackedJob,
+} from "./applications.js";
+export {
   importBlocks,
   MAX_DRAFT_BLOCKS,
   parseResume,

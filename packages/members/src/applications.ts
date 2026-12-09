@@ -1,0 +1,205 @@
+import { applications, companies, events, jobs, type Db } from "@samepath/db";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { SavedJob } from "./saved-jobs.js";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Stages in the order an application moves through them. */
+export const APPLICATION_STAGES = [
+  "applied",
+  "interviewing",
+  "offer",
+  "hired",
+  "rejected",
+  "withdrawn",
+] as const;
+export const ApplicationStage = z.enum(APPLICATION_STAGES);
+export type ApplicationStage = z.infer<typeof ApplicationStage>;
+
+export const STAGE_LABEL: Record<ApplicationStage, string> = {
+  applied: "Applied",
+  interviewing: "Interviewing",
+  offer: "Offer",
+  hired: "Hired",
+  rejected: "Not selected",
+  withdrawn: "Withdrawn",
+};
+
+/** Stages where nothing more is expected; these sort below the active ones. */
+export const CLOSED_STAGES: ReadonlySet<ApplicationStage> = new Set([
+  "hired",
+  "rejected",
+  "withdrawn",
+]);
+
+export const MAX_NOTE_LENGTH = 500;
+export const ApplicationNote = z
+  .string()
+  .trim()
+  .max(MAX_NOTE_LENGTH)
+  .transform((s) => s || null);
+
+/** How far back an Apply click still prompts "Did you apply?". */
+export const CONFIRM_WINDOW_DAYS = 14;
+
+/** Mark a job as applied (idempotent: an existing entry keeps its stage). False for unknown jobs. */
+export async function markApplied(db: Db, userId: string, jobId: string): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  const [job] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, jobId));
+  if (!job) return false;
+  await db.insert(applications).values({ userId, jobId }).onConflictDoNothing();
+  return true;
+}
+
+/** Move an application to a stage, and optionally replace its note. False if it isn't tracked. */
+export async function updateApplication(
+  db: Db,
+  userId: string,
+  jobId: string,
+  change: { stage: ApplicationStage; note?: string | null },
+): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  const rows = await db
+    .update(applications)
+    .set({
+      stage: change.stage,
+      ...(change.note !== undefined ? { note: change.note } : {}),
+      updatedAt: new Date(),
+    })
+    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)))
+    .returning({ jobId: applications.jobId });
+  return rows.length > 0;
+}
+
+export async function removeApplication(db: Db, userId: string, jobId: string): Promise<void> {
+  if (!UUID.test(jobId)) return;
+  await db
+    .delete(applications)
+    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)));
+}
+
+export interface ApplicationStatus {
+  stage: ApplicationStage;
+  note: string | null;
+  appliedAt: Date;
+  updatedAt: Date;
+}
+
+/** The tracker entry for one job, or undefined if the person hasn't marked it. */
+export async function getApplication(
+  db: Db,
+  userId: string,
+  jobId: string,
+): Promise<ApplicationStatus | undefined> {
+  if (!UUID.test(jobId)) return undefined;
+  const [row] = await db
+    .select({
+      stage: applications.stage,
+      note: applications.note,
+      appliedAt: applications.appliedAt,
+      updatedAt: applications.updatedAt,
+    })
+    .from(applications)
+    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)));
+  return row;
+}
+
+/** Whether the person clicked Apply on this job recently, so the job page can ask if they applied. */
+export async function clickedApply(
+  db: Db,
+  userId: string,
+  jobId: string,
+  now = new Date(),
+): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  const since = new Date(now.getTime() - CONFIRM_WINDOW_DAYS * 86_400_000);
+  const [row] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(
+      and(
+        eq(events.userId, userId),
+        eq(events.jobId, jobId),
+        eq(events.type, "apply_click"),
+        gte(events.at, since),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+const jobFields = {
+  id: jobs.id,
+  title: jobs.title,
+  companyName: companies.name,
+  companyDomain: companies.domain,
+  location: jobs.location,
+  remoteType: jobs.remoteType,
+  seniority: jobs.seniority,
+  employmentType: jobs.employmentType,
+  salaryMin: jobs.salaryMin,
+  salaryMax: jobs.salaryMax,
+  salaryCurrency: jobs.salaryCurrency,
+  salaryPeriod: jobs.salaryPeriod,
+  postedAt: jobs.postedAt,
+  closedAt: jobs.closedAt,
+};
+
+export type TrackedJob = Omit<SavedJob, "savedAt"> & ApplicationStatus;
+
+/** Everything the person is tracking: active stages first, then most recently updated. */
+export async function listApplications(db: Db, userId: string): Promise<TrackedJob[]> {
+  const rows = await db
+    .select({
+      ...jobFields,
+      stage: applications.stage,
+      note: applications.note,
+      appliedAt: applications.appliedAt,
+      updatedAt: applications.updatedAt,
+    })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(eq(applications.userId, userId))
+    .orderBy(desc(applications.updatedAt));
+  const closed = (r: TrackedJob) => (CLOSED_STAGES.has(r.stage) ? 1 : 0);
+  return rows.sort((a, b) => closed(a) - closed(b));
+}
+
+export type ApplyClick = Omit<SavedJob, "savedAt"> & { clickedAt: Date };
+
+/**
+ * Jobs the person clicked Apply on in the last two weeks but hasn't marked as applied, newest
+ * first. Built from the Apply clicks already recorded for employer stats.
+ */
+export async function applyClicksToConfirm(
+  db: Db,
+  userId: string,
+  now = new Date(),
+  limit = 10,
+): Promise<ApplyClick[]> {
+  const since = new Date(now.getTime() - CONFIRM_WINDOW_DAYS * 86_400_000);
+  const clickedAt = sql<Date>`max(${events.at})`.mapWith(events.at);
+  return db
+    .select({ ...jobFields, clickedAt })
+    .from(events)
+    .innerJoin(jobs, eq(jobs.id, events.jobId))
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .leftJoin(
+      applications,
+      and(eq(applications.userId, userId), eq(applications.jobId, events.jobId)),
+    )
+    .where(
+      and(
+        eq(events.userId, userId),
+        eq(events.type, "apply_click"),
+        gte(events.at, since),
+        isNull(applications.jobId),
+        isNull(jobs.hiddenAt),
+      ),
+    )
+    .groupBy(jobs.id, companies.id)
+    .orderBy(desc(clickedAt))
+    .limit(limit);
+}

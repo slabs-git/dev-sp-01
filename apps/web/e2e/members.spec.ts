@@ -127,7 +127,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Save Frontend Engineer" }).click();
       expect(await audit(page)).toEqual([]);
       await page.getByRole("button", { name: "Save search" }).click();
-      for (const path of ["/saved", "/saved?tab=searches", "/profile"]) {
+      for (const path of ["/saved", "/saved?tab=searches", "/saved?tab=applications", "/profile"]) {
         await page.goto(path);
         expect(await audit(page), path).toEqual([]);
       }
