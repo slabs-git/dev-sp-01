@@ -375,8 +375,25 @@
   font-size: 14px;
   font-weight: 500;
 }
-.job-card-posted {
+.job-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.job-card-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin-left: auto;
+}
+@media (max-width: 599px) {
+  .job-card-foot {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
 }
 .pagination {
   display: flex;
@@ -714,8 +731,65 @@
 .save-job-form .sw-btn svg {
   flex: none;
 }
-.job-card-tags .save-job-form {
+.job-card-foot .save-job-form {
   margin-left: var(--space-1);
+}
+/* Above the results: the search as removable chips, and the alert form for it. */
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.filter-chip:hover {
+  border-color: var(--fern);
+  color: var(--fern);
+}
+.filter-chip svg {
+  color: var(--ink-muted);
+}
+.filter-chip:hover svg {
+  color: inherit;
+}
+.filter-chip-clear {
+  font-size: 14px;
+  padding: 0 var(--space-1);
+}
+@media (max-width: 759px) {
+  .filter-chip {
+    min-height: 40px;
+  }
+  .filter-chip-clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
 }
 .save-search {
   display: flex;
@@ -1107,9 +1181,17 @@
   font-size: 14px;
   line-height: 20px;
 }
+/* Wide screens: a corner note, out of the way of the results and the job summary. */
+@media (min-width: 900px) {
+  .cookie-notice {
+    right: auto;
+    max-width: 440px;
+    margin: 0;
+  }
+}
 .cookie-notice p {
   margin: 0;
-  flex: 1 1 280px;
+  flex: 1 1 240px;
 }
 .cookie-notice a {
   color: var(--surface);
@@ -3602,8 +3684,22 @@ html[data-cookie-seen] .cookie-notice {
   body {
     padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   }
+  /* Phones: one compact row (text and button side by side) so it hides less of the page. */
   .cookie-notice {
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3));
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-2));
+    left: var(--space-2);
+    right: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    flex-wrap: nowrap;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .cookie-notice p {
+    flex: 1 1 auto;
+  }
+  .cookie-notice button {
+    flex: none;
+    min-height: 44px;
   }
 }
 
@@ -3648,7 +3744,8 @@ html[data-cookie-seen] .cookie-notice {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: 0 0 var(--space-6);
+  /* Clear of the header rule above; the description brings its own space below. */
+  margin: var(--space-6) 0 0;
   padding: var(--space-4) var(--space-6);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

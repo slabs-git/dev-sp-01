@@ -123,7 +123,7 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
   // A job seeker finds it with filters, opens it and clicks apply.
   const seeker = await browser.newPage();
   await seeker.goto(`/jobs?q=${encodeURIComponent(title)}&remote=remote&salary=150000`);
-  await seeker.getByRole("link", { name: title }).click();
+  await seeker.getByRole("link", { name: title, exact: true }).click();
   await expect(seeker.getByRole("complementary", { name: "Job summary" })).toContainText(
     "$150K – $185K",
   );
