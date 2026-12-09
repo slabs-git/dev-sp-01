@@ -138,6 +138,7 @@ const base = (q: string): SearchParams => ({
   seniority: [],
   salary: undefined,
   paid: false,
+  visa: false,
   posted: undefined,
   company: "",
   sort: "newest",

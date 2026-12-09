@@ -34,6 +34,7 @@ export const atsType = pgEnum("ats_type", [
   "smartrecruiters",
   "workable",
   "recruitee",
+  "workday",
 ]);
 export const sourceKind = pgEnum("source_kind", ["ats", "aggregator", "direct"]);
 export const sourceStatus = pgEnum("source_status", ["active", "degraded", "failing", "disabled"]);
@@ -58,6 +59,7 @@ export const employmentType = pgEnum("employment_type", [
   "temporary",
   "unknown",
 ]);
+export const visaSponsorship = pgEnum("visa_sponsorship", ["yes", "no", "unknown"]);
 export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
 export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
 export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
@@ -71,6 +73,15 @@ export const blockType = pgEnum("block_type", [
 export const verificationKind = pgEnum("verification_kind", ["work_email", "vouch"]);
 export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
 export const eventType = pgEnum("event_type", ["view", "save", "apply_click"]);
+/** Where a person's own application stands. They set it; employers never see it. */
+export const applicationStage = pgEnum("application_stage", [
+  "applied",
+  "interviewing",
+  "offer",
+  "hired",
+  "rejected",
+  "withdrawn",
+]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
 export const memberRole = pgEnum("member_role", ["owner", "recruiter", "hiring_manager"]);
 export const reportReason = pgEnum("report_reason", [
@@ -156,6 +167,8 @@ export const jobs = pgTable(
     salaryFromText: boolean("salary_from_text").notNull().default(false),
     seniority: seniority("seniority").notNull().default("unknown"),
     employmentType: employmentType("employment_type").notNull().default("unknown"),
+    /** What the description says about sponsoring work visas (detectVisaSponsorship). */
+    visaSponsorship: visaSponsorship("visa_sponsorship").notNull().default("unknown"),
     applyUrl: text("apply_url").notNull(),
     postedAt: ts("posted_at"),
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
@@ -696,6 +709,30 @@ export const savedJobs = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
 );
 
+/**
+ * A person's own application tracker: jobs they say they applied to, and the stage each is at.
+ * Private to the person; employers' apply stats still come from `events`.
+ */
+export const applications = pgTable(
+  "applications",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    stage: applicationStage("stage").notNull().default("applied"),
+    note: text("note"),
+    appliedAt: ts("applied_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.jobId] }),
+    index("applications_user_updated_idx").on(t.userId, t.updatedAt),
+  ],
+);
+
 export const savedSearches = pgTable(
   "saved_searches",
   {
@@ -724,6 +761,10 @@ export const events = pgTable(
     index("events_job_type_idx").on(t.jobId, t.type, t.at),
     // Trending this week scans events by time across all jobs.
     index("events_at_idx").on(t.at),
+    // The application tracker asks "which jobs did this person click Apply on lately?".
+    index("events_user_apply_idx")
+      .on(t.userId, t.at)
+      .where(sql`${t.type} = 'apply_click'`),
   ],
 );
 

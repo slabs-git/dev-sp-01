@@ -49,6 +49,7 @@ export const AtsType = z.enum([
   "smartrecruiters",
   "workable",
   "recruitee",
+  "workday",
 ]);
 export type AtsType = z.infer<typeof AtsType>;
 
@@ -75,3 +76,7 @@ export interface CompanySeed {
   ats: AtsType;
   slug: string;
 }
+
+/** Whether a listing says it sponsors work visas; "unknown" when it doesn't say. */
+export const VisaSponsorship = z.enum(["yes", "no", "unknown"]);
+export type VisaSponsorship = z.infer<typeof VisaSponsorship>;

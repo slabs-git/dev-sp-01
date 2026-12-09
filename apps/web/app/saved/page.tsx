@@ -1,13 +1,39 @@
 import type { Metadata } from "next";
-import { Button, EmptyState } from "@samepath/ui";
-import { listSavedJobs, listSavedSearches, MAX_SAVED_SEARCHES } from "@samepath/members";
+import { Badge, Button, EmptyState, type BadgeTone } from "@samepath/ui";
+import {
+  applyClicksToConfirm,
+  type ApplicationStage,
+  CLOSED_STAGES,
+  listApplications,
+  listSavedJobs,
+  listSavedSearches,
+  MAX_SAVED_SEARCHES,
+  STAGE_LABEL,
+} from "@samepath/members";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
+import { jobPath } from "@/lib/urls";
 import { JobCard } from "../_components/JobCard";
+import {
+  MarkAppliedButton,
+  RemoveApplicationButton,
+  StageForm,
+} from "../_components/ApplicationTracker";
 import { deleteSearchAction, updateFrequencyAction } from "./actions";
 
 export const dynamic = "force-dynamic";
+
+const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
+const STAGE_TONE: Record<ApplicationStage, BadgeTone> = {
+  applied: "neutral",
+  interviewing: "ochre",
+  offer: "fern",
+  hired: "fern",
+  rejected: "berry",
+  withdrawn: "neutral",
+};
 
 export const metadata: Metadata = { title: "Saved", robots: { index: false } };
 
@@ -21,12 +47,15 @@ const NOTICE: Record<string, string> = {
 
 export default async function SavedPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const tab = sp.tab === "searches" ? "searches" : "jobs";
-  const userId = await requireUserId(`/saved${tab === "searches" ? "?tab=searches" : ""}`);
-  const [jobs, searches] = await Promise.all([
+  const tab = sp.tab === "searches" || sp.tab === "applications" ? sp.tab : "jobs";
+  const userId = await requireUserId(`/saved${tab === "jobs" ? "" : `?tab=${tab}`}`);
+  const [jobs, searches, applications, toConfirm] = await Promise.all([
     listSavedJobs(db(), userId),
     listSavedSearches(db(), userId),
+    listApplications(db(), userId),
+    tab === "applications" ? applyClicksToConfirm(db(), userId) : [],
   ]);
+  const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
   const notice =
     sp.error === "throttled"
       ? "You’ve saved a lot of searches in the last hour. Try again later."
@@ -56,6 +85,13 @@ export default async function SavedPage({ searchParams }: Props) {
         >
           Searches and alerts <span className="sw-numeric">({searches.length})</span>
         </Link>
+        <Link
+          href="/saved?tab=applications"
+          className={tab === "applications" ? "tab is-active" : "tab"}
+          aria-current={tab === "applications" ? "page" : undefined}
+        >
+          Applications <span className="sw-numeric">({active})</span>
+        </Link>
       </nav>
       {notice ? (
         <p className="notice" role="status">
@@ -63,7 +99,79 @@ export default async function SavedPage({ searchParams }: Props) {
         </p>
       ) : null}
 
-      {tab === "jobs" ? (
+      {tab === "applications" ? (
+        <>
+          {toConfirm.length ? (
+            <section className="apply-confirm" aria-labelledby="confirm-heading">
+              <h2 id="confirm-heading" className="sw-h3">
+                Did you apply?
+              </h2>
+              <p className="sw-small sw-muted">
+                You opened these applications in the last two weeks.
+              </p>
+              <ul className="apply-confirm-list">
+                {toConfirm.map((j) => (
+                  <li key={j.id}>
+                    <span>
+                      <Link href={jobPath(j)} className="sw-body-strong" prefetch={false}>
+                        {j.title}
+                      </Link>{" "}
+                      <span className="sw-small sw-muted">at {j.companyName}</span>
+                    </span>
+                    <MarkAppliedButton
+                      jobId={j.id}
+                      back="/saved?tab=applications"
+                      title={j.title}
+                      label="Yes, I applied"
+                      variant="secondary"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {applications.length ? (
+            <>
+              <h2 className="sw-visually-hidden">Your applications</h2>
+              <ol className="job-list saved-list">
+                {applications.map((a) => (
+                  <li key={a.id} className="tracked-job">
+                    <JobCard job={a} closed={!!a.closedAt} />
+                    <div className="tracked-job-status">
+                      <Badge tone={STAGE_TONE[a.stage]}>{STAGE_LABEL[a.stage]}</Badge>
+                      <span className="sw-small sw-muted">
+                        Applied {dateFmt.format(a.appliedAt)}
+                        {a.updatedAt.getTime() - a.appliedAt.getTime() > 60_000
+                          ? ` · updated ${dateFmt.format(a.updatedAt)}`
+                          : ""}
+                      </span>
+                      <StageForm
+                        jobId={a.id}
+                        stage={a.stage}
+                        back="/saved?tab=applications"
+                        title={a.title}
+                      />
+                      <RemoveApplicationButton
+                        jobId={a.id}
+                        back="/saved?tab=applications"
+                        title={a.title}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : toConfirm.length ? null : (
+            <EmptyState
+              title="No applications tracked yet"
+              action={<Link href="/jobs">Find jobs</Link>}
+            >
+              After you apply on an employer’s site, choose I applied on the job page. You can then
+              follow each application through interviews and offers here.
+            </EmptyState>
+          )}
+        </>
+      ) : tab === "jobs" ? (
         jobs.length ? (
           <>
             <h2 className="sw-visually-hidden">Saved jobs</h2>

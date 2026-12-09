@@ -1,5 +1,5 @@
 {
-  "id": "c8831230-3301-486c-95c3-40b52bb3c694",
+  "id": "5a220e3a-6cd9-4a90-8e28-17bc8f18fde0",
   "prevId": "ca830def-52ba-4dc2-ab87-77bac28bd3db",
   "version": "7",
   "dialect": "postgresql",
@@ -716,42 +716,6 @@
         "about": {
           "name": "about",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "size_band": {
-          "name": "size_band",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "stage": {
-          "name": "stage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_round_usd_m": {
-          "name": "last_round_usd_m",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_round_on": {
-          "name": "last_round_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "profile_source_url": {
-          "name": "profile_source_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "profile_checked_on": {
-          "name": "profile_checked_on",
-          "type": "date",
           "primaryKey": false,
           "notNull": false
         },
@@ -3837,7 +3801,8 @@
         "ashby",
         "smartrecruiters",
         "workable",
-        "recruitee"
+        "recruitee",
+        "workday"
       ]
     },
     "public.block_type": {

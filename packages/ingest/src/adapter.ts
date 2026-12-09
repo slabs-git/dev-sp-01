@@ -11,4 +11,9 @@ export interface SourceAdapter<Raw = unknown> {
   /** Raw jobs for one company board, or null if the board doesn't exist. */
   fetch(company: CompanySeed, http: Http): Promise<Raw[] | null>;
   normalize(raw: Raw, company: CompanySeed): NormalizedJob;
+  /**
+   * Cheap check that a board exists: how many jobs it lists, or null if it doesn't exist.
+   * Only adapters whose fetch() makes a call per job have one; `discover` falls back to fetch().
+   */
+  count?(company: CompanySeed, http: Http): Promise<number | null>;
 }

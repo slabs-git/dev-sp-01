@@ -2,7 +2,7 @@
  * Deterministic demo data for end-to-end tests and offline development: fictional companies on
  * reserved `.example` domains. Never loaded in production (the CLI refuses unless asked twice).
  */
-import { htmlToText, jobFingerprint, normalizeTitle } from "@samepath/core";
+import { detectVisaSponsorship, htmlToText, jobFingerprint, normalizeTitle } from "@samepath/core";
 import { companies, events, jobs, promotions, sources, type Db } from "@samepath/db";
 import { sql } from "drizzle-orm";
 
@@ -208,7 +208,13 @@ export async function loadDemoData(db: Db, now = new Date()): Promise<number> {
       i === 0
         ? `<script>window.__pwned = true</script><p onclick="alert(1)">Click-free zone.</p>`
         : "";
-    const html = `<p>${company.name} is hiring a ${j.title} to work on ${j.skills}.</p><h2>What you'll do</h2><ul><li>Ship work that matters to real users</li><li>Pair with a small, senior team</li></ul>${evil}`;
+    // A mix of visa wording, so the sponsorship badge and filter have something to show.
+    const visa = [
+      "",
+      "<p>Visa sponsorship is available for this role.</p>",
+      "<p>Candidates must be authorized to work without visa sponsorship.</p>",
+    ][i % 3];
+    const html = `<p>${company.name} is hiring a ${j.title} to work on ${j.skills}.</p><h2>What you'll do</h2><ul><li>Ship work that matters to real users</li><li>Pair with a small, senior team</li></ul>${visa}${evil}`;
     return {
       companyId: company.id,
       sourceId: source.id,
@@ -217,6 +223,7 @@ export async function loadDemoData(db: Db, now = new Date()): Promise<number> {
       normalizedTitle: normalizeTitle(j.title),
       descriptionHtml: html,
       descriptionText: htmlToText(html),
+      visaSponsorship: detectVisaSponsorship(htmlToText(html)),
       location: j.location,
       remoteType: j.remote,
       seniority: j.seniority,

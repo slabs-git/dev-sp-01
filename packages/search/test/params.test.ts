@@ -14,7 +14,7 @@ describe("parseSearchParams", () => {
   it("parses and normalizes every field", () => {
     const p = parseSearchParams(
       new URLSearchParams(
-        "q=  react   engineer &l=NYC&remote=remote,bogus&remote=hybrid&seniority=senior&salary=150000&paid=1&posted=7&company=acme.com&sort=newest&page=2",
+        "q=  react   engineer &l=NYC&remote=remote,bogus&remote=hybrid&seniority=senior&salary=150000&paid=1&posted=7&visa=1&company=acme.com&sort=newest&page=2",
       ),
     );
     expect(p).toEqual({
@@ -25,6 +25,7 @@ describe("parseSearchParams", () => {
       salary: 150000,
       paid: true,
       posted: "7",
+      visa: true,
       company: "acme.com",
       sort: "newest",
       page: 2,
@@ -47,6 +48,7 @@ describe("parseSearchParams", () => {
       salary: undefined,
       paid: false,
       posted: undefined,
+      visa: false,
       company: "",
       sort: undefined,
       page: undefined,
@@ -58,10 +60,11 @@ describe("parseSearchParams", () => {
       q: "go",
       remote: "remote",
       paid: "on",
+      visa: "on",
       sort: "relevance",
       page: "1",
     });
-    expect(toQueryString(p)).toBe("?q=go&remote=remote&paid=1");
+    expect(toQueryString(p)).toBe("?q=go&remote=remote&paid=1&visa=1");
     expect(toQueryString({})).toBe("");
     expect(
       toQueryString({
