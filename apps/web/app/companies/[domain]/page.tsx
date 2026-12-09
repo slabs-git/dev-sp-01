@@ -9,6 +9,7 @@ import {
 } from "@samepath/search";
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
+import { CompanyProfileFacts } from "./CompanyProfile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -81,6 +82,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           </p>
         </div>
       </header>
+      <CompanyProfileFacts company={company} />
       {stats ? (
         <dl className="company-stats" aria-label={`${company.name} at a glance`}>
           <div>

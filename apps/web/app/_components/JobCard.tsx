@@ -1,3 +1,4 @@
+import { companyContextLine } from "@samepath/core";
 import { Badge } from "@samepath/ui";
 import {
   formatPosted,
@@ -36,6 +37,7 @@ export function JobCard({
   const seniority = SENIORITY_LABEL[job.seniority];
   // Posted today or yesterday: what job sites flag as new.
   const fresh = !closed && (posted === "Posted today" || posted === "Posted yesterday");
+  const context = showCompany ? companyContextLine(job.companyStage, job.companySize) : null;
   return (
     <article
       className={showCompany ? "job-card job-card-with-mark" : "job-card"}
@@ -61,6 +63,12 @@ export function JobCard({
             >
               {job.companyName}
             </Link>
+            {context ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span className="job-card-context">{context}</span>
+              </>
+            ) : null}
             {job.location ? <span aria-hidden="true"> · </span> : null}
           </>
         ) : null}

@@ -23,12 +23,20 @@ import { after } from "next/server";
 import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
-import { getProfile, savedJobIds, skillKey, skillsInText } from "@samepath/members";
-import { htmlToText } from "@samepath/core";
+import {
+  clickedApply,
+  getApplication,
+  getProfile,
+  savedJobIds,
+  skillKey,
+  skillsInText,
+} from "@samepath/members";
+import { companySizeLabel, companyStageLabel, formatLastRound, htmlToText } from "@samepath/core";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
+import { ApplicationTracker } from "../../../_components/ApplicationTracker";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 import { MatchPanel } from "../../../_components/MatchPanel";
@@ -184,7 +192,13 @@ export default async function JobPage({ params, searchParams }: Props) {
       await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
     });
   }
-  const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
+  const [isSaved, application, clicked] = userId
+    ? await Promise.all([
+        savedJobIds(db(), userId, [job.id]).then((ids) => ids.has(job.id)),
+        getApplication(db(), userId, job.id),
+        clickedApply(db(), userId, job.id),
+      ])
+    : [false, undefined, false];
 
   const description = sanitizeDescription(job.descriptionHtml);
   const wanted = job.closedAt
@@ -203,6 +217,9 @@ export default async function JobPage({ params, searchParams }: Props) {
   const posted = formatPosted(job.postedAt);
   const remote = REMOTE_LABEL[job.remoteType];
   const seniority = SENIORITY_LABEL[job.seniority];
+  const companySize = companySizeLabel(job.companySize);
+  const companyStage = companyStageLabel(job.companyStage);
+  const lastRound = formatLastRound(job.companyLastRoundUsdM, job.companyLastRoundOn);
   const employment = EMPLOYMENT_LABEL[job.employmentType];
   const visa = VISA_LABEL[job.visaSponsorship ?? "unknown"];
   const [ats] = job.sourceName.split(":");
@@ -371,6 +388,24 @@ export default async function JobPage({ params, searchParams }: Props) {
                   <dd>{posted.replace("Posted ", "")}</dd>
                 </>
               ) : null}
+              {companySize ? (
+                <>
+                  <dt>Company size</dt>
+                  <dd>{companySize}</dd>
+                </>
+              ) : null}
+              {companyStage ? (
+                <>
+                  <dt>Company stage</dt>
+                  <dd>{companyStage}</dd>
+                </>
+              ) : null}
+              {lastRound ? (
+                <>
+                  <dt>Last raised</dt>
+                  <dd>{lastRound}</dd>
+                </>
+              ) : null}
               <dt>Source</dt>
               <dd>{source}</dd>
               <dt>Last checked</dt>
@@ -395,6 +430,15 @@ export default async function JobPage({ params, searchParams }: Props) {
               title={job.title}
               size="md"
             />
+            {unlisted ? null : (
+              <ApplicationTracker
+                jobId={job.id}
+                title={job.title}
+                back={canonical}
+                status={application}
+                clicked={clicked}
+              />
+            )}
             <p className="sw-small sw-muted">
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>

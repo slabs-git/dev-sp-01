@@ -1,9 +1,18 @@
 import { readFileSync } from "node:fs";
-import type { AtsType, CompanySeed } from "@samepath/core";
+import {
+  parseCompanyProfilesCsv,
+  type AtsType,
+  type CompanyProfile,
+  type CompanySeed,
+} from "@samepath/core";
 import { companies, sources, type Db } from "@samepath/db";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const DEFAULT_SEEDS = new URL("../../../data/seeds/tech-companies.csv", import.meta.url);
+export const DEFAULT_PROFILES = new URL(
+  "../../../data/seeds/company-profiles.csv",
+  import.meta.url,
+);
 
 export function parseSeedCsv(text: string): CompanySeed[] {
   const [header, ...rows] = text.trim().split(/\r?\n/);
@@ -40,4 +49,31 @@ export async function loadSeeds(
       .onConflictDoUpdate({ target: sources.name, set: { companyId: company.id } });
   }
   return seeds.length;
+}
+
+/**
+ * Set size, stage and latest round on companies we already have, matched by domain. Rows for
+ * companies not in the database are skipped. Returns the number of companies updated.
+ */
+export async function loadCompanyProfiles(
+  db: Db,
+  profiles: CompanyProfile[] = parseCompanyProfilesCsv(readFileSync(DEFAULT_PROFILES, "utf8")),
+) {
+  let updated = 0;
+  for (const p of profiles) {
+    const rows = await db
+      .update(companies)
+      .set({
+        sizeBand: p.sizeBand,
+        stage: p.stage,
+        lastRoundUsdM: p.lastRoundUsdM,
+        lastRoundOn: p.lastRoundOn,
+        profileSourceUrl: p.sourceUrl,
+        profileCheckedOn: p.checkedOn,
+      })
+      .where(eq(companies.domain, p.domain))
+      .returning({ id: companies.id });
+    updated += rows.length;
+  }
+  return updated;
 }
