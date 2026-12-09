@@ -41,6 +41,26 @@ test.describe("search", () => {
     ]);
   });
 
+  test("reads a plain-language search into filters, with a way back to exact words", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByLabel("Role or skill").fill("remote jobs paying over $150k");
+    await page.getByRole("button", { name: "Search jobs" }).click();
+    await expect(page.getByRole("status")).toContainText("3 open jobs");
+    await expect(page.getByText("Searching for")).toBeVisible();
+    await expect(page.locator(".search-understood .sw-badge")).toHaveText([
+      "$150K+ a year",
+      "Remote",
+    ]);
+    const filters = page.getByRole("search", { name: "Search and filter jobs" });
+    await expect(filters.getByLabel("Remote", { exact: true })).toBeChecked();
+    await expect(filters.getByLabel("Role or skill")).toHaveValue("");
+    await page.getByRole("link", { name: "search these exact words" }).click();
+    await expect(page).toHaveURL(/exact=1/);
+    await expect(page.getByText("Searching for")).toHaveCount(0);
+  });
+
   test("hourly pay counts toward the annual salary floor", async ({ page }) => {
     await page.goto("/jobs?salary=100000&remote=onsite");
     await expect(page.locator(".job-card-title")).toHaveText(["Data Analyst", "Security Engineer"]);
