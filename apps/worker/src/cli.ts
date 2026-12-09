@@ -8,6 +8,7 @@ import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alert
 import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
+import { replayFetch } from "./replay-fetch.js";
 
 const [command, ...args] = process.argv.slice(2);
 const { db, close } = createDb();
@@ -35,11 +36,18 @@ try {
     const frequency = args[0] === "weekly" ? "weekly" : "daily";
     await sendAlerts(db, frequency);
   } else if (command === "ingest") {
+    // `ingest --replay <dir> [source…]` reads feeds saved earlier instead of the network.
+    const replayAt = args.indexOf("--replay");
+    const replayDir = replayAt >= 0 ? args[replayAt + 1] : undefined;
+    if (replayAt >= 0 && !replayDir) throw new Error("usage: cli.ts ingest --replay <dir>");
+    const only = replayAt >= 0 ? args.filter((_, i) => i !== replayAt && i !== replayAt + 1) : args;
     const started = Date.now();
     const results = await runAllSources(db, {
-      http: new Http(),
+      http: new Http(
+        replayDir ? { fetch: replayFetch(replayDir), sleep: async () => {}, retries: 0 } : {},
+      ),
       rawStore: new DiskRawStore(process.env.RAW_DIR ?? ".data/raw"),
-      only: args,
+      only,
     });
     for (const r of results) {
       console.log(
@@ -52,7 +60,7 @@ try {
     );
   } else {
     console.error(
-      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [source-name…]",
+      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [--replay <dir>] [source-name…]",
     );
     process.exitCode = 2;
   }
