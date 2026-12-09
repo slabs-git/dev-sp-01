@@ -49,6 +49,7 @@ export const AtsType = z.enum([
   "smartrecruiters",
   "workable",
   "recruitee",
+  "workday",
 ]);
 export type AtsType = z.infer<typeof AtsType>;
 

@@ -1,5 +1,5 @@
 {
-  "id": "0a2d4717-d71c-483e-9356-c7ae4721acc0",
+  "id": "5a220e3a-6cd9-4a90-8e28-17bc8f18fde0",
   "prevId": "ca830def-52ba-4dc2-ab87-77bac28bd3db",
   "version": "7",
   "dialect": "postgresql",
@@ -1840,14 +1840,6 @@
         "employment_type": {
           "name": "employment_type",
           "type": "employment_type",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'unknown'"
-        },
-        "visa_sponsorship": {
-          "name": "visa_sponsorship",
-          "type": "visa_sponsorship",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
@@ -3809,7 +3801,8 @@
         "ashby",
         "smartrecruiters",
         "workable",
-        "recruitee"
+        "recruitee",
+        "workday"
       ]
     },
     "public.block_type": {
@@ -3962,15 +3955,6 @@
       "values": [
         "work_email",
         "vouch"
-      ]
-    },
-    "public.visa_sponsorship": {
-      "name": "visa_sponsorship",
-      "schema": "public",
-      "values": [
-        "yes",
-        "no",
-        "unknown"
       ]
     }
   },

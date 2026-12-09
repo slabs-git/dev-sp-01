@@ -79,25 +79,33 @@ export function JobCard({
         ) : null}
         {job.location ? <span>{job.location}</span> : null}
       </p>
-      <div className="job-card-tags">
-        {salary ? (
-          <span className="job-card-salary">
-            <span className="sw-numeric">{salary.range}</span>{" "}
-            <span className="sw-small sw-muted">{salary.period}</span>
-          </span>
-        ) : (
-          <span className="sw-small sw-muted">Pay not listed</span>
-        )}
-        {remote ? (
-          <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
-        ) : null}
-        {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
-        {/* Only the yes: on a card, "no" is noise for most readers. The job page says both. */}
-        {job.visaSponsorship === "yes" ? <Badge dot={false}>{VISA_LABEL.yes}</Badge> : null}
-        {closed ? <Badge tone="berry">Closed</Badge> : null}
-        {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
-        {save ? (
-          <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
+      {/* Two groups, so on phones the date and Save always share their own line instead of
+          wrapping wherever the badges happen to end. */}
+      <div className="job-card-row">
+        <div className="job-card-tags">
+          {salary ? (
+            <span className="job-card-salary">
+              <span className="sw-numeric">{salary.range}</span>{" "}
+              <span className="sw-small sw-muted">{salary.period}</span>
+            </span>
+          ) : (
+            <span className="sw-small sw-muted">Pay not listed</span>
+          )}
+          {remote ? (
+            <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
+          ) : null}
+          {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
+          {/* Only the yes: on a card, "no" is noise for most readers. The job page says both. */}
+          {job.visaSponsorship === "yes" ? <Badge dot={false}>{VISA_LABEL.yes}</Badge> : null}
+          {closed ? <Badge tone="berry">Closed</Badge> : null}
+        </div>
+        {posted || save ? (
+          <div className="job-card-foot">
+            {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
+            {save ? (
+              <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
+            ) : null}
+          </div>
         ) : null}
       </div>
     </article>

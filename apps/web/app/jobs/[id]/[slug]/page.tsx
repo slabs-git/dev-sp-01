@@ -31,9 +31,12 @@ import { MatchPanel } from "../../../_components/MatchPanel";
 
 export const dynamic = "force-dynamic";
 
-/** Phones: room at the end of the page so the footer clears the tab bar and the apply bar. */
+/**
+ * Phones: room at the end of the page so the footer clears the tab bar and the apply bar, and the
+ * cookie notice sits above the apply bar instead of covering pay and Apply.
+ */
 const APPLY_BAR_ROOM =
-  "@media (max-width: 759px) { body { padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom)); } }";
+  "@media (max-width: 759px) { body { padding-bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom)); } .cookie-notice { bottom: calc(var(--tabbar-h) + 64px + env(safe-area-inset-bottom) + var(--space-2)); } }";
 
 type Props = {
   params: Promise<{ id: string; slug: string }>;

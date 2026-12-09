@@ -9,6 +9,7 @@ import { SaveSearchForm } from "./SaveSearchForm";
 import { JobCard } from "../_components/JobCard";
 import { Pagination } from "../_components/Pagination";
 import { SearchFilters } from "./SearchFilters";
+import { ActiveFilters, activeChips } from "./ActiveFilters";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function JobsPage({ searchParams }: Props) {
     : new Set<string>();
   const here = `/jobs${toQueryString(params)}`;
   const heading = params.q ? `${params.q} jobs` : "Tech jobs";
+  const chips = activeChips(params);
   return (
     <div className="sw-container">
       <div className="search-head">
@@ -62,14 +64,10 @@ export default async function JobsPage({ searchParams }: Props) {
           {params.company ? (
             <>
               {" "}
-              at <span className="sw-body-strong">{params.company}</span> ·{" "}
-              <Link href={`/jobs${toQueryString({ ...params, company: "", page: 1 })}`}>
-                show all companies
-              </Link>
+              at <span className="sw-body-strong">{params.company}</span>
             </>
           ) : null}
         </p>
-        <SaveSearchForm query={toQueryString({ ...params, sort: undefined, page: undefined })} />
       </div>
       <div className="search-layout">
         <aside className="search-filters" aria-label="Filters">
@@ -80,6 +78,16 @@ export default async function JobsPage({ searchParams }: Props) {
           <h2 id="results-heading" className="sw-visually-hidden">
             Results
           </h2>
+          {/* Alerts only make sense for a narrowed search, so the form waits for one; it sits
+              with the results so it's clear which search it saves. */}
+          {chips.length ? (
+            <div className="results-bar">
+              <ActiveFilters params={params} chips={chips} />
+              <SaveSearchForm
+                query={toQueryString({ ...params, sort: undefined, page: undefined })}
+              />
+            </div>
+          ) : null}
           {result.jobs.length ? (
             <>
               <ol className="job-list">

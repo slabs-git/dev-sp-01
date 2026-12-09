@@ -54,17 +54,16 @@ export function SearchFilters({ params }: { params: SearchParams }) {
         placeholder="City or remote"
         autoComplete="off"
       />
-      {/* On phones the rest folds away so results come first. A checkbox and its label do the
-          toggling, so it works without JavaScript; it has no name, so it never reaches the URL. */}
-      <input
-        type="checkbox"
-        id="filters-more-toggle"
-        className="filters-toggle"
-        defaultChecked={active > 0}
-      />
+      {/* On phones the rest folds away so results come first, even with filters on: the chips
+          above the results show (and remove) them. A checkbox and its label do the toggling, so
+          it works without JavaScript; it has no name, so it never reaches the URL. */}
+      <input type="checkbox" id="filters-more-toggle" className="filters-toggle" />
       <label htmlFor="filters-more-toggle" className="filters-toggle-label">
-        More filters
-        {active ? <span className="sw-numeric"> · {active} on</span> : null}
+        {/* One inline box, so the label's flex gap can't swallow the space before the count. */}
+        <span>
+          More filters
+          {active ? <span className="sw-numeric"> · {active} on</span> : null}
+        </span>
       </label>
       <div className="filters-more">
         <fieldset className="filters-group">
