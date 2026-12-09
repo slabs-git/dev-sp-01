@@ -15,6 +15,7 @@ export const SENIORITY_OPTIONS = [
 export const POSTED_OPTIONS = ["1", "7", "30"] as const;
 export const SORT_OPTIONS = ["relevance", "newest", "salary"] as const;
 export const PAGE_SIZE = 20;
+export const MAX_SKILLS = 10;
 
 const list = <T extends readonly [string, ...string[]]>(values: T) =>
   z
@@ -49,6 +50,28 @@ export const SearchParams = z.object({
   posted: z.enum(POSTED_OPTIONS).optional().catch(undefined),
   company: text(120),
   sort: z.enum(SORT_OPTIONS).optional().catch(undefined),
+  /**
+   * Skills from a plain-language search. Jobs that mention more of them rank higher; with no
+   * keyword, a job must mention at least one. Optional so code that builds params can leave it out.
+   */
+  skills: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((v) => {
+      const all = (v === undefined ? [] : Array.isArray(v) ? v : [v])
+        .flatMap((x) => x.split(","))
+        .map((x) => x.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40))
+        .filter(Boolean);
+      const out = [...new Set(all)].slice(0, MAX_SKILLS);
+      return out.length ? out : undefined;
+    })
+    .optional(),
+  /** Search the keyword as typed: don't read it as a plain-language request. */
+  exact: z
+    .string()
+    .optional()
+    .transform((v) => (v === "1" || v === "true" ? true : undefined))
+    .optional(),
   page: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   /** Match the keyword in titles only (landing pages). Not read from URLs. */
   titleOnly: z.literal(true).optional().catch(undefined),
@@ -74,7 +97,7 @@ export function parseSearchParams(
   // A malformed single value for a scalar field falls back to its default via .catch().
   delete obj.titleOnly;
   delete obj.since;
-  for (const k of ["q", "l", "salary", "paid", "posted", "company", "sort", "page"]) {
+  for (const k of ["q", "l", "salary", "paid", "posted", "company", "sort", "page", "exact"]) {
     const v = obj[k];
     if (Array.isArray(v)) obj[k] = v[0] ?? "";
   }
@@ -92,6 +115,8 @@ export function toQueryString(p: Partial<SearchParams>): string {
   if (p.paid) out.set("paid", "1");
   if (p.posted) out.set("posted", p.posted);
   if (p.company) out.set("company", p.company);
+  if (p.skills?.length) out.set("skills", p.skills.join(","));
+  if (p.exact) out.set("exact", "1");
   if (p.sort && p.sort !== "relevance") out.set("sort", p.sort);
   if (p.page && p.page > 1) out.set("page", String(p.page));
   const s = out.toString();

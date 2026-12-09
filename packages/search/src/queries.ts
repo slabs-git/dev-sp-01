@@ -37,6 +37,10 @@ const at = (d: Date) => sql`${d.toISOString()}::timestamptz`;
 /** Listed: not removed, and either imported or an approved direct post. */
 const LISTED = sql`${jobs.hiddenAt} is null and (${jobs.reviewStatus} is null or ${jobs.reviewStatus} = 'approved')`;
 
+/** One test per asked-for skill: does the job's text mention it? */
+const skillTests = (skills: string[]) =>
+  skills.map((s) => sql`(${jobs.searchVector} @@ phraseto_tsquery('english', ${s}))`);
+
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /** Conditions shared by search and counts: open, not stale, plus the user's filters. */
@@ -57,6 +61,8 @@ function conditions(p: SearchParams, now: Date): SQL[] {
       sql`(${jobs.searchVector} @@ websearch_to_tsquery('english', ${p.q}) or ${jobs.normalizedTitle} % ${p.q.toLowerCase()})`,
     );
   }
+  // Skills alone (no keyword): a job must mention at least one. With a keyword they only rank.
+  if (p.skills?.length && !p.q) where.push(sql`(${sql.join(skillTests(p.skills), sql` or `)})`);
   if (p.l) {
     if (/^remote$/i.test(p.l)) where.push(eq(jobs.remoteType, "remote"));
     else where.push(sql`${jobs.location} ilike ${`%${escapeLike(p.l)}%`}`);
@@ -84,10 +90,19 @@ function conditions(p: SearchParams, now: Date): SQL[] {
 export async function searchJobs(db: Db, p: SearchParams, now = new Date()): Promise<SearchResult> {
   const started = performance.now();
   const page = p.page ?? 1;
-  const sort = p.sort ?? (p.q ? "relevance" : "newest");
-  const rank = p.q
+  const skills = p.skills ?? [];
+  const sort = p.sort ?? (p.q || skills.length ? "relevance" : "newest");
+  const textRank = p.q
     ? sql`ts_rank_cd(${jobs.searchVector}, websearch_to_tsquery('english', ${p.q})) + similarity(${jobs.normalizedTitle}, ${p.q.toLowerCase()})`
     : sql`0`;
+  // Share of the asked-for skills the job mentions, worth as much as a strong title match.
+  const skillRank = skills.length
+    ? sql`(${sql.join(
+        skillTests(skills).map((t) => sql`(case when ${t} then 1 else 0 end)`),
+        sql` + `,
+      )})::real / ${skills.length}`
+    : sql`0`;
+  const rank = sql`${textRank} + ${skillRank}`;
   const where = and(...conditions(p, now));
   const order =
     sort === "relevance"

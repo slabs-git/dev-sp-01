@@ -87,6 +87,25 @@ export function skillsInText(text: string): string[] {
   return [...found].sort();
 }
 
+/**
+ * Where skills appear in free text (a typed search), longest first and never overlapping, so
+ * "React Native" is one skill rather than React plus a stray word.
+ */
+export function skillMatches(text: string): { key: string; index: number; length: number }[] {
+  const hits: { key: string; index: number; length: number }[] = [];
+  for (const { key, re } of compiled()) {
+    const m = re.exec(text);
+    if (m) hits.push({ key, index: m.index, length: m[0].length });
+  }
+  hits.sort((a, b) => b.length - a.length || a.index - b.index);
+  const out: typeof hits = [];
+  for (const h of hits) {
+    const clash = out.some((o) => h.index < o.index + o.length && o.index < h.index + h.length);
+    if (!clash && !out.some((o) => o.key === h.key)) out.push(h);
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
 /** How a skill key reads to people: "postgresql" → "PostgreSQL", "ci/cd" → "CI/CD". */
 const LABELS: Record<string, string> = {
   go: "Go",

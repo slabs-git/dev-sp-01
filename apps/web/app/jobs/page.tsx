@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@samepath/ui";
+import { Badge, EmptyState } from "@samepath/ui";
 import { parseSearchParams, searchJobs, toQueryString } from "@samepath/search";
 import Link from "next/link";
-import { savedJobIds } from "@samepath/members";
+import { savedJobIds, skillLabel, understandSearch } from "@samepath/members";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { SaveSearchForm } from "./SaveSearchForm";
@@ -14,9 +14,22 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+/** Plain-language searches ("remote senior Go jobs over $180k") are read into filters first. */
+async function readParams(searchParams: Props["searchParams"]) {
+  const typed = parseSearchParams(await searchParams);
+  const asked = understandSearch(typed);
+  return { typed, asked, params: asked?.params ?? typed };
+}
+
+function headingFor(p: ReturnType<typeof parseSearchParams>) {
+  if (p.q) return `${p.q} jobs`;
+  if (p.skills?.length) return `Jobs using ${p.skills.map(skillLabel).join(", ")}`;
+  return "Tech jobs";
+}
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const p = parseSearchParams(await searchParams);
-  const what = p.q ? `${p.q} jobs` : "Tech jobs";
+  const { asked, params: p } = await readParams(searchParams);
+  const what = headingFor(p);
   const where = p.l ? ` in ${p.l}` : "";
   // Filtered and paginated result pages are not indexed; landing pages carry search traffic (M4).
   const indexable =
@@ -27,6 +40,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !p.posted &&
     !p.sort &&
     !p.company &&
+    !p.skills?.length &&
+    !p.exact &&
+    !asked &&
     (p.page ?? 1) === 1;
   return {
     title: `${what}${where}`,
@@ -37,7 +53,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function JobsPage({ searchParams }: Props) {
-  const params = parseSearchParams(await searchParams);
+  const { typed, asked, params } = await readParams(searchParams);
   const [result, userId] = await Promise.all([searchJobs(db(), params), currentUserId()]);
   const saved = userId
     ? await savedJobIds(
@@ -47,7 +63,7 @@ export default async function JobsPage({ searchParams }: Props) {
       )
     : new Set<string>();
   const here = `/jobs${toQueryString(params)}`;
-  const heading = params.q ? `${params.q} jobs` : "Tech jobs";
+  const heading = headingFor(params);
   return (
     <div className="sw-container">
       <div className="search-head">
@@ -68,6 +84,25 @@ export default async function JobsPage({ searchParams }: Props) {
             </>
           ) : null}
         </p>
+        {asked ? (
+          <div className="search-understood">
+            <p className="sw-small search-understood-chips">
+              <span className="sw-body-strong">Searching for</span>
+              {asked.understood.map((u) => (
+                <Badge key={u} tone="fern" dot={false}>
+                  {u}
+                </Badge>
+              ))}
+            </p>
+            <p className="sw-small sw-muted">
+              We read “{typed.q}” as these filters. Change them under Filters, or{" "}
+              <Link href={`/jobs${toQueryString({ ...typed, exact: true, page: 1 })}`}>
+                search these exact words
+              </Link>
+              .
+            </p>
+          </div>
+        ) : null}
         <SaveSearchForm query={toQueryString({ ...params, sort: undefined, page: undefined })} />
       </div>
       <div className="search-layout">

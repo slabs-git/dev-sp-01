@@ -103,7 +103,7 @@ export default async function Home({ searchParams }: Props) {
           <Input
             name="q"
             label="Role or skill"
-            placeholder="e.g. backend engineer, React"
+            placeholder="e.g. remote backend job using Go, $150K+"
             autoComplete="off"
           />
           <Input name="l" label="Location" placeholder="City or remote" autoComplete="off" />

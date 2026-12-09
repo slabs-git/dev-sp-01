@@ -8,6 +8,7 @@ export {
   slugify,
 } from "./format.js";
 export {
+  MAX_SKILLS,
   PAGE_SIZE,
   parseSearchParams,
   POSTED_OPTIONS,
