@@ -134,6 +134,8 @@ const jobFields = {
   title: jobs.title,
   companyName: companies.name,
   companyDomain: companies.domain,
+  companySize: companies.sizeBand,
+  companyStage: companies.stage,
   location: jobs.location,
   remoteType: jobs.remoteType,
   seniority: jobs.seniority,

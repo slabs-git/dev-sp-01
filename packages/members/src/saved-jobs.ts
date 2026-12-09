@@ -38,6 +38,8 @@ export interface SavedJob {
   title: string;
   companyName: string;
   companyDomain: string;
+  companySize: string | null;
+  companyStage: string | null;
   location: string | null;
   remoteType: string;
   seniority: string;
@@ -59,6 +61,8 @@ export async function listSavedJobs(db: Db, userId: string, now = new Date()): P
       title: jobs.title,
       companyName: companies.name,
       companyDomain: companies.domain,
+      companySize: companies.sizeBand,
+      companyStage: companies.stage,
       location: jobs.location,
       remoteType: jobs.remoteType,
       seniority: jobs.seniority,

@@ -10,6 +10,9 @@ export type JobSummary = {
   title: string;
   companyName: string;
   companyDomain: string;
+  /** Headcount band and funding stage, when known (see @samepath/core company.ts). */
+  companySize: string | null;
+  companyStage: string | null;
   location: string | null;
   remoteType: string;
   seniority: string;
@@ -119,6 +122,7 @@ export async function searchJobs(db: Db, p: SearchParams, now = new Date()): Pro
     with base as (
       select distinct on (${jobs.fingerprint})
         ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName", ${companies.domain} as "companyDomain",
+        ${companies.sizeBand} as "companySize", ${companies.stage} as "companyStage",
         ${jobs.location} as location, ${jobs.remoteType} as "remoteType", ${jobs.seniority} as seniority,
         ${jobs.employmentType} as "employmentType", ${jobs.visaSponsorship} as "visaSponsorship", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
         ${jobs.salaryCurrency} as "salaryCurrency", ${jobs.salaryPeriod} as "salaryPeriod", ${jobs.postedAt} as posted_at,
@@ -127,7 +131,7 @@ export async function searchJobs(db: Db, p: SearchParams, now = new Date()): Pro
       where ${where}
       order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last, ${jobs.id}
     )
-    select id, title, "companyName", "companyDomain", location, "remoteType", seniority, "employmentType", "visaSponsorship",
+    select id, title, "companyName", "companyDomain", "companySize", "companyStage", location, "remoteType", seniority, "employmentType", "visaSponsorship",
       "salaryMin", "salaryMax", "salaryCurrency", "salaryPeriod", posted_at as "postedAt", count(*) over () as total
     from base
     order by ${order}
@@ -168,6 +172,8 @@ export interface JobDetail extends JobSummary {
   sourceKind: string;
   sourceName: string;
   companyId: string;
+  companyLastRoundUsdM: number | null;
+  companyLastRoundOn: string | null;
   companyVerified: boolean;
   reviewStatus: "pending" | "approved" | "rejected" | null;
   hiddenAt: Date | null;
@@ -184,6 +190,10 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       companyName: companies.name,
       companyDomain: companies.domain,
       companyId: companies.id,
+      companySize: companies.sizeBand,
+      companyStage: companies.stage,
+      companyLastRoundUsdM: companies.lastRoundUsdM,
+      companyLastRoundOn: companies.lastRoundOn,
       companyVerified: sql<boolean>`${companies.verifiedAt} is not null`,
       location: jobs.location,
       remoteType: jobs.remoteType,
@@ -220,6 +230,12 @@ export interface CompanyDetail {
   atsType: string | null;
   verified: boolean;
   openJobs: number;
+  sizeBand: string | null;
+  stage: string | null;
+  lastRoundUsdM: number | null;
+  lastRoundOn: string | null;
+  profileSourceUrl: string | null;
+  profileCheckedOn: string | null;
 }
 
 export async function getCompany(
@@ -235,6 +251,12 @@ export async function getCompany(
       domain: companies.domain,
       atsType: companies.atsType,
       verified: sql<boolean>`${companies.verifiedAt} is not null`,
+      sizeBand: companies.sizeBand,
+      stage: companies.stage,
+      lastRoundUsdM: companies.lastRoundUsdM,
+      lastRoundOn: companies.lastRoundOn,
+      profileSourceUrl: companies.profileSourceUrl,
+      profileCheckedOn: companies.profileCheckedOn,
       openJobs: sql<number>`(select count(distinct j.fingerprint)::int from jobs j where j.company_id = "companies"."id" and j.closed_at is null and j.hidden_at is null and (j.review_status is null or j.review_status = 'approved') and (j.posted_at is null or j.posted_at >= ${at(staleCutoff)}))`,
     })
     .from(companies)

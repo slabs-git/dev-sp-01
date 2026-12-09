@@ -1,3 +1,4 @@
+import { companyContextLine } from "@samepath/core";
 import { Badge } from "@samepath/ui";
 import {
   formatPosted,
@@ -50,6 +51,7 @@ export function JobCard({
   const posted = formatPosted(job.postedAt);
   const remote = REMOTE_LABEL[job.remoteType];
   const seniority = SENIORITY_LABEL[job.seniority];
+  const context = showCompany ? companyContextLine(job.companyStage, job.companySize) : null;
   return (
     <article className={showCompany ? "job-card job-card-with-mark" : "job-card"}>
       {showCompany ? (
@@ -74,6 +76,12 @@ export function JobCard({
             >
               {job.companyName}
             </Link>
+            {context ? (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span className="job-card-context">{context}</span>
+              </>
+            ) : null}
             {job.location ? <span aria-hidden="true"> · </span> : null}
           </>
         ) : null}

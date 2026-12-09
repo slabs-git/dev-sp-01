@@ -7,13 +7,14 @@ import { setAdmin } from "@samepath/admin";
 import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alerts.js";
 import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
-import { loadSeeds } from "./seed.js";
+import { loadCompanyProfiles, loadSeeds } from "./seed.js";
 
 const [command, ...args] = process.argv.slice(2);
 const { db, close } = createDb();
 try {
   if (command === "seed") {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
+    console.log(`set size, stage and funding on ${await loadCompanyProfiles(db)} companies`);
   } else if (command === "demo") {
     console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
     console.log(`loaded ${await loadDemoCards(db)} demo public cards`);

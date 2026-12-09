@@ -213,7 +213,9 @@ test("a hire is recorded, counted on the dashboard and shown on the company page
   expect(await audit(page)).toEqual([]);
   await page.goto("/companies/fernwood.example");
   await expect(page.locator(".company-about")).toContainText(about);
-  await expect(page.locator(".company-facts")).toContainText("Hired through samepath");
+  await expect(page.locator(".company-about .company-facts")).toContainText(
+    "Hired through samepath",
+  );
   expect(await audit(page)).toEqual([]);
   await candidate.close();
 });
