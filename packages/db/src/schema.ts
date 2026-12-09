@@ -95,6 +95,17 @@ export const companies = pgTable(
     logoUrl: text("logo_url"),
     /** A short public description the company writes for its samepath page. */
     about: text("about"),
+    /** Headcount band, e.g. "1001-5000" (see COMPANY_SIZES in @samepath/core). */
+    sizeBand: text("size_band"),
+    /** Funding stage, e.g. "series_b", "public" (see COMPANY_STAGES in @samepath/core). */
+    stage: text("stage"),
+    /** Size of the latest priced funding round, in millions of US dollars. */
+    lastRoundUsdM: integer("last_round_usd_m"),
+    /** When the latest round was announced (first of the month when only the month is known). */
+    lastRoundOn: date("last_round_on", { mode: "string" }),
+    /** Where the size, stage and funding came from, and when they were last checked. */
+    profileSourceUrl: text("profile_source_url"),
+    profileCheckedOn: date("profile_checked_on", { mode: "string" }),
     verifiedAt: ts("verified_at"),
     createdAt: createdAt(),
   },

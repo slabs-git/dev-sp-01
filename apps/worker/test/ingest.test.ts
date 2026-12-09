@@ -9,7 +9,14 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FAILING_AFTER, runAllSources, runSource } from "../src/ingest.js";
 import { DiskRawStore, nullRawStore } from "../src/raw-store.js";
-import { loadSeeds, parseSeedCsv } from "../src/seed.js";
+import { parseCompanyProfilesCsv } from "@samepath/core";
+import {
+  DEFAULT_PROFILES,
+  DEFAULT_SEEDS,
+  loadCompanyProfiles,
+  loadSeeds,
+  parseSeedCsv,
+} from "../src/seed.js";
 
 const url = process.env.DATABASE_URL;
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
@@ -59,6 +66,35 @@ describe.skipIf(!testDb)("ingestion", () => {
     const rows = await db.select().from(companies);
     expect(rows.map((r) => r.domain).sort()).toEqual(["noadapter.com", "ramp.com"]);
     expect(await db.select().from(sources)).toHaveLength(2);
+  });
+
+  it("sets size, stage and funding on companies we have, skipping the rest", async () => {
+    const profiles = parseCompanyProfilesCsv(
+      [
+        "domain,size,stage,last_round_usd_m,last_round_month,source_url,checked_on",
+        "RAMP.com,1001-5000,late,750,2026-06,https://example.com/ramp,2026-12-09",
+        "unknown.example,1-50,seed,,,,2026-12-09",
+      ].join("\n"),
+    );
+    expect(await loadCompanyProfiles(db, profiles)).toBe(1);
+    const [ramp] = await db.select().from(companies).where(eq(companies.domain, "ramp.com"));
+    expect(ramp).toMatchObject({
+      sizeBand: "1001-5000",
+      stage: "late",
+      lastRoundUsdM: 750,
+      lastRoundOn: "2026-06-01",
+      profileSourceUrl: "https://example.com/ramp",
+      profileCheckedOn: "2026-12-09",
+    });
+  });
+
+  it("has a profile row for every seed company, and only for seed companies", () => {
+    const seeds = parseSeedCsv(readFileSync(DEFAULT_SEEDS, "utf8")).map((s) => s.domain);
+    const profiles = parseCompanyProfilesCsv(readFileSync(DEFAULT_PROFILES, "utf8")).map(
+      (p) => p.domain,
+    );
+    expect(new Set(profiles).size).toBe(profiles.length);
+    expect(profiles.filter((d) => !seeds.includes(d))).toEqual([]);
   });
 
   it("rejects malformed seed files", () => {

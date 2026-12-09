@@ -19,7 +19,7 @@ import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
 import { getProfile, savedJobIds, skillKey, skillsInText } from "@samepath/members";
-import { htmlToText } from "@samepath/core";
+import { companySizeLabel, companyStageLabel, formatLastRound, htmlToText } from "@samepath/core";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
@@ -180,6 +180,9 @@ export default async function JobPage({ params, searchParams }: Props) {
   const posted = formatPosted(job.postedAt);
   const remote = REMOTE_LABEL[job.remoteType];
   const seniority = SENIORITY_LABEL[job.seniority];
+  const companySize = companySizeLabel(job.companySize);
+  const companyStage = companyStageLabel(job.companyStage);
+  const lastRound = formatLastRound(job.companyLastRoundUsdM, job.companyLastRoundOn);
   const employment = EMPLOYMENT_LABEL[job.employmentType];
   const [ats] = job.sourceName.split(":");
   const source =
@@ -303,6 +306,24 @@ export default async function JobPage({ params, searchParams }: Props) {
                 <>
                   <dt>Posted</dt>
                   <dd>{posted.replace("Posted ", "")}</dd>
+                </>
+              ) : null}
+              {companySize ? (
+                <>
+                  <dt>Company size</dt>
+                  <dd>{companySize}</dd>
+                </>
+              ) : null}
+              {companyStage ? (
+                <>
+                  <dt>Company stage</dt>
+                  <dd>{companyStage}</dd>
+                </>
+              ) : null}
+              {lastRound ? (
+                <>
+                  <dt>Last raised</dt>
+                  <dd>{lastRound}</dd>
                 </>
               ) : null}
               <dt>Source</dt>

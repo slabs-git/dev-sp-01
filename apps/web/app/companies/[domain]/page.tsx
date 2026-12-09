@@ -3,6 +3,7 @@ import { Badge, EmptyState } from "@samepath/ui";
 import { getCompany, parseSearchParams, searchJobs } from "@samepath/search";
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
+import { CompanyProfileFacts } from "./CompanyProfile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -58,6 +59,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
         </p>
       </header>
+      <CompanyProfileFacts company={company} />
       {facts &&
       (facts.about ||
         facts.payListed !== null ||
