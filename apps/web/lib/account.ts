@@ -6,6 +6,7 @@ import {
   profileBlocks,
   profiles,
   savedJobs,
+  applications,
   savedSearches,
   sessions,
   users,
@@ -58,6 +59,7 @@ export async function exportUserData(userId: string) {
     profileBlocks: blocks.map((b) => ({ ...b, skills: skills.filter((s) => s.blockId === b.id) })),
     savedJobs: await d.select().from(savedJobs).where(eq(savedJobs.userId, userId)),
     savedSearches: await d.select().from(savedSearches).where(eq(savedSearches.userId, userId)),
+    applications: await d.select().from(applications).where(eq(applications.userId, userId)),
     activity: await d
       .select({ type: events.type, jobId: events.jobId, at: events.at })
       .from(events)

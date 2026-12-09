@@ -18,12 +18,20 @@ import { after } from "next/server";
 import { cache } from "react";
 import { isMember, recordJobEvent } from "@samepath/employers";
 import { track } from "@samepath/ops";
-import { getProfile, savedJobIds, skillKey, skillsInText } from "@samepath/members";
+import {
+  clickedApply,
+  getApplication,
+  getProfile,
+  savedJobIds,
+  skillKey,
+  skillsInText,
+} from "@samepath/members";
 import { htmlToText } from "@samepath/core";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
+import { ApplicationTracker } from "../../../_components/ApplicationTracker";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 import { MatchPanel } from "../../../_components/MatchPanel";
@@ -161,7 +169,13 @@ export default async function JobPage({ params, searchParams }: Props) {
       await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
     });
   }
-  const isSaved = userId ? (await savedJobIds(db(), userId, [job.id])).has(job.id) : false;
+  const [isSaved, application, clicked] = userId
+    ? await Promise.all([
+        savedJobIds(db(), userId, [job.id]).then((ids) => ids.has(job.id)),
+        getApplication(db(), userId, job.id),
+        clickedApply(db(), userId, job.id),
+      ])
+    : [false, undefined, false];
 
   const description = sanitizeDescription(job.descriptionHtml);
   const wanted = job.closedAt
@@ -329,6 +343,15 @@ export default async function JobPage({ params, searchParams }: Props) {
               title={job.title}
               size="md"
             />
+            {unlisted ? null : (
+              <ApplicationTracker
+                jobId={job.id}
+                title={job.title}
+                back={canonical}
+                status={application}
+                clicked={clicked}
+              />
+            )}
             <p className="sw-small sw-muted">
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>
