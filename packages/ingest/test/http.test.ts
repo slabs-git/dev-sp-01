@@ -66,4 +66,27 @@ describe("Http", () => {
     expect(waits[1]!).toBeGreaterThan(waits[0]!);
     expect(waits[0]!).toBeGreaterThan(900);
   });
+
+  it("applies a .domain interval to every host under it", async () => {
+    const { fetchImpl } = sequence([200, 200]);
+    const waits: number[] = [];
+    const http = new Http({ fetch: fetchImpl, sleep: (ms) => (waits.push(ms), Promise.resolve()) });
+    const url = "https://acme.wd1.myworkdayjobs.com/wday/cxs/acme/External/jobs";
+    await Promise.all([http.getJson(url), http.getJson(url)]);
+    expect(waits).toHaveLength(1);
+    expect(waits[0]!).toBeGreaterThan(150);
+  });
+
+  it("posts a JSON body", async () => {
+    const seen: RequestInit[] = [];
+    const http = new Http({
+      fetch: (_url, init) => {
+        seen.push(init!);
+        return Promise.resolve(new Response('{"total":0}', { status: 200 }));
+      },
+    });
+    expect(await http.postJson("https://example.com/jobs", { offset: 20 })).toEqual({ total: 0 });
+    expect(seen[0]).toMatchObject({ method: "POST", body: '{"offset":20}' });
+    expect(new Headers(seen[0]!.headers).get("content-type")).toBe("application/json");
+  });
 });

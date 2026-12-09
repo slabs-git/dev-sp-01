@@ -4,7 +4,10 @@ export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 export interface HttpOptions {
   fetch?: FetchLike;
-  /** Minimum gap between requests to the same host, in ms. Lever's terms ask for 1 request/second. */
+  /**
+   * Minimum gap between requests to the same host, in ms. Lever's terms ask for 1 request/second.
+   * A key starting with "." matches every host under that domain (each Workday tenant has its own).
+   */
   minIntervalMs?: Record<string, number>;
   timeoutMs?: number;
   retries?: number;
@@ -25,6 +28,9 @@ const DEFAULT_INTERVALS: Record<string, number> = {
   "api.lever.co": 1000,
   "boards-api.greenhouse.io": 250,
   "api.ashbyhq.com": 250,
+  "api.smartrecruiters.com": 250,
+  "apply.workable.com": 500,
+  ".myworkdayjobs.com": 250,
 };
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -45,8 +51,17 @@ export class Http {
     this.sleep = opts.sleep ?? defaultSleep;
   }
 
+  private intervalFor(host: string): number {
+    const exact = this.intervals[host];
+    if (exact !== undefined) return exact;
+    for (const [key, gap] of Object.entries(this.intervals)) {
+      if (key.startsWith(".") && host.endsWith(key)) return gap;
+    }
+    return 0;
+  }
+
   private async waitForSlot(host: string): Promise<void> {
-    const gap = this.intervals[host] ?? 0;
+    const gap = this.intervalFor(host);
     const now = Date.now();
     const slot = Math.max(now, this.nextSlot.get(host) ?? 0);
     this.nextSlot.set(host, slot + gap);
@@ -54,14 +69,33 @@ export class Http {
   }
 
   /** GET JSON. Returns null on 404 (board doesn't exist); throws HttpError on other failures. */
-  async getJson(url: string): Promise<unknown> {
+  getJson(url: string): Promise<unknown> {
+    return this.request(url);
+  }
+
+  /** POST a JSON body and read JSON back (Workday's job search). Same 404 and retry rules as GET. */
+  postJson(url: string, body: unknown): Promise<unknown> {
+    return this.request(url, JSON.stringify(body));
+  }
+
+  private async request(url: string, body?: string): Promise<unknown> {
     const host = new URL(url).host;
     for (let attempt = 0; ; attempt++) {
       await this.waitForSlot(host);
       let res: Response;
       try {
         res = await this.fetchImpl(url, {
-          headers: { accept: "application/json", "user-agent": "samepath-ingest/0.1" },
+          ...(body === undefined
+            ? { headers: { accept: "application/json", "user-agent": "samepath-ingest/0.1" } }
+            : {
+                method: "POST",
+                body,
+                headers: {
+                  accept: "application/json",
+                  "content-type": "application/json",
+                  "user-agent": "samepath-ingest/0.1",
+                },
+              }),
           signal: AbortSignal.timeout(this.timeoutMs),
         });
       } catch (err) {
