@@ -104,7 +104,8 @@ export {
   savePhoto,
   type StoredPhoto,
 } from "./photo.js";
-export { skillKey, skillLabel, skillsInText } from "./skill-text.js";
+export { skillKey, skillLabel, skillMatches, skillsInText } from "./skill-text.js";
+export { looksPlain, understandSearch, type PlainSearch } from "./plain-search.js";
 export {
   getNotificationPrefs,
   listNotifications,

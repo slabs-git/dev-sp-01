@@ -173,6 +173,18 @@ describe.skipIf(!testDb)("search", () => {
     expect((await titles("q=backend+engineer"))[0]).toBe("Senior Backend Engineer");
   });
 
+  it("finds jobs by skills alone, and ranks keyword matches by the skills they mention", async () => {
+    expect((await titles("skills=react,tableau")).sort()).toEqual([
+      "Data Analyst",
+      "Frontend Engineer",
+    ]);
+    const ranked = await titles("q=engineer&skills=go,kafka");
+    expect(ranked[0]).toBe("Senior Backend Engineer");
+    expect(ranked).toHaveLength(3);
+    // Skills don't narrow a keyword search.
+    expect((await search("q=engineer&skills=rust")).total).toBe((await search("q=engineer")).total);
+  });
+
   it("filters by location text, escaping LIKE wildcards, and 'remote' as a location", async () => {
     expect(await titles("l=austin")).toEqual(["Data Analyst"]);
     expect(await titles("l=100%25")).toEqual([]);
