@@ -30,6 +30,8 @@ import { tell } from "@/lib/notify";
 import { declineInvite } from "@samepath/employers";
 import { processPhoto } from "@/lib/photo";
 import { siteUrl } from "@/lib/urls";
+import { track } from "@samepath/ops";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -241,6 +243,8 @@ export async function readResumeAction(
   const text = await resumeText(new Uint8Array(await file.arrayBuffer()));
   if (!text.ok) return { status: "error", message: text.message };
   const draft = parseResume(text.text);
+  // Counts only, never resume content.
+  after(() => track("resume_read", { userId, blocks: draft.blocks.length }));
   if (draft.blocks.length === 0)
     return {
       status: "error",
@@ -288,5 +292,6 @@ export async function importResumeAction(
       field: result.field,
       message: result.message,
     };
+  after(() => track("resume_imported", { userId, added: result.added, skipped: result.skipped }));
   redirect(`/profile?saved=imported#blocks`);
 }
