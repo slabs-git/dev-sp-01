@@ -34,6 +34,7 @@ export const atsType = pgEnum("ats_type", [
   "smartrecruiters",
   "workable",
   "recruitee",
+  "workday",
 ]);
 export const sourceKind = pgEnum("source_kind", ["ats", "aggregator", "direct"]);
 export const sourceStatus = pgEnum("source_status", ["active", "degraded", "failing", "disabled"]);

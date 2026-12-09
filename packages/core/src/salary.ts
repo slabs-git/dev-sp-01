@@ -41,7 +41,8 @@ const CURRENCY_PREFIX = String.raw`(?:([A-Z]{3})\s*)?([$£€₹¥])?\s*`;
 const RANGE_RE = new RegExp(
   CURRENCY_PREFIX +
     AMOUNT +
-    String.raw`\s*(?:-|–|—|to)\s*` +
+    // "184,000 USD - 356,500 USD" (Workday boards) puts the code after each amount.
+    String.raw`(?:\s*([A-Z]{3}))?\s*(?:-|–|—|to)\s*` +
     CURRENCY_PREFIX +
     AMOUNT +
     String.raw`(?:\s*([A-Z]{3}))?`,
@@ -78,15 +79,16 @@ export function plausibleSalary(s: Salary): Salary | null {
 
 /**
  * Find the first salary range in free text, e.g. "base range ... is $87,069-$124,385",
- * "$211.4K – $290.6K", "£50k to £60k per year", "120,000 - 150,000 USD".
+ * "$211.4K – $290.6K", "£50k to £60k per year", "120,000 - 150,000 USD",
+ * "184,000 USD - 356,500 USD".
  * Returns null when nothing credible is found: a missing salary beats a wrong one.
  */
 export function parseSalaryText(text: string): Salary | null {
   for (const m of text.matchAll(RANGE_RE)) {
-    const [whole, code1, sym1, a1, k1, code2, sym2, a2, k2, codeAfter] = m;
+    const [whole, code1, sym1, a1, k1, codeMid, code2, sym2, a2, k2, codeAfter] = m;
     if (!a1 || !a2) continue;
     const symbol = sym1 ?? sym2;
-    const code = [code1, code2, codeAfter].find((c) => c && CODES.includes(c));
+    const code = [code1, codeMid, code2, codeAfter].find((c) => c && CODES.includes(c));
     if (!symbol && !code) continue; // bare number ranges ("3-5 years") are not salaries
     let currency = code ?? SYMBOLS[symbol ?? ""] ?? "USD";
     // "CA$" / "C$" style prefixes ahead of the match.
