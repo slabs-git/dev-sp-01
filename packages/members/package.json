@@ -18,12 +18,14 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@samepath/core": "workspace:*",
     "@samepath/db": "workspace:*",
+    "@samepath/email": "workspace:*",
     "@samepath/search": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "zod": "^4.6.7",
-    "@samepath/email": "workspace:*",
-    "@samepath/core": "workspace:*"
+    "fflate": "^0.8.3",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
