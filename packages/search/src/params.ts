@@ -48,6 +48,11 @@ export const SearchParams = z.object({
     .optional()
     .transform((v) => v === "1" || v === "true" || v === "on"),
   posted: z.enum(POSTED_OPTIONS).optional().catch(undefined),
+  /** Only jobs whose listing says it sponsors work visas. */
+  visa: z
+    .string()
+    .optional()
+    .transform((v) => v === "1" || v === "true" || v === "on"),
   company: text(120),
   sort: z.enum(SORT_OPTIONS).optional().catch(undefined),
   /**
@@ -97,7 +102,18 @@ export function parseSearchParams(
   // A malformed single value for a scalar field falls back to its default via .catch().
   delete obj.titleOnly;
   delete obj.since;
-  for (const k of ["q", "l", "salary", "paid", "posted", "company", "sort", "page", "exact"]) {
+  for (const k of [
+    "q",
+    "l",
+    "salary",
+    "paid",
+    "posted",
+    "visa",
+    "company",
+    "sort",
+    "page",
+    "exact",
+  ]) {
     const v = obj[k];
     if (Array.isArray(v)) obj[k] = v[0] ?? "";
   }
@@ -114,6 +130,7 @@ export function toQueryString(p: Partial<SearchParams>): string {
   if (p.salary) out.set("salary", String(p.salary));
   if (p.paid) out.set("paid", "1");
   if (p.posted) out.set("posted", p.posted);
+  if (p.visa) out.set("visa", "1");
   if (p.company) out.set("company", p.company);
   if (p.skills?.length) out.set("skills", p.skills.join(","));
   if (p.exact) out.set("exact", "1");

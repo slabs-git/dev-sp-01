@@ -14,6 +14,8 @@ export type JobSummary = {
   remoteType: string;
   seniority: string;
   employmentType: string;
+  /** "yes", "no" or "unknown". Left out by queries that don't show it. */
+  visaSponsorship?: string;
   salaryMin: number | null;
   salaryMax: number | null;
   salaryCurrency: string | null;
@@ -71,6 +73,7 @@ function conditions(p: SearchParams, now: Date): SQL[] {
   if (p.seniority.length) where.push(sql`${jobs.seniority} in ${p.seniority}`);
   if (p.since) where.push(sql`${jobs.firstSeenAt} > ${at(p.since)}`);
   if (p.paid) where.push(sql`${jobs.salaryMin} is not null`);
+  if (p.visa) where.push(eq(jobs.visaSponsorship, "yes"));
   if (p.salary)
     where.push(
       sql`${jobs.salaryCurrency} = 'USD' and ${jobs.salaryMax} * ${ANNUAL_FACTOR} >= ${p.salary}`,
@@ -117,14 +120,14 @@ export async function searchJobs(db: Db, p: SearchParams, now = new Date()): Pro
       select distinct on (${jobs.fingerprint})
         ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName", ${companies.domain} as "companyDomain",
         ${jobs.location} as location, ${jobs.remoteType} as "remoteType", ${jobs.seniority} as seniority,
-        ${jobs.employmentType} as "employmentType", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
+        ${jobs.employmentType} as "employmentType", ${jobs.visaSponsorship} as "visaSponsorship", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
         ${jobs.salaryCurrency} as "salaryCurrency", ${jobs.salaryPeriod} as "salaryPeriod", ${jobs.postedAt} as posted_at,
         ${rank} as rank, ${jobs.salaryMax} * ${ANNUAL_FACTOR} as annual_max
       from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
       where ${where}
       order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last, ${jobs.id}
     )
-    select id, title, "companyName", "companyDomain", location, "remoteType", seniority, "employmentType",
+    select id, title, "companyName", "companyDomain", location, "remoteType", seniority, "employmentType", "visaSponsorship",
       "salaryMin", "salaryMax", "salaryCurrency", "salaryPeriod", posted_at as "postedAt", count(*) over () as total
     from base
     order by ${order}
@@ -186,6 +189,7 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       remoteType: jobs.remoteType,
       seniority: jobs.seniority,
       employmentType: jobs.employmentType,
+      visaSponsorship: jobs.visaSponsorship,
       salaryMin: jobs.salaryMin,
       salaryMax: jobs.salaryMax,
       salaryCurrency: jobs.salaryCurrency,

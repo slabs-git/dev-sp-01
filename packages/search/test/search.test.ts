@@ -86,6 +86,7 @@ describe.skipIf(!testDb)("search", () => {
           salaryCurrency: "USD",
           salaryPeriod: "year",
           descriptionText: "Go, Postgres and Kafka.",
+          visaSponsorship: "yes",
         }),
         job(acme, s1, "Frontend Engineer", {
           location: "Remote (US)",
@@ -93,6 +94,7 @@ describe.skipIf(!testDb)("search", () => {
           seniority: "mid",
           postedAt: daysAgo(2.5),
           descriptionText: "React and TypeScript.",
+          visaSponsorship: "no",
         }),
         job(globex, s2, "Data Analyst", {
           location: "Austin, TX",
@@ -208,6 +210,15 @@ describe.skipIf(!testDb)("search", () => {
     // $55/hour ≈ $114K a year; GBP jobs never match a USD floor.
     expect(await titles("salary=100000")).toEqual(["Senior Backend Engineer", "Data Analyst"]);
     expect(await titles("salary=200000")).toEqual(["Senior Backend Engineer"]);
+  });
+
+  it("filters to jobs that sponsor visas, and returns what each listing says", async () => {
+    expect(await titles("visa=1")).toEqual(["Senior Backend Engineer"]);
+    expect(await titles("visa=1&remote=remote")).toEqual([]);
+    const byTitle = new Map((await search("")).jobs.map((j) => [j.title, j.visaSponsorship]));
+    expect(byTitle.get("Frontend Engineer")).toBe("no");
+    expect(byTitle.get("Data Analyst")).toBe("unknown");
+    expect((await getJob(db, ids["Senior Backend Engineer"]!))?.visaSponsorship).toBe("yes");
   });
 
   it("sorts by salary and paginates", async () => {

@@ -14,6 +14,12 @@ export function activeChips(p: SearchParams): Chip[] {
   const chips: Chip[] = [];
   if (p.q) chips.push({ key: "q", label: `“${p.q}”`, without: { q: "" } });
   if (p.l) chips.push({ key: "l", label: p.l, without: { l: "" } });
+  for (const k of p.skills ?? [])
+    chips.push({
+      key: `skill-${k}`,
+      label: k,
+      without: { skills: p.skills?.filter((x) => x !== k) },
+    });
   for (const r of p.remote)
     chips.push({
       key: `remote-${r}`,
@@ -33,6 +39,7 @@ export function activeChips(p: SearchParams): Chip[] {
       without: { salary: undefined },
     });
   if (p.paid) chips.push({ key: "paid", label: "Lists pay", without: { paid: false } });
+  if (p.visa) chips.push({ key: "visa", label: "Sponsors visas", without: { visa: false } });
   if (p.posted)
     chips.push({
       key: "posted",

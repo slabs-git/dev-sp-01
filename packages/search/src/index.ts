@@ -6,6 +6,7 @@ export {
   REMOTE_LABEL,
   SENIORITY_LABEL,
   slugify,
+  VISA_LABEL,
 } from "./format.js";
 export {
   MAX_SKILLS,

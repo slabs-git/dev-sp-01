@@ -129,3 +129,12 @@ export {
   notifySavedJobsClosed,
   profileSkillSets,
 } from "./digests.js";
+export {
+  importBlocks,
+  MAX_DRAFT_BLOCKS,
+  parseResume,
+  type DraftBlock,
+  type ImportResult,
+  type ResumeDraft,
+} from "./resume.js";
+export { MAX_RESUME_BYTES, resumeText, type ResumeText } from "./resume-file.js";

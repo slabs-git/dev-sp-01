@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { detectSeniority, jobFingerprint, normalizeTitle } from "@samepath/core";
+import {
+  detectSeniority,
+  detectVisaSponsorship,
+  jobFingerprint,
+  normalizeTitle,
+} from "@samepath/core";
 import { companies, events, jobs, sources, type Db } from "@samepath/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -233,6 +238,7 @@ export async function postJob(db: Db, companyId: string, input: PostInput): Prom
       salaryPeriod: p.salaryPeriod,
       seniority: detectSeniority(p.title),
       employmentType: p.employmentType,
+      visaSponsorship: detectVisaSponsorship(p.description),
       applyUrl: p.applyUrl,
       postedAt: null,
       fingerprint: jobFingerprint(company.domain, p.title, p.location),

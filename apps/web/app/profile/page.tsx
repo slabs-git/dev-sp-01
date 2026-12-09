@@ -22,6 +22,7 @@ import { interestedAction } from "../invitations/actions";
 import Link from "next/link";
 import { AchievementList, TradingCard } from "../_components/TradingCard";
 import { HoloCard } from "../_components/HoloCard";
+import { ResumeImport } from "./ResumeImport";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import {
@@ -54,6 +55,7 @@ const SAVED: Record<string, string> = {
   "verify-removed": "Removed.",
   photo: "Photo saved.",
   "photo-removed": "Photo removed.",
+  imported: "Blocks added from your resume. Verify them to strengthen your card.",
 };
 
 const STATUS: Record<OwnerVerification["status"], string> = {
@@ -375,6 +377,12 @@ export default async function ProfilePage({ searchParams }: Props) {
           </p>
         )}
 
+        <ResumeImport
+          existing={profile.blocks.map((b) => ({ title: b.title, org: b.org }))}
+          kinds={BLOCK_TYPES.map((t) => ({ value: t, label: BLOCK_TYPE_LABEL[t] }))}
+          open={isNew}
+        />
+
         <Card id="add-block" className="block-form-card">
           <h3 className="sw-h3">Add a block</h3>
           {blockError ? (
@@ -590,8 +598,9 @@ export default async function ProfilePage({ searchParams }: Props) {
 
       {isNew ? (
         <p className="profile-welcome">
-          Start with one block: something you did and the skills you used. Your feed, your matches
-          and your card all build from it.
+          Start with one block: something you did and the skills you used, or let us read your
+          resume and check what we found. Your feed, your matches and your card all build from your
+          blocks.
         </p>
       ) : null}
       {isNew ? blocksSection : cardSection}
