@@ -8,6 +8,9 @@ import {
   ProfileInput,
   updateProfile,
   getPublicSettings,
+  importBlocks,
+  parseResume,
+  resumeText,
   RELATIONSHIP_ASKED_AS,
   removePhoto,
   removeVerification,
@@ -15,7 +18,9 @@ import {
   requestVouch,
   requestWorkEmail,
   updatePublicSettings,
+  type BlockType,
   type CardFinish,
+  type DraftBlock,
   type Relationship,
 } from "@samepath/members";
 import { vouchRequestEmail, workEmailVerificationEmail } from "@samepath/email";
@@ -25,6 +30,8 @@ import { tell } from "@/lib/notify";
 import { declineInvite } from "@samepath/employers";
 import { processPhoto } from "@/lib/photo";
 import { siteUrl } from "@/lib/urls";
+import { track } from "@samepath/ops";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -209,4 +216,82 @@ export async function declineInviteAction(formData: FormData) {
     });
   }
   redirect("/profile?saved=declined#invitations");
+}
+
+export type ResumeReadState =
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "draft"; blocks: DraftBlock[]; otherSkills: string[]; at: number };
+
+/**
+ * Read an uploaded resume into draft blocks for review. Nothing is saved here and the file is
+ * dropped once the text is read.
+ */
+export async function readResumeAction(
+  _prev: ResumeReadState,
+  formData: FormData,
+): Promise<ResumeReadState> {
+  const userId = await requireUserId("/profile");
+  const file = formData.get("resume");
+  if (!(file instanceof File) || file.size === 0)
+    return { status: "error", message: "Choose your resume to upload." };
+  if (!(await allow("resumePerUser", userId)))
+    return {
+      status: "error",
+      message: "That’s a lot of uploads for one day. Try again tomorrow.",
+    };
+  const text = await resumeText(new Uint8Array(await file.arrayBuffer()));
+  if (!text.ok) return { status: "error", message: text.message };
+  const draft = parseResume(text.text);
+  // Counts only, never resume content.
+  after(() => track("resume_read", { userId, blocks: draft.blocks.length }));
+  if (draft.blocks.length === 0)
+    return {
+      status: "error",
+      message:
+        "We couldn’t find jobs, projects or education in that file. You can add blocks by hand below.",
+    };
+  return { status: "draft", ...draft, at: Date.now() };
+}
+
+export type ResumeImportState = { index: number; field: string; message: string } | null;
+
+/** Save the blocks the member kept from the review. */
+export async function importResumeAction(
+  _prev: ResumeImportState,
+  formData: FormData,
+): Promise<ResumeImportState> {
+  const userId = await requireUserId("/profile");
+  const count = Math.min(Number(text(formData, "count")) || 0, 20);
+  const kept: { index: number; block: BlockInput }[] = [];
+  for (let i = 0; i < count; i++) {
+    if (formData.get(`keep-${i}`) !== "on") continue;
+    kept.push({
+      index: i,
+      block: {
+        type: (text(formData, `type-${i}`) || "experience") as BlockType,
+        title: text(formData, `title-${i}`),
+        org: text(formData, `org-${i}`),
+        start: text(formData, `start-${i}`),
+        end: text(formData, `end-${i}`),
+        outcomes: text(formData, `outcomes-${i}`),
+        skills: text(formData, `skills-${i}`),
+      },
+    });
+  }
+  if (kept.length === 0)
+    return { index: -1, field: "", message: "Tick at least one block to add, or start over." };
+  const result = await importBlocks(
+    db(),
+    userId,
+    kept.map((k) => k.block),
+  );
+  if (!result.ok)
+    return {
+      index: kept[result.index]?.index ?? -1,
+      field: result.field,
+      message: result.message,
+    };
+  after(() => track("resume_imported", { userId, added: result.added, skipped: result.skipped }));
+  redirect(`/profile?saved=imported#blocks`);
 }
