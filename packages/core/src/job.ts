@@ -75,3 +75,7 @@ export interface CompanySeed {
   ats: AtsType;
   slug: string;
 }
+
+/** Whether a listing says it sponsors work visas; "unknown" when it doesn't say. */
+export const VisaSponsorship = z.enum(["yes", "no", "unknown"]);
+export type VisaSponsorship = z.infer<typeof VisaSponsorship>;

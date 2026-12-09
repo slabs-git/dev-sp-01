@@ -4,6 +4,7 @@ import {
   formatSalaryParts,
   REMOTE_LABEL,
   SENIORITY_LABEL,
+  VISA_LABEL,
   type JobSummary,
 } from "@samepath/search";
 import Link from "next/link";
@@ -91,6 +92,8 @@ export function JobCard({
           <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
         ) : null}
         {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
+        {/* Only the yes: on a card, "no" is noise for most readers. The job page says both. */}
+        {job.visaSponsorship === "yes" ? <Badge dot={false}>{VISA_LABEL.yes}</Badge> : null}
         {closed ? <Badge tone="berry">Closed</Badge> : null}
         {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
         {save ? (

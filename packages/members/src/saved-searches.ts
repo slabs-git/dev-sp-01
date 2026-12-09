@@ -33,6 +33,7 @@ export function describeSearch(p: SearchParams): string {
   if (p.remote.length) parts.push(p.remote.map((r) => ARRANGEMENT[r] ?? r).join(" or "));
   if (p.salary) parts.push(`$${Math.round(p.salary / 1000)}K+`);
   if (p.paid) parts.push("Pay listed");
+  if (p.visa) parts.push("Sponsors visas");
   if (p.seniority.length) parts.push(p.seniority.join(", "));
   if (p.company) parts.push(p.company);
   return parts.join(" · ");

@@ -30,6 +30,7 @@ export function SearchFilters({ params }: { params: SearchParams }) {
     params.seniority.length +
     (params.salary ? 1 : 0) +
     (params.paid ? 1 : 0) +
+    (params.visa ? 1 : 0) +
     (params.posted ? 1 : 0);
   return (
     <form
@@ -89,6 +90,12 @@ export function SearchFilters({ params }: { params: SearchParams }) {
           value="1"
           label="Only jobs that list pay"
           defaultChecked={params.paid}
+        />
+        <Checkbox
+          name="visa"
+          value="1"
+          label="Only jobs that sponsor visas"
+          defaultChecked={params.visa}
         />
         <fieldset className="filters-group">
           <legend className="sw-field-label">Seniority</legend>

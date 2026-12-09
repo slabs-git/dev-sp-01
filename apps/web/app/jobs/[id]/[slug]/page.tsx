@@ -9,6 +9,7 @@ import {
   sanitizeDescription,
   searchJobs,
   SENIORITY_LABEL,
+  VISA_LABEL,
   type JobDetail,
 } from "@samepath/search";
 import Link from "next/link";
@@ -181,6 +182,7 @@ export default async function JobPage({ params, searchParams }: Props) {
   const remote = REMOTE_LABEL[job.remoteType];
   const seniority = SENIORITY_LABEL[job.seniority];
   const employment = EMPLOYMENT_LABEL[job.employmentType];
+  const visa = VISA_LABEL[job.visaSponsorship ?? "unknown"];
   const [ats] = job.sourceName.split(":");
   const source =
     job.sourceKind === "direct"
@@ -195,6 +197,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           remote: [],
           seniority: [],
           paid: false,
+          visa: false,
           company: job.companyDomain,
           salary: undefined,
           posted: undefined,
@@ -297,6 +300,15 @@ export default async function JobPage({ params, searchParams }: Props) {
                 <>
                   <dt>Arrangement</dt>
                   <dd>{remote}</dd>
+                </>
+              ) : null}
+              {visa ? (
+                <>
+                  <dt>Visa</dt>
+                  <dd>
+                    {visa}
+                    <span className="sw-visually-hidden">, according to the job description</span>
+                  </dd>
                 </>
               ) : null}
               {posted ? (

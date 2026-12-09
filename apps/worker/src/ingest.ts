@@ -1,4 +1,10 @@
-import { htmlToText, jobFingerprint, type CompanySeed, type NormalizedJob } from "@samepath/core";
+import {
+  detectVisaSponsorship,
+  htmlToText,
+  jobFingerprint,
+  type CompanySeed,
+  type NormalizedJob,
+} from "@samepath/core";
 import { companies, jobs, sources, type Db } from "@samepath/db";
 import { adapters, type Http, type SourceAdapter } from "@samepath/ingest";
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
@@ -29,6 +35,7 @@ function toRow(
   sourceId: string,
   now: Date,
 ) {
+  const descriptionText = htmlToText(job.descriptionHtml);
   return {
     companyId,
     sourceId,
@@ -36,7 +43,7 @@ function toRow(
     title: job.title,
     normalizedTitle: job.normalizedTitle,
     descriptionHtml: job.descriptionHtml,
-    descriptionText: htmlToText(job.descriptionHtml),
+    descriptionText,
     location: job.location,
     remoteType: job.remoteType,
     salaryMin: job.salary ? Math.round(job.salary.min) : null,
@@ -46,6 +53,7 @@ function toRow(
     salaryFromText: job.salary?.origin === "text",
     seniority: job.seniority,
     employmentType: job.employmentType,
+    visaSponsorship: detectVisaSponsorship(descriptionText),
     applyUrl: job.applyUrl,
     postedAt: job.postedAt,
     firstSeenAt: now,
@@ -153,6 +161,7 @@ export async function runSource(
           salaryFromText: sql`excluded.salary_from_text`,
           seniority: sql`excluded.seniority`,
           employmentType: sql`excluded.employment_type`,
+          visaSponsorship: sql`excluded.visa_sponsorship`,
           applyUrl: sql`excluded.apply_url`,
           postedAt: sql`excluded.posted_at`,
           fingerprint: sql`excluded.fingerprint`,

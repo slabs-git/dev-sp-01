@@ -24,6 +24,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !p.seniority.length &&
     !p.salary &&
     !p.paid &&
+    !p.visa &&
     !p.posted &&
     !p.sort &&
     !p.company &&
