@@ -1,0 +1,30 @@
+{
+  "id": "744000012345678",
+  "name": "Senior Software Engineer, Payments",
+  "releasedDate": "2026-11-30T17:02:11.000Z",
+  "location": {
+    "city": "Austin",
+    "region": "TX",
+    "country": "us",
+    "remote": false,
+    "hybrid": true,
+    "fullLocation": "Austin, TX, United States"
+  },
+  "typeOfEmployment": { "id": "permanent", "label": "Full-time" },
+  "jobAd": {
+    "sections": {
+      "companyDescription": {
+        "title": "Company Description",
+        "text": "<p>Visa is a world leader in payments.</p>"
+      },
+      "jobDescription": { "title": "Job Description", "text": "<p>Build payment services.</p>" },
+      "qualifications": { "title": "Qualifications", "text": "<ul><li>5+ years of Java</li></ul>" },
+      "additionalInformation": {
+        "title": "Additional Information",
+        "text": "<p>The salary range for this position is USD $150,000 - $210,000 per year.</p>"
+      }
+    }
+  },
+  "postingUrl": "https://jobs.smartrecruiters.com/Visa/744000012345678-senior-software-engineer-payments",
+  "applyUrl": "https://jobs.smartrecruiters.com/Visa/744000012345678-senior-software-engineer-payments?oga=true"
+}

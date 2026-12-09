@@ -15,8 +15,10 @@ for (const ats of SPIKE_ATS) {
     list.map(async ([name, slug, domain]) => {
       const seed: CompanySeed = { name, domain, ats, slug };
       try {
-        const jobs = await adapter.fetch(seed, http);
-        return { seed, count: jobs?.length ?? 0 };
+        const count = adapter.count
+          ? await adapter.count(seed, http)
+          : (await adapter.fetch(seed, http))?.length;
+        return { seed, count: count ?? 0 };
       } catch (err) {
         return { seed, count: 0, error: String(err) };
       }
@@ -24,7 +26,7 @@ for (const ats of SPIKE_ATS) {
   );
   for (const r of results) {
     console.log(
-      `${ats.padEnd(10)} ${r.seed.slug.padEnd(14)} ${r.count > 0 ? `${r.count} jobs` : (r.error ?? "no board / empty")}`,
+      `${ats.padEnd(15)} ${r.seed.slug.padEnd(14)} ${r.count > 0 ? `${r.count} jobs` : (r.error ?? "no board / empty")}`,
     );
     if (r.count > 0) kept.push(r.seed);
   }
