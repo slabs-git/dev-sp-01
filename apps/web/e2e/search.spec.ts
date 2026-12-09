@@ -1,4 +1,4 @@
-import { audit } from "./helpers";
+import { audit, openJobFromResults } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Runs against the demo dataset (`pnpm --filter @samepath/worker demo`): 14 open jobs at 4 companies.
@@ -21,19 +21,28 @@ test.describe("search", () => {
     await expect(page.locator(".job-card-title").first()).toHaveText("Senior Data Engineer");
   });
 
-  test("filters combine and survive a reload", async ({ page }) => {
+  test("filter pills show counts, apply on pick, combine and survive a reload", async ({
+    page,
+  }) => {
     await page.goto("/jobs");
     const filters = page.getByRole("search", { name: "Search and filter jobs" });
-    // Phones fold the extra filters away so results come first; open them there.
-    const more = filters.getByText("More filters");
-    if (await more.isVisible()) await more.click();
-    await filters.getByLabel("Remote", { exact: true }).check();
-    await filters.getByLabel("Minimum salary (USD a year)").selectOption("150000");
-    await filters.getByRole("button", { name: "Update results" }).click();
+    const pill = (name: string) => filters.locator("details.pill", { hasText: name });
+    await pill("Work arrangement").locator("summary").click();
+    const remote = filters.getByRole("checkbox", { name: /^Remote/ });
+    // Each option says how many jobs it would show.
+    await expect(remote).toHaveAccessibleName(/^Remote\W+6 jobs$/);
+    await remote.check();
     await expect(page).toHaveURL(/remote=remote/);
+    // The pill now names what's picked.
+    await expect(pill("Work arrangement").locator("summary")).toContainText("Remote");
+    await pill("Pay").locator("summary").click();
+    await filters.getByRole("radio", { name: /^\$150K\+ a year/ }).check();
+    await expect(page).toHaveURL(/salary=150000/);
     await expect(page.getByRole("status")).toContainText("3 open jobs");
     await page.reload();
-    await expect(filters.getByLabel("Remote", { exact: true })).toBeChecked();
+    const hidden = { includeHidden: true } as const;
+    await expect(filters.getByRole("checkbox", { name: /^Remote/, ...hidden })).toBeChecked();
+    await expect(filters.getByRole("radio", { name: /^\$150K\+ a year/, ...hidden })).toBeChecked();
     await expect(page.locator(".job-card-title")).toHaveText([
       "Frontend Engineer",
       "Staff Platform Engineer",
@@ -54,7 +63,9 @@ test.describe("search", () => {
       "Remote",
     ]);
     const filters = page.getByRole("search", { name: "Search and filter jobs" });
-    await expect(filters.getByLabel("Remote", { exact: true })).toBeChecked();
+    await expect(
+      filters.getByRole("checkbox", { name: /^Remote/, includeHidden: true }),
+    ).toBeChecked();
     await expect(filters.getByLabel("Role or skill")).toHaveValue("");
     await page.getByRole("link", { name: "search these exact words" }).click();
     await expect(page).toHaveURL(/exact=1/);
@@ -90,7 +101,7 @@ test.describe("job page", () => {
     page,
   }) => {
     await page.goto("/jobs?q=senior+backend");
-    await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
+    await openJobFromResults(page, "Senior Backend Engineer");
     await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\/senior-backend-engineer-fernwood-labs$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Senior Backend Engineer");
     const summary = page.getByRole("complementary", { name: "Job summary" });
@@ -126,7 +137,7 @@ test.describe("job page", () => {
   test("a wrong slug redirects to the canonical URL; an unknown id is a 404", async ({ page }) => {
     await page.goto("/jobs?q=senior+backend");
     const href = await page
-      .getByRole("link", { name: "Senior Backend Engineer" })
+      .getByRole("link", { name: "Senior Backend Engineer", exact: true })
       .getAttribute("href");
     const id = href!.split("/")[2]!;
     await page.goto(`/jobs/${id}/some-old-title`);
@@ -138,7 +149,81 @@ test.describe("job page", () => {
   });
 });
 
+test.describe("split view", () => {
+  test("wide screens open a result beside the list; j and k move through results", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "The split view is for wide screens; phones open the job page.");
+    await page.goto("/jobs");
+    const pane = page.getByRole("complementary", { name: "Selected job" });
+    // The first result is open to start with, and marked in the list.
+    await expect(pane.getByRole("heading", { level: 2 })).toHaveText("Senior Backend Engineer");
+    await expect(page.locator(".job-card[data-selected]")).toContainText("Senior Backend Engineer");
+    await page.locator(".job-card-title a", { hasText: "Data Analyst" }).click();
+    await expect(pane.getByRole("heading", { level: 2 })).toHaveText("Data Analyst");
+    await expect(pane).toContainText("$40 – $55");
+    await expect(page).toHaveURL(/[?&]job=[0-9a-f-]{36}/);
+    await expect(page.locator(".job-card", { hasText: "Data Analyst" })).toContainText("Viewed");
+    // The selection survives a reload.
+    await page.reload();
+    await expect(pane.getByRole("heading", { level: 2 })).toHaveText("Data Analyst");
+    await page.locator("body").click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press("j");
+    await expect(pane.getByRole("heading", { level: 2 })).toHaveText("Senior Data Engineer");
+    await page.keyboard.press("k");
+    await expect(pane.getByRole("heading", { level: 2 })).toHaveText("Data Analyst");
+    // The full page is a link away, and Apply goes straight to the employer.
+    await expect(
+      pane.getByRole("link", { name: /^Apply on Ochre Analytics’s site/ }),
+    ).toHaveAttribute("href", /\/jobs\/[0-9a-f-]{36}\/apply$/);
+    await pane.getByRole("link", { name: /^Open full page/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data Analyst");
+  });
+
+  test("phones open the job page from a result", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Phones only");
+    await page.goto("/jobs");
+    await expect(page.getByRole("complementary", { name: "Selected job" })).toBeHidden();
+    await page.locator(".job-card-title a", { hasText: "Data Analyst" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data Analyst");
+  });
+
+  test("results show what the matches pay", async ({ page }) => {
+    await page.goto("/jobs");
+    await expect(page.locator(".pay-strip")).toContainText("median");
+    await expect(page.getByRole("navigation", { name: "Sort results" })).toBeVisible();
+  });
+});
+
+test.describe("job page context", () => {
+  test("shows how the pay compares, the company and similar jobs elsewhere", async ({ page }) => {
+    await page.goto("/jobs?q=senior+backend");
+    await openJobFromResults(page, "Senior Backend Engineer");
+    await expect(page.getByRole("region", { name: "How this pay compares" })).toContainText(
+      "median",
+    );
+    await expect(page.locator(".company-card")).toContainText("open roles");
+    const similar = page.getByRole("region", { name: "Similar jobs at other companies" });
+    await expect(similar.locator(".job-card").first()).toBeVisible();
+    await expect(similar).not.toContainText("Fernwood Labs");
+  });
+});
+
 test.describe("companies", () => {
+  test("the directory can be searched and sorted", async ({ page }) => {
+    await page.goto("/companies");
+    await expect(page.locator(".directory-card")).toHaveCount(4);
+    await page.getByLabel("Company name").fill("ochre");
+    await page.getByRole("button", { name: "Find" }).click();
+    await expect(page).toHaveURL(/\/companies\?q=ochre/);
+    await expect(page.locator(".directory-card")).toHaveCount(1);
+    await expect(page.locator(".directory-card")).toContainText("Ochre Analytics");
+    await page.getByRole("link", { name: "A to Z" }).click();
+    await expect(page).toHaveURL(/sort=name/);
+    await expect(page.locator(".directory-card")).toHaveCount(1);
+  });
+
   test("index and company page list open roles", async ({ page }) => {
     await page.goto("/companies");
     await page.getByRole("link", { name: /Fernwood Labs/ }).click();
@@ -159,7 +244,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
     test("a job page has no WCAG 2.2 AA violations", async ({ page }) => {
       await page.goto("/jobs?q=senior+backend");
-      await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
+      await openJobFromResults(page, "Senior Backend Engineer");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       // Next streams metadata for dynamic pages; wait for the <title> before auditing.
       await expect(page).toHaveTitle(/Senior Backend Engineer/);

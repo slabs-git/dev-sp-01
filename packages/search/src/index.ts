@@ -21,19 +21,25 @@ export {
 } from "./params.js";
 export {
   boardStats,
+  companyDirectory,
   countJobs,
   getCompany,
   getJob,
   jobsForSitemap,
   listCompanies,
+  SALARY_FLOORS,
   salaryStats,
+  searchFacets,
   searchJobs,
+  similarJobs,
   topCompanies,
   STALE_AFTER_DAYS,
   type CompanyDetail,
+  type CompanyListing,
   type JobDetail,
   type JobSummary,
   type SalaryStats,
+  type SearchFacets,
   type SearchResult,
 } from "./queries.js";
 export { sanitizeDescription, unwrapListWrappers } from "./sanitize.js";

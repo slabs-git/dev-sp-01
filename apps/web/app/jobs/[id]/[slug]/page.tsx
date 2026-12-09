@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { Badge, ButtonLink, Card } from "@samepath/ui";
 import {
+  companyDirectory,
   formatPosted,
   formatSalary,
   formatSalaryParts,
   getJob,
+  parseSearchParams,
   REMOTE_LABEL,
+  salaryStats,
   sanitizeDescription,
   searchJobs,
   SENIORITY_LABEL,
+  similarJobs,
   VISA_LABEL,
   type JobDetail,
 } from "@samepath/search";
@@ -28,6 +32,21 @@ import { SaveJobButton } from "../../../_components/SaveJobButton";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 import { MatchPanel } from "../../../_components/MatchPanel";
+import { CompanyMark } from "../../../_components/CompanyMark";
+import { CompanyCard } from "./CompanyCard";
+import { MarketPay } from "./MarketPay";
+
+/** Pay context: similar titles first; if too few list pay, the same level across samepath. */
+async function marketFor(job: JobDetail) {
+  if (job.salaryMin === null || job.salaryMax === null || job.salaryCurrency !== "USD") return null;
+  if (!job.salaryPeriod) return null;
+  const similar = await salaryStats(db(), parseSearchParams({ q: job.title }));
+  if (similar.count >= 5) return { stats: similar, comparedWith: "similar roles" };
+  const level = SENIORITY_LABEL[job.seniority];
+  if (!level) return null;
+  const byLevel = await salaryStats(db(), parseSearchParams({ seniority: job.seniority }));
+  return { stats: byLevel, comparedWith: `${level.toLowerCase()} roles` };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -211,6 +230,13 @@ export default async function JobPage({ params, searchParams }: Props) {
         .filter((j) => j.id !== job.id)
         .slice(0, 4);
 
+  const [market, similar, directory] = await Promise.all([
+    job.closedAt ? null : marketFor(job),
+    job.closedAt || unlisted ? [] : similarJobs(db(), job, 4),
+    companyDirectory(db(), { q: job.companyDomain, limit: 5 }),
+  ]);
+  const companyStats = directory.find((c) => c.domain === job.companyDomain) ?? null;
+
   return (
     <div className="sw-container job-page">
       {job.closedAt || unlisted ? null : (
@@ -253,17 +279,42 @@ export default async function JobPage({ params, searchParams }: Props) {
 
       <div className="job-layout">
         <article className="job-main" aria-labelledby="job-title">
-          <header className="job-header">
-            <p className="job-company">
-              <Link href={companyPath(job.companyDomain)}>{job.companyName}</Link>
-              {job.companyVerified ? <Badge tone="fern">Verified employer</Badge> : null}
-            </p>
-            <h1 id="job-title" className="sw-h1">
-              {job.title}
-            </h1>
-            <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
+          <header className="job-header job-hero">
+            <CompanyMark name={job.companyName} domain={job.companyDomain} size="md" />
+            <div className="job-hero-text">
+              <p className="job-company">
+                <Link href={companyPath(job.companyDomain)}>{job.companyName}</Link>
+                {job.companyVerified ? <Badge tone="fern">Verified employer</Badge> : null}
+              </p>
+              <h1 id="job-title" className="sw-h1">
+                {job.title}
+              </h1>
+              <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
+              <ul className="job-chips" aria-label="At a glance">
+                {salary ? (
+                  <li data-tone="fern">
+                    <span className="sw-numeric">{salary.range}</span> {salary.period}
+                  </li>
+                ) : null}
+                {seniority ? <li>{seniority}</li> : null}
+                {employment ? <li>{employment}</li> : null}
+                {job.visaSponsorship === "yes" ? <li>{visa}</li> : null}
+                {posted ? <li>{posted}</li> : null}
+              </ul>
+            </div>
           </header>
           <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
+          {market && job.salaryMin !== null && job.salaryMax !== null && job.salaryPeriod ? (
+            <MarketPay
+              job={{
+                salaryMin: job.salaryMin,
+                salaryMax: job.salaryMax,
+                salaryPeriod: job.salaryPeriod,
+              }}
+              stats={market.stats}
+              comparedWith={market.comparedWith}
+            />
+          ) : null}
           {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
           <h2 className="sw-visually-hidden">About the role</h2>
           {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}
@@ -348,6 +399,7 @@ export default async function JobPage({ params, searchParams }: Props) {
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>
           </Card>
+          {companyStats && !unlisted ? <CompanyCard company={companyStats} /> : null}
           {unlisted ? null : <ReportJob jobId={job.id} back={canonical} status={report} />}
         </aside>
       </div>
@@ -357,7 +409,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           <h2 id="more-heading" className="sw-h2">
             More at {job.companyName}
           </h2>
-          <ol className="job-list">
+          <ol className="job-grid">
             {more.map((j) => (
               <li key={j.id}>
                 <JobCard job={j} showCompany={false} />
@@ -365,6 +417,21 @@ export default async function JobPage({ params, searchParams }: Props) {
             ))}
           </ol>
           <Link href={companyPath(job.companyDomain)}>See all {job.companyName} jobs</Link>
+        </section>
+      ) : null}
+
+      {similar.length ? (
+        <section className="similar-jobs" aria-labelledby="similar-heading">
+          <h2 id="similar-heading" className="sw-h2">
+            Similar jobs at other companies
+          </h2>
+          <ol className="job-grid">
+            {similar.map((j) => (
+              <li key={j.id}>
+                <JobCard job={j} />
+              </li>
+            ))}
+          </ol>
         </section>
       ) : null}
 

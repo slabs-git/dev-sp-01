@@ -252,86 +252,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.search-layout {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
-@media (min-width: 900px) {
-  .search-layout {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-}
-.filters-toggle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-.filters-toggle-label {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  font-weight: 600;
-  cursor: pointer;
-}
-.filters-toggle-label::after {
-  content: "+";
-  margin-left: var(--space-2);
-  color: var(--ink-muted);
-}
-.filters-toggle:checked + .filters-toggle-label::after {
-  content: "−";
-}
-.filters-toggle:focus-visible + .filters-toggle-label {
-  outline: 2px solid var(--fern);
-  outline-offset: 2px;
-}
-.filters-more {
-  display: none;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.filters-toggle:checked ~ .filters-more {
-  display: flex;
-}
-@media (max-width: 899px) {
-  .filters-title {
-    display: none;
-  }
-}
-@media (min-width: 900px) {
-  .filters-toggle,
-  .filters-toggle-label {
-    display: none;
-  }
-  .filters-more,
-  .filters-toggle:checked ~ .filters-more {
-    display: flex;
-  }
-}
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-top: var(--space-3);
-}
-.filters-group {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.filters-group legend {
-  margin-bottom: var(--space-2);
-}
 .job-list {
   list-style: none;
   margin: 0;
@@ -3777,32 +3697,6 @@ html[data-cookie-seen] .cookie-notice {
 .job-card-with-mark > :not(.job-card-mark) {
   grid-column: 2;
 }
-.job-card-mark {
-  grid-row: 1 / span 3;
-  align-self: start;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 52px;
-  padding-top: 4px;
-  border-radius: 999px 999px 6px 6px;
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-  font-size: 1.0625rem;
-  color: var(--ink);
-  background: var(--fern-soft);
-}
-.job-card-mark[data-tone="terracotta"] {
-  background: var(--terracotta-soft);
-}
-.job-card-mark[data-tone="ochre"] {
-  background: var(--ochre-soft);
-}
-.job-card-mark[data-tone="sage"] {
-  background: var(--sage-soft);
-}
-
 /* How you match, on the job page */
 .match {
   display: flex;
@@ -3917,29 +3811,6 @@ html[data-cookie-seen] .cookie-notice {
 .employers-features p {
   margin: 0;
   color: var(--ink-muted);
-}
-
-/* Phones: "More filters" and the search button share a row, so results start sooner. */
-@media (max-width: 899px) {
-  .filters {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-  }
-  .filters > * {
-    grid-column: 1 / -1;
-  }
-  .filters > .filters-toggle-label {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  .filters > .sw-btn {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  .filters > .filters-more {
-    grid-row: 4;
-  }
 }
 
 /* ------------------------------------------------------------------------------------------
