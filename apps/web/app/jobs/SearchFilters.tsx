@@ -6,6 +6,7 @@ import {
   SENIORITY_OPTIONS,
   type SearchParams,
 } from "@samepath/search";
+import { skillLabel } from "@samepath/members";
 
 const SALARY = [
   { value: "", label: "Any salary" },
@@ -31,7 +32,8 @@ export function SearchFilters({ params }: { params: SearchParams }) {
     (params.salary ? 1 : 0) +
     (params.paid ? 1 : 0) +
     (params.visa ? 1 : 0) +
-    (params.posted ? 1 : 0);
+    (params.posted ? 1 : 0) +
+    (params.skills?.length ? 1 : 0);
   return (
     <form
       className="filters"
@@ -44,7 +46,7 @@ export function SearchFilters({ params }: { params: SearchParams }) {
         name="q"
         label="Role or skill"
         defaultValue={params.q}
-        placeholder="e.g. data engineer"
+        placeholder="e.g. remote senior data engineer, $150K+"
         autoComplete="off"
       />
       <Input
@@ -66,6 +68,13 @@ export function SearchFilters({ params }: { params: SearchParams }) {
         </span>
       </label>
       <div className="filters-more">
+        <Input
+          name="skills"
+          label="Skills"
+          defaultValue={params.skills?.map(skillLabel).join(", ") ?? ""}
+          placeholder="e.g. Python, Kubernetes"
+          autoComplete="off"
+        />
         <fieldset className="filters-group">
           <legend className="sw-field-label">Work arrangement</legend>
           {REMOTE_OPTIONS.map((r) => (
@@ -117,6 +126,7 @@ export function SearchFilters({ params }: { params: SearchParams }) {
         />
       </div>
       {params.company ? <input type="hidden" name="company" value={params.company} /> : null}
+      {params.exact ? <input type="hidden" name="exact" value="1" /> : null}
       <Button type="submit" variant="primary" block>
         Update results
       </Button>

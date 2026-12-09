@@ -31,6 +31,18 @@ describe("parseSearchParams", () => {
       page: 2,
     });
   });
+  it("reads skills and the exact flag, and writes them back", () => {
+    const p = parseSearchParams(
+      new URLSearchParams("q=a&skills=Python,%20Go%20&skills=python,,kubernetes&exact=1"),
+    );
+    expect(p.skills).toEqual(["python", "go", "kubernetes"]);
+    expect(p.exact).toBe(true);
+    expect(toQueryString(p)).toBe("?q=a&skills=python%2Cgo%2Ckubernetes&exact=1");
+    const none = parseSearchParams({ skills: ",", exact: "no" });
+    expect(none.skills).toBeUndefined();
+    expect(none.exact).toBeUndefined();
+    expect(parseSearchParams({ skills: "a,b,c,d,e,f,g,h,i,j,k,l" }).skills).toHaveLength(10);
+  });
   it("drops invalid values instead of failing", () => {
     expect(
       parseSearchParams({

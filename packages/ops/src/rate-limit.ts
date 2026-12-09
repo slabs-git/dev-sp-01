@@ -50,6 +50,8 @@ export const LIMITS = {
   verifyPerUser: { max: 20, windowSeconds: 86_400 },
   /** Profile photo uploads per user per day. */
   photoPerUser: { max: 20, windowSeconds: 86_400 },
+  /** Resumes read for profile import per user per day. */
+  resumePerUser: { max: 20, windowSeconds: 86_400 },
   /** Candidate invites a company can send per day. */
   invitePerCompany: { max: 50, windowSeconds: 86_400 },
   /** Messages one person can send in conversations per hour. */
