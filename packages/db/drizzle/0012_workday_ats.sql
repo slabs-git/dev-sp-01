@@ -1,0 +1,1 @@
+ALTER TYPE "public"."ats_type" ADD VALUE 'workday';

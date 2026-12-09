@@ -34,6 +34,7 @@ export const atsType = pgEnum("ats_type", [
   "smartrecruiters",
   "workable",
   "recruitee",
+  "workday",
 ]);
 export const sourceKind = pgEnum("source_kind", ["ats", "aggregator", "direct"]);
 export const sourceStatus = pgEnum("source_status", ["active", "degraded", "failing", "disabled"]);
@@ -58,6 +59,7 @@ export const employmentType = pgEnum("employment_type", [
   "temporary",
   "unknown",
 ]);
+export const visaSponsorship = pgEnum("visa_sponsorship", ["yes", "no", "unknown"]);
 export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
 export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
 export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
@@ -154,6 +156,8 @@ export const jobs = pgTable(
     salaryFromText: boolean("salary_from_text").notNull().default(false),
     seniority: seniority("seniority").notNull().default("unknown"),
     employmentType: employmentType("employment_type").notNull().default("unknown"),
+    /** What the description says about sponsoring work visas (detectVisaSponsorship). */
+    visaSponsorship: visaSponsorship("visa_sponsorship").notNull().default("unknown"),
     applyUrl: text("apply_url").notNull(),
     postedAt: ts("posted_at"),
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),

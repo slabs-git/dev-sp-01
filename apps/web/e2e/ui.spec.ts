@@ -56,10 +56,20 @@ test("on phones, results come before filters; the extra filters open on request"
     await expect(remote).toBeVisible();
     await expect(form.getByText("More filters")).toBeHidden();
   }
-  // With a filter applied, the section stays open and says how many are on.
+  // With filters applied, phones keep the section folded but say how many are on; every size
+  // shows them as chips above the results, and a chip removes its filter.
   await page.goto("/jobs?remote=remote&paid=1");
-  await expect(form.getByLabel("Remote", { exact: true })).toBeVisible();
-  if (isMobile) await expect(form.getByText(/More filters · 2 on/)).toBeVisible();
+  if (isMobile) {
+    await expect(form.getByLabel("Remote", { exact: true })).toBeHidden();
+    await expect(form.getByText(/More filters · 2 on/)).toBeVisible();
+  } else {
+    await expect(form.getByLabel("Remote", { exact: true })).toBeVisible();
+  }
+  const chips = page.getByRole("list", { name: "Your search" });
+  await expect(chips.getByRole("link")).toHaveText(["Remote", "Lists pay", "Clear all"]);
+  await chips.getByRole("link", { name: "Remove Lists pay" }).click();
+  await expect(page).toHaveURL(/\/jobs\?remote=remote$/);
+  await expect(chips.getByRole("link")).toHaveText(["Remote"]);
 });
 
 test("job cards carry a company monogram that stays the same colour", async ({ page }) => {

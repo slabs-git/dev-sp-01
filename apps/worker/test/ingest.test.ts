@@ -120,6 +120,37 @@ describe.skipIf(!testDb)("ingestion", () => {
     expect((await rampSource()).source).toMatchObject({ status: "active", errorCount: 0 });
   });
 
+  it("records what a listing says about visa sponsorship, and updates it when the text changes", async () => {
+    const board = fixture("ashby") as { jobs: { id: string; descriptionHtml: string }[] };
+    const withText = (text: string) => ({
+      ...board,
+      jobs: board.jobs.map((j, i) =>
+        i === 0 ? { ...j, descriptionHtml: `${j.descriptionHtml}<p>${text}</p>` } : j,
+      ),
+    });
+    let body: unknown = withText("We sponsor H-1B visas for this role.");
+    const http = httpReturning(() => [200, body]);
+    const { source, company } = await rampSource();
+    const t0 = new Date("2026-11-01T00:00:00Z");
+    await runSource(db, source, company, { http, rawStore: nullRawStore, now: t0 });
+    const visa = async (): Promise<Record<string, string>> =>
+      Object.fromEntries(
+        (await db.select().from(jobs)).map((j) => [j.externalId, j.visaSponsorship]),
+      );
+    expect(await visa()).toEqual({
+      [board.jobs[0]!.id]: "yes",
+      [board.jobs[1]!.id]: "unknown",
+    });
+
+    body = withText("We are unable to sponsor visas.");
+    await runSource(db, (await rampSource()).source, company, {
+      http,
+      rawStore: nullRawStore,
+      now: new Date(t0.getTime() + 3_600_000),
+    });
+    expect((await visa())[board.jobs[0]!.id]).toBe("no");
+  });
+
   it("skips duplicate ids within one feed and counts normalize errors", async () => {
     const board = fixture("ashby");
     const broken = { ...board.jobs[0], id: "broken", jobUrl: "not a url", applyUrl: null };

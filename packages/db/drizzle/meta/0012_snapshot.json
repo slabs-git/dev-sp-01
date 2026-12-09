@@ -1,5 +1,5 @@
 {
-  "id": "ca450165-f213-427f-b99e-dc3abe445f06",
+  "id": "5a220e3a-6cd9-4a90-8e28-17bc8f18fde0",
   "prevId": "ca830def-52ba-4dc2-ab87-77bac28bd3db",
   "version": "7",
   "dialect": "postgresql",
@@ -113,116 +113,6 @@
           "columns": [
             "provider",
             "provider_account_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.applications": {
-      "name": "applications",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "job_id": {
-          "name": "job_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stage": {
-          "name": "stage",
-          "type": "application_stage",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'applied'"
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "applied_at": {
-          "name": "applied_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "applications_user_updated_idx": {
-          "name": "applications_user_updated_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "applications_user_id_users_id_fk": {
-          "name": "applications_user_id_users_id_fk",
-          "tableFrom": "applications",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "applications_job_id_jobs_id_fk": {
-          "name": "applications_job_id_jobs_id_fk",
-          "tableFrom": "applications",
-          "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "applications_user_id_job_id_pk": {
-          "name": "applications_user_id_job_id_pk",
-          "columns": [
-            "user_id",
-            "job_id"
           ]
         }
       },
@@ -1056,28 +946,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "events_user_apply_idx": {
-          "name": "events_user_apply_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"events\".\"type\" = 'apply_click'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3924,18 +3792,6 @@
         "weekly"
       ]
     },
-    "public.application_stage": {
-      "name": "application_stage",
-      "schema": "public",
-      "values": [
-        "applied",
-        "interviewing",
-        "offer",
-        "hired",
-        "rejected",
-        "withdrawn"
-      ]
-    },
     "public.ats_type": {
       "name": "ats_type",
       "schema": "public",
@@ -3945,7 +3801,8 @@
         "ashby",
         "smartrecruiters",
         "workable",
-        "recruitee"
+        "recruitee",
+        "workday"
       ]
     },
     "public.block_type": {

@@ -1,0 +1,51 @@
+{
+  "name": "Hugging Face",
+  "description": null,
+  "jobs": [
+    {
+      "title": "Senior Machine Learning Engineer - Open Source",
+      "shortcode": "A1B2C3D4E5",
+      "code": "",
+      "employment_type": "Full-time",
+      "telecommuting": true,
+      "department": "Engineering",
+      "url": "https://apply.workable.com/j/A1B2C3D4E5",
+      "shortlink": "https://apply.workable.com/j/A1B2C3D4E5",
+      "application_url": "https://apply.workable.com/j/A1B2C3D4E5/apply",
+      "published_on": "2026-11-28",
+      "created_at": "2026-11-27",
+      "country": "United States",
+      "city": "New York",
+      "state": "New York",
+      "education": "",
+      "experience": "Mid-Senior level",
+      "function": "Engineering",
+      "industry": "Computer Software",
+      "locations": [
+        {
+          "country": "United States",
+          "countryCode": "US",
+          "city": "New York",
+          "region": "New York"
+        },
+        { "country": "France", "countryCode": "FR", "city": "Paris", "region": "Île-de-France" }
+      ],
+      "description": "<p>Help build the open source ML stack.</p><p>The base salary for this role is $180,000 - $240,000 per year.</p>"
+    },
+    {
+      "title": "Office Manager",
+      "shortcode": "F6G7H8I9J0",
+      "employment_type": "Part-time",
+      "telecommuting": false,
+      "workplace_type": "on_site",
+      "url": "https://apply.workable.com/j/F6G7H8I9J0",
+      "published_on": null,
+      "created_at": "2026-11-02",
+      "country": "France",
+      "city": "Paris",
+      "state": "Île-de-France",
+      "locations": [],
+      "description": "<p>Keep the Paris office running.</p>"
+    }
+  ]
+}

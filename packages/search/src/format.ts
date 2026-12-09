@@ -85,6 +85,12 @@ export const REMOTE_LABEL: Record<string, string> = {
   onsite: "On-site",
   unknown: "",
 };
+/** Shown only when the listing says so; most don't. */
+export const VISA_LABEL: Record<string, string> = {
+  yes: "Sponsors visas",
+  no: "No visa sponsorship",
+  unknown: "",
+};
 export const SENIORITY_LABEL: Record<string, string> = {
   intern: "Intern",
   entry: "Entry level",
