@@ -33,6 +33,7 @@ export function activeChips(p: SearchParams): Chip[] {
       without: { salary: undefined },
     });
   if (p.paid) chips.push({ key: "paid", label: "Lists pay", without: { paid: false } });
+  if (p.visa) chips.push({ key: "visa", label: "Sponsors visas", without: { visa: false } });
   if (p.posted)
     chips.push({
       key: "posted",

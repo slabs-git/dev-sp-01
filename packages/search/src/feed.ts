@@ -36,7 +36,7 @@ export async function jobSummariesByIds(db: Db, ids: string[]): Promise<JobSumma
   const rows = await db.execute<JobSummary>(sql`
     select ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName", ${companies.domain} as "companyDomain",
       ${jobs.location} as location, ${jobs.remoteType} as "remoteType", ${jobs.seniority} as seniority,
-      ${jobs.employmentType} as "employmentType", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
+      ${jobs.employmentType} as "employmentType", ${jobs.visaSponsorship} as "visaSponsorship", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
       ${jobs.salaryCurrency} as "salaryCurrency", ${jobs.salaryPeriod} as "salaryPeriod", ${jobs.postedAt} as "postedAt"
     from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
     where ${LISTED} and ${jobs.id} in ${ids}
