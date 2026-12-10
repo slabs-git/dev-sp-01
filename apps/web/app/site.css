@@ -4784,3 +4784,33 @@ html[data-cookie-seen] .cookie-notice {
     display: none;
   }
 }
+
+/* Phone type: match the shared scale in packages/ui (titles 24/20/17px, secondary 14px). */
+@media (max-width: 599px) {
+  .promo-headline {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .promo-pitch {
+    font-size: 15px;
+  }
+  .home-title-compact {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .job-card-meta {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .job-description h3,
+  .job-description h4 {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    margin: var(--space-4) 0 var(--space-2);
+  }
+  .job-description h3:first-child,
+  .job-description h4:first-child {
+    margin-top: 0;
+  }
+}
