@@ -1,0 +1,358 @@
+
+> @samepath/worker@0.0.0 ingest /home/runner/work/dev-sp-01/dev-sp-01/apps/worker
+> tsx src/cli.ts ingest
+
+ok        ashby:abridge            fetched   34  upserted   34  closed   0
+ok        ashby:airbyte            fetched   12  upserted   12  closed   0
+not_found ashby:alloy              fetched    0  upserted    0  closed   0
+ok        ashby:ambiencehealthcare fetched   17  upserted   17  closed   0
+ok        ashby:apollo             fetched   28  upserted   28  closed   0
+ok        ashby:attio              fetched   26  upserted   26  closed   0
+ok        ashby:baseten            fetched  115  upserted  115  closed   0
+not_found ashby:blackforestlabs    fetched    0  upserted    0  closed   0
+not_found ashby:cal                fetched    0  upserted    0  closed   0
+ok        ashby:character          fetched   13  upserted   13  closed   0
+ok        ashby:claylabs           fetched   61  upserted   61  closed   0
+ok        ashby:clerk              fetched    2  upserted    2  closed   0
+ok        ashby:clickhouse         fetched  209  upserted  209  closed   0
+ok        ashby:cognition          fetched  132  upserted  132  closed   0
+ok        ashby:cohere             fetched  110  upserted  110  closed   0
+ok        ashby:column             fetched   27  upserted   27  closed   0
+not_found ashby:coreweave          fetched    0  upserted    0  closed   0
+ok        ashby:crusoe             fetched  278  upserted  278  closed   0
+not_found ashby:dagster            fetched    0  upserted    0  closed   0
+ok        ashby:decagon            fetched   89  upserted   89  closed   0
+ok        ashby:elevenlabs         fetched   87  upserted   87  closed   0
+ok        ashby:fireworks          fetched  104  upserted  104  closed   0
+not_found ashby:flyio              fetched    0  upserted    0  closed   0
+not_found ashby:gong               fetched    0  upserted    0  closed   0
+ok        ashby:granola            fetched   22  upserted   22  closed   0
+not_found ashby:hadrian            fetched    0  upserted    0  closed   0
+ok        ashby:harvey             fetched  350  upserted  350  closed   0
+not_found ashby:hebbia             fetched    0  upserted    0  closed   0
+ok        ashby:hex                fetched   46  upserted   46  closed   0
+ok        ashby:hightouch          fetched    1  upserted    1  closed   0
+not_found ashby:hingehealth        fetched    0  upserted    0  closed   0
+not_found ashby:increase           fetched    0  upserted    0  closed   0
+not_found ashby:jasper             fetched    0  upserted    0  closed   0
+ok        ashby:kalshi             fetched   42  upserted   42  closed   0
+ok        ashby:lambda             fetched  117  upserted  117  closed   0
+ok        ashby:langchain          fetched  106  upserted  106  closed   0
+ok        ashby:linear             fetched   31  upserted   31  closed   0
+not_found ashby:lithic             fetched    0  upserted    0  closed   0
+ok        ashby:llamaindex         fetched    5  upserted    5  closed   0
+ok        ashby:loom               fetched    0  upserted    0  closed   0
+not_found ashby:lumalabs           fetched    0  upserted    0  closed   0
+ok        ashby:magic              fetched    9  upserted    9  closed   0
+ok        ashby:modal              fetched   63  upserted   63  closed   0
+not_found ashby:mode               fetched    0  upserted    0  closed   0
+ok        ashby:moderntreasury     fetched    3  upserted    3  closed   0
+ok        ashby:motherduck         fetched    7  upserted    7  closed   0
+ok        ashby:neon               fetched    1  upserted    1  closed   0
+not_found ashby:netlify            fetched    0  upserted    0  closed   0
+ok        ashby:notion             fetched  170  upserted  170  closed   0
+ok        ashby:openai             fetched  877  upserted  877  closed   0
+ok        ashby:perplexity         fetched  146  upserted  146  closed   0
+ok        ashby:persona            fetched    9  upserted    9  closed   0
+ok        ashby:physicalintelligence fetched   43  upserted   43  closed   0
+ok        ashby:pika               fetched   17  upserted   17  closed   0
+not_found ashby:pilot              fetched    0  upserted    0  closed   0
+ok        ashby:pinecone           fetched   10  upserted   10  closed   0
+ok        ashby:plaid              fetched  138  upserted  138  closed   0
+ok        ashby:polymarket         fetched   29  upserted   29  closed   0
+ok        ashby:poolside           fetched    4  upserted    4  closed   0
+ok        ashby:posthog            fetched   11  upserted   11  closed   0
+ok        ashby:railway            fetched    7  upserted    7  closed   0
+ok        ashby:ramp               fetched  188  upserted  188  closed   0
+ok        ashby:raycast            fetched    0  upserted    0  closed   0
+ok        ashby:reflectionai       fetched   39  upserted   39  closed   0
+ok        ashby:render             fetched   40  upserted   40  closed   0
+ok        ashby:replit             fetched   38  upserted   38  closed   0
+ok        ashby:resend             fetched    8  upserted    8  closed   0
+ok        ashby:rho                fetched   46  upserted   46  closed   0
+not_found ashby:rilldata           fetched    0  upserted    0  closed   0
+ok        ashby:runway             fetched    3  upserted    3  closed   0
+ok        ashby:sentry             fetched   39  upserted   39  closed   0
+ok        ashby:sierra             fetched  198  upserted  198  closed   0
+not_found ashby:skild              fetched    0  upserted    0  closed   0
+ok        ashby:snyk               fetched   36  upserted   36  closed   0
+ok        ashby:stytch             fetched    0  upserted    0  closed   0
+ok        ashby:suno               fetched   50  upserted   50  closed   0
+ok        ashby:supabase           fetched   80  upserted   80  closed   0
+not_found ashby:superhuman         fetched    0  upserted    0  closed   0
+not_found ashby:tailscale          fetched    0  upserted    0  closed   0
+ok        ashby:temporal           fetched   97  upserted   97  closed   0
+not_found ashby:thebrowsercompany  fetched    0  upserted    0  closed   0
+ok        ashby:unit               fetched    1  upserted    1  closed   0
+ok        ashby:vanta              fetched   49  upserted   49  closed   0
+not_found ashby:wandb              fetched    0  upserted    0  closed   0
+ok        ashby:warp               fetched   21  upserted   21  closed   0
+ok        ashby:watershed          fetched   44  upserted   44  closed   0
+ok        ashby:weaviate           fetched    2  upserted    2  closed   0
+not_found ashby:whatnot            fetched    0  upserted    0  closed   0
+ok        ashby:workos             fetched   26  upserted   26  closed   0
+ok        ashby:writer             fetched   48  upserted   48  closed   0
+ok        ashby:zapier             fetched    6  upserted    6  closed   0
+ok        ashby:zed                fetched    0  upserted    0  closed   0
+not_found ashby:zipline            fetched    0  upserted    0  closed   0
+not_found greenhouse:1password     fetched    0  upserted    0  closed   0
+not_found greenhouse:abnormalsecurity fetched    0  upserted    0  closed   0
+ok        greenhouse:affirm        fetched  225  upserted  225  closed   0
+ok        greenhouse:airbnb        fetched  183  upserted  183  closed   0
+ok        greenhouse:airtable      fetched   12  upserted   12  closed   0
+not_found greenhouse:amplitude     fetched    0  upserted    0  closed   0
+ok        greenhouse:andurilindustries fetched 2631  upserted 2631  closed   0
+ok        greenhouse:anthropic     fetched  683  upserted  683  closed   0
+not_found greenhouse:arcticwolf    fetched    0  upserted    0  closed   0
+ok        greenhouse:asana         fetched  110  upserted  110  closed   0
+not_found greenhouse:aurorainnovation fetched    0  upserted    0  closed   0
+not_found greenhouse:benchling     fetched    0  upserted    0  closed   0
+ok        greenhouse:betterment    fetched   19  upserted   19  closed   0
+ok        greenhouse:billcom       fetched   43  upserted   43  closed   0
+ok        greenhouse:brex          fetched  271  upserted  271  closed   0
+ok        greenhouse:calendly      fetched    2  upserted    2  closed   0
+ok        greenhouse:carta         fetched   67  upserted   67  closed   0
+ok        greenhouse:celonis       fetched  243  upserted  243  closed   0
+not_found greenhouse:chainalysis   fetched    0  upserted    0  closed   0
+not_found greenhouse:checkoutcom   fetched    0  upserted    0  closed   0
+ok        greenhouse:checkr        fetched   35  upserted   35  closed   0
+ok        greenhouse:chime         fetched   75  upserted   75  closed   0
+ok        greenhouse:cloudflare    fetched  545  upserted  545  closed   0
+ok        greenhouse:cockroachlabs fetched    7  upserted    7  closed   0
+not_found greenhouse:cohesity      fetched    0  upserted    0  closed   0
+ok        greenhouse:coinbase      fetched  253  upserted  253  closed   0
+ok        greenhouse:contentful    fetched   47  upserted   47  closed   0
+ok        greenhouse:databricks    fetched  819  upserted  819  closed   0
+ok        greenhouse:datadog       fetched  390  upserted  390  closed   0
+not_found greenhouse:dave          fetched    0  upserted    0  closed   0
+not_found greenhouse:dbtlabsinc    fetched    0  upserted    0  closed   0
+ok        greenhouse:discord       fetched   29  upserted   29  closed   0
+ok        greenhouse:doordashusa   fetched  400  upserted  400  closed   0
+ok        greenhouse:dropbox       fetched   92  upserted   92  closed   0
+ok        greenhouse:duolingo      fetched   63  upserted   63  closed   0
+ok        greenhouse:elastic       fetched  354  upserted  354  closed   0
+ok        greenhouse:epicgames     fetched  112  upserted  112  closed   0
+not_found greenhouse:etsy          fetched    0  upserted    0  closed   0
+ok        greenhouse:faire         fetched   76  upserted   76  closed   0
+ok        greenhouse:figma         fetched  147  upserted  147  closed   0
+ok        greenhouse:figureai      fetched  100  upserted  100  closed   0
+ok        greenhouse:fivetran      fetched  179  upserted  179  closed   0
+ok        greenhouse:flatironhealth fetched   27  upserted   27  closed   0
+ok        greenhouse:flexport      fetched  220  upserted  220  closed   0
+ok        greenhouse:gemini        fetched    6  upserted    6  closed   0
+ok        greenhouse:ginkgobioworks fetched   16  upserted   16  closed   0
+ok        greenhouse:gitlab        fetched  233  upserted  233  closed   0
+ok        greenhouse:gleanwork     fetched  112  upserted  112  closed   0
+ok        greenhouse:gocardless    fetched   23  upserted   23  closed   0
+ok        greenhouse:grafanalabs   fetched  127  upserted  127  closed   0
+ok        greenhouse:gusto         fetched   80  upserted   80  closed   0
+not_found greenhouse:himshers      fetched    0  upserted    0  closed   0
+ok        greenhouse:instacart     fetched  109  upserted  109  closed   0
+ok        greenhouse:intercom      fetched  134  upserted  134  closed   0
+ok        greenhouse:justworks     fetched   92  upserted   92  closed   0
+not_found greenhouse:klarna        fetched    0  upserted    0  closed   0
+ok        greenhouse:launchdarkly  fetched   34  upserted   34  closed   0
+ok        greenhouse:lucidsoftware fetched   18  upserted   18  closed   0
+ok        greenhouse:lyft          fetched  141  upserted  141  closed   0
+not_found greenhouse:marqeta       fetched    0  upserted    0  closed   0
+not_found greenhouse:miro          fetched    0  upserted    0  closed   0
+not_found greenhouse:mistplay      fetched    0  upserted    0  closed   0
+ok        greenhouse:mixpanel      fetched   43  upserted   43  closed   0
+not_found greenhouse:momentive     fetched    0  upserted    0  closed   0
+ok        greenhouse:mongodb       fetched  442  upserted  442  closed   0
+ok        greenhouse:monzo         fetched   69  upserted   69  closed   0
+ok        greenhouse:n26           fetched   27  upserted   27  closed   0
+ok        greenhouse:newrelic      fetched   40  upserted   40  closed   0
+ok        greenhouse:nextdoor      fetched   26  upserted   26  closed   0
+not_found greenhouse:niantic       fetched    0  upserted    0  closed   0
+ok        greenhouse:nuro          fetched   91  upserted   91  closed   0
+not_found greenhouse:nutanix       fetched    0  upserted    0  closed   0
+ok        greenhouse:okta          fetched  347  upserted  347  closed   0
+ok        greenhouse:oscar         fetched  164  upserted  164  closed   0
+ok        greenhouse:pagerduty     fetched   52  upserted   52  closed   0
+ok        greenhouse:peloton       fetched   47  upserted   47  closed   0
+not_found greenhouse:personio      fetched    0  upserted    0  closed   0
+ok        greenhouse:pinterest     fetched  132  upserted  132  closed   0
+not_found greenhouse:postman       fetched    0  upserted    0  closed   0
+ok        greenhouse:qualtrics     fetched  212  upserted  212  closed   0
+ok        greenhouse:recursionpharmaceuticals fetched   23  upserted   23  closed   0
+ok        greenhouse:reddit        fetched  172  upserted  172  closed   0
+ok        greenhouse:remotecom     fetched    0  upserted    0  closed   0
+not_found greenhouse:revolut       fetched    0  upserted    0  closed   0
+ok        greenhouse:riotgames     fetched  193  upserted  193  closed   0
+not_found greenhouse:rippling      fetched    0  upserted    0  closed   0
+ok        greenhouse:robinhood     fetched  184  upserted  184  closed   0
+ok        greenhouse:roblox        fetched  259  upserted  259  closed   0
+not_found greenhouse:robustintelligence fetched    0  upserted    0  closed   0
+ok        greenhouse:rubrik        fetched  234  upserted  234  closed   0
+ok        greenhouse:samsara       fetched  313  upserted  313  closed   0
+ok        greenhouse:scaleai       fetched  161  upserted  161  closed   0
+ok        greenhouse:scopely       fetched  165  upserted  165  closed   0
+ok        greenhouse:smartsheet    fetched   79  upserted   79  closed   0
+ok        greenhouse:sofi          fetched   60  upserted   60  closed   0
+ok        greenhouse:spacex        fetched 3438  upserted 3438  closed   0
+ok        greenhouse:squarespace   fetched   22  upserted   22  closed   0
+ok        greenhouse:stabilityai   fetched    4  upserted    4  closed   0
+ok        greenhouse:stripe        fetched  737  upserted  737  closed   0
+ok        greenhouse:tanium        fetched   67  upserted   67  closed   0
+not_found greenhouse:tempus        fetched    0  upserted    0  closed   0
+not_found greenhouse:thumbtack     fetched    0  upserted    0  closed   0
+ok        greenhouse:toast         fetched  275  upserted  275  closed   0
+ok        greenhouse:togetherai    fetched   85  upserted   85  closed   0
+ok        greenhouse:tripactions   fetched  228  upserted  228  closed   0
+ok        greenhouse:twilio        fetched  110  upserted  110  closed   0
+ok        greenhouse:twitch        fetched   50  upserted   50  closed   0
+not_found greenhouse:udemy         fetched    0  upserted    0  closed   0
+not_found greenhouse:unity3d       fetched    0  upserted    0  closed   0
+ok        greenhouse:upstart       fetched   75  upserted   75  closed   0
+ok        greenhouse:vercel        fetched   79  upserted   79  closed   0
+not_found greenhouse:vimeo         fetched    0  upserted    0  closed   0
+ok        greenhouse:waymo         fetched  336  upserted  336  closed   0
+ok        greenhouse:wise          fetched   18  upserted   18  closed   0
+ok        greenhouse:wizinc        fetched   86  upserted   86  closed   0
+not_found greenhouse:xai           fetched    0  upserted    0  closed   0
+ok        greenhouse:yext          fetched   31  upserted   31  closed   0
+ok        greenhouse:zocdoc        fetched   64  upserted   64  closed   0
+not_found lever:appliedintuition   fetched    0  upserted    0  closed   0
+not_found lever:atlassian          fetched    0  upserted    0  closed   0
+ok        lever:binance            fetched    4  upserted    4  closed   0
+not_found lever:canva              fetched    0  upserted    0  closed   0
+not_found lever:cruise             fetched    0  upserted    0  closed   0
+ok        lever:dnb                fetched   81  upserted   81  closed   0
+ok        lever:gopuff             fetched  756  upserted  756  closed   0
+ok        lever:hive               fetched   75  upserted   75  closed   0
+ok        lever:kraken123          fetched    0  upserted    0  closed   0
+not_found lever:leidos             fetched    0  upserted    0  closed   0
+not_found lever:lime               fetched    0  upserted    0  closed   0
+ok        lever:matchgroup         fetched   74  upserted   74  closed   0
+not_found lever:matterport         fetched    0  upserted    0  closed   0
+ok        lever:metabase           fetched   21  upserted   21  closed   0
+ok        lever:nium               fetched   37  upserted   37  closed   0
+ok        lever:outreach           fetched   16  upserted   16  closed   0
+ok        lever:palantir           fetched  309  upserted  309  closed   0
+ok        lever:pigment            fetched  130  upserted  130  closed   0
+ok        lever:ro                 fetched   54  upserted   54  closed   0
+not_found lever:rokt               fetched    0  upserted    0  closed   0
+ok        lever:rover              fetched   13  upserted   13  closed   0
+not_found lever:saronic            fetched    0  upserted    0  closed   0
+ok        lever:spotify            fetched    0  upserted    0  closed   0
+ok        lever:veeva              fetched  884  upserted  884  closed   0
+ok        lever:wealthfront        fetched   16  upserted   16  closed   0
+not_found lever:zetaglobal         fetched    0  upserted    0  closed   0
+ok        lever:zoox               fetched  250  upserted  250  closed   0
+ok        smartrecruiters:Allegro  fetched    1  upserted    1  closed   0
+ok        smartrecruiters:Avast    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Bolt     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:BookingHoldings fetched    0  upserted    0  closed   0
+ok        smartrecruiters:BoschGroup fetched 2000  upserted 1999  closed   0
+ok        smartrecruiters:Canonical fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Colliers fetched   74  upserted   74  closed   0
+ok        smartrecruiters:DeliveryHero fetched  797  upserted  797  closed   0
+ok        smartrecruiters:Devoteam fetched  984  upserted  984  closed   0
+ok        smartrecruiters:Endava   fetched  179  upserted  179  closed   0
+ok        smartrecruiters:Equinox  fetched  799  upserted  799  closed   0
+ok        smartrecruiters:Experian fetched  413  upserted  413  closed   0
+ok        smartrecruiters:GenDigital fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Getir    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:KAYAK    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:McAfee   fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Nagarro  fetched    0  upserted    0  closed   0
+ok        smartrecruiters:NielsenIQ fetched  429  upserted  429  closed   0
+ok        smartrecruiters:PublicisGroupe fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Sabre    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:ServiceNow fetched    2  upserted    2  closed   0
+ok        smartrecruiters:Skillsoft fetched    0  upserted    0  closed   0
+ok        smartrecruiters:SquareEnix fetched    0  upserted    0  closed   0
+ok        smartrecruiters:UberFreight fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Ubisoft2 fetched  244  upserted  244  closed   0
+ok        smartrecruiters:Visa     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:WesternDigital fetched  355  upserted  355  closed   0
+ok        smartrecruiters:Wix2     fetched   92  upserted   92  closed   0
+ok        smartrecruiters:Wolt     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Zalando  fetched    0  upserted    0  closed   0
+ok        workable:agileactors     fetched   20  upserted   20  closed   0
+ok        workable:blueground      fetched    3  upserted    3  closed   0
+ok        workable:doist           fetched    0  upserted    0  closed   0
+ok        workable:epignosis       fetched   18  upserted   13  closed   0
+ok        workable:hackajob        fetched    0  upserted    0  closed   0
+not_found workable:hostinger       fetched    0  upserted    0  closed   0
+ok        workable:huggg           fetched    0  upserted    0  closed   0
+ok        workable:huggingface     fetched    9  upserted    9  closed   0
+ok        workable:kiwi            fetched    0  upserted    0  closed   0
+not_found workable:lokalise        fetched    0  upserted    0  closed   0
+not_found workable:mews            fetched    0  upserted    0  closed   0
+ok        workable:omnipresent     fetched    0  upserted    0  closed   0
+ok        workable:paddle          fetched    0  upserted    0  closed   0
+not_found workable:photoroom       fetched    0  upserted    0  closed   0
+not_found workable:pleo            fetched    0  upserted    0  closed   0
+ok        workable:productboard    fetched    0  upserted    0  closed   0
+ok        workable:satispay        fetched    0  upserted    0  closed   0
+ok        workable:scaleway        fetched    0  upserted    0  closed   0
+ok        workable:skroutz         fetched    7  upserted    7  closed   0
+not_found workable:taxfix          fetched    0  upserted    0  closed   0
+not_found workable:thebeat         fetched    0  upserted    0  closed   0
+ok        workable:toggl           fetched    0  upserted    0  closed   0
+ok        workable:typeform        fetched    0  upserted    0  closed   0
+ok        workable:vivawallet      fetched    0  upserted    0  closed   0
+not_found workable:workable        fetched    0  upserted    0  closed   0
+error     workday:activision/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://activision.wd1.myworkdayjobs.com/wday/cxs/activision/External/jobs
+error     workday:adobe/wd5/external_experienced fetched    0  upserted    0  closed   0  HTTP 429 for https://adobe.wd5.myworkdayjobs.com/wday/cxs/adobe/external_experienced/jobs
+error     workday:amat/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://amat.wd1.myworkdayjobs.com/wday/cxs/amat/External/jobs
+error     workday:analogdevices/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://analogdevices.wd1.myworkdayjobs.com/wday/cxs/analogdevices/External/jobs
+error     workday:autodesk/wd1/Ext fetched    0  upserted    0  closed   0  HTTP 429 for https://autodesk.wd1.myworkdayjobs.com/wday/cxs/autodesk/Ext/jobs
+error     workday:blackrock/wd1/BlackRock_Professional fetched    0  upserted    0  closed   0  HTTP 429 for https://blackrock.wd1.myworkdayjobs.com/wday/cxs/blackrock/BlackRock_Professional/jobs
+error     workday:broadcom/wd1/External_Career fetched    0  upserted    0  closed   0  HTTP 429 for https://broadcom.wd1.myworkdayjobs.com/wday/cxs/broadcom/External_Career/jobs
+ok        workday:capitalone/wd12/Capital_One fetched 2000  upserted 2000  closed   0
+error     workday:comcast/wd5/Comcast_Careers fetched    0  upserted    0  closed   0  HTTP 422 for https://comcast.wd5.myworkdayjobs.com/wday/cxs/comcast/Comcast_Careers/jobs
+error     workday:crowdstrike/wd5/crowdstrikecareers fetched    0  upserted    0  closed   0  HTTP 429 for https://crowdstrike.wd5.myworkdayjobs.com/wday/cxs/crowdstrike/crowdstrikecareers/jobs
+error     workday:dell/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://dell.wd1.myworkdayjobs.com/wday/cxs/dell/External/jobs
+ok        workday:disney/wd5/disneycareer fetched    4  upserted    4  closed   0
+error     workday:ea/wd1/EA_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://ea.wd1.myworkdayjobs.com/wday/cxs/ea/EA_Careers/jobs
+error     workday:ebay/wd5/apply   fetched    0  upserted    0  closed   0  HTTP 429 for https://ebay.wd5.myworkdayjobs.com/wday/cxs/ebay/apply/jobs
+error     workday:expedia/wd5/search fetched    0  upserted    0  closed   0  HTTP 429 for https://expedia.wd5.myworkdayjobs.com/wday/cxs/expedia/search/jobs
+error     workday:hp/wd5/ExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://hp.wd5.myworkdayjobs.com/wday/cxs/hp/ExternalCareerSite/jobs
+error     workday:intel/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs
+error     workday:intuit/wd1/Intuit fetched    0  upserted    0  closed   0  HTTP 429 for https://intuit.wd1.myworkdayjobs.com/wday/cxs/intuit/Intuit/jobs
+error     workday:marvell/wd1/MarvellCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://marvell.wd1.myworkdayjobs.com/wday/cxs/marvell/MarvellCareers/jobs
+error     workday:mastercard/wd1/CorporateCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://mastercard.wd1.myworkdayjobs.com/wday/cxs/mastercard/CorporateCareers/jobs
+error     workday:micron/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://micron.wd1.myworkdayjobs.com/wday/cxs/micron/External/jobs
+error     workday:moodys/wd5/External fetched    0  upserted    0  closed   0  HTTP 422 for https://moodys.wd5.myworkdayjobs.com/wday/cxs/moodys/External/jobs
+error     workday:motorolasolutions/wd5/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://motorolasolutions.wd5.myworkdayjobs.com/wday/cxs/motorolasolutions/Careers/jobs
+error     workday:netskope/wd5/Netskope_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://netskope.wd5.myworkdayjobs.com/wday/cxs/netskope/Netskope_Careers/jobs
+error     workday:nvidia/wd5/NVIDIAExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs
+error     workday:ouryahoo/wd5/careers fetched    0  upserted    0  closed   0  HTTP 429 for https://ouryahoo.wd5.myworkdayjobs.com/wday/cxs/ouryahoo/careers/jobs
+error     workday:paloaltonetworks/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://paloaltonetworks.wd1.myworkdayjobs.com/wday/cxs/paloaltonetworks/External/jobs
+error     workday:paypal/wd1/jobs  fetched    0  upserted    0  closed   0  HTTP 429 for https://paypal.wd1.myworkdayjobs.com/wday/cxs/paypal/jobs/jobs
+error     workday:redhat/wd5/jobs  fetched    0  upserted    0  closed   0  HTTP 429 for https://redhat.wd5.myworkdayjobs.com/wday/cxs/redhat/jobs/jobs
+error     workday:salesforce/wd12/External_Career_Site fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      8,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      8,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:sec/wd3/Samsung_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://sec.wd3.myworkdayjobs.com/wday/cxs/sec/Samsung_Careers/jobs
+error     workday:snapchat/wd1/snap fetched    0  upserted    0  closed   0  HTTP 429 for https://snapchat.wd1.myworkdayjobs.com/wday/cxs/snapchat/snap/jobs
+error     workday:splunk/wd1/splunk fetched    0  upserted    0  closed   0  HTTP 429 for https://splunk.wd1.myworkdayjobs.com/wday/cxs/splunk/splunk/jobs
+error     workday:target/wd5/targetcareers fetched    0  upserted    0  closed   0  HTTP 429 for https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers/jobs
+error     workday:walmart/wd5/WalmartExternal fetched    0  upserted    0  closed   0  HTTP 422 for https://walmart.wd5.myworkdayjobs.com/wday/cxs/walmart/WalmartExternal/jobs
+error     workday:workday/wd5/Workday fetched    0  upserted    0  closed   0  HTTP 429 for https://workday.wd5.myworkdayjobs.com/wday/cxs/workday/Workday/jobs
+error     workday:zoom/wd5/Zoom    fetched    0  upserted    0  closed   0  HTTP 429 for https://zoom.wd5.myworkdayjobs.com/wday/cxs/zoom/Zoom/jobs
+error     workday:zscaler/wd1/Zscaler_Careers fetched    0  upserted    0  closed   0  HTTP 422 for https://zscaler.wd1.myworkdayjobs.com/wday/cxs/zscaler/Zscaler_Careers/jobs
+
+331 sources, 34635 jobs upserted in 1692.5s
