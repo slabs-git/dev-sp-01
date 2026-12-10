@@ -384,3 +384,43 @@ export async function jobsForSitemap(
   `);
   return [...rows];
 }
+
+export interface SkillDemand {
+  /** Open roles that mention the skill. */
+  jobs: number;
+  /** Of those, roles that also mention any of the paired terms (AI tools, for skill growth). */
+  withPair: number;
+}
+
+/**
+ * How many open roles mention each skill, and how many of those also mention any of `pair`.
+ * Counts distinct roles (fingerprints), like search. One pass over the jobs that mention any skill.
+ */
+export async function skillDemand(
+  db: Db,
+  skills: string[],
+  pair: string[],
+  now = new Date(),
+): Promise<Map<string, SkillDemand>> {
+  const out = new Map<string, SkillDemand>();
+  if (!skills.length) return out;
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const tests = skillTests(skills);
+  const pairTest = pair.length ? sql`(${sql.join(skillTests(pair), sql` or `)})` : sql`false`;
+  const columns = tests.map(
+    (t, i) =>
+      sql`count(distinct ${jobs.fingerprint}) filter (where ${t})::int as ${sql.raw(`s${String(i)}`)},
+      count(distinct ${jobs.fingerprint}) filter (where ${t} and ${pairTest})::int as ${sql.raw(`p${String(i)}`)}`,
+  );
+  const [row] = await db.execute<Record<string, number>>(sql`
+    select ${sql.join(columns, sql`, `)}
+    from ${jobs}
+    where ${jobs.closedAt} is null and ${LISTED}
+      and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+      and (${sql.join(tests, sql` or `)})
+  `);
+  skills.forEach((s, i) =>
+    out.set(s, { jobs: row?.[`s${String(i)}`] ?? 0, withPair: row?.[`p${String(i)}`] ?? 0 }),
+  );
+  return out;
+}

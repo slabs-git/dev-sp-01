@@ -15,14 +15,18 @@ import {
   RELATIONSHIP_LABEL,
   RELATIONSHIPS,
   strengthByGroup,
+  AI_TERMS,
+  growthPlan,
   type OwnerVerification,
 } from "@samepath/members";
+import { skillDemand } from "@samepath/search";
 import { invitesFor } from "@samepath/employers";
 import { interestedAction } from "../invitations/actions";
 import Link from "next/link";
 import { AchievementList, TradingCard } from "../_components/TradingCard";
 import { HoloCard } from "../_components/HoloCard";
 import { ResumeImport } from "./ResumeImport";
+import { SkillGrowth } from "./SkillGrowth";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import {
@@ -42,7 +46,18 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Your profile", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ saved?: string; error?: string; field?: string }> };
+type Props = {
+  searchParams: Promise<{
+    saved?: string;
+    error?: string;
+    field?: string;
+    /** From "Done it? Add it as a block": prefill the add-block form with a learning block. */
+    draft?: string;
+    title?: string;
+    org?: string;
+    skills?: string;
+  }>;
+};
 
 const SAVED: Record<string, string> = {
   preferences: "Preferences saved.",
@@ -95,6 +110,13 @@ export default async function ProfilePage({ searchParams }: Props) {
     photoRemovalNotice(db(), userId),
     invitesFor(db(), userId),
   ]);
+  const plan = growthPlan(profile.blocks);
+  const demand = await skillDemand(
+    db(),
+    plan.map((s) => s.key),
+    AI_TERMS,
+  );
+  const draft = sp.draft === "education";
   const summary = cardSummary(profile);
   const next = nextRarity(profile);
   const parts = strengthByGroup(profile);
@@ -390,16 +412,32 @@ export default async function ProfilePage({ searchParams }: Props) {
               {blockError}
             </p>
           ) : null}
-          <form action={addBlockAction} className="block-form">
+          {/* Keyed so a "Done it? Add it as a block" link refills the form on client navigation. */}
+          <form
+            key={draft ? `draft:${sp.title ?? ""}` : "blank"}
+            action={addBlockAction}
+            className="block-form"
+          >
             <div className="form-row">
               <Select
                 name="type"
                 label="Kind"
                 options={BLOCK_TYPES.map((t) => ({ value: t, label: BLOCK_TYPE_LABEL[t] }))}
-                defaultValue="experience"
+                defaultValue={draft ? "education" : "experience"}
               />
-              <Input name="title" label="Role or project" required maxLength={120} />
-              <Input name="org" label="Company or context" maxLength={120} />
+              <Input
+                name="title"
+                label="Role or project"
+                required
+                maxLength={120}
+                defaultValue={draft ? sp.title?.slice(0, 120) : undefined}
+              />
+              <Input
+                name="org"
+                label="Company or context"
+                maxLength={120}
+                defaultValue={draft ? sp.org?.slice(0, 120) : undefined}
+              />
             </div>
             <div className="form-row">
               <Input name="start" type="month" label="Started" hint="Month and year" />
@@ -424,6 +462,7 @@ export default async function ProfilePage({ searchParams }: Props) {
               name="skills"
               label="Skills used"
               hint="Comma separated, e.g. Python, SQL, dbt"
+              defaultValue={draft ? sp.skills?.slice(0, 200) : undefined}
             />
             <div>
               <Button type="submit" variant="primary">
@@ -605,6 +644,7 @@ export default async function ProfilePage({ searchParams }: Props) {
       ) : null}
       {isNew ? blocksSection : cardSection}
       {isNew ? cardSection : blocksSection}
+      <SkillGrowth plan={plan} demand={demand} />
     </div>
   );
 }

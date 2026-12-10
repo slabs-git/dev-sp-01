@@ -78,6 +78,12 @@ export function MatchPanel({
       ) : (
         <p className="sw-small sw-muted">Every skill this listing names is on your profile.</p>
       )}
+      {has.length ? (
+        <p className="sw-small sw-muted">
+          <Link href="/profile#grow">Make {skillLabel(has[0] ?? "")} stand out</Link> with AI, a
+          certification or a course.
+        </p>
+      ) : null}
     </section>
   );
 }
