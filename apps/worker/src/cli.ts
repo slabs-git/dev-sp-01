@@ -9,6 +9,7 @@ import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
 import { loadSeeds } from "./seed.js";
 import { replayFetch } from "./replay-fetch.js";
+import { exportPrototype } from "./export-prototype.js";
 
 const [command, ...args] = process.argv.slice(2);
 const { db, close } = createDb();
@@ -35,6 +36,10 @@ try {
   } else if (command === "alerts") {
     const frequency = args[0] === "weekly" ? "weekly" : "daily";
     await sendAlerts(db, frequency);
+  } else if (command === "export-prototype") {
+    const out = args[0] ?? ".data/prototype";
+    const n = await exportPrototype(db, out);
+    console.log(`wrote ${n.jobs} jobs at ${n.companies} companies to ${out}`);
   } else if (command === "ingest") {
     // `ingest --replay <dir> [source…]` reads feeds saved earlier instead of the network.
     const replayAt = args.indexOf("--replay");
@@ -60,7 +65,7 @@ try {
     );
   } else {
     console.error(
-      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [--replay <dir>] [source-name…]",
+      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | ingest [--replay <dir>] [source-name…] | export-prototype [dir]",
     );
     process.exitCode = 2;
   }

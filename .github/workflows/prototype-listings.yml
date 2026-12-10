@@ -1,0 +1,55 @@
+name: Prototype listings
+
+# One-off: fetch real listings from every seeded company's public job board (the cloud sandbox
+# can't reach ATS hosts) and publish a compact static data set to the prototype-data branch.
+# Runs only by hand or on pushes to the prototype branch that change this file.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-qqxv2e]
+    paths: [.github/workflows/prototype-listings.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  listings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: samepath
+          POSTGRES_PASSWORD: samepath
+          POSTGRES_DB: samepath
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U samepath" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://samepath:samepath@localhost:5432/samepath
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm build --filter @samepath/worker...
+      - run: pnpm --filter @samepath/worker seed
+      - name: Fetch listings from every seeded job board
+        run: pnpm --filter @samepath/worker ingest | tee ingest.log
+      - name: Export the static data set
+        run: |
+          pnpm --filter @samepath/worker exec tsx src/cli.ts export-prototype "$RUNNER_TEMP/out"
+          cp ingest.log "$RUNNER_TEMP/out/ingest.log"
+          du -sh "$RUNNER_TEMP/out" "$RUNNER_TEMP/out/jobs.json"
+      - name: Publish to the prototype-data branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b prototype-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Prototype listings $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prototype-data
