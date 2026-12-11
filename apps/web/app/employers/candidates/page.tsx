@@ -53,7 +53,7 @@ export default async function FindCandidatesPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      <EmployerNav companyId={companyId} current="candidates" />
+      <EmployerNav companyId={companyId} current="candidates" role={membership.role} />
       <header className="control-head">
         <div>
           <h1 className="sw-h1">Find candidates</h1>

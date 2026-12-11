@@ -14,6 +14,7 @@ import {
   type PipelineCount,
 } from "@samepath/employers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireMembership } from "@/lib/employer";
 import { companyPath } from "@/lib/urls";
@@ -55,6 +56,9 @@ export default async function DashboardPage({ searchParams }: Props) {
     sp.company,
     "/employers/dashboard",
   );
+  // Finance and planners work on the planning side; they have no roles to review.
+  if (membership.role === "finance" || membership.role === "planner")
+    redirect(`/employers/needs?company=${membership.companyId}`);
   // A hiring manager's dashboard is just the roles they've been added to.
   const seats = manages ? null : await collaboratorJobIds(db(), userId, membership.companyId);
   const listings = (await companyListings(db(), membership.companyId)).filter(
@@ -164,7 +168,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      {manages ? <EmployerNav companyId={membership.companyId} current="roles" /> : null}
+      <EmployerNav companyId={membership.companyId} current="roles" role={membership.role} />
       <header className="page-head dashboard-head">
         <div>
           <p className="sw-label">{manages ? "Employer dashboard" : "Roles you’re reviewing"}</p>

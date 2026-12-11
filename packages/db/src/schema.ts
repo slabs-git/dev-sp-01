@@ -12,6 +12,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   primaryKey,
@@ -19,6 +20,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
@@ -83,7 +85,32 @@ export const applicationStage = pgEnum("application_stage", [
   "withdrawn",
 ]);
 export const reviewStatus = pgEnum("review_status", ["pending", "approved", "rejected"]);
-export const memberRole = pgEnum("member_role", ["owner", "recruiter", "hiring_manager"]);
+export const memberRole = pgEnum("member_role", [
+  "owner",
+  "recruiter",
+  "hiring_manager",
+  /** FP&A: budget, funding and analytics. */
+  "finance",
+  /** Workforce management: work forecasts. */
+  "planner",
+]);
+/** Where a staffing need is: proposed by a forecast, then confirmed, funded, vetted, recruited, filled. */
+export const needStatus = pgEnum("need_status", [
+  "proposed",
+  "confirmed",
+  "funded",
+  "vetted",
+  "in_recruiting",
+  "filled",
+  "withdrawn",
+]);
+export const workType = pgEnum("work_type", [
+  "contact_center",
+  "back_office",
+  "field",
+  "project",
+  "other",
+]);
 export const reportReason = pgEnum("report_reason", [
   "scam",
   "closed",
@@ -182,6 +209,10 @@ export const jobs = pgTable(
     /** Removed by the employer or an admin. Ingestion never clears it, unlike closed_at. */
     hiddenAt: ts("hidden_at"),
     hiddenReason: text("hidden_reason"),
+    /** The staffing need this role was opened for (Samepath for employers). */
+    needId: uuid("need_id").references((): AnyPgColumn => staffingNeeds.id, {
+      onDelete: "set null",
+    }),
     /** sha256(company domain + normalized title + location), used to dedupe across sources. */
     fingerprint: text("fingerprint").notNull(),
     searchVector: tsvector("search_vector").generatedAlwaysAs(
@@ -867,4 +898,178 @@ export const rateLimits = pgTable(
     count: integer("count").notNull().default(1),
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
+
+// --- Planning: Samepath for employers --------------------------------------------------------
+
+const fte = (name: string) => numeric(name, { precision: 8, scale: 2, mode: "number" });
+
+/** A team or org unit that owns work, a budget and hiring needs. */
+export const teams = pgTable(
+  "teams",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    costCenter: text("cost_center"),
+    parentId: uuid("parent_id").references((): AnyPgColumn => teams.id, { onDelete: "set null" }),
+    location: text("location"),
+    /** People on the team today, which forecasts compare against. */
+    headcount: fte("headcount").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("teams_company_name_key").on(t.companyId, sql`lower(${t.name})`)],
+);
+
+/** Who manages a team: they state and confirm its needs, and see only their teams' needs. */
+export const teamManagers = pgTable(
+  "team_managers",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.teamId, t.userId] }),
+    index("team_managers_user_idx").on(t.userId, t.companyId),
+  ],
+);
+
+/** FP&A's funded headcount for a team and month. */
+export const budgetLines = pgTable(
+  "budget_lines",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    /** First day of the month. */
+    month: date("month", { mode: "string" }).notNull(),
+    fundedFte: fte("funded_fte").notNull(),
+    /** Fully loaded annual cost of one FTE, in USD. */
+    costPerFte: integer("cost_per_fte").notNull(),
+    /** import or manual. */
+    source: text("source").notNull().default("manual"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("budget_lines_team_month_key").on(t.teamId, t.month)],
+);
+
+/** A WFM forecast of one kind of work for a team, by month. */
+export const workForecasts = pgTable(
+  "work_forecasts",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    workType: workType("work_type").notNull(),
+    /** What is counted: calls, claims, site visits, story points. */
+    driver: text("driver").notNull(),
+    /** The role family the work needs, carried onto proposed needs. */
+    roleFamily: text("role_family").notNull(),
+    hoursPerUnit: numeric("hours_per_unit", { precision: 10, scale: 4, mode: "number" }).notNull(),
+    /** Share of paid time not available for the work (PTO, training, meetings), 0 to 0.9. */
+    shrinkage: numeric("shrinkage", { precision: 4, scale: 3, mode: "number" }).notNull(),
+    /** Paid hours per FTE per month before shrinkage. */
+    paidHours: integer("paid_hours").notNull().default(160),
+    /** [{ month: "2027-01-01", volume: 1200, actualFte?: 9 }] */
+    periods: jsonb("periods")
+      .$type<{ month: string; volume: number; actualFte?: number | null }[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("work_forecasts_company_idx").on(t.companyId, t.teamId)],
+);
+
+/** A forecast or stated requirement for work that may become one or more hires. */
+export const staffingNeeds = pgTable(
+  "staffing_needs",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    roleFamily: text("role_family").notNull(),
+    level: seniority("level").notNull().default("unknown"),
+    skills: text("skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    fte: fte("fte").notNull(),
+    neededBy: date("needed_by", { mode: "string" }).notNull(),
+    location: text("location"),
+    remoteType: remoteType("remote_type").notNull().default("unknown"),
+    /** hire, contractor, overtime, internal_move or upskill. */
+    closeWith: text("close_with").notNull().default("hire"),
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    reason: text("reason"),
+    forecastId: uuid("forecast_id").references(() => workForecasts.id, { onDelete: "set null" }),
+    budgetLineId: uuid("budget_line_id").references(() => budgetLines.id, {
+      onDelete: "set null",
+    }),
+    status: needStatus("status").notNull().default("proposed"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+    confirmedAt: ts("confirmed_at"),
+    fundedAt: ts("funded_at"),
+    vettedAt: ts("vetted_at"),
+    recruitingAt: ts("recruiting_at"),
+    filledAt: ts("filled_at"),
+    withdrawnAt: ts("withdrawn_at"),
+  },
+  (t) => [
+    index("staffing_needs_company_idx").on(t.companyId, t.status),
+    index("staffing_needs_team_idx").on(t.teamId),
+    check(
+      "staffing_needs_salary_chk",
+      sql`${t.salaryMin} is null or ${t.salaryMax} is null or ${t.salaryMax} >= ${t.salaryMin}`,
+    ),
+  ],
+);
+
+/** Every change to a need, so all four groups see the same history. */
+export const needEvents = pgTable(
+  "need_events",
+  {
+    id: id(),
+    needId: uuid("need_id")
+      .notNull()
+      .references(() => staffingNeeds.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    fromStatus: needStatus("from_status"),
+    toStatus: needStatus("to_status"),
+    changes: jsonb("changes").$type<Record<string, { from: unknown; to: unknown }>>(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("need_events_need_idx").on(t.needId, t.createdAt)],
 );

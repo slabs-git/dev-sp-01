@@ -16,8 +16,7 @@ const fromEnv = (): TelemetryConfig => ({
   posthogHost: process.env.POSTHOG_HOST,
   sentryDsn: process.env.SENTRY_DSN,
   environment: process.env.SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
-  release:
-    process.env.RELEASE ?? process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.RENDER_GIT_COMMIT,
+  release: process.env.RELEASE ?? process.env.RENDER_GIT_COMMIT,
 });
 
 /** Stable, non-reversible id for analytics: never send raw user ids or emails to a vendor. */
@@ -42,6 +41,8 @@ export type ProductEvent =
   | "candidate_moved"
   | "message_sent"
   | "teammate_invited"
+  | "need_created"
+  | "need_step"
   | "application_tracked"
   | "application_stage_changed"
   | "resume_read"

@@ -42,7 +42,8 @@ export default async function TeamPage({ searchParams }: Props) {
   const roles = listings.filter((l) => l.status === "live" || l.status === "in_review");
   const q = `?company=${companyId}`;
   const picked = new Set(Array.isArray(sp.job) ? sp.job : sp.job ? [sp.job] : []);
-  const asManager = sp.role !== "recruiter";
+  const picks = ["hiring_manager", "recruiter", "finance", "planner"];
+  const chosen = picks.includes(sp.role ?? "") ? sp.role : "hiring_manager";
   const isOwner = membership.role === "owner";
   const err = (field: string) => (sp.error && sp.field === field ? sp.error : undefined);
   const notice: Record<string, string> = {
@@ -55,7 +56,7 @@ export default async function TeamPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      <EmployerNav companyId={companyId} current="team" />
+      <EmployerNav companyId={companyId} current="team" role={membership.role} />
       <header className="control-head">
         <div>
           <h1 className="sw-h1">Hiring team</h1>
@@ -99,7 +100,9 @@ export default async function TeamPage({ searchParams }: Props) {
                     </div>
                     <p className="team-role">{TEAM_ROLE_LABEL[m.role]}</p>
                     <div className="team-scope">
-                      {m.role === "hiring_manager" ? (
+                      {m.role === "finance" || m.role === "planner" ? (
+                        <span className="sw-small sw-muted">Planning only</span>
+                      ) : m.role === "hiring_manager" ? (
                         m.jobs.length ? (
                           <ul className="team-jobs">
                             {m.jobs.map((j) => (
@@ -166,7 +169,9 @@ export default async function TeamPage({ searchParams }: Props) {
                       <span className="sw-small sw-muted">
                         {i.role === "hiring_manager"
                           ? i.jobs.map((j) => j.title).join(", ")
-                          : "Every role"}
+                          : i.role === "finance" || i.role === "planner"
+                            ? "Planning only"
+                            : "Every role"}
                       </span>
                     </div>
                     <div className="team-actions">
@@ -217,7 +222,7 @@ export default async function TeamPage({ searchParams }: Props) {
                       type="radio"
                       name="role"
                       value="hiring_manager"
-                      defaultChecked={asManager}
+                      defaultChecked={chosen === "hiring_manager"}
                       aria-describedby="role-hm-hint"
                     />
                     <span>Hiring manager</span>
@@ -232,13 +237,44 @@ export default async function TeamPage({ searchParams }: Props) {
                       type="radio"
                       name="role"
                       value="recruiter"
-                      defaultChecked={!asManager}
+                      defaultChecked={chosen === "recruiter"}
                       aria-describedby="role-rec-hint"
                     />
                     <span>Recruiter</span>
                   </label>
                   <p id="role-rec-hint" className="sw-small sw-muted">
                     Runs every role: posts, invites, messages and moves candidates.
+                  </p>
+                </div>
+                <div className="team-choice">
+                  <label className="sw-check">
+                    <input
+                      type="radio"
+                      name="role"
+                      value="finance"
+                      defaultChecked={chosen === "finance"}
+                      aria-describedby="role-fin-hint"
+                    />
+                    <span>Finance (FP&amp;A)</span>
+                  </label>
+                  <p id="role-fin-hint" className="sw-small sw-muted">
+                    Loads the budget, funds staffing needs and sees hiring analytics. No candidate
+                    details.
+                  </p>
+                </div>
+                <div className="team-choice">
+                  <label className="sw-check">
+                    <input
+                      type="radio"
+                      name="role"
+                      value="planner"
+                      defaultChecked={chosen === "planner"}
+                      aria-describedby="role-plan-hint"
+                    />
+                    <span>Workforce planner</span>
+                  </label>
+                  <p id="role-plan-hint" className="sw-small sw-muted">
+                    Forecasts work for any team and proposes needs for the gap.
                   </p>
                 </div>
                 {err("role") ? (

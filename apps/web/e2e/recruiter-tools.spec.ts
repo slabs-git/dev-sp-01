@@ -52,7 +52,7 @@ async function recruiter(page: Page, email: string) {
 
 async function inviteFromRole(page: Page, headline: string, template?: string) {
   await page
-    .getByRole("navigation", { name: "Hiring" })
+    .getByRole("navigation", { name: "Employer" })
     .getByRole("link", { name: "Roles" })
     .click();
   await page
@@ -79,7 +79,7 @@ test("a recruiter searches everyone open to work, shortlists and saves the searc
 
   await recruiter(page, `search-${tag}@fernwood.example`);
   await page
-    .getByRole("navigation", { name: "Hiring" })
+    .getByRole("navigation", { name: "Employer" })
     .getByRole("link", { name: "Find candidates" })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find candidates");
@@ -118,7 +118,7 @@ test("templates, opens and reasons show how outreach lands", async ({ page, brow
 
   await recruiter(page, `out-${tag}@fernwood.example`);
   await page
-    .getByRole("navigation", { name: "Hiring" })
+    .getByRole("navigation", { name: "Employer" })
     .getByRole("link", { name: "Outreach" })
     .click();
   const title = `Warm ${tag}`;
@@ -203,7 +203,7 @@ test("a hire is recorded, counted on the dashboard and shown on the company page
 
   // The company writes its description; the public page shows it with the measured facts.
   await page
-    .getByRole("navigation", { name: "Hiring" })
+    .getByRole("navigation", { name: "Employer" })
     .getByRole("link", { name: "Company page" })
     .click();
   const about = `We build tools for small clinics. ${tag}`;

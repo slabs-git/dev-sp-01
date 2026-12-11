@@ -4,12 +4,12 @@ import { fileURLToPath } from "node:url";
 import { createDb } from "./client.js";
 
 /**
- * Apply pending migrations. Both deploys run this (Vercel's production build and Render's worker
- * build), so whichever finishes first, new code never meets an old schema. A session advisory lock
- * makes the two runs take turns; the second finds nothing to do.
+ * Apply pending migrations. Render runs this before each deploy takes traffic, so new code never
+ * meets an old schema. A session advisory lock makes concurrent runs take turns; the second finds
+ * nothing to do.
  *
  * Session locks don't survive a transaction-mode pooler, so this prefers the direct connection
- * (DATABASE_URL_UNPOOLED, which Neon's Vercel integration sets) over the pooled DATABASE_URL.
+ * (DATABASE_URL_UNPOOLED, Neon's direct connection) over the pooled DATABASE_URL.
  */
 const MIGRATION_LOCK = 727_001;
 

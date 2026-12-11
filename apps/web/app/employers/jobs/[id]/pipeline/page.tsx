@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { requireJobAccess } from "@/lib/employer";
 import { moveCandidateAction } from "../../../actions";
 import { CandidateStatus } from "../../../_components/CandidateCard";
+import { needForRole } from "@samepath/planning";
 import { RoleHeader } from "../../../_components/RoleHeader";
 import { Thumb } from "../../../_components/Thumb";
 import { PipelineDrag } from "../../../_components/PipelineDrag";
@@ -65,6 +66,7 @@ export default async function PipelinePage({ params, searchParams }: Props) {
         company={{ id: membership.companyId, name: membership.name }}
         tab="pipeline"
         access={access}
+        need={await needForRole(db(), membership.companyId, id)}
         pipelineCount={active}
       />
       {notice ? (
