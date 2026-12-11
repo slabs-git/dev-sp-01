@@ -41,6 +41,17 @@ export async function signIn(page: Page, email: string, next = "/account") {
  * Run axe (WCAG 2.2 AA) once the page is complete. Next streams metadata for dynamic pages, so
  * wait for the <title> first or axe can see a document without one.
  */
+/**
+ * Opens a job from search results by following its link. On wide screens a click on a result
+ * opens it in the split view instead, so tests that need the job page go to the link's address.
+ */
+export async function openJobFromResults(page: Page, title: string) {
+  const link = page.locator(".job-card-title a").filter({ hasText: new RegExp(`^${title}$`) });
+  const href = await link.first().getAttribute("href");
+  if (!href) throw new Error(`No result titled ${title}`);
+  await page.goto(href);
+}
+
 export async function audit(page: Page) {
   await expect(page).toHaveTitle(/\S/);
   const { default: AxeBuilder } = await import("@axe-core/playwright");

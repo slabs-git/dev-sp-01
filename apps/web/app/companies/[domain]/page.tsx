@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
-import { Badge, EmptyState } from "@samepath/ui";
-import { getCompany, parseSearchParams, searchJobs } from "@samepath/search";
+import { Badge, Button, EmptyState, Input } from "@samepath/ui";
+import {
+  companyDirectory,
+  getCompany,
+  parseSearchParams,
+  salaryStats,
+  searchJobs,
+} from "@samepath/search";
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
 import { CompanyProfileFacts } from "./CompanyProfile";
@@ -9,6 +15,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { companyPath } from "@/lib/urls";
+import { CompanyMark } from "../../_components/CompanyMark";
 import { JobCard } from "../../_components/JobCard";
 import { Pagination } from "../../_components/Pagination";
 
@@ -20,15 +27,17 @@ type Props = {
 };
 
 const loadCompany = cache((domain: string) => getCompany(db(), decodeURIComponent(domain)));
+const k = (n: number) => `$${String(Math.round(n / 1000))}K`;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const company = await loadCompany((await params).domain);
   if (!company) return { title: "Company not found", robots: { index: false } };
+  const sp = await searchParams;
   return {
     title: `${company.name} jobs`,
     description: `${company.openJobs} open roles at ${company.name}, straight from their hiring system, with salary ranges where listed.`,
     alternates: { canonical: companyPath(company.domain) },
-    robots: company.openJobs ? undefined : { index: false, follow: true },
+    robots: company.openJobs && !sp.q ? undefined : { index: false, follow: true },
   };
 }
 
@@ -36,30 +45,72 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   const company = await loadCompany((await params).domain);
   if (!company) notFound();
   const sp = await searchParams;
-  const search = parseSearchParams({ company: company.domain, page: sp.page, sort: "newest" });
-  const [result, facts] = await Promise.all([
+  // Search within this company's roles (Wellfound and Built In company pages do this).
+  const search = parseSearchParams({
+    company: company.domain,
+    page: sp.page,
+    q: sp.q,
+    sort: "newest",
+  });
+  const [result, facts, pay, directory] = await Promise.all([
     searchJobs(db(), search),
     company.verified ? companyFacts(db(), company.id) : null,
+    salaryStats(db(), parseSearchParams({ company: company.domain })),
+    companyDirectory(db(), { q: company.domain, limit: 5 }),
   ]);
+  const stats = directory.find((c) => c.domain === company.domain);
+  const payShare =
+    stats && stats.openJobs ? Math.round((stats.withPay / stats.openJobs) * 100) : null;
   return (
     <div className="sw-container">
       <nav aria-label="Breadcrumb" className="breadcrumb sw-small">
         <Link href="/companies">Companies</Link>
       </nav>
-      <header className="search-head">
-        <h1 className="sw-h1">{company.name}</h1>
-        <p className="sw-muted company-meta">
-          <span>
-            <span className="sw-numeric">{company.openJobs}</span> open{" "}
-            {company.openJobs === 1 ? "role" : "roles"}
-          </span>
-          <a href={`https://${company.domain}`} rel="nofollow noopener">
-            {company.domain}
-          </a>
-          {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
-        </p>
+      <header className="company-hero">
+        <CompanyMark name={company.name} domain={company.domain} size="lg" />
+        <div className="company-hero-text">
+          <h1 className="sw-h1">{company.name}</h1>
+          <p className="sw-muted company-meta">
+            <span>
+              <span className="sw-numeric">{company.openJobs}</span> open{" "}
+              {company.openJobs === 1 ? "role" : "roles"}
+            </span>
+            <a href={`https://${company.domain}`} rel="nofollow noopener">
+              {company.domain}
+            </a>
+            {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
+          </p>
+        </div>
       </header>
       <CompanyProfileFacts company={company} />
+      {stats ? (
+        <dl className="company-stats" aria-label={`${company.name} at a glance`}>
+          <div>
+            <dt>open roles</dt>
+            <dd>{stats.openJobs.toLocaleString("en-US")}</dd>
+          </div>
+          {payShare !== null && (facts?.payListed ?? null) === null ? (
+            <div>
+              <dt>of roles list their pay</dt>
+              <dd>{payShare}%</dd>
+            </div>
+          ) : null}
+          {pay.count >= 3 && pay.median !== null ? (
+            <div>
+              <dt>median listed pay, a year</dt>
+              <dd>{k(pay.median)}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>remote roles</dt>
+            <dd>{stats.remoteJobs.toLocaleString("en-US")}</dd>
+          </div>
+          <div>
+            <dt>new this week</dt>
+            <dd>{stats.newThisWeek.toLocaleString("en-US")}</dd>
+          </div>
+        </dl>
+      ) : null}
       {facts &&
       (facts.about ||
         facts.payListed !== null ||
@@ -70,7 +121,36 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           <CompanyFactsList facts={facts} />
         </section>
       ) : null}
-      <h2 className="sw-visually-hidden">Open roles</h2>
+      <div className="company-roles-head">
+        <h2 className="sw-h2">Open roles</h2>
+        {company.openJobs > 5 || search.q ? (
+          <form
+            className="directory-search"
+            action={companyPath(company.domain)}
+            method="get"
+            role="search"
+            aria-label={`Search roles at ${company.name}`}
+          >
+            <Input
+              name="q"
+              label={`Search roles at ${company.name}`}
+              hideLabel
+              defaultValue={search.q}
+              placeholder={`Search ${company.openJobs.toLocaleString("en-US")} roles`}
+              autoComplete="off"
+            />
+            <Button type="submit" variant="secondary">
+              Search
+            </Button>
+          </form>
+        ) : null}
+      </div>
+      {search.q ? (
+        <p className="sw-small sw-muted" role="status">
+          {result.total.toLocaleString("en-US")} {result.total === 1 ? "role" : "roles"} matching “
+          {search.q}”. <Link href={companyPath(company.domain)}>Show all roles</Link>
+        </p>
+      ) : null}
       {result.jobs.length ? (
         <>
           <ol className="job-list">
@@ -87,6 +167,13 @@ export default async function CompanyPage({ params, searchParams }: Props) {
             basePath={companyPath(company.domain)}
           />
         </>
+      ) : search.q ? (
+        <EmptyState
+          title={`No roles at ${company.name} match “${search.q}”`}
+          action={<Link href={companyPath(company.domain)}>Show all roles</Link>}
+        >
+          Try a broader word, like the team or the skill.
+        </EmptyState>
       ) : (
         <EmptyState
           title={`No open roles at ${company.name} right now`}

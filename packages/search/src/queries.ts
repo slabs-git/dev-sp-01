@@ -384,3 +384,170 @@ export async function jobsForSitemap(
   `);
   return [...rows];
 }
+
+export interface SearchFacets {
+  remote: Record<string, number>;
+  seniority: Record<string, number>;
+  /** Jobs posted in the past 1, 7 and 30 days. */
+  posted: Record<string, number>;
+  /** Jobs whose annual USD range reaches each floor. */
+  salary: Record<string, number>;
+  paid: number;
+  visa: number;
+}
+
+/** Salary floors offered by the search filters, in annual USD. */
+export const SALARY_FLOORS = [80, 100, 120, 150, 180, 200, 250].map((k) => k * 1000);
+
+/**
+ * Match counts for each filter option (the counts beside "Remote", "Senior", "$150K+"). Each
+ * facet is counted with every other filter applied but its own left out, so picking one option
+ * never zeroes its siblings.
+ */
+export async function searchFacets(
+  db: Db,
+  p: SearchParams,
+  now = new Date(),
+): Promise<SearchFacets> {
+  const from = sql`from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}`;
+  const day = (n: number) => at(new Date(now.getTime() - n * 86_400_000));
+  const grouped = async (col: SQL, without: Partial<SearchParams>) => {
+    const rows = await db.execute<{ k: string; n: number }>(sql`
+      select ${col} as k, count(distinct ${jobs.fingerprint})::int as n ${from}
+      where ${and(...conditions({ ...p, ...without }, now))}
+      group by 1
+    `);
+    return Object.fromEntries(rows.map((r) => [r.k, r.n]));
+  };
+  const counted = async (without: Partial<SearchParams>, filters: Record<string, SQL>) => {
+    const cols = Object.entries(filters).map(
+      ([k, f]) =>
+        sql`count(distinct ${jobs.fingerprint}) filter (where ${f})::int as ${sql.identifier(k)}`,
+    );
+    const [row] = await db.execute<Record<string, number>>(sql`
+      select ${sql.join(cols, sql`, `)} ${from}
+      where ${and(...conditions({ ...p, ...without }, now))}
+    `);
+    return row ?? {};
+  };
+  const [remote, seniority, posted, salary, flags, visa] = await Promise.all([
+    grouped(sql`${jobs.remoteType}`, { remote: [] }),
+    grouped(sql`${jobs.seniority}`, { seniority: [] }),
+    counted(
+      { posted: undefined },
+      Object.fromEntries(
+        ["1", "7", "30"].map((d) => [d, sql`${jobs.postedAt} >= ${day(Number(d))}`]),
+      ),
+    ),
+    counted(
+      { salary: undefined },
+      Object.fromEntries(
+        SALARY_FLOORS.map((f) => [
+          String(f),
+          sql`${jobs.salaryCurrency} = 'USD' and ${jobs.salaryMax} * ${ANNUAL_FACTOR} >= ${f}`,
+        ]),
+      ),
+    ),
+    counted({ paid: false }, { paid: sql`${jobs.salaryMin} is not null` }),
+    counted({ visa: false }, { visa: sql`${jobs.visaSponsorship} = 'yes'` }),
+  ]);
+  return {
+    remote,
+    seniority,
+    posted,
+    salary,
+    paid: flags.paid ?? 0,
+    visa: visa.visa ?? 0,
+  };
+}
+
+/**
+ * Open roles like this one at other companies: titles that read alike (trigram similarity),
+ * same level first, newest first.
+ */
+export async function similarJobs(
+  db: Db,
+  job: { id: string; title: string; seniority: string; companyDomain: string },
+  limit = 4,
+  now = new Date(),
+): Promise<JobSummary[]> {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const title = job.title.toLowerCase();
+  const rows = await db.execute<JobSummary>(sql`
+    with base as (
+      select distinct on (${jobs.fingerprint})
+        ${jobs.id} as id, ${jobs.title} as title, ${companies.name} as "companyName", ${companies.domain} as "companyDomain",
+        ${companies.sizeBand} as "companySize", ${companies.stage} as "companyStage",
+        ${jobs.location} as location, ${jobs.remoteType} as "remoteType", ${jobs.seniority} as seniority,
+        ${jobs.employmentType} as "employmentType", ${jobs.visaSponsorship} as "visaSponsorship", ${jobs.salaryMin} as "salaryMin", ${jobs.salaryMax} as "salaryMax",
+        ${jobs.salaryCurrency} as "salaryCurrency", ${jobs.salaryPeriod} as "salaryPeriod", ${jobs.postedAt} as "postedAt",
+        similarity(${jobs.normalizedTitle}, ${title}) + (case when ${jobs.seniority} = ${job.seniority} then 0.2 else 0 end) as score
+      from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+      where ${jobs.closedAt} is null and ${LISTED}
+        and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+        and ${companies.domain} <> ${job.companyDomain}
+        and ${jobs.normalizedTitle} % ${title}
+      order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last
+    )
+    select * from base order by score desc, "postedAt" desc nulls last, id limit ${limit}
+  `);
+  return rows.map(({ score: _score, ...j }: JobSummary & { score?: number }) => ({
+    ...j,
+    postedAt: j.postedAt ? new Date(j.postedAt) : null,
+  }));
+}
+
+export type CompanyListing = {
+  name: string;
+  domain: string;
+  verified: boolean;
+  openJobs: number;
+  /** Open roles that list a pay range. */
+  withPay: number;
+  remoteJobs: number;
+  /** Roles first seen in the past 7 days. */
+  newThisWeek: number;
+  /** A few of the newest open titles. */
+  titles: string[];
+};
+
+/** The companies directory: open-role stats per company, optionally filtered by name. */
+export async function companyDirectory(
+  db: Db,
+  opts: { q?: string; sort?: "jobs" | "new" | "name"; limit?: number } = {},
+  now = new Date(),
+): Promise<CompanyListing[]> {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const q = opts.q?.trim().slice(0, 80) ?? "";
+  const order =
+    opts.sort === "new"
+      ? sql`"newThisWeek" desc, "openJobs" desc, name`
+      : opts.sort === "name"
+        ? sql`lower(name)`
+        : sql`"openJobs" desc, name`;
+  const rows = await db.execute<CompanyListing>(sql`
+    with open_jobs as (
+      select distinct on (${jobs.fingerprint}) ${jobs.companyId} as company_id, ${jobs.title} as title,
+        ${jobs.salaryMin} as salary_min, ${jobs.remoteType} as remote_type, ${jobs.firstSeenAt} as first_seen,
+        ${jobs.postedAt} as posted_at
+      from ${jobs}
+      where ${jobs.closedAt} is null and ${LISTED}
+        and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+      order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last
+    )
+    select ${companies.name} as name, ${companies.domain} as domain,
+      ${companies.verifiedAt} is not null as verified,
+      count(*)::int as "openJobs",
+      count(*) filter (where o.salary_min is not null)::int as "withPay",
+      count(*) filter (where o.remote_type = 'remote')::int as "remoteJobs",
+      count(*) filter (where o.first_seen >= ${at(weekAgo)})::int as "newThisWeek",
+      (array_agg(o.title order by o.posted_at desc nulls last))[1:3] as titles
+    from open_jobs o join ${companies} on ${companies.id} = o.company_id
+    ${q ? sql`where ${companies.name} ilike ${`%${escapeLike(q)}%`} or ${companies.domain} ilike ${`%${escapeLike(q)}%`}` : sql``}
+    group by ${companies.id}
+    order by ${order}
+    limit ${opts.limit ?? 200}
+  `);
+  return [...rows];
+}

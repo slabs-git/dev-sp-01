@@ -1,14 +1,31 @@
 import { Button, Input } from "@samepath/ui";
 import { livePromotions } from "@samepath/employers";
 import { savedJobIds, unreadCount } from "@samepath/members";
-import { boardStats, formatSalary, REMOTE_LABEL } from "@samepath/search";
+import {
+  boardStats,
+  companyDirectory,
+  formatSalary,
+  REMOTE_LABEL,
+  ROLE_FAMILIES,
+} from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
-import { indexableLandingPages } from "@/lib/landing";
+import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
 import { JobCard } from "./_components/JobCard";
 import { PromoCarousel } from "./_components/PromoCarousel";
+import { CompanyMark } from "./_components/CompanyMark";
+
+/** One-tap searches under the search box, the way Indeed and LinkedIn suggest them. */
+const QUICK_SEARCHES = [
+  { label: "Remote", href: "/jobs?remote=remote" },
+  { label: "$150K+", href: "/jobs?salary=150000" },
+  { label: "Sponsors visas", href: "/jobs?visa=1" },
+  { label: "Posted this week", href: "/jobs?posted=7" },
+  { label: "Entry level", href: "/jobs?seniority=entry" },
+  { label: "Senior and staff", href: "/jobs?seniority=senior,staff" },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -41,13 +58,20 @@ export default async function Home({ searchParams }: Props) {
   const requested = FEED_TABS.find((t) => t === sp.feed);
   const tab: FeedTab = requested ?? (userId ? "for-you" : "latest");
   const page = Math.max(1, Math.min(20, Number(sp.page) || 1));
-  const [promos, feed, stats, landing, unread] = await Promise.all([
+  const [promos, feed, stats, landing, unread, counts, hiring] = await Promise.all([
     livePromotions(db()),
     homeFeed({ tab, userId, page }),
     boardStats(db()),
     indexableLandingPages(),
     userId ? unreadCount(db(), userId) : Promise.resolve(0),
+    landingCounts(),
+    companyDirectory(db(), { limit: 8 }),
   ]);
+  // Role families with open jobs, biggest first: "explore by role", with live counts.
+  const families = ROLE_FAMILIES.map((f) => ({ ...f, count: counts[`${f.key}-jobs`] ?? 0 }))
+    .filter((f) => f.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
   const saved = userId
     ? await savedJobIds(
         db(),
@@ -86,7 +110,7 @@ export default async function Home({ searchParams }: Props) {
         />
       ) : null}
 
-      <section className="home-intro" aria-labelledby="hero-heading">
+      <section className="home-intro home-hero-v2" aria-labelledby="hero-heading">
         <h1
           id="hero-heading"
           className={promos.length || userId ? "sw-h1 home-title-compact" : "sw-display"}
@@ -111,7 +135,79 @@ export default async function Home({ searchParams }: Props) {
             Search jobs
           </Button>
         </form>
+        <ul className="quick-searches" aria-label="Quick searches">
+          <li className="quick-searches-label" aria-hidden="true">
+            Try
+          </li>
+          {QUICK_SEARCHES.map((q) => (
+            <li key={q.href}>
+              <Link href={q.href} className="quick-search" prefetch={false}>
+                {q.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
+
+      {families.length ? (
+        <section className="home-band" aria-labelledby="roles-heading">
+          <div className="home-band-head">
+            <h2 id="roles-heading" className="sw-h2">
+              Explore by role
+            </h2>
+            <Link href="/browse" className="sw-small">
+              All roles and cities
+            </Link>
+          </div>
+          <ul className="category-grid">
+            {families.map((f) => (
+              <li key={f.key}>
+                <Link href={`/browse/${f.key}-jobs`} className="category-tile" prefetch={false}>
+                  <span className="category-tile-name">{f.name}</span>
+                  <span className="sw-small sw-muted">
+                    <span className="sw-numeric">{f.count.toLocaleString("en-US")}</span> open{" "}
+                    {f.count === 1 ? "job" : "jobs"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {hiring.length ? (
+        <section className="home-band" aria-labelledby="hiring-heading">
+          <div className="home-band-head">
+            <h2 id="hiring-heading" className="sw-h2">
+              Companies hiring now
+            </h2>
+            <Link href="/companies" className="sw-small">
+              All companies
+            </Link>
+          </div>
+          <ul className="company-strip">
+            {hiring.map((c) => (
+              <li key={c.domain}>
+                <Link
+                  href={`/companies/${encodeURIComponent(c.domain)}`}
+                  className="company-chip"
+                  prefetch={false}
+                >
+                  <CompanyMark name={c.name} domain={c.domain} size="sm" />
+                  <span className="company-chip-text">
+                    <span className="company-chip-name">{c.name}</span>
+                    <span className="sw-small sw-muted">
+                      <span className="sw-numeric">{c.openJobs.toLocaleString("en-US")}</span> open{" "}
+                      {c.openJobs === 1 ? "role" : "roles"}
+                      {c.newThisWeek ? ` · ${String(c.newThisWeek)} new` : ""}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="home-layout">
         <section className="feed" aria-labelledby="feed-heading">

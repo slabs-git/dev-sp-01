@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { E2E_SECRET, OUTBOX } from "../playwright.config";
-import { freshEmail, signIn, signInAsAdmin, withDb } from "./helpers";
+import { freshEmail, openJobFromResults, signIn, signInAsAdmin, withDb } from "./helpers";
 
 /**
  * End-to-end journeys across roles. They run in the late "admin" project because the employer
@@ -123,7 +123,7 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
   // A job seeker finds it with filters, opens it and clicks apply.
   const seeker = await browser.newPage();
   await seeker.goto(`/jobs?q=${encodeURIComponent(title)}&remote=remote&salary=150000`);
-  await seeker.getByRole("link", { name: title, exact: true }).click();
+  await openJobFromResults(seeker, title);
   await expect(seeker.getByRole("complementary", { name: "Job summary" })).toContainText(
     "$150K – $185K",
   );

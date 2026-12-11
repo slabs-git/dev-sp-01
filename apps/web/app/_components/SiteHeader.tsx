@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { HeaderSearch } from "./HeaderSearch";
 import { NavLink } from "./NavLink";
 
 const icon = (d: ReactNode) => (
@@ -109,6 +110,7 @@ export async function SiteHeader() {
             <LeafMark size={32} className="sw-wordmark-leaf" />
             samepath
           </Link>
+          <HeaderSearch />
           <nav aria-label="Main" className="site-nav-wide">
             <ul className="site-nav">
               {NAV.map((item) => (

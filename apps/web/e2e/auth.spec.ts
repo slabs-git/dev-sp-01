@@ -18,9 +18,9 @@ test("an invalid email gets a clear error", async ({ page }) => {
   await page.goto("/signin");
   await page.getByLabel("Email").fill("not-an-email@");
   // Bypass the browser's own check to exercise the server's.
+  // The sign-in form, not the header's job search.
   await page
-    .locator("form")
-    .first()
+    .locator("form", { has: page.getByLabel("Email") })
     .evaluate((f) => f.setAttribute("novalidate", ""));
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByText("Enter an email address, like you@example.com.")).toBeVisible();
