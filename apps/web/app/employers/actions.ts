@@ -38,6 +38,7 @@ import {
   type JobAccess,
 } from "@samepath/employers";
 import { jobInvites, users } from "@samepath/db";
+import { linkRole, planningAccess, syncNeedFromRole } from "@samepath/planning";
 import { inviteToApplyEmail, newMessageEmail, teamInviteEmail } from "@samepath/email";
 import { eq } from "drizzle-orm";
 import { mail } from "@/lib/mail";
@@ -151,6 +152,7 @@ export async function postJobAction(formData: FormData) {
       field: String(issue?.path[0] ?? ""),
     });
     for (const k of FIELDS) if (k !== "description" && input[k]) keep.set(k, input[k]);
+    if (text(formData, "needId")) keep.set("need", text(formData, "needId"));
     redirect(`/employers/post?${keep.toString()}`);
   }
   if (!(await allow("postPerCompany", companyId))) {
@@ -160,6 +162,12 @@ export async function postJobAction(formData: FormData) {
   }
   const jobId = await postJob(db(), companyId, parsed.data);
   after(() => track("job_posted", { jobId, companyId }));
+  const needId = text(formData, "needId");
+  if (needId) {
+    const access = await planningAccess(db(), await requireUserId("/employers/post"), companyId);
+    if (access && (await linkRole(db(), access, needId, jobId)).ok)
+      redirect(`/employers/needs/${enc(needId)}?company=${companyId}&done=linked`);
+  }
   redirect(`/employers/dashboard?company=${companyId}&done=posted`);
 }
 
@@ -288,6 +296,7 @@ export async function moveCandidateAction(formData: FormData) {
       backTo(formData, jobId, companyId, `error=${enc("That move didn’t work. Try again.")}`),
     );
   await track("candidate_moved", { userId, companyId, jobId, stage });
+  if (stage === "hired") await syncNeedFromRole(db(), jobId, userId);
   redirect(backTo(formData, jobId, companyId, `done=moved&to=${enc(STAGE_LABEL[stage])}`));
 }
 
@@ -422,7 +431,7 @@ export async function inviteTeammateAction(formData: FormData) {
         url: `${siteUrl()}/employers/join/${result.token}`,
         companyName: result.companyName,
         inviterName,
-        role: result.role === "recruiter" ? "recruiter" : "hiring_manager",
+        role: result.role,
         jobTitles: result.jobTitles,
         days: TEAM_INVITE_DAYS,
       }),
@@ -432,9 +441,9 @@ export async function inviteTeammateAction(formData: FormData) {
       userId: result.userId,
       type: "team",
       title:
-        result.role === "recruiter"
-          ? `You’re now a recruiter at ${result.companyName}`
-          : `${inviterName} added you to ${result.jobTitles.join(", ")}`,
+        result.role === "hiring_manager"
+          ? `${inviterName} added you to ${result.jobTitles.join(", ")}`
+          : `You’re now ${result.role === "recruiter" ? "a recruiter" : result.role === "finance" ? "on finance" : "a workforce planner"} at ${result.companyName}`,
       body: "Open your hiring dashboard to take a look.",
       url: `/employers/dashboard?company=${companyId}`,
     });
@@ -530,6 +539,7 @@ export async function recordOutcomeAction(formData: FormData) {
   });
   const back = (q: string) => `/employers/jobs/${enc(jobId)}?company=${companyId}&${q}#outcome`;
   if (!result.ok) redirect(back(`error=${enc(result.message)}`));
+  await syncNeedFromRole(db(), jobId, userId);
   redirect(back(`done=${result.closed ? "outcome-closed" : "outcome"}`));
 }
 

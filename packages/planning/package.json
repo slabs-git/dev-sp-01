@@ -1,0 +1,32 @@
+{
+  "name": "@samepath/planning",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Samepath for employers: teams, staffing needs, budget lines, work forecasts and hiring analytics.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@samepath/core": "workspace:*",
+    "@samepath/db": "workspace:*",
+    "@samepath/employers": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@samepath/members": "workspace:*",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -51,7 +51,7 @@ export default async function OutreachPage({ searchParams }: Props) {
 
   return (
     <div className="sw-container control">
-      <EmployerNav companyId={companyId} current="outreach" />
+      <EmployerNav companyId={companyId} current="outreach" role={membership.role} />
       <header className="control-head">
         <div>
           <h1 className="sw-h1">Outreach</h1>

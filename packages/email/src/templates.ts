@@ -224,7 +224,7 @@ export function teamInviteEmail(d: {
   companyName: string;
   inviterName: string | null;
   /** "recruiter" sees everything; a hiring manager reviews the roles named. */
-  role: "recruiter" | "hiring_manager";
+  role: "recruiter" | "hiring_manager" | "finance" | "planner";
   jobTitles: string[];
   days: number;
 }): { subject: string; html: string; text: string } {
@@ -233,14 +233,23 @@ export function teamInviteEmail(d: {
     d.role === "hiring_manager" && d.jobTitles.length === 1
       ? `${who} asked you to review candidates for ${d.jobTitles[0] ?? "a role"}`
       : `${who} invited you to ${d.companyName}’s hiring team on samepath`;
+  const planning = {
+    finance: `fund ${d.companyName}’s staffing needs: budget lines, the funding queue and hiring analytics`,
+    planner: `plan ${d.companyName}’s staffing: work forecasts by team and the needs they lead to`,
+  } as const;
   const what =
     d.role === "hiring_manager"
       ? `review candidates for ${d.jobTitles.map((t) => `<strong>${esc(t)}</strong>`).join(", ")}. You’ll see the shortlist, and can leave a thumbs up or down and notes for the team`
-      : `help run hiring for ${esc(d.companyName)}: every role, its matches, pipeline and conversations`;
-  const whatText =
+      : d.role === "recruiter"
+        ? `help run hiring for ${esc(d.companyName)}: every role, its matches, pipeline and conversations`
+        : esc(planning[d.role]);
+  const whatText = (
     d.role === "hiring_manager"
       ? `review candidates for ${d.jobTitles.join(", ")}. You'll see the shortlist, and can leave a thumbs up or down and notes for the team`
-      : `help run hiring for ${d.companyName}: every role, its matches, pipeline and conversations`;
+      : d.role === "recruiter"
+        ? `help run hiring for ${d.companyName}: every role, its matches, pipeline and conversations`
+        : planning[d.role]
+  ).replace(/’/g, "'");
   const html = layout(
     subject,
     `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">Join ${esc(d.companyName)} on samepath</h1>

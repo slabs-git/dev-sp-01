@@ -9,16 +9,17 @@ is in [`docs/build-queue.md`](docs/build-queue.md).
 
 ## What's here
 
-| Area          | What it does                                                                                                                                                                                       |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Search        | Full-text + typo-tolerant search over open listings, filters for location, remote, seniority, salary floor, listed pay and posting date; one row per role across sources                           |
-| Job pages     | Salary first, source and last-checked date, JobPosting structured data, apply via the employer's own site, report a listing                                                                        |
-| SEO           | 180 role, remote and city landing pages (thin ones noindexed), sitemap, robots, share cards                                                                                                        |
-| Accounts      | Magic-link and Google sign-in, data export, immediate deletion                                                                                                                                     |
-| Job seekers   | Saved jobs, saved searches with daily or weekly alert emails, block profiles, opt-in public profile cards that reward completion and verification (work email or vouches), not tenure              |
-| Employers     | Claim a company with a work email, per-role stats and matches, a hiring pipeline with team notes and votes, conversations with interested candidates, hiring-manager seats, daily new-match alerts |
-| Admin         | Review queue, reports, feed health, duplicates, removals                                                                                                                                           |
-| Trust and ops | Rate limits, privacy and terms drafts, server-side analytics and error reporting (off until configured)                                                                                            |
+| Area          | What it does                                                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search        | Full-text + typo-tolerant search over open listings, filters for location, remote, seniority, salary floor, listed pay and posting date; one row per role across sources                                                                                 |
+| Job pages     | Salary first, source and last-checked date, JobPosting structured data, apply via the employer's own site, report a listing                                                                                                                              |
+| SEO           | 180 role, remote and city landing pages (thin ones noindexed), sitemap, robots, share cards                                                                                                                                                              |
+| Accounts      | Magic-link and Google sign-in, data export, immediate deletion                                                                                                                                                                                           |
+| Job seekers   | Saved jobs, saved searches with daily or weekly alert emails, block profiles, opt-in public profile cards that reward completion and verification (work email or vouches), not tenure                                                                    |
+| Employers     | Claim a company with a work email, per-role stats and matches, a hiring pipeline with team notes and votes, conversations with interested candidates, hiring-manager seats, daily new-match alerts                                                       |
+| Planning      | Teams and cost centers; staffing needs confirmed by managers, funded by FP&A and vetted by recruiters before they publish as roles; budget CSV import; WFM forecasts for any work that propose needs; need vs funded vs filled analytics with CSV export |
+| Admin         | Review queue, reports, feed health, duplicates, removals                                                                                                                                                                                                 |
+| Trust and ops | Rate limits, privacy and terms drafts, server-side analytics and error reporting (off until configured)                                                                                                                                                  |
 
 ## Layout
 
@@ -33,6 +34,7 @@ is in [`docs/build-queue.md`](docs/build-queue.md).
 | `packages/search`                   | Search, job, company and landing-page queries; description sanitizer                                             |
 | `packages/members`                  | Saved jobs and searches, alert runner, profiles, public cards                                                    |
 | `packages/employers`                | Company claims, direct posts, role insights and matching, pipeline, conversations, team seats, match alerts      |
+| `packages/planning`                 | Samepath for employers: teams, staffing needs, budget lines, WFM forecasts, FP&A analytics, supply counts        |
 | `packages/admin`                    | Review, reports, sources, duplicates, removals                                                                   |
 | `packages/email`                    | Resend or local-outbox delivery, email templates                                                                 |
 | `packages/ops`                      | Rate limits, PostHog events, Sentry error reports                                                                |
