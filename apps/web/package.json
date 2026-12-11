@@ -24,6 +24,7 @@
     "@samepath/employers": "workspace:*",
     "@samepath/members": "workspace:*",
     "@samepath/ops": "workspace:*",
+    "@samepath/planning": "workspace:*",
     "@samepath/search": "workspace:*",
     "@samepath/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",

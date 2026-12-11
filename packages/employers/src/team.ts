@@ -23,12 +23,19 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const DAY = 86_400_000;
 export const TEAM_INVITE_DAYS = 14;
 
-export type TeamRole = "owner" | "recruiter" | "hiring_manager";
+export type TeamRole = "owner" | "recruiter" | "hiring_manager" | "finance" | "planner";
 export const TEAM_ROLE_LABEL: Record<TeamRole, string> = {
   owner: "Owner",
   recruiter: "Recruiter",
   hiring_manager: "Hiring manager",
+  finance: "Finance (FP&A)",
+  planner: "Workforce planner",
 };
+/** Roles a teammate can be invited as. */
+export const INVITE_ROLES = ["hiring_manager", "recruiter", "finance", "planner"] as const;
+export type InviteRole = (typeof INVITE_ROLES)[number];
+const isInviteRole = (r: string): r is InviteRole =>
+  (INVITE_ROLES as readonly string[]).includes(r);
 
 /** Owners and recruiters run hiring; hiring managers review. */
 export const canManage = (role: TeamRole | null | undefined): boolean =>
@@ -214,7 +221,7 @@ export type TeamInviteResult =
       token: string | null;
       userId: string | null;
       companyName: string;
-      role: TeamRole;
+      role: InviteRole;
       jobTitles: string[];
     }
   | { ok: false; field: "email" | "role" | "jobs"; message: string };
@@ -237,8 +244,9 @@ export async function inviteTeammate(
   const email = input.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
     return { ok: false, field: "email", message: "Enter their work email address." };
-  if (input.role !== "recruiter" && input.role !== "hiring_manager")
-    return { ok: false, field: "role", message: "Choose recruiter or hiring manager." };
+  const role = input.role;
+  if (!isInviteRole(role))
+    return { ok: false, field: "role", message: "Choose what they can do on the team." };
   const [company] = await db
     .select({ name: companies.name, domain: companies.domain })
     .from(companies)
@@ -253,7 +261,7 @@ export async function inviteTeammate(
     };
   const titles = await titlesFor(db, input.companyId, input.jobIds);
   const jobIds = [...titles.keys()];
-  if (input.role === "hiring_manager" && !jobIds.length)
+  if (role === "hiring_manager" && !jobIds.length)
     return { ok: false, field: "jobs", message: "Choose at least one role for them to review." };
 
   const [existing] = await db
@@ -271,10 +279,10 @@ export async function inviteTeammate(
         field: "email",
         message: "They’re already on the team and can see every role.",
       };
-    if (input.role === "recruiter") {
+    if (role !== "hiring_manager") {
       await db
         .update(companyMembers)
-        .set({ role: "recruiter" })
+        .set({ role })
         .where(
           and(
             eq(companyMembers.companyId, input.companyId),
@@ -301,7 +309,7 @@ export async function inviteTeammate(
       token: null,
       userId: existing.userId,
       companyName: company.name,
-      role: input.role,
+      role,
       jobTitles: [...titles.values()],
     };
   }
@@ -320,8 +328,8 @@ export async function inviteTeammate(
   await db.insert(teamInvites).values({
     companyId: input.companyId,
     email,
-    role: input.role,
-    jobIds: input.role === "hiring_manager" ? jobIds : [],
+    role,
+    jobIds: role === "hiring_manager" ? jobIds : [],
     tokenHash: hash(token),
     invitedBy: input.invitedBy,
     expiresAt: new Date(now.getTime() + TEAM_INVITE_DAYS * DAY),
@@ -333,8 +341,8 @@ export async function inviteTeammate(
     token,
     userId: null,
     companyName: company.name,
-    role: input.role,
-    jobTitles: input.role === "hiring_manager" ? [...titles.values()] : [],
+    role,
+    jobTitles: role === "hiring_manager" ? [...titles.values()] : [],
   };
 }
 
@@ -395,7 +403,7 @@ export async function acceptTeamInvite(
   if (invite.state === "expired") return { ok: false, reason: "expired" };
   if (!user.emailVerified) return { ok: false, reason: "unverified" };
   if (user.email.trim().toLowerCase() !== invite.email) return { ok: false, reason: "wrong_email" };
-  const role = invite.role === "recruiter" ? "recruiter" : "hiring_manager";
+  const role = invite.role === "owner" ? "recruiter" : invite.role;
   await db
     .insert(companyMembers)
     .values({ companyId: invite.companyId, userId: user.id, role })

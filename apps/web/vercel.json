@@ -1,7 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "installCommand": "cd ../.. && corepack enable && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && if [ \"$VERCEL_ENV\" = production ] || [ \"$MIGRATE_PREVIEWS\" = 1 ]; then pnpm db:migrate; fi && pnpm turbo run build --filter=@samepath/web",
-  "regions": ["iad1"]
-}

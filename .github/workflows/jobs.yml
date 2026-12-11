@@ -1,0 +1,89 @@
+name: Scheduled jobs
+
+# Runs the background jobs on a timetable instead of an always-on worker, so nothing is billed while
+# idle and Neon's database can sleep between runs. Free on a public repository. Same schedule as
+# apps/worker/src/main.ts (times are UTC). GitHub may start a scheduled run a few minutes late.
+#
+# Repository secrets (Settings → Secrets and variables → Actions): DATABASE_URL (Neon direct
+# connection), NEXT_PUBLIC_SITE_URL, AUTH_SECRET, RESEND_API_KEY; optional ALERTS_SECRET, EMAIL_FROM,
+# SENTRY_DSN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. Without DATABASE_URL every run
+# skips, so this workflow is harmless before launch.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # ingest every board
+    - cron: "37 12 * * *" # "new jobs match your skills" notifications, after the morning ingest
+    - cron: "7 14 * * *" # daily alert emails (9:07 in New York)
+    - cron: "13 14 * * 1" # weekly alert emails, Mondays
+    - cron: "43 4 * * *" # prune rate-limit windows
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run now
+        type: choice
+        options: [ingest, notify, alerts-daily, alerts-weekly, prune]
+
+# One run per job at a time; a late run waits rather than overlapping the previous one.
+concurrency:
+  group: jobs-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.job || github.event.schedule }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_POOL_MAX: "5"
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      ALERTS_SECRET: ${{ secrets.ALERTS_SECRET }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM || 'samepath <hello@samepath.io>' }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_ENVIRONMENT: production
+      VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      # Raw feed payloads only live for the run (no persistent disk); nothing else reads them.
+      RAW_DIR: ${{ runner.temp }}/raw
+    steps:
+      - name: Pick the job
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ inputs.job }}
+        run: |
+          case "${INPUT:-$SCHEDULE}" in
+            ingest|"17 */6 * * *") cmd="ingest" ;;
+            notify|"37 12 * * *") cmd="notify" ;;
+            alerts-daily|"7 14 * * *") cmd="alerts daily" ;;
+            alerts-weekly|"13 14 * * 1") cmd="alerts weekly" ;;
+            prune|"43 4 * * *") cmd="prune" ;;
+            *) echo "unknown job: ${INPUT:-$SCHEDULE}"; exit 1 ;;
+          esac
+          echo "cmd=$cmd" >> "$GITHUB_OUTPUT"
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL secret not set; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pick.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: steps.pick.outputs.skip != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - if: steps.pick.outputs.skip != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - if: steps.pick.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.pick.outputs.skip != 'true'
+        run: pnpm turbo run build --filter=@samepath/worker^...
+      - if: steps.pick.outputs.skip != 'true'
+        name: Run ${{ steps.pick.outputs.cmd }}
+        working-directory: apps/worker
+        env:
+          NODE_ENV: production # set only here: pnpm install skips dev tools under production
+        run: pnpm exec tsx src/cli.ts ${{ steps.pick.outputs.cmd }}

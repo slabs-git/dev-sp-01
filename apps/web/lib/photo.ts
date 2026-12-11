@@ -2,8 +2,8 @@ import "server-only";
 import sharp from "sharp";
 
 /**
- * Uploads larger than this are refused before decoding. Vercel rejects function request bodies over
- * 4.5 MB before our code runs, so the limit stays under that with room for the form fields.
+ * Uploads larger than this are refused before decoding. The server-action body limit in
+ * next.config.ts is 4.5 MB, which leaves room for the form fields.
  */
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const SIZE = 480;

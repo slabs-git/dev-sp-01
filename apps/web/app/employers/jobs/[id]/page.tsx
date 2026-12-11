@@ -22,6 +22,7 @@ import { requireJobAccess } from "@/lib/employer";
 import { Button } from "@samepath/ui";
 import { clearOutcomeAction, recordOutcomeAction } from "../../actions";
 import { CandidateCard } from "../../_components/CandidateCard";
+import { needForRole } from "@samepath/planning";
 import { RoleHeader } from "../../_components/RoleHeader";
 import { ViewsChart } from "../../_components/ViewsChart";
 
@@ -92,6 +93,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
         company={{ id: membership.companyId, name: membership.name }}
         tab="matches"
         access={access}
+        need={await needForRole(db(), membership.companyId, id)}
         pipelineCount={counts.get(id)?.active ?? 0}
       >
         {live ? (

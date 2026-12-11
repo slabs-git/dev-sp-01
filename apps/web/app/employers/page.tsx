@@ -29,6 +29,21 @@ const STEPS = [
   },
 ];
 
+const PLAN = [
+  {
+    title: "Forecasts for any work",
+    body: "Claims, tickets, site visits or roadmap points turn into required FTE by team, with shrinkage and headcount taken into account.",
+  },
+  {
+    title: "One vetted need",
+    body: "Each need records who confirmed it, which budget line funds it, and every change after recruiting starts.",
+  },
+  {
+    title: "Analytics finance can use",
+    body: "Need vs. funded vs. filled by cost center and month, unfunded cost, hiring lag cost and time to fill, exported in the shape FP&A models take.",
+  },
+];
+
 const WHAT_YOU_GET = [
   {
     title: "A control panel for every role",
@@ -89,6 +104,24 @@ export default async function EmployersPage() {
         </h2>
         <ul className="employers-features">
           {WHAT_YOU_GET.map((f) => (
+            <li key={f.title}>
+              <h3 className="sw-h3">{f.title}</h3>
+              <p>{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="plan-h" className="employers-get employers-plan">
+        <h2 id="plan-h" className="sw-h2">
+          Plan your hiring before the req
+        </h2>
+        <p className="sw-muted">
+          Work out what staffing every team needs, not just the contact center. Workforce planners
+          forecast the work, managers confirm the need, finance funds it, and recruiters get a
+          vetted role that publishes here in one click.
+        </p>
+        <ul className="employers-features">
+          {PLAN.map((f) => (
             <li key={f.title}>
               <h3 className="sw-h3">{f.title}</h3>
               <p>{f.body}</p>

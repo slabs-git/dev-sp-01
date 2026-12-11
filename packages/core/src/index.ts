@@ -6,3 +6,4 @@ export * from "./salary.js";
 export * from "./email-domain.js";
 export * from "./company.js";
 export * from "./visa.js";
+export * from "./fte.js";

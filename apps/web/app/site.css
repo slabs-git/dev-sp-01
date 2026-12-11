@@ -4914,6 +4914,317 @@ html[data-cookie-seen] .cookie-notice {
   }
 }
 
+/* --- Samepath for employers: planning (needs, teams, budget, forecasts, analytics) ----------- */
+.emp-nav {
+  gap: var(--space-4);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.emp-nav-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+.emp-nav-group + .emp-nav-group {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+.emp-nav-label {
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-right: var(--space-1);
+}
+.plan-lede {
+  max-width: 62ch;
+}
+.plan-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-6);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-6);
+}
+.plan-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+  margin: var(--space-4) 0;
+}
+.plan-filters .sw-field {
+  min-width: 12rem;
+}
+.plan-table td[data-short="true"] {
+  color: var(--berry);
+  font-weight: 600;
+}
+.plan-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.plan-two {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+@media (min-width: 900px) {
+  .plan-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plan-problems {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.plan-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+.plan-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: end;
+}
+.plan-delete {
+  margin-top: var(--space-3);
+}
+
+/* Need page */
+.need-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  counter-reset: step;
+}
+.need-steps li {
+  counter-increment: step;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.need-steps li::before {
+  content: counter(step) ". ";
+}
+.need-steps li.is-done {
+  background: var(--fern-soft);
+  border-color: transparent;
+  color: var(--ink);
+}
+.need-steps li.is-current {
+  background: var(--fern);
+  border-color: var(--fern);
+  color: var(--surface);
+  font-weight: 600;
+}
+.need-facts {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  margin: 0 0 var(--space-4);
+}
+@media (min-width: 700px) {
+  .need-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.need-facts dt {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+.need-facts dd {
+  margin: 0;
+}
+.need-reason,
+.need-note {
+  padding: var(--space-3);
+  border-left: 3px solid var(--line-strong);
+  background: var(--surface-sunk);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.need-roles {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+.need-edit summary,
+.need-withdraw summary,
+.plan-team-edit summary {
+  cursor: pointer;
+}
+.need-edit summary h2 {
+  display: inline;
+}
+.need-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.need-history li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--line);
+}
+.need-history p,
+.need-history ul {
+  margin: 0;
+}
+.need-note-form,
+.need-link-form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.supply-count {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Teams */
+.plan-teams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.plan-team {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.plan-team-head h2,
+.plan-team-head p {
+  margin: 0;
+}
+.plan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan-chips li {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+}
+
+/* Forecast and analytics bars */
+.fc-bars,
+.nff-chart {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  height: 180px;
+  margin: var(--space-4) 0 var(--space-2);
+  overflow-x: auto;
+}
+.fc-bar,
+.nff-month {
+  flex: 1 0 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.fc-bar-track,
+.nff-bars {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.fc-bar-fill {
+  width: 60%;
+  background: var(--sage);
+  border-radius: 3px 3px 0 0;
+}
+.fc-bar-fill[data-short="true"] {
+  background: var(--terracotta);
+}
+.fc-bar-have,
+.nff-budget {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--ink);
+}
+.fc-bar-label {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.nff-bars > span:not(.nff-budget) {
+  width: 26%;
+  border-radius: 3px 3px 0 0;
+}
+.nff-need {
+  background: var(--line-strong);
+}
+.nff-funded {
+  background: var(--ochre);
+}
+.nff-filled {
+  background: var(--fern);
+}
+.nff-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.nff-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+.nff-budget-key {
+  border-top: 2px dashed var(--ink);
+  border-radius: 0;
+  height: 0;
+}
+.employers-plan > p {
+  max-width: 62ch;
+}
+.control-main > section + section {
+  margin-top: var(--space-6);
+}
+/* On narrow screens the next step comes before the details. */
+@media (max-width: 999px) {
+  .need-cols > .control-aside {
+    order: -1;
+  }
+}
+
 /* Skill growth on /profile: AI pairing, certification and course ideas per top skill. */
 .grow {
   margin-top: var(--space-12);
