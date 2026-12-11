@@ -460,3 +460,25 @@ svg {
   margin-left: -3px;
   color: var(--fern);
 }
+
+/* Phone type scale. Job sites set titles at 20-24px on phones (LinkedIn's tokens: 16px body,
+   14px secondary, 12px captions); our 32px page titles pushed results and job details below the fold. */
+@media (max-width: 599px) {
+  .sw-display {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .sw-h1 {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.02em;
+  }
+  .sw-h2 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .sw-h3 {
+    font-size: 17px;
+    line-height: 23px;
+  }
+}
