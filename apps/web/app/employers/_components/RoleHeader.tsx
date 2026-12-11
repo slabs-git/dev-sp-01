@@ -22,6 +22,7 @@ export function RoleHeader({
   access,
   pipelineCount,
   crumb,
+  need,
   children,
 }: {
   role: RoleSummary;
@@ -32,6 +33,8 @@ export function RoleHeader({
   pipelineCount: number;
   /** A last breadcrumb, for a page below a tab (a candidate). */
   crumb?: string;
+  /** The staffing need this role was opened for. */
+  need?: { id: string; title: string } | null;
   children?: ReactNode;
 }) {
   const q = `?company=${company.id}`;
@@ -73,6 +76,11 @@ export function RoleHeader({
               </span>
             ) : null}
             {access === "review" ? <span>You’re reviewing this role</span> : null}
+            {need ? (
+              <span>
+                For the need <Link href={`/employers/needs/${need.id}${q}`}>{need.title}</Link>
+              </span>
+            ) : null}
           </p>
         </div>
         {children}

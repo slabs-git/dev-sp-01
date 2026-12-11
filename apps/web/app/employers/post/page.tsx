@@ -1,8 +1,26 @@
 import type { Metadata } from "next";
 import { Button, Card, Input, Select } from "@samepath/ui";
 import Link from "next/link";
+import { getNeed, planningAccess } from "@samepath/planning";
+import { db } from "@/lib/db";
 import { requireManager } from "@/lib/employer";
 import { postJobAction } from "../actions";
+
+/** A draft description from a vetted need, for the recruiter to finish. */
+const draftFromNeed = (n: {
+  title: string;
+  teamName: string;
+  skills: string[];
+  reason: string | null;
+}) =>
+  [
+    `${n.teamName} is hiring a ${n.title}.`,
+    n.reason ? `Why we’re hiring: ${n.reason}` : "",
+    "What you’ll do:\n- \n- \n- ",
+    n.skills.length ? `What you’ll need:\n${n.skills.map((s) => `- ${s}`).join("\n")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +30,19 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function PostJobPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const { membership } = await requireManager(sp.company, "/employers/post");
+  const { membership, userId } = await requireManager(sp.company, "/employers/post");
+  const access = sp.need ? await planningAccess(db(), userId, membership.companyId) : null;
+  const need = access && sp.need ? await getNeed(db(), access, sp.need) : null;
+  const fromNeed =
+    need && (need.status === "vetted" || need.status === "in_recruiting") ? need : null;
+  if (fromNeed) {
+    sp.title ??= fromNeed.title;
+    sp.location ??= fromNeed.location ?? undefined;
+    if (fromNeed.remoteType !== "unknown") sp.remoteType ??= fromNeed.remoteType;
+    if (fromNeed.salaryMin) sp.salaryMin ??= String(fromNeed.salaryMin);
+    if (fromNeed.salaryMax) sp.salaryMax ??= String(fromNeed.salaryMax);
+    if (fromNeed.closeWith === "contractor") sp.employmentType ??= "contract";
+  }
   const err = (field: string) => (sp.error && sp.field === field ? sp.error : undefined);
   const generalError =
     sp.error &&
@@ -31,6 +61,12 @@ export default async function PostJobPage({ searchParams }: Props) {
           Free during launch. We check every direct post within one business day before it goes
           live.
         </p>
+        {fromNeed ? (
+          <p className="notice" role="status">
+            Filled in from the vetted need “{fromNeed.title}” ({fromNeed.teamName}). Once posted,
+            the role is linked to the need and the team’s managers can review candidates.
+          </p>
+        ) : null}
       </header>
       <Card className="post-card">
         {generalError ? (
@@ -40,6 +76,7 @@ export default async function PostJobPage({ searchParams }: Props) {
         ) : null}
         <form action={postJobAction} className="block-form">
           <input type="hidden" name="companyId" value={membership.companyId} />
+          {fromNeed ? <input type="hidden" name="needId" value={fromNeed.id} /> : null}
           <Input
             name="title"
             label="Job title"
@@ -125,6 +162,7 @@ export default async function PostJobPage({ searchParams }: Props) {
               rows={10}
               required
               minLength={200}
+              defaultValue={fromNeed ? draftFromNeed(fromNeed) : undefined}
               aria-describedby="description-hint"
               aria-invalid={err("description") ? true : undefined}
             />

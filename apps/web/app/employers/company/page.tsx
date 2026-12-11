@@ -20,7 +20,7 @@ export default async function CompanyPageSettings({ searchParams }: Props) {
   const facts = await companyFacts(db(), membership.companyId);
   return (
     <div className="sw-container control">
-      <EmployerNav companyId={membership.companyId} current="company" />
+      <EmployerNav companyId={membership.companyId} current="company" role={membership.role} />
       <header className="control-head">
         <div>
           <h1 className="sw-h1">Company page</h1>

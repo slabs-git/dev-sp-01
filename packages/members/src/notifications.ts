@@ -18,6 +18,7 @@ export const NOTIFICATION_TYPES = {
   invite_reply: { label: "Replies to invites you sent", mutable: true, hiring: true },
   new_candidates: { label: "New candidates matching your roles", mutable: true, hiring: true },
   team: { label: "Your team’s notes and votes on candidates", mutable: true, hiring: true },
+  staffing: { label: "Staffing needs waiting on you", mutable: true, hiring: true },
   account: { label: "Account notices", mutable: false, hiring: false },
 } as const;
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;
