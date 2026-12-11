@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { audit, freshEmail, magicLinkFor, withDb } from "./helpers";
+import { audit, freshEmail, magicLinkFor, openJobFromResults, withDb } from "./helpers";
 
 async function openJob(page: import("@playwright/test").Page, title: string) {
   await page.goto(`/jobs?q=${encodeURIComponent(title)}`);
-  await page.getByRole("link", { name: title, exact: true }).click();
+  await openJobFromResults(page, title);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 }
 

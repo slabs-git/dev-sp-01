@@ -1,35 +1,78 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState } from "@samepath/ui";
-import { parseSearchParams, searchJobs, toQueryString } from "@samepath/search";
+import {
+  getJob,
+  parseSearchParams,
+  salaryStats,
+  searchFacets,
+  searchJobs,
+  toQueryString,
+  type SearchParams,
+} from "@samepath/search";
 import Link from "next/link";
 import { savedJobIds, skillLabel, understandSearch } from "@samepath/members";
 import { db } from "@/lib/db";
+import { previewable, toPreview } from "@/lib/preview";
 import { currentUserId } from "@/lib/session";
 import { SaveSearchForm } from "./SaveSearchForm";
 import { JobCard } from "../_components/JobCard";
 import { Pagination } from "../_components/Pagination";
 import { SearchFilters } from "./SearchFilters";
 import { ActiveFilters, activeChips } from "./ActiveFilters";
+import { PayStrip } from "./PayStrip";
+import { SplitView } from "./SplitView";
 
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const SORTS = [
+  { value: "relevance", label: "Best match" },
+  { value: "newest", label: "Newest" },
+  { value: "salary", label: "Highest pay" },
+] as const;
+
 /** Plain-language searches ("remote senior Go jobs over $180k") are read into filters first. */
 async function readParams(searchParams: Props["searchParams"]) {
-  const typed = parseSearchParams(await searchParams);
+  const raw = await searchParams;
+  const typed = parseSearchParams(raw);
   const asked = understandSearch(typed);
-  return { typed, asked, params: asked?.params ?? typed };
+  // The job shown beside the results on wide screens. Not part of the search itself.
+  const job = typeof raw.job === "string" && UUID.test(raw.job) ? raw.job : undefined;
+  return { typed, asked, params: asked?.params ?? typed, job };
 }
 
-function headingFor(p: ReturnType<typeof parseSearchParams>) {
+function headingFor(p: SearchParams) {
   if (p.q) return `${p.q} jobs`;
   if (p.skills?.length) return `Jobs using ${p.skills.map(skillLabel).join(", ")}`;
   return "Tech jobs";
 }
 
+/** Sort as links: no JavaScript needed, and each order has its own URL. */
+function SortLinks({ params }: { params: SearchParams }) {
+  const current = params.sort ?? (params.q || params.skills?.length ? "relevance" : "newest");
+  return (
+    <nav className="sort-links sw-small" aria-label="Sort results">
+      <span className="sw-muted">Sort by</span>
+      {SORTS.map((s) => (
+        <Link
+          key={s.value}
+          href={`/jobs${toQueryString({ ...params, sort: s.value, page: 1 })}`}
+          aria-current={current === s.value ? "true" : undefined}
+          prefetch={false}
+          rel="nofollow"
+        >
+          {s.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { asked, params: p } = await readParams(searchParams);
+  const { asked, params: p, job } = await readParams(searchParams);
   const what = headingFor(p);
   const where = p.l ? ` in ${p.l}` : "";
   // Filtered and paginated result pages are not indexed; landing pages carry search traffic (M4).
@@ -45,6 +88,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !p.skills?.length &&
     !p.exact &&
     !asked &&
+    !job &&
     (p.page ?? 1) === 1;
   return {
     title: `${what}${where}`,
@@ -55,20 +99,31 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function JobsPage({ searchParams }: Props) {
-  const { typed, asked, params } = await readParams(searchParams);
-  const [result, userId] = await Promise.all([searchJobs(db(), params), currentUserId()]);
-  const saved = userId
-    ? await savedJobIds(
-        db(),
-        userId,
-        result.jobs.map((j) => j.id),
-      )
-    : new Set<string>();
+  const { typed, asked, params, job: picked } = await readParams(searchParams);
+  const [result, facets, pay, userId] = await Promise.all([
+    searchJobs(db(), params),
+    searchFacets(db(), params),
+    salaryStats(db(), params),
+    currentUserId(),
+  ]);
+  // The job beside the results on wide screens: the one in the URL, or else the first result.
+  const selectedId = picked ?? result.jobs[0]?.id;
+  const [saved, selected] = await Promise.all([
+    userId
+      ? savedJobIds(
+          db(),
+          userId,
+          result.jobs.map((j) => j.id),
+        )
+      : Promise.resolve(new Set<string>()),
+    selectedId ? getJob(db(), selectedId) : Promise.resolve(null),
+  ]);
+  const preview = previewable(selected) ? toPreview(selected) : null;
   const here = `/jobs${toQueryString(params)}`;
   const heading = headingFor(params);
   const chips = activeChips(params);
   return (
-    <div className="sw-container">
+    <div className="sw-container search-page">
       <div className="search-head">
         <h1 className="sw-h1">
           {heading}
@@ -95,7 +150,7 @@ export default async function JobsPage({ searchParams }: Props) {
               ))}
             </p>
             <p className="sw-small sw-muted">
-              We read “{typed.q}” as these filters. Change them under Filters, or{" "}
+              We read “{typed.q}” as these filters. Change them with the filters below, or{" "}
               <Link href={`/jobs${toQueryString({ ...typed, exact: true, page: 1 })}`}>
                 search these exact words
               </Link>
@@ -104,27 +159,28 @@ export default async function JobsPage({ searchParams }: Props) {
           </div>
         ) : null}
       </div>
-      <div className="search-layout">
-        <aside className="search-filters" aria-label="Filters">
-          <h2 className="sw-h3 filters-title">Filters</h2>
-          <SearchFilters params={params} />
-        </aside>
-        <section aria-labelledby="results-heading" className="search-results">
-          <h2 id="results-heading" className="sw-visually-hidden">
-            Results
-          </h2>
-          {/* Alerts only make sense for a narrowed search, so the form waits for one; it sits
-              with the results so it's clear which search it saves. */}
-          {chips.length ? (
-            <div className="results-bar">
-              <ActiveFilters params={params} chips={chips} />
-              <SaveSearchForm
-                query={toQueryString({ ...params, sort: undefined, page: undefined })}
-              />
+      <SearchFilters params={params} facets={facets} />
+      <section aria-labelledby="results-heading" className="search-results">
+        <h2 id="results-heading" className="sw-visually-hidden">
+          Results
+        </h2>
+        {/* Alerts only make sense for a narrowed search, so the form waits for one; it sits
+            with the results so it's clear which search it saves. */}
+        {chips.length ? (
+          <div className="results-bar">
+            <ActiveFilters params={params} chips={chips} />
+            <SaveSearchForm
+              query={toQueryString({ ...params, sort: undefined, page: undefined })}
+            />
+          </div>
+        ) : null}
+        {result.jobs.length ? (
+          <>
+            <div className="results-meta">
+              <PayStrip stats={pay} total={result.total} />
+              <SortLinks params={params} />
             </div>
-          ) : null}
-          {result.jobs.length ? (
-            <>
+            <SplitView initial={preview}>
               <ol className="job-list">
                 {result.jobs.map((job) => (
                   <li key={job.id}>
@@ -133,18 +189,18 @@ export default async function JobsPage({ searchParams }: Props) {
                 ))}
               </ol>
               <Pagination params={params} page={result.page} pageCount={result.pageCount} />
-            </>
-          ) : (
-            <EmptyState
-              title="No jobs match yet"
-              action={<Link href="/jobs">Clear all filters</Link>}
-            >
-              Try a broader keyword, a nearby city, or fewer filters. New roles arrive several times
-              a day.
-            </EmptyState>
-          )}
-        </section>
-      </div>
+            </SplitView>
+          </>
+        ) : (
+          <EmptyState
+            title="No jobs match yet"
+            action={<Link href="/jobs">Clear all filters</Link>}
+          >
+            Try a broader keyword, a nearby city, or fewer filters. New roles arrive several times a
+            day.
+          </EmptyState>
+        )}
+      </section>
     </div>
   );
 }

@@ -5,7 +5,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   boardStats,
   jobsForSitemap,
+  companyDirectory,
   salaryStats,
+  searchFacets,
+  similarJobs,
   topCompanies,
   countJobs,
   getCompany,
@@ -309,6 +312,53 @@ describe.skipIf(!testDb)("search", () => {
     expect(rows.map((r) => r.title)).not.toContain("Closed Engineer Role");
     expect(typeof rows[0]?.id).toBe("string");
     expect(typeof rows[0]?.companyName).toBe("string");
+  });
+  it("counts matches per filter option, leaving each facet's own filter out", async () => {
+    const facets = (qs: string) =>
+      searchFacets(db, parseSearchParams(new URLSearchParams(qs)), NOW);
+    const all = await facets("");
+    expect(all.remote).toMatchObject({ hybrid: 2, remote: 2, onsite: 1 });
+    expect(all.seniority).toMatchObject({ senior: 1, staff: 1, entry: 1, mid: 1 });
+    expect(all.paid).toBe(3);
+    expect(all.visa).toBe(1);
+    // $55 an hour is $114,400 a year; GBP pay never counts toward a USD floor.
+    expect(all.salary).toMatchObject({ "100000": 2, "150000": 1, "250000": 0 });
+    expect(all.posted["30"]).toBe(5);
+    // Picking hybrid narrows the other facets but not the remote options themselves.
+    const hybrid = await facets("remote=hybrid");
+    expect(hybrid.remote).toEqual(all.remote);
+    expect(hybrid.seniority).toEqual({ senior: 1, unknown: 1 });
+    expect(hybrid.paid).toBe(2);
+  });
+
+  it("finds similar open roles at other companies", async () => {
+    const similar = await similarJobs(
+      db,
+      { id: "x", title: "Staff Engineer", seniority: "staff", companyDomain: "acme.example" },
+      4,
+      NOW,
+    );
+    expect(similar.map((j) => j.title)).toEqual(["Staff Engineer, Platform"]);
+    expect(similar[0]!.postedAt).toBeInstanceOf(Date);
+    const fromGlobex = await similarJobs(
+      db,
+      { id: "x", title: "Staff Engineer", seniority: "staff", companyDomain: "globex.example" },
+      4,
+      NOW,
+    );
+    expect(fromGlobex.every((j) => j.companyDomain !== "globex.example")).toBe(true);
+  });
+
+  it("lists companies with open-role stats, filtered by name", async () => {
+    const all = await companyDirectory(db, {}, NOW);
+    expect(all.map((c) => [c.name, c.openJobs, c.withPay])).toEqual([
+      ["Acme", 3, 1],
+      ["Globex", 3, 2],
+    ]);
+    expect(all[0]).toMatchObject({ verified: true, remoteJobs: 1 });
+    expect(all[0]!.titles).toHaveLength(3);
+    expect((await companyDirectory(db, { q: "glob" }, NOW)).map((c) => c.name)).toEqual(["Globex"]);
+    expect((await companyDirectory(db, { q: "100%" }, NOW)).length).toBe(0);
   });
 });
 

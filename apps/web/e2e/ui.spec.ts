@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { audit, freshEmail, signIn } from "./helpers";
+import { audit, freshEmail, openJobFromResults, signIn } from "./helpers";
 
 // Navigation, phone layout and the smaller touches: current-page state, the tab bar, folded
 // filters, company monograms, "how you match" and the new-profile order.
@@ -37,34 +37,37 @@ test("navigation shows where you are; phones get a tab bar within thumb reach", 
   );
 });
 
-test("on phones, results come before filters; the extra filters open on request", async ({
+test("filters sit in one row of pills; on phones results still start on the first screen", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/jobs?q=engineer");
   const form = page.getByRole("search", { name: "Search and filter jobs" });
   await expect(form.getByLabel("Role or skill")).toBeVisible();
-  const remote = form.getByLabel("Remote", { exact: true });
+  const pills = form.getByRole("group", { name: "Filters" });
+  await expect(pills.locator("summary")).toHaveText([
+    "Work arrangement",
+    "Pay",
+    "Level",
+    "Date posted",
+    "Skills",
+  ]);
+  // Options stay folded until a pill is opened.
+  const remote = form.getByRole("checkbox", { name: /^Remote/ });
+  await expect(remote).toBeHidden();
   if (isMobile) {
-    await expect(remote).toBeHidden();
-    // The first result is on the first screen.
     const first = (await page.locator(".job-card").first().boundingBox())!;
     expect(first.y).toBeLessThan(page.viewportSize()!.height);
-    await form.getByText("More filters").click();
-    await expect(remote).toBeVisible();
-  } else {
-    await expect(remote).toBeVisible();
-    await expect(form.getByText("More filters")).toBeHidden();
   }
-  // With filters applied, phones keep the section folded but say how many are on; every size
-  // shows them as chips above the results, and a chip removes its filter.
+  await pills.locator("summary", { hasText: "Work arrangement" }).click();
+  await expect(remote).toBeVisible();
+  await expect(remote).toBeInViewport();
+  await page.keyboard.press("Escape");
+  await expect(remote).toBeHidden();
+  // With filters applied, the pills say so, and every size shows them as chips above the
+  // results; a chip removes its filter.
   await page.goto("/jobs?remote=remote&paid=1");
-  if (isMobile) {
-    await expect(form.getByLabel("Remote", { exact: true })).toBeHidden();
-    await expect(form.getByText(/More filters · 2 on/)).toBeVisible();
-  } else {
-    await expect(form.getByLabel("Remote", { exact: true })).toBeVisible();
-  }
+  await expect(pills.locator("details[data-active]")).toHaveCount(2);
   const chips = page.getByRole("list", { name: "Your search" });
   await expect(chips.getByRole("link")).toHaveText(["Remote", "Lists pay", "Clear all"]);
   await chips.getByRole("link", { name: "Remove Lists pay" }).click();
@@ -87,7 +90,7 @@ test("a job page shows how your skills match, and a new profile starts with its 
 }, info) => {
   // Signed out: a quiet prompt.
   await page.goto("/jobs?q=Senior+Backend+Engineer");
-  await page.locator(".job-card a", { hasText: "Senior Backend Engineer" }).first().click();
+  await openJobFromResults(page, "Senior Backend Engineer");
   await expect(page.getByRole("region", { name: "How you match" })).toContainText(
     "Sign in to see how you match",
   );
@@ -142,7 +145,7 @@ test("the employer page says what employers get", async ({ page }) => {
 
 test("phones keep pay and Apply in reach on a job page", async ({ page, isMobile }) => {
   await page.goto("/jobs?q=Senior+Backend+Engineer");
-  await page.locator(".job-card a", { hasText: "Senior Backend Engineer" }).first().click();
+  await openJobFromResults(page, "Senior Backend Engineer");
   await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
   const bar = page.locator(".apply-bar");
   if (!isMobile) {

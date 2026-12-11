@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { freshEmail, signIn } from "./helpers";
+import { freshEmail, openJobFromResults, signIn } from "./helpers";
 
 test("track an application from Apply click through to the tracker", async ({ page }, info) => {
   await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
-  await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
+  await openJobFromResults(page, "Senior Backend Engineer");
   await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
   const jobUrl = page.url();
   const jobId = /\/jobs\/([0-9a-f-]{36})\//.exec(jobUrl)![1];
@@ -49,7 +49,7 @@ test("track an application from Apply click through to the tracker", async ({ pa
 
 test("marking applied while signed out asks you to sign in first", async ({ page }) => {
   await page.goto("/jobs?q=senior+backend");
-  await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
+  await openJobFromResults(page, "Senior Backend Engineer");
   await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
   await expect(page).toHaveURL(/\/signin\?next=/);
 });

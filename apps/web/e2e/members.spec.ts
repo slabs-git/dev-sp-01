@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { completeSignIn, freshEmail, signIn, audit } from "./helpers";
+import { completeSignIn, freshEmail, signIn, audit, openJobFromResults } from "./helpers";
 
 test.describe("saved jobs", () => {
   test("saving while signed out asks you to sign in, then brings you back to the job", async ({
     page,
   }, info) => {
     await page.goto("/jobs?q=senior+backend");
-    await page.getByRole("link", { name: "Senior Backend Engineer" }).click();
+    await openJobFromResults(page, "Senior Backend Engineer");
     await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
     const jobUrl = page.url();
     await page.getByRole("button", { name: "Save Senior Backend Engineer" }).click();
