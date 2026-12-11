@@ -14,6 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "demo": "tsx src/cli.ts demo",
     "alerts": "tsx src/cli.ts alerts",
+    "notify": "tsx src/cli.ts notify",
+    "prune": "tsx src/cli.ts prune",
     "admin": "tsx src/cli.ts admin"
   },
   "dependencies": {

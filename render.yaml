@@ -1,40 +1,59 @@
-# Render blueprint: the background worker (ingestion every 6 h, alerts, pruning).
-# The web app deploys to Vercel (apps/web/vercel.json). Secrets marked sync: false are set in the dashboard.
+# Render blueprint for the site. In Render: New → Blueprint → this repository, then fill in the
+# secrets marked sync: false. Background jobs don't run here: they run as scheduled GitHub Actions
+# (.github/workflows/jobs.yml). See docs/runbook.md, "First deploy".
 services:
-  - type: worker
-    name: samepath-worker
+  - type: web
+    name: samepath-web
     runtime: node
-    plan: starter
-    region: oregon
+    plan: starter # $7/month; the free plan sleeps when idle, which is slow for visitors and crawlers
+    region: virginia # next to the Neon database in AWS us-east-1
     branch: main
+    autoDeploy: true
     buildCommand: >-
       corepack enable &&
       pnpm install --frozen-lockfile &&
-      pnpm turbo run build --filter=@samepath/worker... &&
-      pnpm db:migrate
-    startCommand: pnpm --filter @samepath/worker start
-    disk:
-      name: raw-payloads
-      mountPath: /var/data
-      sizeGB: 5
+      pnpm turbo run build --filter=@samepath/web
+    # Runs after a successful build and before the new version takes traffic; a failed migration
+    # cancels the deploy and the previous version keeps serving.
+    preDeployCommand: pnpm db:migrate
+    # next start runs in production mode on its own. Don't set NODE_ENV=production here: pnpm would
+    # then skip the dev dependencies the build needs (TypeScript, Turbo, tsx).
+    startCommand: pnpm --filter @samepath/web exec next start -H 0.0.0.0 -p $PORT
+    # robots.txt needs no database, so health checks don't keep Neon awake.
+    healthCheckPath: /robots.txt
+    domains:
+      - samepath.io
+      - www.samepath.io
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DATABASE_URL
+      - key: DATABASE_URL # Neon pooled connection string
         sync: false
-      - key: NEXT_PUBLIC_SITE_URL
+      - key: DATABASE_URL_UNPOOLED # Neon direct connection, used for migrations
         sync: false
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: NEXT_PUBLIC_SITE_URL # read at build time too, so set it before the first deploy
+        value: https://samepath.io
       - key: AUTH_SECRET
-        sync: false
-      - key: ALERTS_SECRET
-        sync: false
+        generateValue: true
+      - key: ALERTS_SECRET # copy this value into the GitHub Actions secrets as well
+        generateValue: true
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM
         value: "samepath <hello@samepath.io>"
-      - key: RAW_DIR
-        value: /var/data/raw
+      - key: AUTH_GOOGLE_ID
+        sync: false
+      - key: AUTH_GOOGLE_SECRET
+        sync: false
       - key: SENTRY_DSN
         sync: false
       - key: POSTHOG_KEY
         sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:support@samepath.io
