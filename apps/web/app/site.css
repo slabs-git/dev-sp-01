@@ -5095,3 +5095,97 @@ html[data-cookie-seen] .cookie-notice {
     order: -1;
   }
 }
+
+/* Skill growth on /profile: AI pairing, certification and course ideas per top skill. */
+.grow {
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.grow-intro p {
+  margin: var(--space-2) 0 0;
+  max-width: 68ch;
+}
+.grow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.grow-skill {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.grow-skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+.grow-type {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-arch);
+  padding: 0 var(--space-2);
+}
+.grow-demand {
+  flex-basis: 100%;
+  margin: 0;
+}
+.grow-ideas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+@media (min-width: 760px) {
+  .grow-ideas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.grow-idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunk);
+  border-top: 3px solid var(--sage);
+  min-width: 0;
+}
+.grow-idea[data-kind="ai"] {
+  border-top-color: var(--ochre);
+}
+.grow-idea[data-kind="cert"] {
+  border-top-color: var(--fern);
+}
+.grow-idea p {
+  margin: 0;
+}
+.grow-idea-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+.grow-why {
+  flex: 1;
+}
+.grow-done {
+  color: var(--fern);
+  font-weight: 600;
+}
+.grow-add {
+  align-self: flex-start;
+  min-height: 24px;
+}

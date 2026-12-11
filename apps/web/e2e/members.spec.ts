@@ -119,6 +119,52 @@ test.describe("profile", () => {
   });
 });
 
+test.describe("skill growth", () => {
+  test("suggests AI, certification and learning ideas for the skills in blocks", async ({
+    page,
+  }, info) => {
+    await signIn(page, freshEmail(info), "/profile");
+    await expect(page.locator("#grow")).toHaveCount(0);
+    const form = page.locator("#add-block");
+    await form.getByLabel("Role or project").fill("Data Analyst");
+    await form.getByLabel("Skills used").fill("SQL, Kubernetes");
+    await form.getByRole("button", { name: "Add block" }).click();
+    await expect(page.getByRole("status")).toHaveText("Block added.");
+
+    const grow = page.locator("#grow");
+    await expect(grow.getByRole("heading", { level: 2 })).toHaveText("Make your skills go further");
+    const k8s = grow
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: "Kubernetes" }) })
+      .first();
+    await expect(k8s.locator(".grow-idea")).toHaveCount(3);
+    await expect(
+      k8s.getByRole("link", { name: /^Certified Kubernetes Administrator/ }),
+    ).toHaveAttribute("target", "_blank");
+
+    // Finishing a certification: the link fills the add-block form as a learning block.
+    await k8s
+      .getByRole("link", {
+        name: /Done it\? Add it as a block\s?: Certified Kubernetes Administrator/,
+      })
+      .click();
+    await expect(form.getByLabel("Kind")).toHaveValue("education");
+    await expect(form.getByLabel("Role or project")).toHaveValue(
+      "Certified Kubernetes Administrator (CKA)",
+    );
+    await expect(form.getByLabel("Skills used")).toHaveValue("Kubernetes");
+    await form.getByRole("button", { name: "Add block" }).click();
+    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await expect(
+      grow
+        .getByRole("listitem")
+        .filter({ has: page.getByRole("heading", { name: "Kubernetes" }) })
+        .first(),
+    ).toContainText("On your profile");
+    expect(await audit(page)).toEqual([]);
+  });
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} theme accessibility`, () => {
     test.use({ colorScheme });

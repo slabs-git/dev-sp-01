@@ -276,7 +276,9 @@ describe.skipIf(!testDb)("planning", () => {
     expect(queue[0]).toMatchObject({ annualCost: 180000, headroom: 12 });
     expect(await stepNeed(db, acc.manager!, n.id, "fund")).toMatchObject({ ok: false });
     expect(await stepNeed(db, acc.finance!, n.id, "defer")).toMatchObject({ ok: false });
-    expect(await stepNeed(db, acc.finance!, n.id, "defer", { note: "Wait for Q1 close" })).toEqual({
+    expect(
+      await stepNeed(db, acc.finance!, n.id, "defer", { note: "Wait for Q1 close", now: NOW }),
+    ).toEqual({
       ok: true,
       status: "confirmed",
     });
@@ -295,7 +297,10 @@ describe.skipIf(!testDb)("planning", () => {
 
     // Recruiter vets it, then opens a role for it.
     expect(await stepNeed(db, acc.finance!, n.id, "vet")).toMatchObject({ ok: false });
-    expect(await stepNeed(db, acc.recruiter!, n.id, "vet")).toEqual({ ok: true, status: "vetted" });
+    expect(await stepNeed(db, acc.recruiter!, n.id, "vet", { now: NOW })).toEqual({
+      ok: true,
+      status: "vetted",
+    });
     expect(nextStep(acc.recruiter!, { ...n, status: "vetted" })).toBe("publish");
     const jobId = await role(1, "Support Specialist");
     expect((await linkableRoles(db, company)).map((r) => r.id)).toContain(jobId);
