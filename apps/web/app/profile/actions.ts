@@ -74,7 +74,7 @@ export async function addBlockAction(formData: FormData) {
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     redirect(
-      `/profile?error=${encodeURIComponent(issue?.message ?? "Check the block")}&field=block-${String(issue?.path[0] ?? "")}#add-block`,
+      `/profile?error=${encodeURIComponent(issue?.message ?? "Check the milestone")}&field=block-${String(issue?.path[0] ?? "")}#add-block`,
     );
   }
   await addBlock(db(), userId, parsed.data);
@@ -252,7 +252,7 @@ export async function readResumeAction(
     return {
       status: "error",
       message:
-        "We couldn’t find jobs, projects or education in that file. You can add blocks by hand below.",
+        "We couldn’t find jobs, projects or education in that file. You can add milestones by hand below.",
     };
   return { status: "draft", ...draft, at: Date.now() };
 }
@@ -283,7 +283,7 @@ export async function importResumeAction(
     });
   }
   if (kept.length === 0)
-    return { index: -1, field: "", message: "Tick at least one block to add, or start over." };
+    return { index: -1, field: "", message: "Tick at least one milestone to add, or start over." };
   const result = await importBlocks(
     db(),
     userId,

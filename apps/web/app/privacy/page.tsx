@@ -94,7 +94,7 @@ export default function PrivacyPage() {
           <li>What you choose to save: jobs, searches and how often you want alert emails.</li>
           <li>
             Your profile, if you fill it in: headline, target roles, salary floor, locations, work
-            preference and experience blocks.
+            preference and milestones.
           </li>
         </ul>
         <h3>If you manage a company</h3>

@@ -190,21 +190,21 @@ export function strengthChecks(p: CardInput): StrengthCheck[] {
       group: "complete",
       points: 10,
       met: p.blocks.length >= 1,
-      hint: "Add a block: a job, project, course, volunteering, anything you’re proud of",
+      hint: "Add a milestone: a job, project, course, volunteering, anything you’re proud of",
     },
     {
       id: "second-block",
       group: "complete",
       points: 5,
       met: p.blocks.length >= 2,
-      hint: "Add a second block of any kind",
+      hint: "Add a second milestone of any kind",
     },
     {
       id: "stories",
       group: "complete",
       points: 15,
       met: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
-      hint: "Add at least one outcome to every block",
+      hint: "Add at least one outcome to every milestone",
     },
     {
       id: "measured",
@@ -225,7 +225,7 @@ export function strengthChecks(p: CardInput): StrengthCheck[] {
       group: "verified",
       points: 20,
       met: verified >= 1,
-      hint: "Verify a block with a work email, or ask someone to vouch for it",
+      hint: "Verify a milestone with a work email, or ask someone to vouch for it",
     },
     {
       id: "verified-2",
@@ -297,13 +297,13 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "first-block",
       name: "First card",
-      description: "Added a first block",
+      description: "Added a first milestone",
       earned: p.blocks.length > 0,
     },
     {
       id: "stories",
       name: "Every story told",
-      description: "An outcome on every block",
+      description: "An outcome on every milestone",
       earned: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
     },
     {
@@ -315,7 +315,7 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "signature",
       name: "Signature skill",
-      description: "One skill used in two or more blocks",
+      description: "One skill used in two or more milestones",
       earned: skills.some((s) => s.uses >= 2),
     },
     {
@@ -324,11 +324,11 @@ export function achievements(p: CardInput): Achievement[] {
       description: "Skills across three or more types",
       earned: types.size >= 3,
     },
-    { id: "builder", name: "Builder", description: "A project block", earned: has("project") },
+    { id: "builder", name: "Builder", description: "A project milestone", earned: has("project") },
     {
       id: "learner",
       name: "Always learning",
-      description: "A learning block: a degree, course, bootcamp or self-taught",
+      description: "A learning milestone: a degree, course, bootcamp or self-taught",
       earned: has("education"),
     },
     {
@@ -346,7 +346,7 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "giving",
       name: "Giving back",
-      description: "A volunteering block",
+      description: "A volunteering milestone",
       earned: has("volunteer"),
     },
     {
@@ -358,7 +358,7 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "verified",
       name: "Verified",
-      description: "A block confirmed with a work email",
+      description: "A milestone confirmed with a work email",
       earned: p.blocks.some((b) => b.verified.domains.length > 0),
     },
     {

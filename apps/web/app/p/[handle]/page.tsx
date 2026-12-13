@@ -241,8 +241,8 @@ export default async function PublicCardPage({ params }: Props) {
             Make your own card
           </h2>
           <p className="sw-muted">
-            Build a profile block by block, see how you match real jobs that show their pay, and
-            share it when you’re ready.
+            Build a profile one milestone at a time, see how you match real jobs that show their
+            pay, and share it when you’re ready.
           </p>
           <Link
             className={buttonClasses({ variant: "primary" })}

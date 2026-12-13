@@ -37,8 +37,8 @@ const TAB_LABEL: Record<FeedTab, string> = {
 
 const STEPS = [
   {
-    title: "Build your profile in blocks",
-    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one block at a time.",
+    title: "Build your profile in milestones",
+    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one milestone at a time.",
   },
   {
     title: "Get a feed that knows you",
@@ -234,8 +234,8 @@ export default async function Home({ searchParams }: Props) {
                 Tell us your skills and this feed fills with roles that fit.
               </p>
               <p className="sw-muted">
-                Add a block to your profile with the skills you use. It takes a minute, and every
-                job here will show why it matches.
+                Add a milestone to your profile with the skills you use. It takes a minute, and
+                every job here will show why it matches.
               </p>
               <div>
                 <Link href="/profile#add-block" className="sw-btn sw-btn-primary sw-btn-md">
