@@ -1,0 +1,123 @@
+/* Resume pages: the preview reads like paper in both themes, since it's what will print. */
+.resume-layout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .resume-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+.resume-preview {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.resume-side {
+  display: grid;
+  gap: var(--space-4);
+}
+.resume-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.resume-paper {
+  background: #fffefb;
+  color: #1e1b17;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(20px, 5vw, 48px);
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 816px;
+}
+.resume-paper h2.resume-name {
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0;
+}
+.resume-headline {
+  margin: 2px 0 0;
+  color: #5b6158;
+}
+.resume-contact {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #5b6158;
+  overflow-wrap: anywhere;
+}
+.resume-paper section {
+  margin-top: 18px;
+}
+.resume-paper h3 {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2e5c3d;
+  border-bottom: 1px solid #d5d9d3;
+  padding-bottom: 3px;
+  margin: 0 0 8px;
+}
+.resume-paper p {
+  margin: 0;
+}
+.resume-item {
+  margin-top: 10px;
+  padding-left: 9px;
+  margin-left: -12px;
+  border-left: 3px solid transparent;
+}
+.resume-item.is-match {
+  border-left-color: #c9962e;
+}
+.resume-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.resume-item-head span {
+  color: #5b6158;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.resume-org {
+  color: #5b6158;
+}
+.resume-paper ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.resume-paper li + li {
+  margin-top: 2px;
+}
+.resume-pick {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.resume-pick .sw-badge {
+  vertical-align: 1px;
+}
+.tailor-report h2 {
+  margin: 0 0 var(--space-3);
+}
+.tailored-note {
+  margin: 0;
+}
+.resume-details .form-row:empty {
+  display: none;
+}
+@media (max-width: 559px) {
+  .resume-item-head {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+.resume-pick legend {
+  margin-bottom: var(--space-2);
+}

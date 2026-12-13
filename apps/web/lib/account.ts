@@ -7,6 +7,8 @@ import {
   profiles,
   savedJobs,
   applications,
+  resumeSettings,
+  tailoredResumes,
   savedSearches,
   sessions,
   users,
@@ -60,6 +62,12 @@ export async function exportUserData(userId: string) {
     savedJobs: await d.select().from(savedJobs).where(eq(savedJobs.userId, userId)),
     savedSearches: await d.select().from(savedSearches).where(eq(savedSearches.userId, userId)),
     applications: await d.select().from(applications).where(eq(applications.userId, userId)),
+    resume:
+      (await d.select().from(resumeSettings).where(eq(resumeSettings.userId, userId)))[0] ?? null,
+    tailoredResumes: await d
+      .select()
+      .from(tailoredResumes)
+      .where(eq(tailoredResumes.userId, userId)),
     activity: await d
       .select({ type: events.type, jobId: events.jobId, at: events.at })
       .from(events)

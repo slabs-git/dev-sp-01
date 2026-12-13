@@ -9,6 +9,7 @@ import {
   listSavedSearches,
   MAX_SAVED_SEARCHES,
   STAGE_LABEL,
+  tailoredResumeDates,
 } from "@samepath/members";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -55,6 +56,11 @@ export default async function SavedPage({ searchParams }: Props) {
     listApplications(db(), userId),
     tab === "applications" ? applyClicksToConfirm(db(), userId) : [],
   ]);
+  const resumes = await tailoredResumeDates(
+    db(),
+    userId,
+    applications.map((a) => a.id),
+  );
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
   const notice =
     sp.error === "throttled"
@@ -145,6 +151,15 @@ export default async function SavedPage({ searchParams }: Props) {
                           ? ` · updated ${dateFmt.format(a.updatedAt)}`
                           : ""}
                       </span>
+                      {resumes.has(a.id) ? (
+                        <Link
+                          href={`/jobs/${a.id}/resume?sent=1`}
+                          className="sw-small"
+                          aria-label={`Resume you sent for ${a.title}`}
+                        >
+                          Resume you sent
+                        </Link>
+                      ) : null}
                       <StageForm
                         jobId={a.id}
                         stage={a.stage}

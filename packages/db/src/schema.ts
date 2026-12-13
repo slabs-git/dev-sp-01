@@ -772,6 +772,58 @@ export const applications = pgTable(
   ],
 );
 
+/**
+ * What a member chooses to show on the resume Samepath builds from their Milestones: a summary,
+ * contact lines and links they type in (nothing is shown by default), and Milestones left off.
+ */
+export const resumeSettings = pgTable("resume_settings", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** The name at the top; empty means the card's display name or the account name. */
+  name: text("name").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  email: text("email").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  location: text("location").notNull().default(""),
+  /** Spoken languages as the member writes them: "English (native), Spanish (fluent)". */
+  languages: text("languages").notNull().default(""),
+  links: text("links")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** Milestone ids left off the resume. */
+  hiddenBlockIds: text("hidden_block_ids")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+/**
+ * The resume a member downloaded for a job, kept as it was then so they can see what they sent
+ * before an interview. One per job; a later download replaces it. Private to the member.
+ */
+export const tailoredResumes = pgTable(
+  "tailored_resumes",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    /** The resume as rendered (members/src/resume-builder.ts ResumeDoc). */
+    snapshot: jsonb("snapshot").notNull(),
+    hiddenBlockIds: text("hidden_block_ids")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    downloadedAt: ts("downloaded_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.jobId] })],
+);
+
 export const savedSearches = pgTable(
   "saved_searches",
   {

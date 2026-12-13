@@ -21,10 +21,54 @@ export interface DraftBlock {
   skills: string[];
 }
 
+/** The parts of a resume that aren't Milestones: they fill the resume Samepath builds. */
+export interface ResumeDetails {
+  name: string;
+  summary: string;
+  email: string;
+  phone: string;
+  links: string[];
+  languages: string;
+}
+
 export interface ResumeDraft {
   blocks: DraftBlock[];
   /** Skills listed on the resume that no block mentions, for the member to place. */
   otherSkills: string[];
+  details: ResumeDetails;
+  /** Headings of sections we didn't read (awards, publications…), so the member knows. */
+  skipped: string[];
+}
+
+const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
+const PHONE_RE = /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d{2,4}[\s.-]\d{3,4}[\s.-]?\d{0,4}/;
+const LINK_RE =
+  /\b(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com\/in\/[\w-]+|github\.com\/[\w-]+|gitlab\.com\/[\w-]+|behance\.net\/[\w-]+|dribbble\.com\/[\w-]+|[\w-]+\.(?:dev|io|me|design|portfolio)(?:\/[\w-]*)?)\/?/gi;
+
+/** A first line that reads like a person's name: 2 to 4 words, letters only. */
+const NAME_RE = /^[\p{Lu}][\p{L}'’.-]*(?:\s+[\p{L}][\p{L}'’.-]*){1,3}$/u;
+
+/** Name, contact details and links from the top of a resume (before the first heading). */
+export function contactOf(
+  lines: string[],
+): Pick<ResumeDetails, "name" | "email" | "phone" | "links"> {
+  const first = lines[0]?.trim() ?? "";
+  const name = first.length <= 60 && NAME_RE.test(first) ? first : "";
+  const text = lines.join("\n");
+  const email = EMAIL_RE.exec(text)?.[0] ?? "";
+  const phoneRaw = PHONE_RE.exec(text.replace(EMAIL_RE, " "))?.[0].trim() ?? "";
+  const phone = phoneRaw.replace(/\D/g, "").length >= 7 ? phoneRaw : "";
+  const links = [
+    ...new Set(
+      [...text.replace(EMAIL_RE, " ").matchAll(LINK_RE)].map((m) =>
+        m[0]
+          .replace(/^https?:\/\//i, "")
+          .replace(/^www\./i, "")
+          .replace(/\/$/, ""),
+      ),
+    ),
+  ].slice(0, 4);
+  return { name, email, phone, links };
 }
 
 export const MAX_DRAFT_BLOCKS = 20;
@@ -272,17 +316,47 @@ export function parseResume(text: string): ResumeDraft {
     .map((l) => l.replace(/^\s+/, (m) => (BULLET_RE.test(l) ? "" : m)).trim())
     .filter((l) => l.length > 0);
 
-  const sections: { kind: Section; lines: string[] }[] = [];
-  let current: { kind: Section; lines: string[] } | undefined;
+  const sections: { kind: Section; heading: string; lines: string[] }[] = [];
+  const top: string[] = [];
+  let current: { kind: Section; heading: string; lines: string[] } | undefined;
   for (const line of lines) {
     const h = headingOf(line);
     if (h) {
-      current = { kind: h, lines: [] };
+      current = { kind: h, heading: line.replace(/[:•|_\-–—=*#\s]+$/g, "").trim(), lines: [] };
       sections.push(current);
     } else if (current) current.lines.push(line);
+    else top.push(line);
   }
+  const details: ResumeDetails = {
+    ...contactOf(top.slice(0, 12)),
+    summary: clip(
+      sections
+        .filter((s) => s.kind === "summary")
+        .flatMap((s) => s.lines)
+        .map((l) => l.replace(BULLET_RE, "").trim())
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim(),
+      800,
+    ),
+    languages: clip(
+      sections
+        .filter((s) => /^languages?\b/i.test(s.heading) && s.kind === "other")
+        .flatMap((s) => s.lines.map((l) => l.replace(BULLET_RE, "").trim()))
+        .join(", ")
+        .replace(/\s*[,;|]\s*/g, ", ")
+        .replace(/(?:,\s*)+/g, ", "),
+      200,
+    ),
+  };
+  const skipped = sections
+    .filter(
+      (s) =>
+        s.kind === "other" && s.lines.length > 0 && !/^(?:languages?|contact)\b/i.test(s.heading),
+    )
+    .map((s) => s.heading);
   // No headings we know: treat the whole thing as work history.
-  if (sections.length === 0) sections.push({ kind: "experience", lines });
+  if (sections.length === 0) sections.push({ kind: "experience", heading: "", lines });
 
   const blocks: DraftBlock[] = [];
   const listed = new Set<string>();
@@ -317,7 +391,7 @@ export function parseResume(text: string): ResumeDraft {
 
   const used = new Set(blocks.flatMap((b) => b.skills.map((x) => x.toLowerCase())));
   const otherSkills = labelled([...listed]).filter((x) => !used.has(x.toLowerCase()));
-  return { blocks: blocks.slice(0, MAX_DRAFT_BLOCKS), otherSkills };
+  return { blocks: blocks.slice(0, MAX_DRAFT_BLOCKS), otherSkills, details, skipped };
 }
 
 export type ImportResult =

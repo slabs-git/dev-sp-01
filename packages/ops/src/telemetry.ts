@@ -46,7 +46,9 @@ export type ProductEvent =
   | "application_tracked"
   | "application_stage_changed"
   | "resume_read"
-  | "resume_imported";
+  | "resume_imported"
+  | "resume_settings_saved"
+  | "resume_downloaded";
 
 /**
  * Server-side product analytics. Sent to PostHog only when POSTHOG_KEY is set; no browser script

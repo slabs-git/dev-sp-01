@@ -22,6 +22,8 @@ import {
   type CardFinish,
   type FlairId,
   type DraftBlock,
+  type ResumeDetails,
+  fillResumeSettings,
   type Relationship,
 } from "@samepath/members";
 import { vouchRequestEmail, workEmailVerificationEmail } from "@samepath/email";
@@ -224,7 +226,14 @@ export async function declineInviteAction(formData: FormData) {
 export type ResumeReadState =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "draft"; blocks: DraftBlock[]; otherSkills: string[]; at: number };
+  | {
+      status: "draft";
+      blocks: DraftBlock[];
+      otherSkills: string[];
+      details: ResumeDetails;
+      skipped: string[];
+      at: number;
+    };
 
 /**
  * Read an uploaded resume into draft blocks for review. Nothing is saved here and the file is
@@ -295,6 +304,23 @@ export async function importResumeAction(
       field: result.field,
       message: result.message,
     };
+  if (formData.get("use-details") === "on") {
+    try {
+      await fillResumeSettings(db(), userId, {
+        name: text(formData, "d-name"),
+        summary: text(formData, "d-summary"),
+        email: text(formData, "d-email"),
+        phone: text(formData, "d-phone"),
+        languages: text(formData, "d-languages"),
+        links: text(formData, "d-links")
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean),
+      });
+    } catch {
+      // A detail too long for the resume isn't worth losing the Milestones over; they can fix it there.
+    }
+  }
   after(() => track("resume_imported", { userId, added: result.added, skipped: result.skipped }));
   redirect(`/profile?saved=imported#blocks`);
 }

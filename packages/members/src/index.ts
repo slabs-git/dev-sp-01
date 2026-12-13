@@ -159,6 +159,28 @@ export {
   parseResume,
   type DraftBlock,
   type ImportResult,
+  type ResumeDetails,
   type ResumeDraft,
 } from "./resume.js";
+export {
+  buildResume,
+  EMPTY_RESUME_SETTINGS,
+  fillResumeSettings,
+  formatMonth,
+  getResumeSettings,
+  getTailoredResume,
+  resumeFileName,
+  resumeName,
+  resumePdf,
+  ResumeSettingsInput,
+  resumeToText,
+  saveResumeSettings,
+  saveTailoredResume,
+  tailoredResumeDates,
+  type ResumeDoc,
+  type ResumeItem,
+  type ResumeSection,
+  type ResumeSettings,
+  type TailorReport,
+} from "./resume-builder.js";
 export { MAX_RESUME_BYTES, resumeText, type ResumeText } from "./resume-file.js";

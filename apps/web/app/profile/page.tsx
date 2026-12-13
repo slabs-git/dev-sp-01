@@ -625,6 +625,8 @@ export default async function ProfilePage({ searchParams }: Props) {
           the better.
         </p>
         <p className="sw-small">
+          <Link href="/profile/resume">Your resume</Link>
+          {" · "}
           <Link href="/account">Account and data</Link>
           {card.isPublic && card.handle ? (
             <>
