@@ -1,0 +1,32 @@
+name: Prototype logos
+
+# One-off: fetch each seeded company's own site icon (the cloud sandbox can't reach company sites)
+# and publish them to the prototype-logos branch for the static prototype.
+# Runs only by hand or on pushes to the prototype branch that change this file or its script.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-qqxv2e]
+    paths: [.github/workflows/prototype-logos.yml, .github/scripts/fetch-logos.mjs]
+
+permissions:
+  contents: write
+
+jobs:
+  logos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node .github/scripts/fetch-logos.mjs "$RUNNER_TEMP/out"
+      - name: Publish to the prototype-logos branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b prototype-logos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Prototype logos $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prototype-logos
