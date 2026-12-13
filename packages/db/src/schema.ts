@@ -1081,3 +1081,45 @@ export const needEvents = pgTable(
   },
   (t) => [index("need_events_need_idx").on(t.needId, t.createdAt)],
 );
+
+// --- MCP / developer API ----------------------------------------------------------------------
+
+/** What a key is sold as: sets its monthly call quota and which tools it can use. */
+export const apiPlan = pgEnum("api_plan", ["free", "developer", "employer"]);
+
+/**
+ * Personal API keys for the Samepath MCP server. Only a SHA-256 hash of the secret is stored;
+ * the prefix (first characters) is kept so people can tell their keys apart.
+ */
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    keyHash: text("key_hash").notNull(),
+    plan: apiPlan("plan").notNull().default("free"),
+    /** Overrides the plan's monthly quota when set (a custom deal). */
+    monthlyQuota: integer("monthly_quota"),
+    createdAt: createdAt(),
+    lastUsedAt: ts("last_used_at"),
+    revokedAt: ts("revoked_at"),
+  },
+  (t) => [uniqueIndex("api_keys_hash_key").on(t.keyHash), index("api_keys_user_idx").on(t.userId)],
+);
+
+/** Metered MCP usage: calls per key (or anonymous IP bucket), tool and calendar month. */
+export const apiUsage = pgTable(
+  "api_usage",
+  {
+    /** An api_keys id, or "ip:<address>" for calls made without a key. */
+    subject: text("subject").notNull(),
+    month: date("month").notNull(),
+    tool: text("tool").notNull(),
+    calls: integer("calls").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.subject, t.month, t.tool] })],
+);
