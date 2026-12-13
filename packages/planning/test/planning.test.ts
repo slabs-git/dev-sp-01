@@ -319,7 +319,8 @@ describe.skipIf(!testDb)("planning", () => {
         n.id,
         need({ fte: 3, title: "Support Specialist II" }),
         "More volume",
-        new Date(NOW.getTime() + 1000),
+        // After every earlier event, including the steps above that ran on the real clock.
+        new Date(Math.max(Date.now(), NOW.getTime()) + 1000),
       ),
     ).toEqual({ ok: true, id: n.id });
     n = (await getNeed(db, acc.manager!, n.id))!;

@@ -151,8 +151,12 @@ interface StrengthCheck {
 export const verifiedCount = (blocks: ProfileBlock[]) =>
   blocks.reduce((n, b) => n + b.verified.domains.length + b.verified.vouches.length, 0);
 
-/** Career breaks never need outcomes or proof; everything else can have both. */
-const storyBlocks = (blocks: ProfileBlock[]) => blocks.filter((b) => b.type !== "break");
+/**
+ * Career breaks never need outcomes or proof, and a certification speaks for itself; everything
+ * else is a story that can have both.
+ */
+const storyBlocks = (blocks: ProfileBlock[]) =>
+  blocks.filter((b) => b.type !== "break" && b.type !== "certification");
 
 export function strengthChecks(p: CardInput): StrengthCheck[] {
   const stories = storyBlocks(p.blocks);
@@ -328,6 +332,18 @@ export function achievements(p: CardInput): Achievement[] {
       earned: has("education"),
     },
     {
+      id: "certified",
+      name: "Certified",
+      description: "A certification on the card",
+      earned: has("certification"),
+    },
+    {
+      id: "checkable",
+      name: "Check it yourself",
+      description: "A certification with a link to check it with the issuer",
+      earned: p.blocks.some((b) => b.type === "certification" && !!b.credentialUrl),
+    },
+    {
       id: "giving",
       name: "Giving back",
       description: "A volunteering block",
@@ -377,6 +393,56 @@ export interface CardSummary {
   /** Confirmed proofs: work-email domains plus people who vouched. */
   verified: number;
   achievements: Achievement[];
+  /** Certifications, newest first, for the card's credential shelf. */
+  certifications: Certification[];
+}
+
+export interface Certification {
+  title: string;
+  issuer: string | null;
+  /** YYYY-MM issued, if given. */
+  issued: string | null;
+  /** YYYY-MM it expires, if given. */
+  expires: string | null;
+  /** True once the expiry month has passed. Shown, not hidden: it still happened. */
+  expired: boolean;
+  credentialUrl: string | null;
+}
+
+const thisMonth = (now: Date) =>
+  `${String(now.getUTCFullYear())}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+
+export function certifications(blocks: ProfileBlock[], now = new Date()): Certification[] {
+  const month = thisMonth(now);
+  return blocks
+    .filter((b) => b.type === "certification")
+    .map((b) => ({
+      title: b.title,
+      issuer: b.org,
+      issued: b.start,
+      expires: b.end,
+      expired: !!b.end && b.end < month,
+      credentialUrl: b.credentialUrl ?? null,
+    }))
+    .sort((a, b) => (b.issued ?? "").localeCompare(a.issued ?? ""));
+}
+
+/**
+ * The badges shown on the face of the card: up to `max` earned achievements, rarest-feeling first
+ * (proof, then certifications, then the rest in list order).
+ */
+const BADGE_ORDER = ["verified", "vouched", "certified", "complete", "measured", "signature"];
+export function featuredBadges(items: Achievement[], max = 4): Achievement[] {
+  const rank = (a: Achievement) => {
+    const i = BADGE_ORDER.indexOf(a.id);
+    return i < 0 ? BADGE_ORDER.length : i;
+  };
+  return items
+    .map((a, i) => ({ a, i }))
+    .filter(({ a }) => a.earned)
+    .sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i)
+    .slice(0, max)
+    .map(({ a }) => a);
 }
 
 export function cardSummary(p: CardInput): CardSummary {
@@ -392,5 +458,6 @@ export function cardSummary(p: CardInput): CardSummary {
     outcomes: p.blocks.reduce((n, b) => n + b.outcomes.length, 0),
     verified: verifiedCount(p.blocks),
     achievements: achievements(p),
+    certifications: certifications(p.blocks),
   };
 }

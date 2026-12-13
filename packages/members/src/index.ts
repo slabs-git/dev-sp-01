@@ -9,6 +9,7 @@ export {
   updateProfile,
   BLOCK_TYPE_LABEL,
   BLOCK_TYPES,
+  isCredentialUrl,
   type BlockType,
   type Profile,
   type ProfileBlock,
@@ -40,6 +41,8 @@ export {
   achievements,
   CARD_FINISHES,
   cardSummary,
+  certifications,
+  featuredBadges,
   isMeasurable,
   knownSkills,
   nextRarity,
@@ -58,6 +61,7 @@ export {
   type Achievement,
   type CardFinish,
   type CardSummary,
+  type Certification,
   type Rarity,
   type SkillStat,
   type SkillType,
@@ -73,6 +77,7 @@ export {
   type PublicSettings,
   type SaveSettingsResult,
 } from "./public-profile.js";
+export { cleanFlair, FLAIR, FLAIR_IDS, flairInfo, MAX_FLAIR, type FlairId } from "./flair.js";
 export {
   answerVerification,
   getVerificationRequest,

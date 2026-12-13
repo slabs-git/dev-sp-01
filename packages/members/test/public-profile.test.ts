@@ -61,6 +61,7 @@ describe.skipIf(!testDb)("public profiles", () => {
       displayName: "Alex Rivera",
       isIndexable: false,
       cardFinish: "fern",
+      flair: [],
     });
     expect(await getPublicSettings(db, sam)).toMatchObject({ displayName: "" });
   });
@@ -169,5 +170,36 @@ describe.skipIf(!testDb)("public profiles", () => {
     expect(await getPublicProfile(db, "alex")).toBeNull();
     expect(await indexableHandles(db)).toEqual([]);
     expect(await getPublicProfile(db, "../etc")).toBeNull();
+  });
+
+  it("keeps up to three known flair on the public card", async () => {
+    expect(
+      await updatePublicSettings(db, alex, {
+        isPublic: true,
+        handle: "alex",
+        displayName: "Alex",
+        flair: ["career-changer", "mentor"],
+      }),
+    ).toEqual({ ok: true });
+    expect(await getPublicProfile(db, "alex")).toMatchObject({
+      flair: ["career-changer", "mentor"],
+    });
+    expect(
+      await updatePublicSettings(db, alex, {
+        isPublic: true,
+        handle: "alex",
+        displayName: "Alex",
+        flair: ["mentor", "writer", "builder", "self-taught"],
+      }),
+    ).toMatchObject({ ok: false, field: "flair" });
+    expect(
+      await updatePublicSettings(db, alex, {
+        isPublic: true,
+        handle: "alex",
+        displayName: "Alex",
+        // @ts-expect-error: not a flair id
+        flair: ["call-me-555"],
+      }),
+    ).toMatchObject({ ok: false, field: "flair" });
   });
 });
