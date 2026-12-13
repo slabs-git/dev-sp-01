@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@samepath/ui/styles.css";
 import "./site.css";
 import "./discovery.css";
+import "./share.css";
 import "./polish.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";

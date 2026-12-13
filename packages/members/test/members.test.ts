@@ -265,6 +265,25 @@ describe.skipIf(!testDb)("members", () => {
       expect((await getProfile(db, alex)).blocks).toHaveLength(0);
     });
 
+    it("keeps an https credential link on certifications only", () => {
+      expect(
+        BlockInput.parse({
+          type: "certification",
+          title: "CKA",
+          credentialUrl: "https://www.credly.com/badges/x",
+        }).credentialUrl,
+      ).toBe("https://www.credly.com/badges/x");
+      expect(
+        BlockInput.parse({ type: "project", title: "X", credentialUrl: "https://a.io/x" })
+          .credentialUrl,
+      ).toBe("");
+      for (const bad of ["http://a.io/x", "javascript:alert(1)", "https://u:p@a.io/x", "a.io"])
+        expect(
+          BlockInput.safeParse({ type: "certification", title: "X", credentialUrl: bad }).error
+            ?.issues[0]?.path,
+        ).toEqual(["credentialUrl"]);
+    });
+
     it("validates input with readable errors", () => {
       expect(BlockInput.safeParse({ title: "" }).error?.issues[0]?.message).toBe(
         "Give the block a title",

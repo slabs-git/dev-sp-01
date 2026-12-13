@@ -45,11 +45,22 @@ test.describe("public cards", () => {
     await page.locator("#card").getByLabel("Handle").fill(handle);
     await page.locator("#card").getByLabel("Name on the card").fill("Pat Example");
     await page.locator("#card").getByText("Sage", { exact: true }).click();
+    await page.locator("#card").getByLabel("Happy to mentor").check();
     await page.locator("#card").getByRole("button", { name: "Save card" }).click();
     await expect(page.getByRole("status").first()).toHaveText("Card settings saved.");
     await page.getByRole("link", { name: "View your public card" }).click();
     await expect(page).toHaveURL(new RegExp(`/p/${handle}$`));
     await expect(page.getByText("This is your public card.")).toBeVisible();
+    // The owner gets share links and images sized for posts and stories.
+    const share = page.getByRole("region", { name: "Share your card" });
+    await expect(share.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute(
+      "href",
+      new RegExp(`linkedin\\.com/sharing/share-offsite/\\?url=.*%2Fp%2F${handle}`),
+    );
+    await expect(share.getByRole("link", { name: /^Story/ })).toHaveAttribute(
+      "href",
+      `/p/${handle}/share/story?download=1`,
+    );
 
     // A stranger sees the card, never the salary floor or email, and it isn't indexed by default.
     const stranger = await browser.newPage();
@@ -57,6 +68,11 @@ test.describe("public cards", () => {
       await stranger.goto(`/p/${handle}`);
       await expect(stranger.getByRole("heading", { level: 1, name: "Pat Example" })).toBeVisible();
       await expect(stranger.locator(".tcg")).toHaveAttribute("data-finish", "sage");
+      await expect(stranger.locator(".tcg .flair-chip")).toHaveText(["♥Happy to mentor"]);
+      // Visitors can pass the card on, but the image downloads are the owner's.
+      const share = stranger.getByRole("region", { name: "Share this card" });
+      await expect(share.getByRole("link", { name: /^Bluesky/ })).toBeVisible();
+      await expect(share.locator(".share-images")).toHaveCount(0);
       await expect(stranger.getByText("This is your public card.")).toHaveCount(0);
       await expect(stranger.locator(".deck-card")).toHaveCount(1);
       await expect(stranger.locator(".deck-outcomes li")).toHaveText([
@@ -78,6 +94,42 @@ test.describe("public cards", () => {
     await page.locator("#card").getByRole("button", { name: "Save card" }).click();
     await expect(page.getByRole("status").first()).toHaveText("Card settings saved.");
     expect((await page.request.get(`/p/${handle}`)).status()).toBe(404);
+  });
+
+  test("add a certification with a link to check it", async ({ page }, info) => {
+    await signIn(page, freshEmail(info), "/profile");
+    const form = page.locator("#add-block");
+    await form.getByLabel("Kind").selectOption("certification");
+    await form.getByLabel("Role or project").fill("Google Data Analytics Certificate");
+    await form.getByLabel("Company or context").fill("Google");
+    await form.getByLabel("Started").fill("2025-03");
+    await form.getByLabel(/Credential link/).fill("http://not-secure.example/x");
+    await form.getByRole("button", { name: "Add block" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "https link" })).toBeVisible();
+
+    await form.getByLabel("Kind").selectOption("certification");
+    await form.getByLabel("Role or project").fill("Google Data Analytics Certificate");
+    await form.getByLabel("Company or context").fill("Google");
+    await form.getByLabel("Started").fill("2025-03");
+    await form.getByLabel(/Credential link/).fill("https://credentials.example.org/x");
+    await form.getByRole("button", { name: "Add block" }).click();
+    await expect(page.getByRole("status")).toHaveText("Block added.");
+
+    const handle = uniqueHandle();
+    const card = page.locator("#card");
+    await card.getByLabel("Show my card publicly").check();
+    await card.getByLabel("Handle").fill(handle);
+    await card.getByLabel("Name on the card").fill("Jo Example");
+    await card.getByRole("button", { name: "Save card" }).click();
+    await expect(page.getByRole("status").first()).toHaveText("Card settings saved.");
+
+    await page.goto(`/p/${handle}`);
+    await expect(page.locator(".deck-card[data-kind='certification']")).toContainText(
+      "Issued Mar 2025",
+    );
+    await expect(page.locator(".tcg .tcg-badge")).not.toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Badges" })).toContainText("Certified");
+    await expect(page.locator(".achievement strong").getByText("Certified")).toBeVisible();
   });
 
   test("a handle belongs to one person", async ({ page }, info) => {
@@ -109,7 +161,14 @@ test.describe("public cards", () => {
       "Vouched for by a client",
     );
     await expect(page.getByText("Whole story")).toBeVisible();
-    await expect(page.locator(".achievement")).toHaveCount(9);
+    await expect(page.locator(".achievement")).toHaveCount(11);
+    await expect(tcg.locator(".flair-chip")).toHaveText(["↗Career changer", "♥Happy to mentor"]);
+    await expect(tcg.locator(".tcg-badge")).toHaveCount(4);
+    const certs = page.getByRole("region", { name: /Certifications/ });
+    await expect(certs.locator(".cert strong")).toHaveText("Accessibility Core Competencies");
+    await expect(
+      certs.getByRole("link", { name: /Check with credentials\.example\.org/ }),
+    ).toHaveAttribute("href", "https://credentials.example.org/demo-mae-a11y");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /index, follow/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
@@ -121,6 +180,24 @@ test.describe("public cards", () => {
     const og = await request.get("/p/demo-mae-lindqvist/opengraph-image");
     expect(og.status()).toBe(200);
     expect(og.headers()["content-type"]).toBe("image/png");
+
+    for (const [format, width, height] of [
+      ["wide", 1200, 630],
+      ["square", 1080, 1080],
+      ["story", 1080, 1920],
+    ] as const) {
+      const img = await request.get(`/p/demo-mae-lindqvist/share/${format}?download=1`);
+      expect(img.status()).toBe(200);
+      expect(img.headers()["content-type"]).toBe("image/png");
+      expect(img.headers()["content-disposition"]).toContain(
+        `samepath-demo-mae-lindqvist-${format}.png`,
+      );
+      // PNG width and height live at bytes 16-23 of the IHDR chunk.
+      const png = await img.body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height]);
+    }
+    expect((await request.get("/p/demo-mae-lindqvist/share/poster")).status()).toBe(404);
+    expect((await request.get("/p/nobody-here/share/story")).status()).toBe(404);
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/p/demo-mae-lindqvist");

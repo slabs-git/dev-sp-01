@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   achievements,
   cardSummary,
+  certifications,
+  featuredBadges,
   nextRarity,
   profileStrength,
   rarityFor,
@@ -210,5 +212,61 @@ describe("achievements", () => {
     });
     expect(cardSummary(empty)).toMatchObject({ signature: null, verified: 0, rarity: "seed" });
     expect(cardSummary(empty)).not.toHaveProperty("years");
+  });
+});
+
+describe("certifications and badges", () => {
+  const certified: Card = {
+    ...newcomer,
+    blocks: [
+      ...newcomer.blocks,
+      block({
+        type: "certification",
+        title: "Google Data Analytics Certificate",
+        org: "Google",
+        start: "2025-03",
+        credentialUrl: "https://www.credly.com/badges/abc",
+      }),
+      block({
+        type: "certification",
+        title: "Old cert",
+        org: "Issuer",
+        start: "2019-01",
+        end: "2021-01",
+      }),
+    ],
+  };
+
+  it("doesn't ask certifications for outcomes", () => {
+    expect(profileStrength(certified)).toBe(profileStrength(newcomer));
+    const earned = achievements(certified).filter((a) => a.earned);
+    expect(earned.map((a) => a.id)).toEqual(expect.arrayContaining(["certified", "checkable"]));
+  });
+
+  it("lists certifications newest first and marks expired ones", () => {
+    expect(certifications(certified.blocks, new Date("2026-12-01T00:00:00Z"))).toEqual([
+      {
+        title: "Google Data Analytics Certificate",
+        issuer: "Google",
+        issued: "2025-03",
+        expires: null,
+        expired: false,
+        credentialUrl: "https://www.credly.com/badges/abc",
+      },
+      {
+        title: "Old cert",
+        issuer: "Issuer",
+        issued: "2019-01",
+        expires: "2021-01",
+        expired: true,
+        credentialUrl: null,
+      },
+    ]);
+  });
+
+  it("features proof and certifications first, at most four", () => {
+    const badges = featuredBadges(achievements(certified));
+    expect(badges.map((b) => b.id)).toEqual(["vouched", "certified", "complete", "measured"]);
+    expect(featuredBadges(achievements(empty))).toEqual([]);
   });
 });

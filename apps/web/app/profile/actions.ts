@@ -20,6 +20,7 @@ import {
   updatePublicSettings,
   type BlockType,
   type CardFinish,
+  type FlairId,
   type DraftBlock,
   type Relationship,
 } from "@samepath/members";
@@ -68,6 +69,7 @@ export async function addBlockAction(formData: FormData) {
     end: text(formData, "end"),
     outcomes: text(formData, "outcomes"),
     skills: text(formData, "skills"),
+    credentialUrl: text(formData, "credentialUrl"),
   });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -94,6 +96,7 @@ export async function updateCardAction(formData: FormData) {
     displayName: text(formData, "displayName"),
     isIndexable: formData.get("isIndexable") === "on",
     ...(finish ? { cardFinish: finish as CardFinish } : {}),
+    flair: formData.getAll("flair").map(String) as FlairId[],
   });
   if (!result.ok) {
     redirect(

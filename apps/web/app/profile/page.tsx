@@ -5,6 +5,8 @@ import {
   BLOCK_TYPES,
   CARD_FINISHES,
   cardSummary,
+  FLAIR,
+  MAX_FLAIR,
   getProfile,
   getPublicSettings,
   photoRemovalNotice,
@@ -117,12 +119,18 @@ export default async function ProfilePage({ searchParams }: Props) {
             summary={summary}
             memberSince={new Date()}
             photoUrl={photo ? `/profile/photo?v=${photo}` : null}
+            flair={card.flair}
           />
         </HoloCard>
         {card.isPublic && card.handle ? (
-          <Link href={`/p/${card.handle}`} className="card-view-link">
-            View your public card
-          </Link>
+          <p className="card-view-links">
+            <Link href={`/p/${card.handle}`} className="card-view-link">
+              View your public card
+            </Link>
+            <Link href={`/p/${card.handle}#share-heading`} className="card-view-link">
+              Share it
+            </Link>
+          </p>
         ) : (
           <p className="sw-small sw-muted">Preview. Your card is private.</p>
         )}
@@ -192,7 +200,7 @@ export default async function ProfilePage({ searchParams }: Props) {
 
         <details className="card-achievements">
           <summary>
-            Achievements{" "}
+            Badges{" "}
             <span className="sw-numeric">
               {summary.achievements.filter((a) => a.earned).length}/{summary.achievements.length}
             </span>
@@ -280,6 +288,33 @@ export default async function ProfilePage({ searchParams }: Props) {
                 {FINISH_LABEL[f]}
               </label>
             ))}
+          </fieldset>
+          <fieldset className="flair-picker" aria-describedby="flair-hint">
+            <legend className="sw-field-label">Flair</legend>
+            <p id="flair-hint" className="sw-field-hint">
+              Pin up to {MAX_FLAIR} to your card. They show on your card and its share images.
+            </p>
+            {errorFor("card-flair") ? (
+              <p className="sw-field-error" role="alert">
+                {errorFor("card-flair")}
+              </p>
+            ) : null}
+            <div className="flair-options">
+              {FLAIR.map((f) => (
+                <label key={f.id} className="flair-option">
+                  <input
+                    type="checkbox"
+                    name="flair"
+                    value={f.id}
+                    defaultChecked={card.flair.includes(f.id)}
+                  />
+                  <span className="flair-mark" aria-hidden="true">
+                    {f.mark}
+                  </span>
+                  {f.label}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <Checkbox
             name="isIndexable"
@@ -424,6 +459,15 @@ export default async function ProfilePage({ searchParams }: Props) {
               name="skills"
               label="Skills used"
               hint="Comma separated, e.g. Python, SQL, dbt"
+            />
+            <Input
+              name="credentialUrl"
+              type="url"
+              label="Credential link (certifications only)"
+              inputMode="url"
+              placeholder="https://"
+              hint="The issuer’s page where anyone can check it, like a Credly badge. For a certification, Started is when it was issued and Ended is when it expires."
+              error={sp.field === "block-credentialUrl" ? sp.error : undefined}
             />
             <div>
               <Button type="submit" variant="primary">
