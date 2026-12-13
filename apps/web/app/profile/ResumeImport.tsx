@@ -227,7 +227,7 @@ export function ResumeImport({
           {draft.skipped.length ? (
             <p className="sw-small sw-muted">
               We didn’t read {draft.skipped.join(", ")}. Add anything there that matters as a
-              Milestone below.
+              milestone below.
             </p>
           ) : null}
           {draft.otherSkills.length ? (

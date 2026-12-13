@@ -34,7 +34,7 @@ export default async function ResumePage({ searchParams }: Props) {
         </p>
         <h1 className="sw-h1">Your resume</h1>
         <p>
-          Built from your Milestones, so it’s always up to date. Choose what to show, then download
+          Built from your milestones, so it’s always up to date. Choose what to show, then download
           it. To tailor it for a job, open the job and choose “Tailor my resume”.
         </p>
       </header>
@@ -47,9 +47,9 @@ export default async function ResumePage({ searchParams }: Props) {
       {empty ? (
         <Card>
           <p>
-            Your resume fills in as you add Milestones.{" "}
+            Your resume fills in as you add milestones.{" "}
             <Link href="/profile#import">Start from the resume you have</Link> or{" "}
-            <Link href="/profile#add-block">add a Milestone</Link>.
+            <Link href="/profile#add-block">add a milestone</Link>.
           </p>
         </Card>
       ) : (

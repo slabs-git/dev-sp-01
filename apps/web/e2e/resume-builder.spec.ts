@@ -46,7 +46,7 @@ test("resume: import details, build, choose, tailor to a job, keep what was sent
   await expect(card.getByLabel("Languages")).toHaveValue("English (native), Portuguese (fluent)");
   await expect(card.getByText("We didn’t read AWARDS.")).toBeVisible();
   expect(await audit(page)).toEqual([]);
-  await card.getByRole("button", { name: "Add blocks" }).click();
+  await card.getByRole("button", { name: "Add milestones" }).click();
   await expect(page.locator("#blocks .block-list > li")).toHaveCount(3);
 
   // The resume is built from the Milestones, with the imported details.
@@ -98,7 +98,7 @@ test("resume: import details, build, choose, tailor to a job, keep what was sent
   // Leaving the project off shows where Kafka went.
   await page.getByLabel(/^Queue watcher/).uncheck();
   await page.getByRole("button", { name: "Update preview" }).click();
-  await expect(page.getByText(/On a Milestone you left off:.*Kafka/)).toBeVisible();
+  await expect(page.getByText(/On a milestone you left off:.*Kafka/)).toBeVisible();
   await expect(paper).not.toContainText("Queue watcher");
 
   // Downloading keeps a copy with the job.

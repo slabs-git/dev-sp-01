@@ -49,7 +49,7 @@ export default async function TailorPage({ params, searchParams }: Props) {
           <h1 className="sw-h1">The resume you downloaded</h1>
           <p>
             For {job.title} at {job.companyName}, on {dateFmt.format(sent.downloadedAt)}. This is
-            how it was then, even if you’ve changed your Milestones since.
+            how it was then, even if you’ve changed your milestones since.
           </p>
           <p className="sw-small">
             <Link href={`/jobs/${job.id}/resume`}>Tailor a new version</Link>
@@ -86,7 +86,7 @@ export default async function TailorPage({ params, searchParams }: Props) {
       {profile.blocks.length === 0 ? (
         <Card>
           <p>
-            Add Milestones first and your resume builds itself.{" "}
+            Add milestones first and your resume builds itself.{" "}
             <Link href="/profile#import">Start from the resume you have</Link>.
           </p>
         </Card>
@@ -143,14 +143,14 @@ export default async function TailorPage({ params, searchParams }: Props) {
                 ) : null}
                 {report.hidden.length ? (
                   <p className="sw-small">
-                    <strong>On a Milestone you left off:</strong> {report.hidden.join(", ")}. Tick
+                    <strong>On a milestone you left off:</strong> {report.hidden.join(", ")}. Tick
                     it below to include it.
                   </p>
                 ) : null}
                 {report.missing.length ? (
                   <p className="sw-small">
                     <strong>Not on your profile yet:</strong> {report.missing.join(", ")}. Used one?{" "}
-                    <Link href="/profile#add-block">Add it to a Milestone</Link> and it shows here.
+                    <Link href="/profile#add-block">Add it to a milestone</Link> and it shows here.
                   </p>
                 ) : null}
                 <p className="sw-small sw-muted">
