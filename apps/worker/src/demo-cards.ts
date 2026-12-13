@@ -11,6 +11,7 @@ import {
   updatePublicSettings,
   type BlockType,
   type CardFinish,
+  type FlairId,
 } from "@samepath/members";
 import { sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -26,6 +27,7 @@ type DemoBlock = {
   outcomes: string[];
   skills: string;
   proofs?: Proof[];
+  credentialUrl?: string;
 };
 
 const CARDS: {
@@ -37,6 +39,7 @@ const CARDS: {
   targets: string;
   locations: string;
   remote: "remote" | "hybrid" | "onsite" | "unknown";
+  flair?: FlairId[];
   blocks: DemoBlock[];
 }[] = [
   {
@@ -48,7 +51,17 @@ const CARDS: {
     targets: "UX designer, Product designer",
     locations: "Chicago, IL",
     remote: "hybrid",
+    flair: ["career-changer", "mentor"],
     blocks: [
+      {
+        type: "certification",
+        title: "Accessibility Core Competencies",
+        org: "Example Accessibility Association",
+        start: "2024-05",
+        outcomes: [],
+        skills: "Accessibility",
+        credentialUrl: "https://credentials.example.org/demo-mae-a11y",
+      },
       {
         type: "volunteer",
         title: "Volunteer sign-up redesign",
@@ -184,6 +197,7 @@ export async function loadDemoCards(db: Db): Promise<number> {
         end: b.end ?? "",
         outcomes: b.outcomes,
         skills: b.skills,
+        credentialUrl: b.credentialUrl ?? "",
       });
       // Demo proofs are inserted as already confirmed; real ones arrive through emailed links.
       for (const [j, p] of (b.proofs ?? []).entries()) {
@@ -205,6 +219,7 @@ export async function loadDemoCards(db: Db): Promise<number> {
       displayName: c.name,
       isIndexable: c.indexable,
       cardFinish: c.finish,
+      flair: c.flair ?? [],
     });
     if (!saved.ok) throw new Error(`demo card ${c.handle}: ${saved.message}`);
   }

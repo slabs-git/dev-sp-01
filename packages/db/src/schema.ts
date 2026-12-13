@@ -71,6 +71,7 @@ export const blockType = pgEnum("block_type", [
   "education",
   "volunteer",
   "break",
+  "certification",
 ]);
 export const verificationKind = pgEnum("verification_kind", ["work_email", "vouch"]);
 export const alertFrequency = pgEnum("alert_frequency", ["none", "daily", "weekly"]);
@@ -360,6 +361,11 @@ export const profiles = pgTable(
     isIndexable: boolean("is_indexable").notNull().default(false),
     /** Card finish the owner picks: fern, terracotta, ochre, sage or bark. */
     cardFinish: text("card_finish").notNull().default("fern"),
+    /** Up to three flair ids the owner picks from a fixed list (members/src/flair.ts). */
+    flair: text("flair")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     /** Set when an admin took the photo down; the owner sees the reason until they upload again. */
     photoRemovedAt: ts("photo_removed_at"),
     photoRemovedReason: text("photo_removed_reason"),
@@ -401,6 +407,8 @@ export const profileBlocks = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /** Certification blocks only: the issuer's https page where anyone can check the credential. */
+    credentialUrl: text("credential_url"),
     position: integer("position").notNull(),
   },
   (t) => [index("profile_blocks_profile_idx").on(t.profileId, t.position)],

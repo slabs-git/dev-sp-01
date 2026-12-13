@@ -39,7 +39,11 @@ const HEADINGS: [Section, RegExp][] = [
   ],
   [
     "education",
-    /^(?:education|academic background|learning|training|courses|certifications?|licenses(?: (?:&|and) certifications)?|education (?:&|and) (?:certifications?|training))$/,
+    /^(?:education|academic background|learning|training|courses|education (?:&|and) (?:certifications?|training))$/,
+  ],
+  [
+    "certification",
+    /^(?:(?:professional\s+)?certifications?|licen[cs]es?(?: (?:&|and) certifications?)?|certifications? (?:&|and) licen[cs]es?|credentials)$/,
   ],
   ["project", /^(?:(?:personal|selected|side|key|academic|open source)\s+)?projects$/],
   [
@@ -293,8 +297,10 @@ export function parseResume(text: string): ResumeDraft {
       const { title, org } = titleAndOrg(e.header, type);
       if (!title) continue;
       const outcomes = outcomesOf(e.body);
-      const start = e.dates?.start ?? "";
+      let start = e.dates?.start ?? "";
       let end = e.dates?.end ?? "";
+      // A certification's lone date is when it was issued, not when it ends (expires).
+      if (type === "certification" && !start && end) [start, end] = [end, ""];
       if (start && end && end < start) end = "";
       blocks.push({
         type,

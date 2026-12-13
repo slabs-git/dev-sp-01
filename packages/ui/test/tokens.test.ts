@@ -64,7 +64,7 @@ describe("tokens.css", () => {
   });
   it("defines both themes and the system-preference fallback", () => {
     const css = renderTokensCss(readTokens());
-    expect(css).toContain("--surface: #F6F1E7;");
+    expect(css).toContain("--surface: #F7F5F0;");
     expect(css).toContain("--surface: #1C1A16;");
     expect(css).toContain(':root[data-theme="dark"]');
     expect(css).toContain("prefers-color-scheme: dark");
