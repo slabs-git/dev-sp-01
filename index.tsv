@@ -1,0 +1,332 @@
+domain	file	source
+1password.com	1password.com.png	https://1password.com/favicon/apple-touch-icon-v2.png
+abnormalsecurity.com	abnormalsecurity.com.png	https://abnormal.ai/apple-touch-icon-57x57.png
+abridge.com	abridge.com.png	https://www.abridge.com/apple-icon.png?apple-icon.16zc9dn-x6rgh.png
+activisionblizzard.com	activisionblizzard.com.png	https://www.activision.com/content/dam/atvi/global/apple-touch-icon.png
+adobe.com	adobe.com.ico	https://www.adobe.com/favicon.ico
+affirm.com	affirm.com.png	data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAABGdBTUEAALGPC/xhBQAAAAFzUkdCAK7OHOkAAAAJcEhZcwAACxMAAAsTAQCanBgAAACTUExURUdwTP///////////////////////////////////////////////////////////////////////wYICUpK9GBg9UVHSOjo/nd39ycpKvT0/lVV9aSk+sHBwdLS/Lu7+46O+ODg4BYYGLCw+6Kio+/w8IKDhJmZ+cfH+2NkZd3d/Wxs9pKTk4KC+HJ0dNHR0bGyssbGTCoAAAASdFJOUwDvQHAQIL/fX4DPkJ8wUK+PsLzt0+EAAAzTSURBVHja5V3ZcqM6EAXMDrbnkoAxBhvvu5P//7qbbTKeCUjdLbH6VE1VHqZs9+H0om5JKErN0Icj2/F807QsK/jC25+m6XuOrQ11pbfQh7bnu2rAgeqOnZHWN9u1gW8FKLjjgdYPNei25wZEuN7I6PiT96xAEK4/6qgS9IGpBnJg2p0Tgu6YgVSYA6NTzz6oAF3RgSZN+T/hj9ov/eqs/6yZWu0K2jioAb7WWu0HNcG0W2i+bQU1wrIf2vzWUVC/+a2ioD7fbyUFw8bMf8e46aSo/woaht8oBQM1aBwN+kGz6r+joCEROEFr4DTx+N2gRahfBE7QMtQrAsMNWoc6RdCG4F/QUB90KvdPJvM7TBIZn/mrlvapIVT4J6fFOr+Gs+cfCOPrfj0/td4NbLL8k8P6Gj5zEefrOd0N7JZG/8kiB9h+x8J+nrQxG+iUnlcy36OM/yZhTfKHsd4q908W8eyZjDCftykQDC2014tYT+agKgY0ZPib74Wt/+JgMUGGwkrGBzZW+s8SgZWB3XD4T9LZs2ScF80mA6dZ8z89oUEGEPYn+XNVQFHgNGN/RU+fQoHTgP0Vm/9BwaF+BsD2z8PnGpBPamYAav8kfq4Jaa0MDIBfVr367/xgXl89MIJ90+n8XCv2wMWi8F4CA1b/rp/rBlAE6rCO9V993o+PBGIrIx1k/wHv/eE5z9N08Yl1mubxmfAhoHRgifQHQP2PPeZHz875+jApaRce0utZfk0wrjYBIuQ/u65P3NiVzPexZDdwqlwAn6C1D6bBlczBHcRrUl0yhCSAxQxoPbrFeQI2EiGBQDWqCoBpRdZ/VdYgHYSnigLhLynhb5bTm/zvCgMExRkgFP6qpALmL/xnqfDIaw5oL6z5HzOQHwCSuAbzP/JMLiEZoMMANwAk53rMh1HAZ8CVXAHw7JdoPoiCVG41YIjaf50EkrEIRRkYynSAXM5yHYVUMBK6Eh2Anf/kqh9cdS+kOYEh9CzCU1AZmF88436xIckBUhmtGqIIWJFgxgs8ppw10EGwKhMDy/tCHvkDGU2gCWP9c54ElWPN+P6YVw5B1gQ+XYR5EtQA1i/Yi68JeBHwKqFdL8rAmZ4Mh6JdsFQgDdURCHiB0BSMgCeBJFRPPuQFQk0oBZa7X1ir/SwG9kISsIkVcDgJgrYwcBBpELIFsGiP/QwGOGHAogug1AGasJ/BQEyXgEVygNkpCFrFwIEqAZvmAIegIZQ+kYQoAYvkAOugMcSkTGDRBLBvuP4rbEyVPZQ5qRZgHgOclDW/giZRtjKLKbWARlkDNJMA+GvzNUECPiUCNmx/qWey4+AYvwwMKwiA22W2eUeWZcut7EDIDk06dhZWIoCc+KOXr7vjdPV0j9U02r2+yAsDbAk42BwYygsAL5fob9O/KXj/F22W6BYRQQIqcjvcQlIHYJvdio2/xxTLwZUgAQ0XAkMZDrDNjnzrP3F8keAEKSoTGngB4BwA8uzvEC2FnYApgR/tURsvAIwDbKInLI5L0UyQYjrkJrrYCOHa362eCJhuwN8wx0vARHhATCi3hc1/x06wHFrDS4EBehWQV27+uwig9VEyQ68IHLAH5AI18Ov0SQhTaCBI0So1wR4QkgWwjJ5EAdVAsQT2UB+w0TkQIoDL6kkckYgEmGFwAPSAmCgACY//AzcRCaxhPqCjQyBfAJvVkyRkAhKIYbXQCOsBMf/37GTZDw0DSeGTSkDrAR/rAYAaYCtNAdBy4Ir1Ae+bABfpAaAiUJ4EVjAJzLFatSBJcEFeBSyf6pZAjPUBHRACYnoRdKxbAmusD/yekHjIyALshGfMyBbdNq8vyzdk2eYWcQLGhR4GY0AQcJELQeg6uKwQWB1/9nyyo4RqqEiuM8b/d/lVQI78SL4EVreSvL5kUQDzgQU2Y+ncgchZqBP2UwLRhWHKRdgHZsi2iMZbCk/EhsH/SiDiFHWb8vYQ3Qdi7nJgjAwBiM2AEcb8N9xKYya9OchaEPm8GLinlcFFEphCSvqtYBCYIIPAZymElBRqGvZbAqudWOKArohC5A/WOTFQpBd479XgJnepDwAbpHtk0B6y68CTSBL8xBQew5lhEKigBXLlYrOPhxwEQ8DnkmiaBeIEANPABBm1PXYS2IvviNmuppgZz0WQgMIgcGKnARcXA7Fbwjaoyf9RtDV4xZXu78WwiqsDK90SshTuja5xvWGVvRIQj4FIHIUJOCDTgK4McUkgrtD87U28O14UBc/MPKjhekx5dfZnUwnjAaxqR6yZyKK+bZHbbDeVMh8pTAMJqxBwcJ12yfuCty+vl90x4k8QwQRccYHbYfXD9qKFMDPgb35sFJNCQI770R5rJnCtKAu+bDCmIwlIcYWAzxoLFtVBwsZfItLEBEzAAkeAySLgLLsMQG6UkkZAyiLAQgXUsBHrMQTMcQRYSALO1Gh/ERyWgwk44WphJgHSCkGxjUI4Aia46s1SgsoJkGB+dQQE1RMgZaNMdwmQtVGmqwRI2yjTUQLkbZJohICZKAHydgg0Q4BoISTRfrFCaN8MATfsbrA31F4JBqxCSGwtsIMZfdx97BS5n6MIEXCQWArHIqNh7h6pVXTJtoWDJCEC1rjVIJOAXKQfwG7yrI5Z4bygmn7AgUWAKa25AneA1a5kWrKtvSPE7Acgmyt/OQBLALfSYVEmTkCMk63JaokJdIU3jMfPmJVexAk449pYPqspeqDPBaa0MyBR7XMBj9UWx05ZIFJ+Yh6JXAkTgJ1mOczDIuTZ4I223SsTrwQPyJ2tNnOjcEjNg+VSXhJrZ5GTM+ydgkPklAWUBmh2LCWsBbBbGobM8fiecGPfR/OftuPzKIGAGW6HSKAriorLg7FQDMyoxXNEj4GsLKjij4vMAKuBDSkHyNgvvkAmLpdzYGhGK4YvlBi4kdEPyJFJ4D/2cYnCkAKoBcsXAq+04hlMAHanqMM5NUrcK3zBn/7h2A8k4ITd2jpSFGWILCsALYFyNa+I9gMJWGNLN41zYCSh3R30ij35wLUfSAD2vEDAvT/nTPKBlyfcWgAwPAIRMME+L5d7bnRPSoRb1AmwDDI8iqhJkBkC/uPeHjGn+cAUfDfINoPNziKqBzBDwIB7aKrwGBLfB468fuhuk2UZ4MAgioAJ+pCjxj02hz+OCihqqhqMpOhDjjr34GTxcdRUKAhURkCIPebr8o/OFidCfleEPBSP6AQc0DcdeJBbpGLS0cGMellCRicgRnvACHCDRrEPxFVJYEkngHDXhwG5SjChXSNFk8AuoBOQo5/Un/fueGhlVSOBKKATMMFf+ObD7pOd0ySwxd8h9X5bCpmAHH/Xx+jPNToqts0GkADaCT5GJlQCKBee6cArlVOaBFin4ctHRlQCCBeemdAbZZNnmgRwW6S+bgsiEjAh/Mb7O9Z1fIKF9AYRm+RuHMeJKAJgzzAM8LXic9prnUCNjq/V0SYQImBBuPPSRLxfjnBl5+9cAHKDu8PlNAIol57+fako2wfmtHebfYqAu1nur5slSASklFtvDcTV+sE5LAJwrwCbgn8u1niZFoNFQFL468IU4QGgt+zSsSy7Vbf0Tp3q8e97NnS14i/Mdv+cDlxFu8asDwpevmjW8a0v2Waze8Nlky2DRuEj3y/RO4x+Xi+vPpL9FuVVs31C0bs39UciwCC8arFP8Amv2ekVNMKLlvqEspcuPowEbPI71/ubA2HvnO67AB5EApbAa8f7LoCHkIAl9Ob5vgvgAWoBi/Pmae3BBdB7CYy5b58fPuAy8G94j7cMrLk92mQEBAig4g55yyNgz+OgBbOf8/7ZfkfAXvdHHQUM95EdoLfFgIEgoI9O4CgouI/sAB+ZoGflkGogCehbOTRQ0OjVmsDD26/oPWqPWTqBgB6FAXwA6FmD0FaI6Ek14Chk9GJiPqbb34tASAuA34Gw8wxYhiKEYcdTgSpof+cHBSNFGJ1OhrYiAR1Oho6iPDQDkuzvLAPS7O8oAxLt7yQDUu3vIAOS7e8cA9Lt71iPzFYqwKgzVbGqKZWgKysja6goj8yAZSiVQe9Ah2SsK1XCecDw/8/isNWhULWVytHmQFCl+98FgtbOjDxdqQeDVrqBOlBqQxvdwDWUOuE8XPRvtwjcoVI/nAd+/O0SgWkoTcG2Hiv4F4jAf5jcX0pBo+sjc6g0j+b8wNSUdqAZCixbaQ/qp6BV5tdPQevM/6DAfDjf/7GXoJakOG6r+R9JcVCxJ6iOrrQco+pkoJqa0gUY1UQDc6ArnYExMB/Yetk6UDto/Vf7dOQJnzyxPK2j1v8WggAJrmd32/hvJWiDMZIFyx9o/TD+rkwaOWOX21BXXd+zh32z/V4NQ812PN80Leu7Znr70zR9z7FH9Vv+PyHEqKY4KygCAAAAAElFTkSuQmCC
+agileactors.com	agileactors.com.png	https://www.agileactors.com/icons/icon-512x512.png?v=f79b747bd66f2f2a48b377b2f607d110
+airbnb.com	airbnb.com.png	https://a0.muscache.com/airbnb/static/icons/apple-touch-icon-76x76-3b313d93b1b5823293524b9764352ac9.png
+airbyte.com	airbyte.com.png	https://airbyte.com/apple-touch-icon.png?v=20260618
+airtable.com	airtable.com.ico	https://www.airtable.com/favicon.ico
+allegro.pl	allegro.pl.ico	https://allegro.pl/favicon.ico
+alloy.com	alloy.com.png	https://www.alloy.com/icons/apple-touch-icon.png
+ambiencehealthcare.com	ambiencehealthcare.com.png	https://framerusercontent.com/images/haTpZpBVtJGknDoyx7DSCLavQ.png
+amplitude.com	amplitude.com.png	https://amplitude.com/nextjs-public/favicon/apple-touch-icon.png
+analog.com	analog.com.ico	https://www.analog.com/favicon.ico
+anduril.com	anduril.com.png	https://www.anduril.com/assets/favicon/apple-touch-icon.xxx1TpF2gg.png
+anthropic.com	anthropic.com.png	https://www.anthropic.com/images/icons/apple-touch-icon.png
+apollo.io	apollo.io.png	https://www.apollo.io/apple-icon.png?apple-icon.0-gy.9xjm.kcw.png
+appliedintuition.com	appliedintuition.com.png	https://www.appliedintuition.com/apple-icon.png?apple-icon.2fsmttxfzk3j5.png
+appliedmaterials.com	appliedmaterials.com.svg	https://www.appliedmaterials.com/content/dam/applied-materials/image/favicon/favicon.svg
+arcticwolf.com	arcticwolf.com.png	https://arcticwolf.com/wp-content/uploads/2019/11/aw-favicon-rebrand.png
+asana.com	asana.com.ico	https://asana.com/assets/img/brand/asana-logo-favicon.ico
+atlassian.com	atlassian.com.ico	https://www.atlassian.com/favicon.ico
+attio.com	attio.com.ico	https://attio.com/favicon.ico?favicon.26sykxhy0erzh.ico
+aurora.tech	aurora.tech.png	https://aurora.tech/assets/favicons/apple-touch-icon.png
+autodesk.com	autodesk.com.svg	https://damassets.autodesk.net/content/dam/autodesk/dotcom-next/favicon.svg
+avast.com	avast.com.png	https://www.avast.com/etc.clientlibs/avast/clientlibs/generated/resources/apple-touch-avast-192x192.png
+baseten.co	baseten.co.png	https://www.datocms-assets.com/104802/1792619555-favicon.png
+benchling.com	benchling.com.png	https://www.benchling.com/apple-touch-icon.png
+betterment.com	betterment.com.png	https://www.betterment.com/hubfs/Graphics/shared-assets/Favicon-navy-circle.png
+bfl.ai	bfl.ai.png	https://bfl.ai/apple-icon.png?f3e2842f59013de0
+bill.com	bill.com.png	https://cdn.prod.website-files.com/63e3da3df35cd62f54751985/63efaae11991984d7d4d021a_Logo-Mark-Color%201.png
+binance.com		
+blackrock.com	blackrock.com.ico	https://www.blackrock.com/favicon.ico
+bolt.eu	bolt.eu.png	https://assets.homepage.bolt.eu/1.27.21/public/common-assets/apple-icon.png
+bookingholdings.com		
+bosch.com	bosch.com.png	https://www.bosch.com/media/tech/tech_images/apple-touch-icon.png
+brex.com	brex.com.ico	https://www.brex.com/favicon.ico
+broadcom.com	broadcom.com.png	https://www.broadcom.com/favicon-96x96.png
+cal.com	cal.com.png	https://cal.com/apple-icon.png?e81c298e201210ef
+calendly.com	calendly.com.png	https://calendly.com/media/favicon/apple-touch-icon.png
+canonical.com	canonical.com.png	https://assets.ubuntu.com/v1/f38b9c7e-COF%20apple-touch-icon.png
+canva.com	canva.com.ico	https://www.canva.com/favicon.ico
+capitalone.com	capitalone.com.png	https://www.capitalone.com/assets/shell/apple-touch-icon.png
+carta.com	carta.com.ico	https://carta.com/favicon.ico
+celonis.com	celonis.com.ico	https://www.celonis.com/favicon.ico
+chainalysis.com	chainalysis.com.png	https://www.chainalysis.com/wp-content/themes/chainalysis/static/icon-512x512.png
+character.ai	character.ai.ico	https://character.ai/favicon.ico
+checkout.com	checkout.com.png	https://cdn.prod.website-files.com/64db80a5e88c6b1723ff760b/652d4e6c02966c743d614ba5_Webclip.png
+checkr.com	checkr.com.png	https://checkr.com/apple-icon.png?apple-icon.0f_7t_oden70d.png?dpl=9233125af1138fed0deea21d377ffa57f6a0d05a58c66292b0f1660d725f0f07366231633666343138356232396632663131353961616637
+chime.com		
+clay.com	clay.com.png	https://cdn.prod.website-files.com/61477f2c24a826836f969afe/6a3a92ab3c92c9caa6245619_dot-com_favicon_2026_512.png
+clerk.com	clerk.com.ico	https://clerk.com/v2/favicon.ico
+clickhouse.com	clickhouse.com.png	https://clickhouse.com/apple-icon.png?apple-icon.18ftzencg_4sl.png
+cloudflare.com	cloudflare.com.ico	https://www.cloudflare.com/favicon.ico
+cockroachlabs.com	cockroachlabs.com.png	https://www.cockroachlabs.com/icon1.png?38190d312b196e2c
+cognition.ai	cognition.ai.png	https://cognition.com/apple-icon.png?apple-icon.3ldv32hvdcixr.png
+cohere.com	cohere.com.png	https://cohere.com/apple-touch-icon.png
+cohesity.com	cohesity.com.svg	https://www.cohesity.com/content/dam/cohesity/live/favicons/Favicon-192.svg
+coinbase.com	coinbase.com.ico	https://www.coinbase.com/favicon.ico
+colliers.com	colliers.com.png	https://www.colliers.com/-/media/images/colliers/unitedstates/national/icons/faviconpng.ashx?bid=601ac88ad40f42dab8d759360ada768d
+column.com	column.com.ico	https://column.com/favicon.ico
+comcast.com	comcast.com.png	https://www.xfinity.com/xfinity-learn-ui/images/favicon/apple-touch-icon.png
+contentful.com		
+coreweave.com	coreweave.com.png	https://cdn.prod.website-files.com/62ba1fb86485b6d5029975c4/676dd39272d1e888a56c48ad_logo_coreweave_solo_256x256.png
+crowdstrike.com	crowdstrike.com.ico	https://www.crowdstrike.com/etc.clientlibs/crowdstrike/clientlibs/crowdstrike-common/resources/favicon.ico
+crusoe.ai	crusoe.ai.png	https://cdn.prod.website-files.com/6855c1aa175582ee23e0aa19/68934b7ef165ad996914d921_Webclip.png
+dagster.io	dagster.io.png	https://dagster.io/site-icons/apple-touch-icon.png
+databricks.com		
+datadoghq.com	datadoghq.com.png	https://corp.dd-static.net/img/favicons/apple-touch-icon.png
+dave.com	dave.com.png	https://dave.com/icons/icon-192.png
+decagon.ai	decagon.ai.png	https://cdn.prod.website-files.com/683e5da0b6d8a19de4875ae7/683e5da0b6d8a19de4875b60_webclip.png
+deliveryhero.com		
+dell.com	dell.com.ico	https://www.dell.com/favicon.ico
+devoteam.com		
+discord.com	discord.com.ico	https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/6266bc493fb42d4e27bb8393_847541504914fd33810e70a0ea73177e.ico
+disney.com	disney.com.png	https://static-mh.content.disney.io/matterhorn/assets/apple-touch-icon-2747f4e2a5dd.png
+dnb.com	dnb.com.png	https://www.dnb.com/etc.clientlibs/dnb-marketing-website/clientlibs/clientlib-react/resources/logo192.png
+doist.com	doist.com.ico	https://www.todoist.com/static/favicon.ico
+doordash.com	doordash.com.ico	https://www.doordash.com/favicon.ico
+dropbox.com	dropbox.com.ico	https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico
+duolingo.com	duolingo.com.png	https://d35aaqx5ub95lt.cloudfront.net/images/duolingo-touch-icon2.png
+ea.com	ea.com.ico	https://www.ea.com/_next/static/media/favicon.3156aee2.ico
+ebay.com	ebay.com.ico	https://www.ebay.com/favicon.ico
+elastic.co	elastic.co.png	https://www.elastic.co/apple-touch-icon.png
+elevenlabs.io	elevenlabs.io.png	https://elevenlabs.io/apple-icon.png?6592732ab34b1d42
+endava.com	endava.com.ico	https://www.endava.com/hubfs/favicon.ico
+epicgames.com		
+epignosis.com		
+equinox.com	equinox.com.png	https://assets.cdn-equinox.com/images/favicon.png
+etsy.com	etsy.com.ico	https://www.etsy.com/favicon.ico
+expediagroup.com	expediagroup.com.ico	https://expediagroup.com/favicon.ico
+experian.com	experian.com.png	https://www.experian.com/favicon-192x192.png
+faire.com		
+figma.com	figma.com.png	https://static.figma.com/app/icon/2/touch-76.png
+figure.ai	figure.ai.png	https://www.figure.ai/favicon.png
+fireworks.ai	fireworks.ai.png	https://fireworks.ai/apple-icon.png?7a21affc7a2d4744
+fivetran.com	fivetran.com.png	https://cdn.prod.website-files.com/6130fa1501794ed4d11867ba/6a10657efae8d58934eddd4b_Webclip%20%5BLight%5D.png
+flatiron.com	flatiron.com.ico	https://flatiron.com/hubfs/favicon-3.ico
+flexport.com	flexport.com.png	https://www.flexport.com/apple-touch-icon.png
+fly.io	fly.io.png	https://fly.io/phx/ui/images/favicon/apple-touch-icon-3e4c9ce127b5cd6f5516638d4bbf1dd5.png?vsn=d
+flyzipline.com	flyzipline.com.png	https://www.zipline.com/apple-touch-icon.png
+forhims.com		
+gemini.com	gemini.com.png	https://www.gemini.com/apple-touch-icon.png
+gendigital.com	gendigital.com.png	https://www.gendigital.com/assets/GenDigital/images/apple-touch-icon.png
+getcruise.com		
+getdbt.com	getdbt.com.png	https://www.getdbt.com/img/site-meta/apple-touch-icon.png
+getir.com		
+ginkgobioworks.com	ginkgobioworks.com.png	https://cdn.prod.website-files.com/691b94a518664e13feebd656/692cd99bb36d17aec8b4f222_webclip.png
+gitlab.com	gitlab.com.png	https://about.gitlab.com/images/ico/favicon-192x192.png
+glean.com	glean.com.png	https://cdn.prod.website-files.com/6127a84dfe068e153ef20572/67189bfac8da27b3a70ddd93_256%20x%20256%20Glean%20Favicon.png
+gocardless.com	gocardless.com.png	https://framerusercontent.com/images/DttpiSG0Zmnl5Ae6JgVz0wbnkqQ.png
+gong.io	gong.io.png	https://www.gong.io/marketing-assets/apple-touch-icon.png
+gopuff.com		
+grafana.com	grafana.com.ico	https://grafana.com/favicon.ico?67f0da79a12facce
+granola.ai	granola.ai.png	https://www.granola.ai/favicon/apple-touch-icon.png
+gusto.com		
+hackajob.com	hackajob.com.png	https://hackajob.com/favicons/production/apple-touch-icon.png
+hadrian.co	hadrian.co.png	https://www.hadrian.co/favicon.png
+harvey.ai	harvey.ai.png	https://www.harvey.ai/icons/brand-favicon.png
+hebbia.com	hebbia.com.png	https://www.hebbia.com/apple-touch-icon.png
+hex.tech		
+hightouch.com	hightouch.com.ico	https://hightouch.com/favicon.ico?v=4
+hingehealth.com	hingehealth.com.ico	https://www.hingehealth.com/favicon.ico?favicon.0vxn2_eo1llbh.ico
+hioscar.com		
+hostinger.com	hostinger.com.png	https://www.hostinger.com/apple-touch-icon.png
+hp.com	hp.com.ico	https://www.hp.com/favicon.ico
+huggg.me	huggg.me.ico	https://www.huggg.me/favicon.ico
+huggingface.co	huggingface.co.ico	https://huggingface.co/favicon.ico
+increase.com	increase.com.png	https://increase.com/apple-touch-icon.png
+instacart.com	instacart.com.png	https://d2guulkeunn7d8.cloudfront.net/assets/Icon-60@3x-73f80604373da67ef3fadbc54f4548b1.png
+intel.com	intel.com.png	https://www.intel.com/etc.clientlibs/settings/wcm/designs/intel/default/resources/favicon-32x32.png
+intercom.com	intercom.com.ico	https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico
+intuit.com	intuit.com.png	https://www.intuit.com/oidam/intuit/ic/en_us/images/01-g/Intuit_FavIcon_180x180.png
+jasper.ai	jasper.ai.png	https://cdn.prod.website-files.com/6807ee8d73c233fb82842313/681e121f9445a06741087852_Webclip.png
+justworks.com		
+kalshi.com		
+kayak.com	kayak.com.png	https://www.kayak.com/apple-touch-icon.png
+kiwi.com	kiwi.com.png	https://images.kiwi.com/favicons/icons/kiwicom/apple-icon-180x180.png
+klarna.com		
+kraken.com	kraken.com.png	https://assets-cms.kraken.com/images/51n36hrp/facade/9474a9e3b5bffed0320adc2f5bdd46d424b8a8ab-360x360.png
+lambdalabs.com	lambdalabs.com.png	https://lambda.com/hubfs/raw_assets/33/public/@projects/Lambda%20Marketing%20Website/lambda-theme/assets/static/img/apple-touch-icon-180x180.png
+langchain.com	langchain.com.png	https://cdn.prod.website-files.com/65b8cd72835ceeacd4449a53/69a17e4f0c916c644f4de1cd_webclip%20lg.png
+launchdarkly.com	launchdarkly.com.png	https://launchdarkly.com/apple-icon.png?8354b0c15ee5b065
+leidos.com	leidos.com.png	https://www.leidos.com/themes/custom/lp/apple-touch-icon.png
+li.me	li.me.ico	https://www.li.me/favicon.ico
+linear.app	linear.app.png	https://linear.app/static/apple-touch-icon.png?v=2
+lithic.com	lithic.com.png	https://cdn.prod.website-files.com/669fb74007a2fb8f4db2a8fd/6a68dc52390c9661315ca276_webclip.png
+llamaindex.ai	llamaindex.ai.png	https://www.llamaindex.ai/apple-touch-icon.png
+lokalise.com	lokalise.com.ico	https://lokalise.com/favicon.ico
+loom.com	loom.com.png	https://cdn.loom.com/assets/favicons-loom/apple-touch-icon-180x180.png
+lucid.co	lucid.co.png	https://corporate-assets.lucid.co/co/cab2c5c2-21ed-4272-8606-4ce6e117da17.png
+lumalabs.ai	lumalabs.ai.ico	https://lumalabs.ai/favicons/favicon-black.ico
+lyft.com	lyft.com.ico	https://www.lyft.com/favicon.ico
+magic.dev	magic.dev.ico	https://magic.dev/favicon/favicon.ico
+marqeta.com	marqeta.com.png	https://www.marqeta.com/apple-touch-icon.png
+marvell.com	marvell.com.ico	https://www.marvell.com/etc.clientlibs/marvell-com/clientlibs/clientlib-site/resources/icon-192x192.png
+mastercard.com	mastercard.com.png	https://www.mastercard.com/etc.clientlibs/marts/clientlibs/clientlib-site/resources/icons/mastercard-apple-touch-icon.png
+matterport.com	matterport.com.svg	https://images.ctfassets.net/icnj41gkyohw/1XJtpPGI0zKF5QBrmaiNLH/523c47127070e2a7423cece0d99e8594/favicon.svg
+mcafee.com	mcafee.com.png	https://media.mcafeeassets.com/etc.clientlibs/unified-ui/assets/resources/images/apple-touch-icon.png
+metabase.com	metabase.com.png	https://cdn.metabase.com/images/apple-touch-icon.png
+mews.com	mews.com.svg	https://www.mews.com/favicon.svg
+micron.com	micron.com.png	https://www.micron.com/content/dam/micron/global/favicon/apple-icon-57x57.png
+miro.com	miro.com.png	https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png
+mistplay.com	mistplay.com.jpg	https://cdn.prod.website-files.com/5f0ca36cf0757c5e00e2ee0a/602564c191fb1c2a20daf460_mistplay-icon-square.jpg
+mixpanel.com	mixpanel.com.png	https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png
+modal.com	modal.com.png	https://modal.com/assets/apple-touch-icon.png
+mode.com	mode.com.png	https://mode.com/icons/icon-512x512.png?v=36d7bc773d5bb3f6ec30aa8eb75f5f38
+moderntreasury.com	moderntreasury.com.png	https://www.moderntreasury.com/favicon.png
+momentive.ai	momentive.ai.png	https://prod.smassets.net/assets/static/images/surveymonkey/favicon-180.png
+mongodb.com	mongodb.com.ico	https://www.mongodb.com/favicon.ico
+monzo.com	monzo.com.svg	https://static-assets.monzo.com/monzo-com/26ce671da3bfaecd4048a5b6cfe090ede71c6836/_next/static/media/favicon.4c6ebc6f.svg
+moodys.com	moodys.com.ico	https://www.moodys.com/favicon.ico
+motherduck.com	motherduck.com.png	https://motherduck.com/apple-touch-icon.png
+motorolasolutions.com	motorolasolutions.com.ico	https://www.motorolasolutions.com/favicon.ico
+mtch.com	mtch.com.png	https://mtch.com/wp-content/uploads/2026/06/cropped-Match-Group-Favicon-180x180.png
+n26.com	n26.com.ico	https://n26.com/favicon.ico
+nagarro.com	nagarro.com.ico	https://www.nagarro.com/hubfs/favicon-1.ico
+navan.com	navan.com.ico	https://navan.com/favicon.ico
+neon.tech	neon.tech.png	https://neon.com/apple-touch-icon.png
+netlify.com	netlify.com.png	https://www.netlify.com/favicon/v2/apple-touch-icon.png
+netskope.com	netskope.com.ico	https://www.netskope.com/favicon.ico
+newrelic.com	newrelic.com.png	https://newrelic.com/themes/custom/erno/assets/images/metadata/apple-touch-icon.png
+nextdoor.com	nextdoor.com.png	https://nextdoor.com/apple-touch-icon-128x128.png?v=3
+nianticlabs.com	nianticlabs.com.ico	https://explore.scopely.com/favicon-scopely.ico
+nielseniq.com	nielseniq.com.png	https://nielseniq.com/wp-content/uploads/sites/4/2023/03/cropped-favicon-512x512-1.png?w=180
+nium.com	nium.com.png	https://cdn.prod.website-files.com/6a3122e82af584bddf72f106/6a43f3ec4fe8f6f9a73571b2_nium-dark-icon.png
+notion.so	notion.so.png	https://www.notion.com/front-static/logo-ios.png
+nuro.ai	nuro.ai.png	https://www.nuro.ai/_nuxt/icons/icon_512x512.bccc78.png
+nutanix.com	nutanix.com.png	https://www.nutanix.com/apple-touch-icon.png
+nvidia.com	nvidia.com.ico	https://www.nvidia.com/favicon.ico
+okta.com	okta.com.ico	https://www.okta.com/favicon.ico
+omnipresent.com		
+onepeloton.com	onepeloton.com.png	https://www.onepeloton.com/images/apple-touch-icon-192.png
+openai.com	openai.com.png	https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png
+outreach.io	outreach.io.png	https://cdn.prod.website-files.com/696ea7504e736c595e9a2313/699fa8741dc26f0119aa1286_webclip.png
+paddle.com	paddle.com.png	https://www.paddle.com/icon4.png
+pagerduty.com	pagerduty.com.png	https://www.pagerduty.com/favicon/prod/apple-touch-icon.png
+palantir.com	palantir.com.ico	https://www.palantir.com/favicon.ico
+paloaltonetworks.com	paloaltonetworks.com.png	https://www.paloaltonetworks.com/etc/clientlibs/pan/img/favicons2020/apple-touch-icon-57x57.png
+paypal.com	paypal.com.ico	https://www.paypal.com/favicon.ico
+perplexity.ai	perplexity.ai.png	https://www.perplexity.ai/apple-touch-icon.png
+personio.com		
+photoroom.com	photoroom.com.png	https://www.photoroom.com/favicons/apple-touch-icon.png
+physicalintelligence.company		
+pigment.com	pigment.com.png	https://cdn.prod.website-files.com/6605b12132f6a8b5d23896bd/66d9f038727397200b744d7c_Pigment%20Webclip%20Webflow.png
+pika.art	pika.art.png	https://pika.art/apple-icon.png?apple-icon.1pc-f1mhs57mu.png
+pilot.com	pilot.com.png	https://cdn.prod.website-files.com/60a5136f2c6c8e4fb3a130d9/60a519645a9f4079c5a4457b_webclip.png
+pinecone.io	pinecone.io.ico	https://www.pinecone.io/favicon.ico?favicon.3h22rnse5hgll.ico
+pinterest.com	pinterest.com.png	https://s.pinimg.com/webapp/logo_transparent_144x144-3da7a67b.png
+plaid.com	plaid.com.png	https://plaid.com/assets/img/favicons/apple-touch-icon.png
+pleo.io	pleo.io.svg	https://www.pleo.io/favicon.svg
+polymarket.com	polymarket.com.png	https://polymarket.com/icons/apple-touch-icon.png
+poolside.ai	poolside.ai.png	https://poolside.ai/favicon/apple-touch-icon.png
+posthog.com		
+postman.com	postman.com.png	https://www.postman.com/_mk-www-next/icons/android-chrome-512x512.png
+productboard.com	productboard.com.png	https://www.productboard.com/apple-touch-icon.png
+publicissapient.com		
+qualtrics.com	qualtrics.com.ico	https://www.qualtrics.com/themes/custom/arcadia/favicon.ico
+railway.com	railway.com.png	https://railway.com/apple-touch-icon.png
+ramp.com	ramp.com.png	https://ramp.com/apple-touch-icon.png
+raycast.com	raycast.com.png	https://www.raycast.com/favicon-production.png
+recursion.com	recursion.com.png	https://cdn.prod.website-files.com/604197abb43603652c167bfa/604197abb43603bfb4167c3f_Recursion%20Webclip.png
+reddit.com	reddit.com.ico	https://www.reddit.com/favicon.ico
+redhat.com	redhat.com.ico	https://www.redhat.com/favicon.ico
+reflection.ai	reflection.ai.png	https://reflection.ai/apple-icon.png?apple-icon.0vcqbysj-h0zk.png
+remote.com	remote.com.svg	https://remote.com/remote-symbol.svg
+render.com	render.com.svg	https://render.com/icon.svg?icon.00d01gt742wgb.svg?dpl=5e88ff0457ae
+replit.com	replit.com.png	https://replit.com/public/icons/favicon-prompt-192-rebrand.png
+resend.com	resend.com.png	https://resend.com/static/favicons/favicon-marketing@57x57.png?v=1
+revolut.com		
+rho.co	rho.co.png	https://www.rho.co/apple-icon.png?af724bdad4328c7a
+rilldata.com	rilldata.com.png	https://www.rilldata.com/rill-icon.png
+riotgames.com	riotgames.com.png	https://www.riotgames.com/assets/img/meta/c701c1b098b4c37dc45ad6b6a4d48be5/apple-touch-icon-precomposed-76x76.png
+rippling.com	rippling.com.png	https://www.rippling.com/favicons/apple-touch-icon.png
+ro.co		
+robinhood.com	robinhood.com.png	https://robinhood.com/us/en/rh_favicon_60.png?v=2024
+roblox.com	roblox.com.png	https://images.rbxcdn.com/905bd722ee0a6ceda3caacde54c0b081.png
+robustintelligence.com		
+rokt.com	rokt.com.png	https://cdn.prod.website-files.com/65fde97097a89753eefc6b3d/67341439ba741250cad471e9_webclip-rokt.png
+rover.com		
+rubrik.com	rubrik.com.png	https://www.rubrik.com/images/favicon/apple-touch-icon.png
+runwayml.com	runwayml.com.png	https://runway.com/icon.png?icon.35ps9bmugbe1e.png
+sabre.com	sabre.com.png	https://www.sabre.com/app/uploads/2026/01/cropped-sabre-compass-contrast-180x180.png
+salesforce.com	salesforce.com.ico	https://www.salesforce.com/c2/public/app/favicon.ico
+samsara.com	samsara.com.ico	https://www.samsara.com/favicons/light/favicon.ico
+saronic.com	saronic.com.png	https://www.saronic.com/icon.png?74e253651fc7b0d2
+satispay.com	satispay.com.ico	https://satispay.com/favicon.ico
+scale.com	scale.com.png	https://scale.com/static/global/favicon/v3/apple-touch-icon.png
+scaleway.com	scaleway.com.png	https://www.scaleway.com/favicon/website/apple-touch-icon-180x180.png
+scopely.com	scopely.com.ico	https://www.scopely.com/favicon.ico
+semiconductor.samsung.com	semiconductor.samsung.com.png	https://semiconductor.samsung.com/etc.clientlibs/semiconductor/designs/global/common/resources/img/icon/Favicon.png
+sentry.io	sentry.io.ico	https://sentry.io/favicon.ico
+servicenow.com	servicenow.com.png	https://www.servicenow.com/content/dam/servicenow-assets/public/en-us/images/apple-touch-icon/180x180.png
+sierra.ai	sierra.ai.png	https://sierra.ai/apple-icon.png
+skild.ai	skild.ai.svg	https://skild.ai/icon.svg?icon.18z63_83txp8r.svg
+skillsoft.com	skillsoft.com.svg	https://www.skillsoft.com/media/skillsoft-favicon-navy.svg
+skroutz.gr	skroutz.gr.ico	https://www.skroutz.gr/favicon.ico
+smartsheet.com	smartsheet.com.png	https://www.smartsheet.com/sites/default/files/favicons/apple-touch-icon.png
+snap.com	snap.com.png	https://images.ctfassets.net/dwtpq5hdcqjg/5S0EwGbv1lNk3uVF25ocBe/bfddb3bbc878432eabc4a2a8b6282e8e/Snap_Inc_Favicon.png?fm=png
+snyk.io	snyk.io.png	https://snyk.io/icon.png?icon.3cgwxui71hhkx.png
+sofi.com	sofi.com.ico	https://www.sofi.com/favicon.ico
+spacex.com	spacex.com.ico	https://www.spacex.com/assets/favicon-spacex.ico
+splunk.com	splunk.com.png	https://www.splunk.com/content/dam/splunk2/images/icons/favicons/apple-touch-icon-57x57.png
+spotify.com	spotify.com.png	https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png
+square-enix.com	square-enix.com.ico	https://www.square-enix.com/favicon.ico
+squarespace.com	squarespace.com.png	https://media-www.sqspcdn.com/logos/apple-touch-icon-1024.png
+stability.ai	stability.ai.webp	https://images.squarespace-cdn.com/content/v1/6213c340453c3f502425776e/804f0e8b-0028-4262-a8b0-b9f1c5de72c0/favicon.ico?format=100w
+stripe.com	stripe.com.png	https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180
+stytch.com	stytch.com.ico	https://stytch.com/favicon.ico
+suno.com	suno.com.png	https://cdn-o.suno.com/apple-touch-icon.png
+supabase.com	supabase.com.png	https://supabase.com/favicon/apple-icon-180x180.png
+superhuman.com	superhuman.com.png	https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png
+tailscale.com	tailscale.com.svg	https://tailscale.com/favicon.svg
+tanium.com	tanium.com.png	https://www.tanium.com/_assets/apple-touch-icon.png
+target.com	target.com.png	https://assets.targetimg1.com/static/images/apple-touch-icon-precomposed.png
+taxfix.de	taxfix.de.png	https://cdn-assets-dynamic.frontify.com/4001988/eyJhc3NldF9pZCI6OTU5MSwic2NvcGUiOiJhc3NldDp2aWV3In0:taxfix-gmbh:LbFOhx164VTX4AIstnsqHQoNr9kVfz1ZJwxEtN-u7HY?width=180&height=180
+temporal.io	temporal.io.png	https://temporal.io/apple-touch-icon.png
+tempus.com		
+thebeat.co		
+theblueground.com	theblueground.com.png	https://cdn.theblueground.com/website/static/img/apple-touch-icon.17f6a97fb1bbdd7b6c68.png
+thebrowser.company	thebrowser.company.png	https://www.thebrowser.company/apple-touch-icon.png
+thehive.ai	thehive.ai.ico	https://thehive.ai/favicon.ico
+thumbtack.com		
+toasttab.com	toasttab.com.ico	https://toasttab.com/favicon.ico
+together.ai	together.ai.png	https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a59cff65ed0f267dd2fbe8_touchicon.png
+toggl.com	toggl.com.png	https://cdn.prod.website-files.com/69d5a66e796fcbe57f498e94/69f33041c3cd5f4319432537_webClip.png
+twilio.com	twilio.com.png	https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png
+twitch.tv	twitch.tv.png	https://assets.twitch.tv/assets/favicon-32-5c61aa63605bca4f740d.png
+typeform.com	typeform.com.png	https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png
+uberfreight.com	uberfreight.com.png	https://images.ctfassets.net/ysln10zw0yzg/53zoIhFEqTU6eXqFmTN0G6/4bb1b249234851853c07ce3728a2034d/favicon.png
+ubisoft.com	ubisoft.com.ico	https://www.ubisoft.com/favicon.ico?favicon.2o5xx_22l-eve.ico
+udemy.com		
+unit.co	unit.co.svg	https://cdn.prod.website-files.com/67ab6f3014e9ebd84ecef25a/67ab6f3014e9ebd84ecef419_favicon.svg
+unity.com	unity.com.svg	https://unity.com/icon-dark.svg
+upstart.com	upstart.com.ico	https://www.upstart.com/favicon.ico
+vanta.com	vanta.com.png	https://cdn.prod.website-files.com/64009032676f24f376f002fc/6a8611e0bb23845c59b54179_ilma-favicon.png
+veeva.com	veeva.com.ico	https://www.veeva.com/wp-content/themes/veeva2015/favicon.ico
+vercel.com	vercel.com.png	https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png
+vimeo.com	vimeo.com.png	https://f.vimeocdn.com/cms/images/apple-icon.png
+visa.com	visa.com.ico	https://www.visa.com/vcom-assets/content/dam/visa/favicon.ico
+vivawallet.com	vivawallet.com.ico	https://www.viva.com/favicon.ico
+walmart.com	walmart.com.ico	https://www.walmart.com/favicon.ico
+wandb.ai	wandb.ai.png	https://forge.coreweave.com/shell-assets/coreweave-apple-touch-icon-256-DqUDMTMd.png
+warp.dev	warp.dev.png	https://www.warp.dev/apple-touch-icon-57x57.png
+watershed.com	watershed.com.png	https://watershed.com/apple-icon.png?apple-icon.1j0x25qd80lr8.png
+waymo.com	waymo.com.png	https://waymo.com/favicon.png
+wealthfront.com	wealthfront.com.ico	https://www.wealthfront.com/next/contenthash/next/favicon.contenthash.c394f02b0401b924e3c401a7c58c15985a137a02.ico
+weaviate.io	weaviate.io.ico	https://weaviate.io/img/favicon.ico
+westerndigital.com	westerndigital.com.ico	https://www.westerndigital.com/content/dam/store/en-us/portal-assets/logos/wd-icon.ico
+whatnot.com		
+wise.com	wise.com.png	https://wise.com/public-resources/assets/icons/wise-personal/apple_touch_icon.png
+withpersona.com	withpersona.com.ico	https://withpersona.com/favicon.ico
+wix.com	wix.com.ico	https://www.wix.com/favicon.ico
+wiz.io	wiz.io.png	https://www.wiz.io/favicon.png
+wolt.com	wolt.com.png	https://wolt-com-static-assets.wolt.com/apple-icon-57x57.png
+workable.com	workable.com.png	https://www.workable.com/static/apple-touch-icon.png
+workday.com	workday.com.ico	https://www.workday.com/favicon.ico
+workos.com	workos.com.png	https://cdn.prod.website-files.com/621f54116cab10f6e9215d8b/621f549024eb2947f6f2f7f7_Favicon%20256x256.png
+writer.com	writer.com.png	https://writer.com/wp-content/uploads/2021/08/writer-w-logo-1.png?w=180
+x.ai	x.ai.ico	https://x.ai/favicon.ico
+yahooinc.com	yahooinc.com.png	https://cdn.prod.website-files.com/6721939c8726e5c8dc6b9f96/67367de4b98df909095dd7ad_yahoo_webclip.png
+yext.com	yext.com.png	https://www.yext.com/favicon.ico?favicon.0va3ivf34q9qi.ico
+zalando.com	zalando.com.ico	https://secure-skin.ztat.net/s/xk1/zalando/img/MAIN/zalando.ico
+zapier.com	zapier.com.ico	https://zapier.com/favicon.ico
+zed.dev	zed.dev.png	https://zed.dev/favicon_black_64.png
+zetaglobal.com	zetaglobal.com.ico	https://www.zetaglobal.com/favicon.ico?favicon.20ice_nh-rxdg.ico
+zocdoc.com	zocdoc.com.ico	https://www.zocdoc.com/favicon.ico
+zoom.com	zoom.com.ico	https://st1.zoom.us/homepage/20261209-1927/primary/favicon.ico
+zoox.com	zoox.com.png	https://zoox.com/common/favicons/apple-touch-icon.png
+zscaler.com	zscaler.com.png	https://www.zscaler.com/favicons/apple-touch-icon.png
