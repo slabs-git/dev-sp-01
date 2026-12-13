@@ -110,8 +110,8 @@ test("signed in, For you explains each match, and the bell leads to notification
     .getByLabel("Outcomes, one per line")
     .fill("Moved billing to Kafka with 0 lost events in a year");
   await form.getByLabel("Skills used").fill("Go, PostgreSQL, Kafka, Docker, Redis");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByRole("status")).toHaveText("Block added.");
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
 
   await page.goto("/");
   const first = page.locator(".feed-item").first();

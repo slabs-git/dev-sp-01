@@ -210,7 +210,7 @@ function CardFace({ p, photo, k }: { p: PublicProfile; photo: string | null; k: 
           {s.signature ? ` · ${s.signature.name}` : ""}
         </div>
         <div style={{ display: "flex", padding: `${String(n(18))}px ${String(n(10))}px 0` }}>
-          {stat("Blocks", s.blocks)}
+          {stat("Milestones", s.blocks)}
           {stat("Skills", s.skills.length)}
           {stat("Outcomes", s.outcomes)}
           {stat("Verified", s.verified)}

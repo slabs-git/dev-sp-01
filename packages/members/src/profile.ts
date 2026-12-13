@@ -105,7 +105,7 @@ export const BLOCK_TYPE_LABEL: Record<BlockType, string> = {
 export const BlockInput = z
   .object({
     type: z.enum(BLOCK_TYPES).default("experience"),
-    title: z.string().trim().min(1, "Give the block a title").max(120),
+    title: z.string().trim().min(1, "Give the milestone a title").max(120),
     org: z.string().trim().max(120).optional().default(""),
     start: yearMonth,
     end: yearMonth,
