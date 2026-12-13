@@ -106,7 +106,7 @@ export async function requestWorkEmail(
   now = new Date(),
 ): Promise<RequestResult> {
   const block = await ownedBlock(db, userId, blockId);
-  if (!block) return { ok: false, message: "That block wasn’t found." };
+  if (!block) return { ok: false, message: "That milestone wasn’t found." };
   if (block.type === "break") return { ok: false, message: "Career breaks don’t need verifying." };
   const parsed = Email.safeParse(emailInput);
   if (!parsed.success)
@@ -121,11 +121,11 @@ export async function requestWorkEmail(
     };
   }
   if (await alreadyConfirmed(db, blockId, "work_email", domain))
-    return { ok: false, message: `This block is already verified with ${domain}.` };
+    return { ok: false, message: `This milestone is already verified with ${domain}.` };
   if ((await openRequests(db, blockId, now)) >= MAX_PENDING_PER_BLOCK) {
     return {
       ok: false,
-      message: "This block has five open requests. Wait for one to be answered.",
+      message: "This milestone has five open requests. Wait for one to be answered.",
     };
   }
   const token = newToken();
@@ -161,7 +161,7 @@ export async function requestVouch(
   now = new Date(),
 ): Promise<RequestResult> {
   const block = await ownedBlock(db, userId, blockId);
-  if (!block) return { ok: false, message: "That block wasn’t found." };
+  if (!block) return { ok: false, message: "That milestone wasn’t found." };
   if (block.type === "break") return { ok: false, message: "Career breaks don’t need verifying." };
   const parsed = Email.safeParse(emailInput);
   if (!parsed.success)
@@ -190,7 +190,7 @@ export async function requestVouch(
   if ((await openRequests(db, blockId, now)) >= MAX_PENDING_PER_BLOCK) {
     return {
       ok: false,
-      message: "This block has five open requests. Wait for one to be answered.",
+      message: "This milestone has five open requests. Wait for one to be answered.",
     };
   }
   const token = newToken();

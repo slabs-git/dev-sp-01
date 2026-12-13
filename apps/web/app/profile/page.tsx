@@ -48,16 +48,16 @@ type Props = { searchParams: Promise<{ saved?: string; error?: string; field?: s
 
 const SAVED: Record<string, string> = {
   preferences: "Preferences saved.",
-  block: "Block added.",
-  deleted: "Block removed.",
+  block: "Milestone added.",
+  deleted: "Milestone removed.",
   card: "Card settings saved.",
   declined: "Thanks for letting them know.",
-  "verify-sent": "Link sent. The block shows as verified once it’s confirmed.",
+  "verify-sent": "Link sent. The milestone shows as verified once it’s confirmed.",
   "vouch-sent": "Request sent. We’ll show the vouch as soon as they confirm.",
   "verify-removed": "Removed.",
   photo: "Photo saved.",
   "photo-removed": "Photo removed.",
-  imported: "Blocks added from your resume. Verify them to strengthen your card.",
+  imported: "Milestones added from your resume. Verify them to strengthen your card.",
 };
 
 const STATUS: Record<OwnerVerification["status"], string> = {
@@ -141,8 +141,8 @@ export default async function ProfilePage({ searchParams }: Props) {
           Your card
         </h2>
         <p className="sw-muted">
-          A collectible card built from your blocks. It grows from Seed to Evergreen as you fill in
-          your profile and get it verified. Years of experience don’t count, so a first job, a
+          A collectible card built from your milestones. It grows from Seed to Evergreen as you fill
+          in your profile and get it verified. Years of experience don’t count, so a first job, a
           career change or a career break can reach Evergreen too. Your salary floor and email never
           appear on it.
         </p>
@@ -341,11 +341,11 @@ export default async function ProfilePage({ searchParams }: Props) {
     <div className="profile-layout">
       <section id="blocks" aria-labelledby="blocks-heading" className="profile-blocks">
         <h2 id="blocks-heading" className="sw-h2">
-          Your blocks
+          Your milestones
         </h2>
         <p className="sw-muted blocks-intro">
           Jobs, projects, learning, volunteering and career breaks all count the same. Verify a
-          block with a work email, or ask someone who knows the work to vouch for it.
+          milestone with a work email, or ask someone who knows the work to vouch for it.
         </p>
         {profile.blocks.length ? (
           <ol className="block-list">
@@ -370,7 +370,7 @@ export default async function ProfilePage({ searchParams }: Props) {
                       type="submit"
                       variant="quiet"
                       size="sm"
-                      aria-label={`Remove block: ${b.title}`}
+                      aria-label={`Remove milestone: ${b.title}`}
                     >
                       Remove
                     </Button>
@@ -407,7 +407,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           </ol>
         ) : (
           <p className="sw-muted">
-            No blocks yet. Start with anything you’re proud of: a job, a project, a course,
+            No milestones yet. Start with anything you’re proud of: a job, a project, a course,
             volunteering.
           </p>
         )}
@@ -419,7 +419,7 @@ export default async function ProfilePage({ searchParams }: Props) {
         />
 
         <Card id="add-block" className="block-form-card">
-          <h3 className="sw-h3">Add a block</h3>
+          <h3 className="sw-h3">Add a milestone</h3>
           {blockError ? (
             <p className="sw-field-error" role="alert">
               {blockError}
@@ -471,7 +471,7 @@ export default async function ProfilePage({ searchParams }: Props) {
             />
             <div>
               <Button type="submit" variant="primary">
-                Add block
+                Add milestone
               </Button>
             </div>
           </form>
@@ -532,7 +532,7 @@ export default async function ProfilePage({ searchParams }: Props) {
             />
             <p className="sw-small sw-muted">
               {profile.visibleToRecruiters
-                ? "Verified employers can see your blocks, skills and verification, never your email, photo or salary floor. Roles that pay below your floor won’t match you."
+                ? "Verified employers can see your milestones, skills and verification, never your email, photo or salary floor. Roles that pay below your floor won’t match you."
                 : "Off. Employers can’t find you; your public card, if you have one, is separate."}
             </p>
             <div>
@@ -621,8 +621,8 @@ export default async function ProfilePage({ searchParams }: Props) {
       <header className="page-head">
         <h1 className="sw-h1">Your profile</h1>
         <p>
-          Build it block by block. Matching reads these blocks, never a PDF, so the more specific
-          the better.
+          Build it one milestone at a time. Matching reads these milestones, never a PDF, so the
+          more specific the better.
         </p>
         <p className="sw-small">
           <Link href="/profile/resume">Your resume</Link>
@@ -644,9 +644,9 @@ export default async function ProfilePage({ searchParams }: Props) {
 
       {isNew ? (
         <p className="profile-welcome">
-          Start with one block: something you did and the skills you used, or let us read your
+          Start with one milestone: something you did and the skills you used, or let us read your
           resume and check what we found. Your feed, your matches and your card all build from your
-          blocks.
+          milestones.
         </p>
       ) : null}
       {isNew ? blocksSection : cardSection}
@@ -675,7 +675,7 @@ function VerifyPanel({
   return (
     <details className="verify-panel" open={open || undefined}>
       <summary>
-        {confirmed ? `Verified ${String(confirmed)}×` : "Verify this block"}
+        {confirmed ? `Verified ${String(confirmed)}×` : "Verify this milestone"}
         <span className="sw-visually-hidden">: {title}</span>
       </summary>
       {error ? (

@@ -137,7 +137,7 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                 <SkillMatch c={c} />
                 <CandidateFacts c={c} />
                 {c.recent.length ? (
-                  <ul className="cand-recent" aria-label={`Recent blocks for ${c.name}`}>
+                  <ul className="cand-recent" aria-label={`Recent milestones for ${c.name}`}>
                     {c.recent.map((b, i) => (
                       <li key={`${b.title}-${String(i)}`}>
                         <strong>{b.title}</strong>

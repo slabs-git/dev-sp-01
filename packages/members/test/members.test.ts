@@ -286,7 +286,7 @@ describe.skipIf(!testDb)("members", () => {
 
     it("validates input with readable errors", () => {
       expect(BlockInput.safeParse({ title: "" }).error?.issues[0]?.message).toBe(
-        "Give the block a title",
+        "Give the milestone a title",
       );
       expect(BlockInput.safeParse({ title: "X", start: "2024-13" }).error?.issues[0]?.message).toBe(
         "Use the format YYYY-MM",

@@ -424,7 +424,7 @@ export async function importBlocks(
         ok: false,
         index,
         field: String(issue?.path[0] ?? ""),
-        message: issue?.message ?? "Check this block",
+        message: issue?.message ?? "Check this milestone",
       };
     }
     parsed.push(r.data);

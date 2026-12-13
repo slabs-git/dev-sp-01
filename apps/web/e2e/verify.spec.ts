@@ -28,12 +28,12 @@ test("verify a block by work email and by a vouch, then show it on the card", as
   await form.getByLabel("Role or project").fill("Support volunteer");
   await form.getByLabel("Company or context").fill("Fernwood Labs");
   await form.getByLabel("Outcomes, one per line").fill("Answered 30 questions a week on the forum");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByRole("status")).toHaveText("Block added.");
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
 
   const block = page.locator(".block-card", { hasText: "Support volunteer" });
   await expect(block).toContainText("Fernwood Labs · Volunteering");
-  await block.getByText("Verify this block").click();
+  await block.getByText("Verify this milestone").click();
 
   // Personal email can't show where someone worked; the message points to vouching instead.
   await block.getByLabel("Your work email there").fill("someone@gmail.com");
@@ -135,10 +135,10 @@ test("career breaks have no verification and unknown links are a 404", async ({
   const form = page.locator("#add-block");
   await form.getByLabel("Kind").selectOption("break");
   await form.getByLabel("Role or project").fill("Caring for family");
-  await form.getByRole("button", { name: "Add block" }).click();
+  await form.getByRole("button", { name: "Add milestone" }).click();
   const block = page.locator(".block-card", { hasText: "Caring for family" });
   await expect(block).toContainText("Career break");
-  await expect(block.getByText("Verify this block")).toHaveCount(0);
+  await expect(block.getByText("Verify this milestone")).toHaveCount(0);
 
   expect((await request.get(`/verify/${"x".repeat(43)}`)).status()).toBe(404);
   expect((await request.get("/verify/not-a-token!")).status()).toBe(404);
@@ -152,10 +152,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     }, info) => {
       await signIn(page, freshEmail(info), "/profile");
       await page.locator("#add-block").getByLabel("Role or project").fill("Barista");
-      await page.locator("#add-block").getByRole("button", { name: "Add block" }).click();
+      await page.locator("#add-block").getByRole("button", { name: "Add milestone" }).click();
       await page
         .locator(".block-card", { hasText: "Barista" })
-        .getByText("Verify this block")
+        .getByText("Verify this milestone")
         .click();
       expect(await audit(page)).toEqual([]);
     });
