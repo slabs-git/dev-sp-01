@@ -1,0 +1,31 @@
+name: Prototype portraits
+
+# One-off: download a few free stock portraits (Unsplash License) for the prototype's sample
+# profile cards, since the cloud sandbox can't reach Unsplash. Publishes to prototype-portraits.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-qqxv2e]
+    paths: [.github/workflows/prototype-portraits.yml, .github/scripts/fetch-portraits.mjs]
+
+permissions:
+  contents: write
+
+jobs:
+  portraits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node .github/scripts/fetch-portraits.mjs "$RUNNER_TEMP/out"
+      - name: Publish to the prototype-portraits branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b prototype-portraits
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Prototype portraits $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prototype-portraits
