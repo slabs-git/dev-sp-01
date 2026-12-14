@@ -93,17 +93,17 @@ the same schedule: deploy it as a Render background worker (about $7 a month) wi
 
 ## Everyday operations
 
-| Task                  | How                                                                                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review direct posts   | `/admin?tab=review` (aim: within one business day)                                                                                              |
-| Act on reports        | `/admin?tab=reports`                                                                                                                            |
-| Add companies         | Append to `data/seeds/tech-companies.csv` (check with `pnpm --filter @samepath/ats-spike discover`), then `pnpm --filter @samepath/worker seed` |
-| Pause a noisy feed    | `/admin?tab=sources` → Pause                                                                                                                    |
-| Run a job now (cloud) | GitHub → Actions → "Scheduled jobs" → Run workflow, pick the job                                                                                |
-| Run ingestion now     | `pnpm --filter @samepath/worker ingest [greenhouse:stripe …]`                                                                                   |
-| Send alerts now       | `pnpm --filter @samepath/worker alerts daily` (safe to repeat: sent searches aren't due again)                                                  |
-| Grant or revoke admin | `pnpm --filter @samepath/worker admin <email> [--revoke]`                                                                                       |
-| Check data quality    | `/admin` overview: duplicate rate (< 2%), failing sources, open jobs                                                                            |
+| Task                  | How                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Review direct posts   | `/admin?tab=review` (aim: within one business day)                                                                                         |
+| Act on reports        | `/admin?tab=reports`                                                                                                                       |
+| Add companies         | Append to `data/seeds/companies.csv` (check with `pnpm --filter @samepath/ats-spike discover`), then `pnpm --filter @samepath/worker seed` |
+| Pause a noisy feed    | `/admin?tab=sources` → Pause                                                                                                               |
+| Run a job now (cloud) | GitHub → Actions → "Scheduled jobs" → Run workflow, pick the job                                                                           |
+| Run ingestion now     | `pnpm --filter @samepath/worker ingest [greenhouse:stripe …]`                                                                              |
+| Send alerts now       | `pnpm --filter @samepath/worker alerts daily` (safe to repeat: sent searches aren't due again)                                             |
+| Grant or revoke admin | `pnpm --filter @samepath/worker admin <email> [--revoke]`                                                                                  |
+| Check data quality    | `/admin` overview: duplicate rate (< 2%), failing sources, open jobs                                                                       |
 
 ## Incidents
 

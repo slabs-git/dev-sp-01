@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { INDUSTRY_LABEL, JOB_CATEGORY_LABEL } from "@samepath/core";
 import { REMOTE_LABEL, SENIORITY_LABEL, toQueryString, type SearchParams } from "@samepath/search";
 
 const POSTED_LABEL: Record<string, string> = {
@@ -26,6 +27,18 @@ export function activeChips(p: SearchParams): Chip[] {
       label: REMOTE_LABEL[r] ?? r,
       without: { remote: p.remote.filter((x) => x !== r) },
     });
+  for (const c of p.category)
+    chips.push({
+      key: `category-${c}`,
+      label: JOB_CATEGORY_LABEL[c],
+      without: { category: p.category.filter((x) => x !== c) },
+    });
+  for (const i of p.industry)
+    chips.push({
+      key: `industry-${i}`,
+      label: INDUSTRY_LABEL[i],
+      without: { industry: p.industry.filter((x) => x !== i) },
+    });
   for (const s of p.seniority)
     chips.push({
       key: `seniority-${s}`,
@@ -39,6 +52,7 @@ export function activeChips(p: SearchParams): Chip[] {
       without: { salary: undefined },
     });
   if (p.paid) chips.push({ key: "paid", label: "Lists pay", without: { paid: false } });
+  if (p.hourly) chips.push({ key: "hourly", label: "Hourly", without: { hourly: false } });
   if (p.visa) chips.push({ key: "visa", label: "Sponsors visas", without: { visa: false } });
   if (p.posted)
     chips.push({

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import {
+  Industry,
   parseCompanyProfilesCsv,
   type AtsType,
   type CompanyProfile,
@@ -8,19 +9,31 @@ import {
 import { companies, sources, type Db } from "@samepath/db";
 import { eq, sql } from "drizzle-orm";
 
-export const DEFAULT_SEEDS = new URL("../../../data/seeds/tech-companies.csv", import.meta.url);
+export const DEFAULT_SEEDS = new URL("../../../data/seeds/companies.csv", import.meta.url);
 export const DEFAULT_PROFILES = new URL(
   "../../../data/seeds/company-profiles.csv",
   import.meta.url,
 );
 
+/** Seed CSV: `name,domain,ats,slug,industry`. The industry column is optional (older files). */
 export function parseSeedCsv(text: string): CompanySeed[] {
   const [header, ...rows] = text.trim().split(/\r?\n/);
-  if (header !== "name,domain,ats,slug") throw new Error(`unexpected seed header: ${header ?? ""}`);
+  if (header !== "name,domain,ats,slug" && header !== "name,domain,ats,slug,industry")
+    throw new Error(`unexpected seed header: ${header ?? ""}`);
   return rows.filter(Boolean).map((row) => {
-    const [name = "", domain = "", ats = "", slug = ""] = row.split(",").map((c) => c.trim());
+    const [name = "", domain = "", ats = "", slug = "", industry = ""] = row
+      .split(",")
+      .map((c) => c.trim());
     if (!name || !domain || !ats || !slug) throw new Error(`bad seed row: ${row}`);
-    return { name, domain: domain.toLowerCase().replace(/^www\./, ""), ats: ats as AtsType, slug };
+    if (industry && !Industry.safeParse(industry).success)
+      throw new Error(`unknown industry "${industry}" in seed row: ${row}`);
+    return {
+      name,
+      domain: domain.toLowerCase().replace(/^www\./, ""),
+      ats: ats as AtsType,
+      slug,
+      ...(industry ? { industry } : {}),
+    };
   });
 }
 
@@ -32,11 +45,19 @@ export async function loadSeeds(
   for (const seed of seeds) {
     const [company] = await db
       .insert(companies)
-      .values({ name: seed.name, domain: seed.domain, atsType: seed.ats, atsSlug: seed.slug })
+      .values({
+        name: seed.name,
+        domain: seed.domain,
+        atsType: seed.ats,
+        atsSlug: seed.slug,
+        industry: seed.industry ? Industry.parse(seed.industry) : null,
+      })
       .onConflictDoUpdate({
         target: companies.domain,
         set: {
           name: sql`excluded.name`,
+          // A seed without an industry doesn't clear one set elsewhere.
+          industry: sql`coalesce(excluded.industry, ${companies.industry})`,
           atsType: sql`excluded.ats_type`,
           atsSlug: sql`excluded.ats_slug`,
         },

@@ -75,6 +75,8 @@ export interface CompanySeed {
   domain: string;
   ats: AtsType;
   slug: string;
+  /** Industry key (Industry in ./category.ts); left out when unknown. */
+  industry?: string;
 }
 
 /** Whether a listing says it sponsors work visas; "unknown" when it doesn't say. */

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Companies hiring",
   description:
-    "Tech companies with open roles on samepath, listed straight from their own hiring systems.",
+    "Companies with open roles on samepath, listed straight from their own hiring systems.",
   alternates: { canonical: "/companies" },
 };
 

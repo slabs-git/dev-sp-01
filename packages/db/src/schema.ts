@@ -62,6 +62,49 @@ export const employmentType = pgEnum("employment_type", [
   "unknown",
 ]);
 export const visaSponsorship = pgEnum("visa_sponsorship", ["yes", "no", "unknown"]);
+/** Kind of work, from the title (JobCategory in @samepath/core). */
+export const jobCategory = pgEnum("job_category", [
+  "software",
+  "data",
+  "it",
+  "design",
+  "product",
+  "engineering",
+  "science",
+  "healthcare",
+  "sales",
+  "marketing",
+  "support",
+  "finance",
+  "people",
+  "legal",
+  "admin",
+  "operations",
+  "education",
+  "retail",
+  "hospitality",
+  "logistics",
+  "trades",
+  "manufacturing",
+  "other",
+]);
+/** A company's industry (Industry in @samepath/core). */
+export const industry = pgEnum("industry", [
+  "technology",
+  "healthcare",
+  "finance",
+  "retail",
+  "hospitality",
+  "logistics",
+  "manufacturing",
+  "energy",
+  "education",
+  "government",
+  "media",
+  "professional_services",
+  "consumer",
+  "nonprofit",
+]);
 export const salaryPeriod = pgEnum("salary_period", ["year", "month", "week", "day", "hour"]);
 export const skillImportance = pgEnum("skill_importance", ["required", "preferred"]);
 export const userRole = pgEnum("user_role", ["seeker", "employer", "admin"]);
@@ -132,6 +175,8 @@ export const companies = pgTable(
     atsType: atsType("ats_type"),
     atsSlug: text("ats_slug"),
     logoUrl: text("logo_url"),
+    /** From the seed list or the company itself; null until known. */
+    industry: industry("industry"),
     /** A short public description the company writes for its samepath page. */
     about: text("about"),
     /** Headcount band, e.g. "1001-5000" (see COMPANY_SIZES in @samepath/core). */
@@ -197,6 +242,7 @@ export const jobs = pgTable(
     employmentType: employmentType("employment_type").notNull().default("unknown"),
     /** What the description says about sponsoring work visas (detectVisaSponsorship). */
     visaSponsorship: visaSponsorship("visa_sponsorship").notNull().default("unknown"),
+    category: jobCategory("category").notNull().default("other"),
     applyUrl: text("apply_url").notNull(),
     postedAt: ts("posted_at"),
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
@@ -224,6 +270,7 @@ export const jobs = pgTable(
     uniqueIndex("jobs_source_external_key").on(t.sourceId, t.externalId),
     index("jobs_fingerprint_idx").on(t.fingerprint),
     index("jobs_company_idx").on(t.companyId),
+    index("jobs_category_idx").on(t.category),
     index("jobs_open_posted_idx")
       .on(t.postedAt.desc())
       .where(sql`${t.closedAt} is null`),

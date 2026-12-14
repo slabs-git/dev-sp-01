@@ -149,7 +149,7 @@ const date = new Date().toISOString().slice(0, 10);
 
 const md = `# ATS field coverage spike
 
-Run ${date} against ${seeds.length} seed boards in \`data/seeds/tech-companies.csv\`
+Run ${date} against ${seeds.length} seed boards in \`data/seeds/companies.csv\`
 (${all.map(([a, s]) => `${s.companies} ${a}`).join(", ")}). Re-run with \`pnpm spike\`.
 
 ${header}

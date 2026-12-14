@@ -32,7 +32,16 @@ import {
   skillKey,
   skillsInText,
 } from "@samepath/members";
-import { companySizeLabel, companyStageLabel, formatLastRound, htmlToText } from "@samepath/core";
+import {
+  companySizeLabel,
+  companyStageLabel,
+  formatLastRound,
+  htmlToText,
+  INDUSTRY_LABEL,
+  JOB_CATEGORY_LABEL,
+  type Industry,
+  type JobCategory,
+} from "@samepath/core";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { currentUserId } from "@/lib/session";
@@ -225,6 +234,8 @@ export default async function JobPage({ params, searchParams }: Props) {
   const lastRound = formatLastRound(job.companyLastRoundUsdM, job.companyLastRoundOn);
   const employment = EMPLOYMENT_LABEL[job.employmentType];
   const visa = VISA_LABEL[job.visaSponsorship ?? "unknown"];
+  const field = job.category === "other" ? null : JOB_CATEGORY_LABEL[job.category as JobCategory];
+  const industry = job.companyIndustry ? INDUSTRY_LABEL[job.companyIndustry as Industry] : null;
   const [ats] = job.sourceName.split(":");
   const source =
     job.sourceKind === "direct"
@@ -238,6 +249,9 @@ export default async function JobPage({ params, searchParams }: Props) {
           l: "",
           remote: [],
           seniority: [],
+          category: [],
+          industry: [],
+          hourly: false,
           paid: false,
           visa: false,
           company: job.companyDomain,
@@ -354,6 +368,18 @@ export default async function JobPage({ params, searchParams }: Props) {
               ) : null}
             </div>
             <dl className="job-facts">
+              {field ? (
+                <>
+                  <dt>Field</dt>
+                  <dd>{field}</dd>
+                </>
+              ) : null}
+              {industry ? (
+                <>
+                  <dt>Industry</dt>
+                  <dd>{industry}</dd>
+                </>
+              ) : null}
               {employment ? (
                 <>
                   <dt>Type</dt>

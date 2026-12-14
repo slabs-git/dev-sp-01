@@ -16,6 +16,8 @@ export {
   REMOTE_OPTIONS,
   SearchParams,
   SENIORITY_OPTIONS,
+  CATEGORY_OPTIONS,
+  INDUSTRY_OPTIONS,
   SORT_OPTIONS,
   toQueryString,
 } from "./params.js";

@@ -6,7 +6,7 @@
 import { createDb } from "@samepath/db";
 import { Http } from "@samepath/ingest";
 import { pruneRateLimits } from "@samepath/ops";
-import { runAllSources } from "./ingest.js";
+import { recategorizeJobs, runAllSources } from "./ingest.js";
 import { DiskRawStore } from "./raw-store.js";
 import { setAdmin } from "@samepath/admin";
 import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alerts.js";
@@ -20,6 +20,8 @@ try {
   if (command === "seed") {
     console.log(`loaded ${await loadSeeds(db)} seed companies`);
     console.log(`set size, stage and funding on ${await loadCompanyProfiles(db)} companies`);
+  } else if (command === "recategorize") {
+    console.log(`recategorized ${await recategorizeJobs(db)} jobs`);
   } else if (command === "demo") {
     console.log(`loaded ${await loadDemoData(db)} demo jobs on .example domains`);
     console.log(`loaded ${await loadDemoCards(db)} demo public cards`);
@@ -65,7 +67,7 @@ try {
     if (results.length > 0 && results.every((r) => r.status !== "ok")) process.exitCode = 1;
   } else {
     console.error(
-      "usage: cli.ts seed | demo | admin <email> [--revoke] | alerts daily|weekly | notify | prune | ingest [source-name…]",
+      "usage: cli.ts seed | recategorize | demo | admin <email> [--revoke] | alerts daily|weekly | notify | prune | ingest [source-name…]",
     );
     process.exitCode = 2;
   }

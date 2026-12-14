@@ -6,9 +6,9 @@ import { indexableLandingPages } from "@/lib/landing";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Browse tech jobs by role and city",
+  title: "Browse jobs by role and city",
   description:
-    "Tech jobs by role, remote and city, straight from employers’ own hiring systems, with pay up front.",
+    "Jobs by role, remote and city, straight from employers’ own hiring systems, with pay up front.",
   alternates: { canonical: "/browse" },
 };
 
@@ -17,10 +17,10 @@ export default async function BrowsePage() {
   return (
     <div className="sw-container">
       <header className="page-head">
-        <h1 className="sw-h1">Browse tech jobs</h1>
+        <h1 className="sw-h1">Browse jobs</h1>
         <p>
-          Every role family, remote-only and in the biggest tech cities. Counts update several times
-          a day.
+          Every role family, remote-only and in the biggest US cities. Counts update several times a
+          day.
         </p>
       </header>
       <div className="browse-grid">

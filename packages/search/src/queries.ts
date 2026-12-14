@@ -74,6 +74,9 @@ function conditions(p: SearchParams, now: Date): SQL[] {
   }
   if (p.remote.length) where.push(sql`${jobs.remoteType} in ${p.remote}`);
   if (p.seniority.length) where.push(sql`${jobs.seniority} in ${p.seniority}`);
+  if (p.category.length) where.push(sql`${jobs.category} in ${p.category}`);
+  if (p.industry.length) where.push(sql`${companies.industry} in ${p.industry}`);
+  if (p.hourly) where.push(eq(jobs.salaryPeriod, "hour"));
   if (p.since) where.push(sql`${jobs.firstSeenAt} > ${at(p.since)}`);
   if (p.paid) where.push(sql`${jobs.salaryMin} is not null`);
   if (p.visa) where.push(eq(jobs.visaSponsorship, "yes"));
@@ -175,6 +178,9 @@ export interface JobDetail extends JobSummary {
   companyLastRoundUsdM: number | null;
   companyLastRoundOn: string | null;
   companyVerified: boolean;
+  /** Industry key, or null when the company's industry isn't known. */
+  companyIndustry: string | null;
+  category: string;
   reviewStatus: "pending" | "approved" | "rejected" | null;
   hiddenAt: Date | null;
   employerConfirmedAt: Date | null;
@@ -195,6 +201,8 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       companyLastRoundUsdM: companies.lastRoundUsdM,
       companyLastRoundOn: companies.lastRoundOn,
       companyVerified: sql<boolean>`${companies.verifiedAt} is not null`,
+      companyIndustry: companies.industry,
+      category: jobs.category,
       location: jobs.location,
       remoteType: jobs.remoteType,
       seniority: jobs.seniority,
@@ -434,6 +442,9 @@ export interface SearchFacets {
   salary: Record<string, number>;
   paid: number;
   visa: number;
+  category: Record<string, number>;
+  industry: Record<string, number>;
+  hourly: number;
 }
 
 /** Salary floors offered by the search filters, in annual USD. */
@@ -451,13 +462,18 @@ export async function searchFacets(
 ): Promise<SearchFacets> {
   const from = sql`from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}`;
   const day = (n: number) => at(new Date(now.getTime() - n * 86_400_000));
-  const grouped = async (col: SQL, without: Partial<SearchParams>) => {
-    const rows = await db.execute<{ k: string; n: number }>(sql`
+  const grouped = async (
+    col: SQL,
+    without: Partial<SearchParams>,
+  ): Promise<Record<string, number>> => {
+    const rows = await db.execute<{ k: string | null; n: number }>(sql`
       select ${col} as k, count(distinct ${jobs.fingerprint})::int as n ${from}
       where ${and(...conditions({ ...p, ...without }, now))}
       group by 1
     `);
-    return Object.fromEntries(rows.map((r) => [r.k, r.n]));
+    const out: Record<string, number> = {};
+    for (const r of rows) if (r.k !== null) out[r.k] = r.n; // a null key (unknown) isn't an option
+    return out;
   };
   const counted = async (without: Partial<SearchParams>, filters: Record<string, SQL>) => {
     const cols = Object.entries(filters).map(
@@ -470,27 +486,31 @@ export async function searchFacets(
     `);
     return row ?? {};
   };
-  const [remote, seniority, posted, salary, flags, visa] = await Promise.all([
-    grouped(sql`${jobs.remoteType}`, { remote: [] }),
-    grouped(sql`${jobs.seniority}`, { seniority: [] }),
-    counted(
-      { posted: undefined },
-      Object.fromEntries(
-        ["1", "7", "30"].map((d) => [d, sql`${jobs.postedAt} >= ${day(Number(d))}`]),
+  const [remote, seniority, posted, salary, flags, visa, category, industry, hourly] =
+    await Promise.all([
+      grouped(sql`${jobs.remoteType}`, { remote: [] }),
+      grouped(sql`${jobs.seniority}`, { seniority: [] }),
+      counted(
+        { posted: undefined },
+        Object.fromEntries(
+          ["1", "7", "30"].map((d) => [d, sql`${jobs.postedAt} >= ${day(Number(d))}`]),
+        ),
       ),
-    ),
-    counted(
-      { salary: undefined },
-      Object.fromEntries(
-        SALARY_FLOORS.map((f) => [
-          String(f),
-          sql`${jobs.salaryCurrency} = 'USD' and ${jobs.salaryMax} * ${ANNUAL_FACTOR} >= ${f}`,
-        ]),
+      counted(
+        { salary: undefined },
+        Object.fromEntries(
+          SALARY_FLOORS.map((f) => [
+            String(f),
+            sql`${jobs.salaryCurrency} = 'USD' and ${jobs.salaryMax} * ${ANNUAL_FACTOR} >= ${f}`,
+          ]),
+        ),
       ),
-    ),
-    counted({ paid: false }, { paid: sql`${jobs.salaryMin} is not null` }),
-    counted({ visa: false }, { visa: sql`${jobs.visaSponsorship} = 'yes'` }),
-  ]);
+      counted({ paid: false }, { paid: sql`${jobs.salaryMin} is not null` }),
+      counted({ visa: false }, { visa: sql`${jobs.visaSponsorship} = 'yes'` }),
+      grouped(sql`${jobs.category}`, { category: [] }),
+      grouped(sql`${companies.industry}`, { industry: [] }),
+      counted({ hourly: false }, { hourly: sql`${jobs.salaryPeriod} = 'hour'` }),
+    ]);
   return {
     remote,
     seniority,
@@ -498,6 +518,9 @@ export async function searchFacets(
     salary,
     paid: flags.paid ?? 0,
     visa: visa.visa ?? 0,
+    category,
+    industry,
+    hourly: hourly.hourly ?? 0,
   };
 }
 

@@ -46,7 +46,7 @@ const UUID = z.uuid();
 const SERVER_INFO = { name: "samepath", version: "1.0.0" };
 
 const INSTRUCTIONS = [
-  "Samepath is a tech job board that lists roles straight from company career sites, with pay ranges where companies publish them.",
+  "Samepath is a job board that lists roles straight from company career sites, with pay ranges where companies publish them.",
   'Use search_jobs to find roles (a plain sentence such as "senior remote Go jobs over $180k" works as the query), get_job for the full description and apply link, and salary_insights for pay context.',
   "Always give people the job's url so they can read and apply on Samepath.",
 ].join(" ");
@@ -145,7 +145,7 @@ export function createSamepathServer(ctx: ServerContext): McpServer {
     {
       title: "Search jobs",
       description:
-        "Search open tech jobs. The query can be keywords or a plain sentence (e.g. 'senior remote backend Go jobs over $180k posted this week'), which is read into filters. Returns 20 jobs per page with pay, location and a link.",
+        "Search open jobs in any field. The query can be keywords or a plain sentence (e.g. 'senior remote backend Go jobs over $180k posted this week'), which is read into filters. Returns 20 jobs per page with pay, location and a link.",
       input: {
         query: z.string().max(200).optional().describe("Keywords or a plain-language request"),
         location: z.string().max(80).optional().describe("City, region or country"),

@@ -1,3 +1,4 @@
+import { INDUSTRY_LABEL, JOB_CATEGORY_LABEL } from "@samepath/core";
 import { savedSearches, type Db } from "@samepath/db";
 import { parseSearchParams, toQueryString, type SearchParams } from "@samepath/search";
 import { and, desc, eq } from "drizzle-orm";
@@ -28,11 +29,14 @@ const ARRANGEMENT: Record<string, string> = {
 
 /** A short human label: "data engineer · Chicago · Remote · $150K+". */
 export function describeSearch(p: SearchParams): string {
-  const parts: string[] = [p.q || "All tech jobs"];
+  const parts: string[] = [p.q || "All jobs"];
+  if (p.category.length) parts.push(p.category.map((c) => JOB_CATEGORY_LABEL[c]).join(" or "));
+  if (p.industry.length) parts.push(p.industry.map((i) => INDUSTRY_LABEL[i]).join(" or "));
   if (p.l) parts.push(p.l);
   if (p.remote.length) parts.push(p.remote.map((r) => ARRANGEMENT[r] ?? r).join(" or "));
   if (p.salary) parts.push(`$${Math.round(p.salary / 1000)}K+`);
   if (p.paid) parts.push("Pay listed");
+  if (p.hourly) parts.push("Hourly");
   if (p.visa) parts.push("Sponsors visas");
   if (p.seniority.length) parts.push(p.seniority.join(", "));
   if (p.company) parts.push(p.company);

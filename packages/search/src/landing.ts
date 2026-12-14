@@ -2,7 +2,7 @@ import type { SearchParams } from "./params.js";
 import { slugify } from "./format.js";
 
 /**
- * SEO landing pages: role families, each also remote-only and per top tech city (build plan,
+ * SEO landing pages: role families, each also remote-only and per big city (build plan,
  * "SEO engine"). Every page is a saved search with its own copy and URL. Pages with too few
  * open jobs are noindexed and left out of the sitemap so we never publish thin content.
  */
@@ -106,6 +106,102 @@ export const ROLE_FAMILIES: RoleFamily[] = [
     query: '"solutions engineer" or "sales engineer" or "solutions architect"',
     blurb: "Technical roles helping customers choose and adopt the product.",
   },
+  {
+    key: "registered-nurse",
+    name: "Registered nurse",
+    query: '"registered nurse" or "rn"',
+    blurb: "Hospital, clinic and home health nursing roles, from new grads to charge nurses.",
+  },
+  {
+    key: "nursing-assistant",
+    name: "Nursing assistant",
+    query: '"nursing assistant" or "cna" or "patient care technician"',
+    blurb: "Hands-on patient care roles in hospitals, nursing homes and home health.",
+  },
+  {
+    key: "medical-assistant",
+    name: "Medical assistant",
+    query: '"medical assistant"',
+    blurb: "Clinic roles taking vitals, prepping patients and keeping charts in order.",
+  },
+  {
+    key: "pharmacy-technician",
+    name: "Pharmacy technician",
+    query: '"pharmacy technician"',
+    blurb: "Roles filling prescriptions in retail, hospital and mail-order pharmacies.",
+  },
+  {
+    key: "retail-associate",
+    name: "Retail associate",
+    query: '"retail associate" or "sales associate" or "cashier" or "store associate"',
+    blurb: "Store roles on the sales floor, at the register and in the stockroom.",
+  },
+  {
+    key: "store-manager",
+    name: "Store manager",
+    query: '"store manager" or "assistant store manager"',
+    blurb: "Roles running a store: the team, the schedule and the numbers.",
+  },
+  {
+    key: "warehouse-associate",
+    name: "Warehouse associate",
+    query: '"warehouse" or "picker" or "package handler" or "material handler"',
+    blurb: "Picking, packing, loading and shipping roles in warehouses and fulfillment centers.",
+  },
+  {
+    key: "truck-driver",
+    name: "Truck driver",
+    query: '"truck driver" or "cdl"',
+    blurb: "CDL roles driving local, regional and long-haul routes.",
+  },
+  {
+    key: "delivery-driver",
+    name: "Delivery driver",
+    query: '"delivery driver" or "courier"',
+    blurb: "Roles delivering packages, groceries and meals in your area.",
+  },
+  {
+    key: "customer-service",
+    name: "Customer service",
+    query: '"customer service" or "call center" or "customer support"',
+    blurb: "Roles helping customers by phone, chat and email, many of them remote.",
+  },
+  {
+    key: "accountant",
+    name: "Accountant",
+    query: '"accountant" or "accounting"',
+    blurb: "Accounting roles in tax, audit, payables, receivables and the monthly close.",
+  },
+  {
+    key: "teacher",
+    name: "Teacher",
+    query: '"teacher"',
+    blurb: "Teaching roles in schools, early childhood and tutoring.",
+  },
+  {
+    key: "electrician",
+    name: "Electrician",
+    query: '"electrician"',
+    blurb: "Licensed and apprentice electrician roles in construction, facilities and plants.",
+  },
+  {
+    key: "maintenance-technician",
+    name: "Maintenance technician",
+    query: '"maintenance technician" or "maintenance mechanic" or "hvac"',
+    blurb: "Roles keeping buildings, equipment and production lines running.",
+  },
+  {
+    key: "administrative-assistant",
+    name: "Administrative assistant",
+    query: '"administrative assistant" or "office assistant" or "receptionist"',
+    blurb: "Office roles keeping schedules, records and front desks running.",
+  },
+  {
+    key: "cook",
+    name: "Cook",
+    query: '"cook" or "chef"',
+    blurb: "Kitchen roles in restaurants, hotels, hospitals and catering.",
+  },
 ];
 
 export const TOP_CITIES = [
@@ -119,6 +215,11 @@ export const TOP_CITIES = [
   "Denver",
   "Washington",
   "Atlanta",
+  "Houston",
+  "Dallas",
+  "Phoenix",
+  "Philadelphia",
+  "Miami",
 ];
 
 export interface LandingPage {
@@ -136,6 +237,9 @@ const base = (q: string): SearchParams => ({
   l: "",
   remote: [],
   seniority: [],
+  category: [],
+  industry: [],
+  hourly: false,
   salary: undefined,
   paid: false,
   visa: false,

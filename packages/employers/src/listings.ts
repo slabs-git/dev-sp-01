@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  detectCategory,
   detectSeniority,
   detectVisaSponsorship,
   jobFingerprint,
@@ -239,6 +240,7 @@ export async function postJob(db: Db, companyId: string, input: PostInput): Prom
       seniority: detectSeniority(p.title),
       employmentType: p.employmentType,
       visaSponsorship: detectVisaSponsorship(p.description),
+      category: detectCategory(p.title),
       applyUrl: p.applyUrl,
       postedAt: null,
       fingerprint: jobFingerprint(company.domain, p.title, p.location),

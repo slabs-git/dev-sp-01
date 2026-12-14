@@ -46,7 +46,13 @@ describe.skipIf(!testDb)("search", () => {
           atsSlug: "acme",
           verifiedAt: NOW,
         },
-        { name: "Globex", domain: "globex.example", atsType: "lever", atsSlug: "globex" },
+        {
+          name: "Globex",
+          domain: "globex.example",
+          atsType: "lever",
+          atsSlug: "globex",
+          industry: "retail",
+        },
       ])
       .returning();
     const [s1, s2] = await db
@@ -91,6 +97,7 @@ describe.skipIf(!testDb)("search", () => {
           salaryPeriod: "year",
           descriptionText: "Go, Postgres and Kafka.",
           visaSponsorship: "yes",
+          category: "software",
         }),
         job(acme, s1, "Frontend Engineer", {
           location: "Remote (US)",
@@ -109,6 +116,7 @@ describe.skipIf(!testDb)("search", () => {
           salaryCurrency: "USD",
           salaryPeriod: "hour",
           descriptionText: "SQL and Tableau.",
+          category: "data",
         }),
         job(globex, s2, "Product Designer", {
           location: "London, UK",
@@ -222,6 +230,27 @@ describe.skipIf(!testDb)("search", () => {
     // $55/hour ≈ $114K a year; GBP jobs never match a USD floor.
     expect(await titles("salary=100000")).toEqual(["Senior Backend Engineer", "Data Analyst"]);
     expect(await titles("salary=200000")).toEqual(["Senior Backend Engineer"]);
+  });
+
+  it("filters by field, company industry and hourly pay, with counts for each", async () => {
+    expect(await titles("category=software")).toEqual(["Senior Backend Engineer"]);
+    expect(await titles("category=software,data&sort=newest")).toEqual([
+      "Senior Backend Engineer",
+      "Data Analyst",
+    ]);
+    expect(await titles("industry=retail&category=data")).toEqual(["Data Analyst"]);
+    expect(await titles("industry=retail&category=software")).toEqual([]);
+    expect(await titles("hourly=1")).toEqual(["Data Analyst"]);
+    const facets = await searchFacets(db, parseSearchParams({ category: "software" }), NOW);
+    // A facet ignores its own filter, so the other fields still show their counts.
+    expect(facets.category).toMatchObject({ software: 1, data: 1 });
+    expect(facets.hourly).toBe(0);
+    const byIndustry = await searchFacets(db, parseSearchParams({ industry: "retail" }), NOW);
+    expect(byIndustry.industry.retail).toBeGreaterThanOrEqual(2);
+    expect(Object.keys(byIndustry.industry)).not.toContain("null"); // unknown isn't an option
+    expect(byIndustry.hourly).toBe(1);
+    const job = await getJob(db, ids["Data Analyst"]!);
+    expect(job).toMatchObject({ category: "data", companyIndustry: "retail" });
   });
 
   it("filters to jobs that sponsor visas, and returns what each listing says", async () => {

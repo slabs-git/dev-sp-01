@@ -41,7 +41,7 @@ test("header navigation reaches every section", async ({ page }) => {
   await nav.getByRole("link", { name: "For employers" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Hire from a board");
   await nav.getByRole("link", { name: "Jobs" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tech jobs");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All jobs");
 });
 
 test("security headers are set", async ({ request }) => {

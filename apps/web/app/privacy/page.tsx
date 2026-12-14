@@ -64,10 +64,9 @@ export default function PrivacyPage() {
         </p>
 
         <p>
-          samepath is a job board for tech roles. This policy explains what we collect, why, who
-          helps us process it, and how you stay in control. The short version: we collect what we
-          need to run the board, we never sell your data, and you can download or delete it at any
-          time.
+          samepath is a job board. This policy explains what we collect, why, who helps us process
+          it, and how you stay in control. The short version: we collect what we need to run the
+          board, we never sell your data, and you can download or delete it at any time.
         </p>
 
         <h2>Who we are</h2>

@@ -1,0 +1,332 @@
+name,domain,ats,slug,industry
+Airbnb,airbnb.com,greenhouse,airbnb,hospitality
+Stripe,stripe.com,greenhouse,stripe,technology
+Figma,figma.com,greenhouse,figma,technology
+Discord,discord.com,greenhouse,discord,technology
+Robinhood,robinhood.com,greenhouse,robinhood,technology
+Coinbase,coinbase.com,greenhouse,coinbase,technology
+Dropbox,dropbox.com,greenhouse,dropbox,technology
+Pinterest,pinterest.com,greenhouse,pinterest,media
+Reddit,reddit.com,greenhouse,reddit,media
+Lyft,lyft.com,greenhouse,lyft,technology
+GitLab,gitlab.com,greenhouse,gitlab,technology
+Datadog,datadoghq.com,greenhouse,datadog,technology
+Cloudflare,cloudflare.com,greenhouse,cloudflare,technology
+Instacart,instacart.com,greenhouse,instacart,technology
+Asana,asana.com,greenhouse,asana,technology
+Twilio,twilio.com,greenhouse,twilio,technology
+Databricks,databricks.com,greenhouse,databricks,technology
+MongoDB,mongodb.com,greenhouse,mongodb,technology
+Elastic,elastic.co,greenhouse,elastic,technology
+Duolingo,duolingo.com,greenhouse,duolingo,education
+Gusto,gusto.com,greenhouse,gusto,technology
+Brex,brex.com,greenhouse,brex,technology
+Affirm,affirm.com,greenhouse,affirm,technology
+Chime,chime.com,greenhouse,chime,technology
+Samsara,samsara.com,greenhouse,samsara,technology
+Anthropic,anthropic.com,greenhouse,anthropic,technology
+Scale AI,scale.com,greenhouse,scaleai,technology
+Airtable,airtable.com,greenhouse,airtable,technology
+Vercel,vercel.com,greenhouse,vercel,technology
+Squarespace,squarespace.com,greenhouse,squarespace,technology
+Toast,toasttab.com,greenhouse,toast,technology
+Okta,okta.com,greenhouse,okta,technology
+Spotify,spotify.com,lever,spotify,media
+Palantir,palantir.com,lever,palantir,technology
+Zoox,zoox.com,lever,zoox,technology
+Wealthfront,wealthfront.com,lever,wealthfront,technology
+Outreach,outreach.io,lever,outreach,technology
+Ro,ro.co,lever,ro,healthcare
+Pigment,pigment.com,lever,pigment,technology
+Binance,binance.com,lever,binance,technology
+Nium,nium.com,lever,nium,technology
+Metabase,metabase.com,lever,metabase,technology
+Rover,rover.com,lever,rover,consumer
+Ramp,ramp.com,ashby,ramp,technology
+Notion,notion.so,ashby,notion,technology
+OpenAI,openai.com,ashby,openai,technology
+Linear,linear.app,ashby,linear,technology
+PostHog,posthog.com,ashby,posthog,technology
+Supabase,supabase.com,ashby,supabase,technology
+Replit,replit.com,ashby,replit,technology
+Vanta,vanta.com,ashby,vanta,technology
+ClickHouse,clickhouse.com,ashby,clickhouse,technology
+Modal,modal.com,ashby,modal,technology
+Perplexity,perplexity.ai,ashby,perplexity,technology
+ElevenLabs,elevenlabs.io,ashby,elevenlabs,technology
+Harvey,harvey.ai,ashby,harvey,technology
+Cohere,cohere.com,ashby,cohere,technology
+Runway,runwayml.com,ashby,runway,technology
+Hightouch,hightouch.com,ashby,hightouch,technology
+Zapier,zapier.com,ashby,zapier,technology
+Watershed,watershed.com,ashby,watershed,technology
+Snyk,snyk.io,ashby,snyk,technology
+Plaid,plaid.com,ashby,plaid,technology
+Sentry,sentry.io,ashby,sentry,technology
+Clerk,clerk.com,ashby,clerk,technology
+Neon,neon.tech,ashby,neon,technology
+Resend,resend.com,ashby,resend,technology
+Pinecone,pinecone.io,ashby,pinecone,technology
+DoorDash,doordash.com,greenhouse,doordashusa,technology
+Roblox,roblox.com,greenhouse,roblox,media
+Peloton,onepeloton.com,greenhouse,peloton,consumer
+Mixpanel,mixpanel.com,greenhouse,mixpanel,technology
+Amplitude,amplitude.com,greenhouse,amplitude,technology
+LaunchDarkly,launchdarkly.com,greenhouse,launchdarkly,technology
+PagerDuty,pagerduty.com,greenhouse,pagerduty,technology
+New Relic,newrelic.com,greenhouse,newrelic,technology
+SoFi,sofi.com,greenhouse,sofi,technology
+Marqeta,marqeta.com,greenhouse,marqeta,technology
+Anduril,anduril.com,greenhouse,andurilindustries,manufacturing
+SpaceX,spacex.com,greenhouse,spacex,manufacturing
+Waymo,waymo.com,greenhouse,waymo,technology
+Nuro,nuro.ai,greenhouse,nuro,technology
+Aurora,aurora.tech,greenhouse,aurorainnovation,technology
+Intercom,intercom.com,greenhouse,intercom,technology
+Postman,postman.com,greenhouse,postman,technology
+Fivetran,fivetran.com,greenhouse,fivetran,technology
+dbt Labs,getdbt.com,greenhouse,dbtlabsinc,technology
+Cockroach Labs,cockroachlabs.com,greenhouse,cockroachlabs,technology
+Grafana Labs,grafana.com,greenhouse,grafanalabs,technology
+Contentful,contentful.com,greenhouse,contentful,technology
+Checkr,checkr.com,greenhouse,checkr,technology
+Flatiron Health,flatiron.com,greenhouse,flatironhealth,healthcare
+Oscar Health,hioscar.com,greenhouse,oscar,healthcare
+Nextdoor,nextdoor.com,greenhouse,nextdoor,technology
+Thumbtack,thumbtack.com,greenhouse,thumbtack,technology
+Yext,yext.com,greenhouse,yext,technology
+Carta,carta.com,greenhouse,carta,technology
+Faire,faire.com,greenhouse,faire,technology
+Flexport,flexport.com,greenhouse,flexport,logistics
+Gemini,gemini.com,greenhouse,gemini,technology
+Betterment,betterment.com,greenhouse,betterment,technology
+Chainalysis,chainalysis.com,greenhouse,chainalysis,technology
+Unity,unity.com,greenhouse,unity3d,technology
+Twitch,twitch.tv,greenhouse,twitch,media
+Etsy,etsy.com,greenhouse,etsy,retail
+Vimeo,vimeo.com,greenhouse,vimeo,media
+Udemy,udemy.com,greenhouse,udemy,education
+Calendly,calendly.com,greenhouse,calendly,technology
+Zocdoc,zocdoc.com,greenhouse,zocdoc,healthcare
+Hims & Hers,forhims.com,greenhouse,himshers,healthcare
+Lucid Software,lucid.co,greenhouse,lucidsoftware,technology
+Qualtrics,qualtrics.com,greenhouse,qualtrics,technology
+Momentive,momentive.ai,greenhouse,momentive,technology
+Smartsheet,smartsheet.com,greenhouse,smartsheet,technology
+Navan,navan.com,greenhouse,tripactions,technology
+Rubrik,rubrik.com,greenhouse,rubrik,technology
+Cohesity,cohesity.com,greenhouse,cohesity,technology
+Nutanix,nutanix.com,greenhouse,nutanix,technology
+Celonis,celonis.com,greenhouse,celonis,technology
+Miro,miro.com,greenhouse,miro,technology
+Remote,remote.com,greenhouse,remotecom,technology
+Personio,personio.com,greenhouse,personio,technology
+N26,n26.com,greenhouse,n26,technology
+Monzo,monzo.com,greenhouse,monzo,technology
+Revolut,revolut.com,greenhouse,revolut,technology
+Wise,wise.com,greenhouse,wise,technology
+GoCardless,gocardless.com,greenhouse,gocardless,technology
+Checkout.com,checkout.com,greenhouse,checkoutcom,technology
+Klarna,klarna.com,greenhouse,klarna,technology
+Glean,glean.com,greenhouse,gleanwork,technology
+Abnormal Security,abnormalsecurity.com,greenhouse,abnormalsecurity,technology
+Wiz,wiz.io,greenhouse,wizinc,technology
+Tanium,tanium.com,greenhouse,tanium,technology
+Arctic Wolf,arcticwolf.com,greenhouse,arcticwolf,technology
+1Password,1password.com,greenhouse,1password,technology
+Figure AI,figure.ai,greenhouse,figureai,technology
+Stability AI,stability.ai,greenhouse,stabilityai,technology
+xAI,x.ai,greenhouse,xai,technology
+Together AI,together.ai,greenhouse,togetherai,technology
+Mistplay,mistplay.com,greenhouse,mistplay,media
+Riot Games,riotgames.com,greenhouse,riotgames,media
+Epic Games,epicgames.com,greenhouse,epicgames,media
+Niantic,nianticlabs.com,greenhouse,niantic,media
+Scopely,scopely.com,greenhouse,scopely,media
+Robust Intelligence,robustintelligence.com,greenhouse,robustintelligence,technology
+Tempus,tempus.com,greenhouse,tempus,healthcare
+Benchling,benchling.com,greenhouse,benchling,technology
+Recursion,recursion.com,greenhouse,recursionpharmaceuticals,healthcare
+Ginkgo Bioworks,ginkgobioworks.com,greenhouse,ginkgobioworks,healthcare
+Rippling,rippling.com,greenhouse,rippling,technology
+Justworks,justworks.com,greenhouse,justworks,technology
+Bill.com,bill.com,greenhouse,billcom,technology
+Upstart,upstart.com,greenhouse,upstart,technology
+Dave,dave.com,greenhouse,dave,technology
+Veeva Systems,veeva.com,lever,veeva,healthcare
+Match Group,mtch.com,lever,matchgroup,technology
+Kraken,kraken.com,lever,kraken123,technology
+Atlassian,atlassian.com,lever,atlassian,technology
+Canva,canva.com,lever,canva,technology
+Leidos,leidos.com,lever,leidos,professional_services
+Lime,li.me,lever,lime,technology
+Cruise,getcruise.com,lever,cruise,technology
+Applied Intuition,appliedintuition.com,lever,appliedintuition,technology
+Saronic,saronic.com,lever,saronic,manufacturing
+Hive,thehive.ai,lever,hive,technology
+Dun & Bradstreet,dnb.com,lever,dnb,finance
+Gopuff,gopuff.com,lever,gopuff,retail
+Rokt,rokt.com,lever,rokt,technology
+Matterport,matterport.com,lever,matterport,technology
+Zeta Global,zetaglobal.com,lever,zetaglobal,technology
+Character.AI,character.ai,ashby,character,technology
+Cognition,cognition.ai,ashby,cognition,technology
+Sierra,sierra.ai,ashby,sierra,technology
+Decagon,decagon.ai,ashby,decagon,technology
+Hebbia,hebbia.com,ashby,hebbia,technology
+Writer,writer.com,ashby,writer,technology
+Jasper,jasper.ai,ashby,jasper,technology
+Pika,pika.art,ashby,pika,technology
+Suno,suno.com,ashby,suno,technology
+Luma AI,lumalabs.ai,ashby,lumalabs,technology
+Black Forest Labs,bfl.ai,ashby,blackforestlabs,technology
+Physical Intelligence,physicalintelligence.company,ashby,physicalintelligence,technology
+Skild AI,skild.ai,ashby,skild,technology
+Poolside,poolside.ai,ashby,poolside,technology
+Magic,magic.dev,ashby,magic,technology
+Reflection AI,reflection.ai,ashby,reflectionai,technology
+Baseten,baseten.co,ashby,baseten,technology
+Fireworks AI,fireworks.ai,ashby,fireworks,technology
+Lambda,lambdalabs.com,ashby,lambda,technology
+Crusoe,crusoe.ai,ashby,crusoe,technology
+CoreWeave,coreweave.com,ashby,coreweave,technology
+Weights & Biases,wandb.ai,ashby,wandb,technology
+LangChain,langchain.com,ashby,langchain,technology
+LlamaIndex,llamaindex.ai,ashby,llamaindex,technology
+Weaviate,weaviate.io,ashby,weaviate,technology
+Temporal,temporal.io,ashby,temporal,technology
+Render,render.com,ashby,render,technology
+Railway,railway.com,ashby,railway,technology
+Fly.io,fly.io,ashby,flyio,technology
+Tailscale,tailscale.com,ashby,tailscale,technology
+WorkOS,workos.com,ashby,workos,technology
+Stytch,stytch.com,ashby,stytch,technology
+Airbyte,airbyte.com,ashby,airbyte,technology
+Dagster Labs,dagster.io,ashby,dagster,technology
+MotherDuck,motherduck.com,ashby,motherduck,technology
+Hex,hex.tech,ashby,hex,technology
+Mode,mode.com,ashby,mode,technology
+Rill,rilldata.com,ashby,rilldata,technology
+Rho,rho.co,ashby,rho,technology
+Pilot,pilot.com,ashby,pilot,technology
+Persona,withpersona.com,ashby,persona,technology
+Alloy,alloy.com,ashby,alloy,technology
+Unit,unit.co,ashby,unit,technology
+Increase,increase.com,ashby,increase,technology
+Lithic,lithic.com,ashby,lithic,technology
+Modern Treasury,moderntreasury.com,ashby,moderntreasury,technology
+Column,column.com,ashby,column,technology
+Whatnot,whatnot.com,ashby,whatnot,technology
+Kalshi,kalshi.com,ashby,kalshi,finance
+Polymarket,polymarket.com,ashby,polymarket,finance
+Loom,loom.com,ashby,loom,technology
+Superhuman,superhuman.com,ashby,superhuman,technology
+Granola,granola.ai,ashby,granola,technology
+Arc (The Browser Company),thebrowser.company,ashby,thebrowsercompany,technology
+Raycast,raycast.com,ashby,raycast,technology
+Warp,warp.dev,ashby,warp,technology
+Zed,zed.dev,ashby,zed,technology
+Netlify,netlify.com,ashby,netlify,technology
+Cal.com,cal.com,ashby,cal,technology
+Attio,attio.com,ashby,attio,technology
+Clay,clay.com,ashby,claylabs,technology
+Apollo.io,apollo.io,ashby,apollo,technology
+Gong,gong.io,ashby,gong,technology
+Abridge,abridge.com,ashby,abridge,healthcare
+Ambience Healthcare,ambiencehealthcare.com,ashby,ambiencehealthcare,healthcare
+Hinge Health,hingehealth.com,ashby,hingehealth,healthcare
+Hadrian,hadrian.co,ashby,hadrian,manufacturing
+Zipline,flyzipline.com,ashby,zipline,logistics
+Visa,visa.com,smartrecruiters,Visa,finance
+ServiceNow,servicenow.com,smartrecruiters,ServiceNow,technology
+Western Digital,westerndigital.com,smartrecruiters,WesternDigital,manufacturing
+Bosch,bosch.com,smartrecruiters,BoschGroup,manufacturing
+Delivery Hero,deliveryhero.com,smartrecruiters,DeliveryHero,technology
+NielsenIQ,nielseniq.com,smartrecruiters,NielsenIQ,professional_services
+Ubisoft,ubisoft.com,smartrecruiters,Ubisoft2,media
+Experian,experian.com,smartrecruiters,Experian,finance
+Equinox,equinox.com,smartrecruiters,Equinox,consumer
+Wix,wix.com,smartrecruiters,Wix2,technology
+Avast,avast.com,smartrecruiters,Avast,technology
+Gen Digital,gendigital.com,smartrecruiters,GenDigital,technology
+Sabre,sabre.com,smartrecruiters,Sabre,technology
+Square Enix,square-enix.com,smartrecruiters,SquareEnix,media
+Allegro,allegro.pl,smartrecruiters,Allegro,retail
+Endava,endava.com,smartrecruiters,Endava,professional_services
+Nagarro,nagarro.com,smartrecruiters,Nagarro,professional_services
+Devoteam,devoteam.com,smartrecruiters,Devoteam,professional_services
+Publicis Sapient,publicissapient.com,smartrecruiters,PublicisGroupe,professional_services
+Skillsoft,skillsoft.com,smartrecruiters,Skillsoft,education
+Colliers,colliers.com,smartrecruiters,Colliers,professional_services
+Booking Holdings,bookingholdings.com,smartrecruiters,BookingHoldings,hospitality
+Uber Freight,uberfreight.com,smartrecruiters,UberFreight,logistics
+McAfee,mcafee.com,smartrecruiters,McAfee,technology
+Zalando,zalando.com,smartrecruiters,Zalando,retail
+Getir,getir.com,smartrecruiters,Getir,retail
+Bolt,bolt.eu,smartrecruiters,Bolt,technology
+Wolt,wolt.com,smartrecruiters,Wolt,technology
+Kayak,kayak.com,smartrecruiters,KAYAK,hospitality
+Canonical,canonical.com,smartrecruiters,Canonical,technology
+Hugging Face,huggingface.co,workable,huggingface,technology
+Workable,workable.com,workable,workable,technology
+Toggl,toggl.com,workable,toggl,technology
+Skroutz,skroutz.gr,workable,skroutz,retail
+Viva Wallet,vivawallet.com,workable,vivawallet,technology
+Epignosis,epignosis.com,workable,epignosis,education
+Blueground,theblueground.com,workable,blueground,hospitality
+Hackajob,hackajob.com,workable,hackajob,technology
+Taxfix,taxfix.de,workable,taxfix,technology
+Doist,doist.com,workable,doist,technology
+Pleo,pleo.io,workable,pleo,technology
+Typeform,typeform.com,workable,typeform,technology
+Scaleway,scaleway.com,workable,scaleway,technology
+Photoroom,photoroom.com,workable,photoroom,technology
+Huggg,huggg.me,workable,huggg,technology
+Paddle,paddle.com,workable,paddle,technology
+Lokalise,lokalise.com,workable,lokalise,technology
+Productboard,productboard.com,workable,productboard,technology
+Kiwi.com,kiwi.com,workable,kiwi,hospitality
+Mews,mews.com,workable,mews,hospitality
+Satispay,satispay.com,workable,satispay,technology
+Hostinger,hostinger.com,workable,hostinger,technology
+Omnipresent,omnipresent.com,workable,omnipresent,technology
+Beat,thebeat.co,workable,thebeat,technology
+Agile Actors,agileactors.com,workable,agileactors,professional_services
+NVIDIA,nvidia.com,workday,nvidia/wd5/NVIDIAExternalCareerSite,technology
+Salesforce,salesforce.com,workday,salesforce/wd12/External_Career_Site,technology
+Adobe,adobe.com,workday,adobe/wd5/external_experienced,technology
+Intel,intel.com,workday,intel/wd1/External,technology
+Dell,dell.com,workday,dell/wd1/External,technology
+HP,hp.com,workday,hp/wd5/ExternalCareerSite,technology
+Workday,workday.com,workday,workday/wd5/Workday,technology
+Autodesk,autodesk.com,workday,autodesk/wd1/Ext,technology
+PayPal,paypal.com,workday,paypal/wd1/jobs,technology
+Mastercard,mastercard.com,workday,mastercard/wd1/CorporateCareers,finance
+Capital One,capitalone.com,workday,capitalone/wd12/Capital_One,finance
+CrowdStrike,crowdstrike.com,workday,crowdstrike/wd5/crowdstrikecareers,technology
+Red Hat,redhat.com,workday,redhat/wd5/jobs,technology
+Broadcom,broadcom.com,workday,broadcom/wd1/External_Career,technology
+Micron,micron.com,workday,micron/wd1/External,technology
+Zoom,zoom.com,workday,zoom/wd5/Zoom,technology
+Walmart,walmart.com,workday,walmart/wd5/WalmartExternal,retail
+Target,target.com,workday,target/wd5/targetcareers,retail
+Comcast,comcast.com,workday,comcast/wd5/Comcast_Careers,media
+Disney,disney.com,workday,disney/wd5/disneycareer,media
+Snap,snap.com,workday,snapchat/wd1/snap,media
+Splunk,splunk.com,workday,splunk/wd1/splunk,technology
+Palo Alto Networks,paloaltonetworks.com,workday,paloaltonetworks/wd1/External,technology
+Zscaler,zscaler.com,workday,zscaler/wd1/Zscaler_Careers,technology
+Netskope,netskope.com,workday,netskope/wd5/Netskope_Careers,technology
+Motorola Solutions,motorolasolutions.com,workday,motorolasolutions/wd5/Careers,manufacturing
+Analog Devices,analog.com,workday,analogdevices/wd1/External,technology
+Applied Materials,appliedmaterials.com,workday,amat/wd1/External,technology
+Marvell,marvell.com,workday,marvell/wd1/MarvellCareers,technology
+Samsung Semiconductor,semiconductor.samsung.com,workday,sec/wd3/Samsung_Careers,technology
+Electronic Arts,ea.com,workday,ea/wd1/EA_Careers,media
+Activision Blizzard,activisionblizzard.com,workday,activision/wd1/External,media
+Expedia Group,expediagroup.com,workday,expedia/wd5/search,hospitality
+Yahoo,yahooinc.com,workday,ouryahoo/wd5/careers,media
+eBay,ebay.com,workday,ebay/wd5/apply,retail
+Intuit,intuit.com,workday,intuit/wd1/Intuit,technology
+Moody's,moodys.com,workday,moodys/wd5/External,finance
+BlackRock,blackrock.com,workday,blackrock/wd1/BlackRock_Professional,finance
