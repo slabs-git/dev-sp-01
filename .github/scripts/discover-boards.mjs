@@ -1,4 +1,4 @@
-/* global process, fetch, AbortSignal, URL, console */
+/* global process, fetch, AbortSignal, URL, console, setTimeout */
 // One-off: find each candidate employer's live job board (the cloud sandbox can't reach ATS hosts).
 // Reads data/seeds/candidates/*.txt ("Name|domain|hints|industry"), tries in order:
 //   1. hint boards ("wd:tenant/wdN/site gh:slug lv:slug ab:slug sr:id wk:slug")
@@ -55,7 +55,29 @@ const existing = new Set(
     .map((r) => r.split(",")[1]),
 );
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Workday rate-limits hard (429) when hit in parallel: one shared, paced queue for all its hosts. */
+const WD_GAP = 220;
+let wdNext = 0;
+async function pace(url) {
+  if (!url.includes(".myworkdayjobs.com")) return;
+  const now = Date.now();
+  const at = Math.max(now, wdNext);
+  wdNext = at + WD_GAP;
+  if (at > now) await sleep(at - now);
+}
+
 async function req(url, init = {}, ms = 15000) {
+  for (let attempt = 0; ; attempt++) {
+    await pace(url);
+    const res = await req1(url, init, ms);
+    if (res.status !== 429 || attempt >= 4) return res;
+    const after = Number(res.headers?.get?.("retry-after")) || 0;
+    if (url.includes(".myworkdayjobs.com")) wdNext = Math.max(wdNext, Date.now() + 3000);
+    await sleep(Math.max(after * 1000, 2000 * 2 ** attempt));
+  }
+}
+async function req1(url, init, ms) {
   try {
     const res = await fetch(url, {
       ...init,
@@ -227,7 +249,20 @@ async function scrape(c) {
   };
 }
 
-const PODS = ["wd1", "wd5", "wd3", "wd12", "wd501", "wd503", "wd10", "wd2", "wd108", "wd103"];
+const PODS = [
+  "wd1",
+  "wd5",
+  "wd12",
+  "wd108",
+  "wd3",
+  "wd115",
+  "wd501",
+  "wd503",
+  "wd504",
+  "wd10",
+  "wd2",
+  "wd103",
+];
 function tenants(c) {
   const stem = c.domain.split(".")[0].toLowerCase();
   const compact = c.name
@@ -237,7 +272,7 @@ function tenants(c) {
   const first = c.name.toLowerCase().split(/[^a-z0-9]+/)[0];
   return [
     ...new Set([stem, stem.replace(/-/g, ""), compact, first].filter((t) => t && t.length > 1)),
-  ].slice(0, 3);
+  ].slice(0, 2);
 }
 function sites(tenant) {
   const T = tenant.charAt(0).toUpperCase() + tenant.slice(1);
@@ -275,7 +310,7 @@ async function guessWorkday(c, deadline) {
         loc.match(/myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]+)/) ??
         loc.match(/^\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]+)/);
       const tries = m ? [m[1]] : [];
-      if (DIAG < 25) {
+      if (DIAG < 80) {
         DIAG++;
         log(`  diag ${host} -> ${res.status} ${loc}`);
       }
