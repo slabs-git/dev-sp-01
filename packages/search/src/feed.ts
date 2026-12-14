@@ -30,6 +30,17 @@ export async function recentJobsWithText(
   return rows.map((r) => ({ id: r.id, text: r.text, firstSeenAt: new Date(r.first_seen_at) }));
 }
 
+/** Title and description text for the given ids, for reading the skills each one names. */
+export async function jobTextsByIds(db: Db, ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map();
+  const rows = await db.execute<{ id: string; text: string }>(sql`
+    select ${jobs.id} as id, ${jobs.title} || E'\\n' || coalesce(${jobs.descriptionText}, '') as text
+    from ${jobs}
+    where ${jobs.id} in ${ids}
+  `);
+  return new Map(rows.map((r) => [r.id, r.text]));
+}
+
 /** Job summaries for the given ids, in the same order (missing or closed ones are skipped). */
 export async function jobSummariesByIds(db: Db, ids: string[]): Promise<JobSummary[]> {
   if (!ids.length) return [];

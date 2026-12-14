@@ -9,26 +9,31 @@ import {
   type JobSummary,
 } from "@samepath/search";
 import Link from "next/link";
+import type { Fit } from "@/lib/fit";
 import { companyPath, jobPath } from "@/lib/urls";
 import { CompanyMark } from "./CompanyMark";
-import { PayBar } from "./PayBar";
+import { FitLine } from "./FitLine";
 import { SaveJobButton } from "./SaveJobButton";
 
 /**
- * One job as a row: mark, title and plain-text facts, then pay with its bar (the brand promise
- * gets its own column), then freshness and Save. Rows sit on hairlines rather than in boxes.
+ * One job as a row: mark, title and plain-text facts (pay among them, quietly), then how the role
+ * fits your skills (the row's lead signal, see FitLine), then freshness and Save. Rows sit on
+ * hairlines rather than in boxes.
  */
 export function JobCard({
   job,
   showCompany = true,
   save,
   closed = false,
+  fit,
 }: {
   job: JobSummary;
   showCompany?: boolean;
   /** Show a Save toggle: whether it's saved, and where to come back to after toggling. */
   save?: { saved: boolean; back: string };
   closed?: boolean;
+  /** Skills the listing names and which are on your profile (see lib/fit.ts). */
+  fit?: Fit | undefined;
 }) {
   const salary = formatSalaryParts(
     job.salaryMin,
@@ -44,7 +49,7 @@ export function JobCard({
   const context = showCompany ? companyContextLine(job.companyStage, job.companySize) : null;
   // Plain words in one line, not a row of pills: where, how, what level, and the visa yes (on a
   // row, "no" is noise for most readers; the job page says both).
-  const facts: { text: string; tone?: "fern" }[] = [
+  const facts: { text: string; tone?: "fern" | "pay" }[] = [
     ...(job.location ? [{ text: job.location }] : []),
     // "Remote (US)" already says it.
     ...(remote && !job.location?.toLowerCase().startsWith(remote.toLowerCase())
@@ -54,6 +59,8 @@ export function JobCard({
     ...(job.visaSponsorship === "yes"
       ? [{ text: VISA_LABEL.yes ?? "Sponsors visas", tone: "fern" as const }]
       : []),
+    // Pay is a fact like the others: there when you look, not the thing the row leads with.
+    ...(salary ? [{ text: `${salary.range} ${salary.period}`, tone: "pay" as const }] : []),
   ];
   return (
     <article
@@ -101,22 +108,7 @@ export function JobCard({
           </>
         ) : null}
       </p>
-      <div className="job-card-pay">
-        {salary ? (
-          <span className="job-card-salary">
-            <span className="sw-numeric">{salary.range}</span>{" "}
-            <span className="sw-small sw-muted">{salary.period}</span>
-          </span>
-        ) : (
-          <span className="sw-small sw-muted job-card-nopay">Pay not listed</span>
-        )}
-        <PayBar
-          min={job.salaryMin}
-          max={job.salaryMax}
-          currency={job.salaryCurrency}
-          period={job.salaryPeriod}
-        />
-      </div>
+      {fit?.wanted.length ? <FitLine fit={fit} /> : null}
       {posted || save || fresh ? (
         <div className="job-card-foot">
           {fresh ? <span className="job-card-new">New</span> : null}

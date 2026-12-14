@@ -10,6 +10,7 @@ import {
 } from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
 import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
@@ -79,6 +80,7 @@ export default async function Home({ searchParams }: Props) {
         feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])),
       )
     : new Set<string>();
+  const fits = await fitsFor(feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])));
   const popular = landing
     .filter((p) => !p.city)
     .sort((a, b) => b.count - a.count)
@@ -210,6 +212,7 @@ export default async function Home({ searchParams }: Props) {
                     ) : null}
                     <JobCard
                       job={e.job}
+                      fit={fits.get(e.job.id)}
                       {...(userId ? { save: { saved: saved.has(e.job.id), back } } : {})}
                     />
                   </li>

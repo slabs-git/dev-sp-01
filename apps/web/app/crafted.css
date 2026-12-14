@@ -5,7 +5,7 @@
  *  - Newsreader for display and section headings; Inter stays for the interface.
  *  - Lists are rows on hairlines with aligned columns. Only real objects (the job panel, the
  *    profile card, forms) keep a box.
- *  - Pay gets its own column and the pay bar, samepath's signature mark (see PayBar.tsx).
+ *  - Each row leads with how the role fits your skills (see FitLine.tsx); pay is a quiet fact.
  *  - Labels in sentence case; facts as plain words, not pills.
  * Tokens only; colour and radius values live in @samepath/ui tokens.json.
  */
@@ -98,44 +98,8 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
- * The pay bar
- * ------------------------------------------------------------------------------------------- */
-.pay-bar {
-  position: relative;
-  display: block;
-  width: 100%;
-  max-width: 220px;
-  height: 4px;
-  margin-top: 7px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--line) 70%, transparent);
-}
-.pay-bar-band {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--line-strong);
-  opacity: 0.45;
-}
-.pay-bar-job {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 2px;
-  background: var(--fern);
-}
-.pay-bar-median {
-  position: absolute;
-  top: -3px;
-  width: 1.5px;
-  height: 10px;
-  margin-left: -0.75px;
-  background: var(--ink);
-}
-
-/* ---------------------------------------------------------------------------------------------
  * Job rows: hairlines, not boxes. Lists are size containers, so a row lays itself out for the
- * room it has (the narrow split-view list stacks; a full-width feed gets a pay column).
+ * room it has (the narrow split-view list stacks; a full-width feed gets a fit column).
  * ------------------------------------------------------------------------------------------- */
 .job-list,
 .feed-list,
@@ -187,14 +151,57 @@
 .job-card-meta .sw-badge {
   vertical-align: 1px;
 }
-.job-card-pay {
-  margin-top: var(--space-2);
+.job-card-fact.is-pay {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.job-card-salary {
+
+/* Fit: the row's lead signal. A count with a dot per skill, then the skills by name. */
+.job-card-fit {
+  margin-top: var(--space-2);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.job-card-fit p {
+  margin: 0;
+}
+.fit-count {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  color: var(--ink);
+}
+.job-card-fit.is-open .fit-count {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.fit-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.fit-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.25px var(--line-strong);
+}
+.fit-dots i.on {
+  background: var(--fern);
+  box-shadow: none;
+}
+.job-card-fit.is-strong .fit-count {
+  color: var(--fern);
+}
+.fit-skills {
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.job-card-salary .sw-numeric {
-  font-size: 14.5px;
+.job-card-fit:not(.is-open) .fit-skills > span {
+  color: var(--fern);
 }
 .job-card-company {
   display: inline-block;
@@ -220,18 +227,19 @@
   .job-card,
   .job-card-with-mark {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 200px 150px;
+    /* Two lines: title over facts on the left; fit over freshness and Save on the right. */
+    grid-template-columns: minmax(0, 1fr) 240px;
     grid-template-areas:
-      "title pay foot"
-      "meta pay foot";
+      "title fit"
+      "meta foot";
     column-gap: var(--space-6);
     align-items: center;
   }
   .job-card-with-mark {
-    grid-template-columns: 40px minmax(0, 1fr) 200px 150px;
+    grid-template-columns: 40px minmax(0, 1fr) 240px;
     grid-template-areas:
-      "mark title pay foot"
-      "mark meta pay foot";
+      "mark title fit"
+      "mark meta foot";
     column-gap: var(--space-4);
   }
   .job-card > .job-card-mark {
@@ -246,26 +254,25 @@
     grid-area: meta;
     align-self: start;
   }
-  .job-card > .job-card-pay {
-    grid-area: pay;
+  .job-card > .job-card-fit {
+    grid-area: fit;
+    align-self: end;
     margin-top: 0;
   }
   .job-card > .job-card-foot {
     grid-area: foot;
-    justify-content: flex-end;
+    align-self: start;
+    justify-content: flex-start;
     width: auto;
     min-height: 0;
   }
 }
 @container (max-width: 639px) {
-  .job-card-pay {
+  .job-card-fit {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-  }
-  .job-card-pay .pay-bar {
-    flex: 0 1 140px;
-    margin-top: 0;
+    column-gap: var(--space-3);
   }
   .job-card-foot {
     margin-top: var(--space-1);

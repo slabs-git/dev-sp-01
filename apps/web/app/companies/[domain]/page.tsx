@@ -14,6 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { companyPath } from "@/lib/urls";
 import { CompanyMark } from "../../_components/CompanyMark";
 import { JobCard } from "../../_components/JobCard";
@@ -61,6 +62,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
   const stats = directory.find((c) => c.domain === company.domain);
   const payShare =
     stats && stats.openJobs ? Math.round((stats.withPay / stats.openJobs) * 100) : null;
+  const fits = await fitsFor(result.jobs.map((j) => j.id));
   return (
     <div className="sw-container">
       <nav aria-label="Breadcrumb" className="breadcrumb sw-small">
@@ -156,7 +158,7 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           <ol className="job-list">
             {result.jobs.map((job) => (
               <li key={job.id}>
-                <JobCard job={job} showCompany={false} />
+                <JobCard job={job} showCompany={false} fit={fits.get(job.id)} />
               </li>
             ))}
           </ol>

@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { savedJobIds, skillLabel, understandSearch } from "@samepath/members";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { previewable, toPreview } from "@/lib/preview";
 import { currentUserId } from "@/lib/session";
 import { SaveSearchForm } from "./SaveSearchForm";
@@ -118,6 +119,7 @@ export default async function JobsPage({ searchParams }: Props) {
       : Promise.resolve(new Set<string>()),
     selectedId ? getJob(db(), selectedId) : Promise.resolve(null),
   ]);
+  const fits = await fitsFor(result.jobs.map((j) => j.id));
   const preview = previewable(selected) ? toPreview(selected) : null;
   const here = `/jobs${toQueryString(params)}`;
   const heading = headingFor(params);
@@ -184,7 +186,11 @@ export default async function JobsPage({ searchParams }: Props) {
               <ol className="job-list">
                 {result.jobs.map((job) => (
                   <li key={job.id}>
-                    <JobCard job={job} save={{ saved: saved.has(job.id), back: here }} />
+                    <JobCard
+                      job={job}
+                      save={{ saved: saved.has(job.id), back: here }}
+                      fit={fits.get(job.id)}
+                    />
                   </li>
                 ))}
               </ol>
