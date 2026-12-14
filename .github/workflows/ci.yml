@@ -55,7 +55,8 @@ jobs:
     name: End-to-end, accessibility, performance budget
     # Heaviest job (~15 min): pull requests only, and not while the PR is a draft.
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-    runs-on: ubuntu-latest
+    # Pinned: playwright install --with-deps fails on Ubuntu 26.04 (font packages missing).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       postgres:

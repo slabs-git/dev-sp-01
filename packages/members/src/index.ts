@@ -184,3 +184,16 @@ export {
   type TailorReport,
 } from "./resume-builder.js";
 export { MAX_RESUME_BYTES, resumeText, type ResumeText } from "./resume-file.js";
+export {
+  AI_TERMS,
+  allGrowthIdeas,
+  GROWTH_COST_LABEL,
+  GROWTH_KIND_LABEL,
+  GROWTH_KINDS,
+  growthPlan,
+  MAX_GROWTH_SKILLS,
+  type GrowthCost,
+  type GrowthIdea,
+  type GrowthKind,
+  type GrowthSkill,
+} from "./skill-growth.js";
