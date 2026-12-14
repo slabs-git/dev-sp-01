@@ -11,6 +11,15 @@ import {
 
 type Existing = { title: string; org: string | null };
 
+const hasDetails = (d: {
+  name: string;
+  summary: string;
+  email: string;
+  phone: string;
+  links: string[];
+  languages: string;
+}) => !!(d.name || d.summary || d.email || d.phone || d.links.length || d.languages);
+
 const key = (title: string, org: string | null) =>
   `${title.trim().toLowerCase()}|${(org ?? "").trim().toLowerCase()}`;
 
@@ -152,6 +161,75 @@ export function ResumeImport({
               );
             })}
           </ol>
+          {hasDetails(draft.details) ? (
+            <fieldset className="resume-draft resume-details">
+              <legend className="resume-draft-head">
+                <label className="resume-keep">
+                  <input type="checkbox" name="use-details" defaultChecked />
+                  <span>
+                    Use these on <strong>your resume</strong>
+                  </span>
+                </label>
+              </legend>
+              <p className="sw-small sw-muted">
+                They fill in only what your resume doesn’t have yet, and you can change them on your
+                resume page.
+              </p>
+              {draft.details.name ? (
+                <Input name="d-name" label="Name" defaultValue={draft.details.name} />
+              ) : null}
+              {draft.details.summary ? (
+                <div className="sw-field">
+                  <label htmlFor="d-summary" className="sw-field-label">
+                    Summary
+                  </label>
+                  <textarea
+                    id="d-summary"
+                    name="d-summary"
+                    className="sw-input textarea"
+                    rows={3}
+                    maxLength={800}
+                    defaultValue={draft.details.summary}
+                  />
+                </div>
+              ) : null}
+              <div className="form-row">
+                {draft.details.email ? (
+                  <Input name="d-email" label="Email" defaultValue={draft.details.email} />
+                ) : null}
+                {draft.details.phone ? (
+                  <Input name="d-phone" label="Phone" defaultValue={draft.details.phone} />
+                ) : null}
+              </div>
+              {draft.details.links.length ? (
+                <div className="sw-field">
+                  <label htmlFor="d-links" className="sw-field-label">
+                    Links, one per line
+                  </label>
+                  <textarea
+                    id="d-links"
+                    name="d-links"
+                    className="sw-input textarea"
+                    rows={Math.min(4, draft.details.links.length)}
+                    defaultValue={draft.details.links.join("\n")}
+                  />
+                </div>
+              ) : null}
+              {draft.details.languages ? (
+                <Input
+                  name="d-languages"
+                  label="Languages"
+                  defaultValue={draft.details.languages}
+                />
+              ) : null}
+            </fieldset>
+          ) : null}
+          {draft.skipped.length ? (
+            <p className="sw-small sw-muted">
+              We didn’t read {draft.skipped.join(", ")}. Add anything there that matters as a
+              milestone below.
+            </p>
+          ) : null}
           {draft.otherSkills.length ? (
             <p className="sw-small">
               Also listed on your resume: {draft.otherSkills.join(", ")}. Add each to the milestones

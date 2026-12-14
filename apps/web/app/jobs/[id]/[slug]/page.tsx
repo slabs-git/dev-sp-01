@@ -27,6 +27,7 @@ import {
   clickedApply,
   getApplication,
   getProfile,
+  getTailoredResume,
   savedJobIds,
   skillKey,
   skillsInText,
@@ -192,13 +193,14 @@ export default async function JobPage({ params, searchParams }: Props) {
       await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
     });
   }
-  const [isSaved, application, clicked] = userId
+  const [isSaved, application, clicked, tailored] = userId
     ? await Promise.all([
         savedJobIds(db(), userId, [job.id]).then((ids) => ids.has(job.id)),
         getApplication(db(), userId, job.id),
         clickedApply(db(), userId, job.id),
+        getTailoredResume(db(), userId, job.id),
       ])
-    : [false, undefined, false];
+    : [false, undefined, false, null];
 
   const description = sanitizeDescription(job.descriptionHtml);
   const wanted = job.closedAt
@@ -423,6 +425,30 @@ export default async function JobPage({ params, searchParams }: Props) {
                 <span className="sw-visually-hidden"> (opens in a new tab)</span>
               </ButtonLink>
             )}
+            {job.closedAt || unlisted ? null : (
+              <ButtonLink
+                href={
+                  userId
+                    ? `/jobs/${job.id}/resume`
+                    : `/signin?next=${encodeURIComponent(`/jobs/${job.id}/resume`)}`
+                }
+                variant="secondary"
+                block
+              >
+                Tailor my resume
+              </ButtonLink>
+            )}
+            {tailored ? (
+              <p className="sw-small tailored-note">
+                Resume downloaded{" "}
+                {tailored.downloadedAt.toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  timeZone: "UTC",
+                })}
+                . <Link href={`/jobs/${job.id}/resume?sent=1`}>See what you sent</Link>
+              </p>
+            ) : null}
             <SaveJobButton
               jobId={job.id}
               saved={isSaved}

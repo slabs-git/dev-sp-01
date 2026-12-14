@@ -5,6 +5,7 @@ import "./site.css";
 import "./discovery.css";
 import "./share.css";
 import "./polish.css";
+import "./resume.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
