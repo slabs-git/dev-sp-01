@@ -4,7 +4,14 @@ import { Badge, Button, type BadgeTone } from "@samepath/ui";
 import { companyListings, companyPromotions, type PromotionState } from "@samepath/employers";
 import { db } from "@/lib/db";
 import { requireManager } from "@/lib/employer";
-import { createPromotionAction, togglePromotionAction } from "../actions";
+import { money, PROMOTION_PRICES } from "@samepath/billing";
+import { billingOn } from "@/lib/billing";
+import {
+  cancelPromotionAction,
+  createPromotionAction,
+  payPromotionAction,
+  togglePromotionAction,
+} from "../actions";
 import { PromoteForm } from "./PromoteForm";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +22,7 @@ type Props = {
 };
 
 const STATE: Record<PromotionState, { label: string; tone: BadgeTone }> = {
+  awaiting_payment: { label: "Waiting for payment", tone: "ochre" },
   in_review: { label: "In review", tone: "ochre" },
   running: { label: "Running", tone: "fern" },
   scheduled: { label: "Scheduled", tone: "neutral" },
@@ -25,6 +33,10 @@ const STATE: Record<PromotionState, { label: string; tone: BadgeTone }> = {
 
 const DONE: Record<string, string> = {
   submitted: "Submitted. We review promotions within one business day.",
+  paid: "Paid, thank you. We review promotions within one business day, and refund in full if we don’t approve one.",
+  unpaid:
+    "Checkout was cancelled, so nothing was charged. Pay from the list below when you’re ready, or remove it.",
+  removed: "Removed. Nothing was charged.",
   paused: "Paused. It’s off the home page until you resume it.",
   resumed: "Resumed. It’s back in the home page rotation.",
 };
@@ -74,6 +86,13 @@ export default async function PromotePage({ searchParams }: Props) {
           companyId={membership.companyId}
           action={createPromotionAction}
           error={sp.error ? { field: sp.field ?? "", message: sp.error } : undefined}
+          prices={
+            billingOn()
+              ? Object.fromEntries(
+                  Object.entries(PROMOTION_PRICES).map(([d, c]) => [Number(d), money(c)]),
+                )
+              : undefined
+          }
         />
       ) : (
         <div className="empty-panel">
@@ -122,6 +141,24 @@ export default async function PromotePage({ searchParams }: Props) {
                   </div>
                 </dl>
                 <div className="role-actions">
+                  {p.state === "awaiting_payment" ? (
+                    <>
+                      <form action={payPromotionAction}>
+                        <input type="hidden" name="companyId" value={membership.companyId} />
+                        <input type="hidden" name="id" value={p.id} />
+                        <Button type="submit" size="sm" variant="primary">
+                          Pay now
+                        </Button>
+                      </form>
+                      <form action={cancelPromotionAction}>
+                        <input type="hidden" name="companyId" value={membership.companyId} />
+                        <input type="hidden" name="id" value={p.id} />
+                        <Button type="submit" size="sm" variant="quiet">
+                          Remove
+                        </Button>
+                      </form>
+                    </>
+                  ) : null}
                   {p.state === "running" || p.state === "paused" ? (
                     <form action={togglePromotionAction}>
                       <input type="hidden" name="companyId" value={membership.companyId} />

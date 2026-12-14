@@ -2,6 +2,7 @@ import "server-only";
 import { planningAccess, type PlanningAccess } from "@samepath/planning";
 import { redirect } from "next/navigation";
 import { db } from "./db";
+import { requireCompanyFeature } from "./billing";
 import { requireMembership } from "./employer";
 
 /** The planning side of a company the signed-in user is on: who they are and what they may do. */
@@ -9,6 +10,7 @@ export async function requirePlanning(companyParam: string | undefined, next: st
   const ctx = await requireMembership(companyParam, next);
   const access = await planningAccess(db(), ctx.userId, ctx.membership.companyId);
   if (!access) redirect("/employers/claim");
+  await requireCompanyFeature(ctx.membership.companyId, "planning", next);
   return { ...ctx, access };
 }
 

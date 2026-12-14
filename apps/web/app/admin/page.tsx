@@ -13,7 +13,9 @@ import { pendingPromotions } from "@samepath/employers";
 import { photosForReview, unreviewedPhotoCount, type PhotoForReview } from "@samepath/members";
 import { formatPosted, formatSalary } from "@samepath/search";
 import Link from "next/link";
+import { money, PLANS, revenue } from "@samepath/billing";
 import { requireAdmin } from "@/lib/admin";
+import { billingOn } from "@/lib/billing";
 import { db } from "@/lib/db";
 import {
   approveAction,
@@ -40,6 +42,7 @@ const TABS = [
   { id: "removed", label: "Removed" },
   { id: "photos", label: "Photos" },
   { id: "promotions", label: "Promotions" },
+  { id: "revenue", label: "Revenue" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -53,6 +56,7 @@ const DONE: Record<string, string> = {
   "photo-ok": "Photo approved.",
   "promo-approved": "Promotion approved. It’s in the home page rotation now.",
   "promo-rejected": "Promotion not approved. The employer sees your note.",
+  "promo-refunded": "Promotion not approved and refunded in full. The employer sees your note.",
   "photo-removed": "Photo taken down. The card shows initials and the member sees why.",
 };
 
@@ -133,6 +137,7 @@ export default async function AdminPage({ searchParams }: Props) {
       {tab === "removed" ? <Removed /> : null}
       {tab === "photos" ? <Photos /> : null}
       {tab === "promotions" ? <Promotions /> : null}
+      {tab === "revenue" ? <Revenue /> : null}
     </div>
   );
 }
@@ -158,6 +163,51 @@ async function Overview({ counts }: { counts: Awaited<ReturnType<typeof overview
       <StatCard label="People signed up" value={counts.users.toLocaleString("en-US")} />
       <StatCard label="Companies claimed" value={counts.companiesClaimed} />
     </div>
+  );
+}
+
+async function Revenue() {
+  if (!billingOn()) {
+    return (
+      <p className="sw-muted">
+        Payments are off. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET to start selling plans and
+        promotions (see docs/billing.md).
+      </p>
+    );
+  }
+  const r = await revenue(db());
+  return (
+    <>
+      <div className="home-stats">
+        <StatCard label="Monthly recurring revenue" value={money(r.mrrCents)} />
+        <StatCard label="Annual run rate" value={money(r.mrrCents * 12)} />
+        <StatCard label="Free trials running" value={r.trials} />
+        <StatCard
+          label="Promotions this month"
+          value={money(r.promotionsThisMonthCents)}
+          target={`${String(r.promotionsThisMonth)} paid`}
+        />
+      </div>
+      <table className="admin-table">
+        <caption className="sw-small sw-muted">Paying subscriptions by plan</caption>
+        <thead>
+          <tr>
+            <th scope="col">Plan</th>
+            <th scope="col">Paying</th>
+            <th scope="col">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.values(PLANS).map((p) => (
+            <tr key={p.key}>
+              <th scope="row">{p.label}</th>
+              <td className="sw-numeric">{r.payingByPlan[p.key]}</td>
+              <td className="sw-numeric">{money(p.monthlyCents)}/mo</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }
 

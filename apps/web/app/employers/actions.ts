@@ -13,6 +13,8 @@ import {
   setCompanyAbout,
   templateBody,
   canManage,
+  cancelUnpaidPromotion,
+  companyPromotions,
   createPromotion,
   setPromotionPaused,
   confirmListing,
@@ -47,14 +49,20 @@ import { siteUrl } from "@/lib/urls";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { track } from "@samepath/ops";
+import { billingOn, promotionCheckoutUrl, requireCompanyFeature } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { allow } from "@/lib/limits";
-import { requireUserId } from "@/lib/session";
+import { currentUser, requireUserId } from "@/lib/session";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 const enc = encodeURIComponent;
 
 /** The company named in the form, for someone who runs its hiring (an owner or recruiter). */
+/** Candidate search, shortlists and invites need Hire or Workforce once billing is on. */
+async function withCandidates(companyId: string, back: string) {
+  await requireCompanyFeature(companyId, "candidates", back);
+}
+
 async function memberOf(formData: FormData): Promise<string> {
   const companyId = text(formData, "companyId");
   const userId = await requireUserId("/employers/dashboard");
@@ -173,6 +181,7 @@ export async function postJobAction(formData: FormData) {
 
 export async function inviteCandidateAction(formData: FormData) {
   const companyId = await memberOf(formData);
+  await withCandidates(companyId, "/employers/candidates");
   const userId = await requireUserId("/employers/dashboard");
   const jobId = text(formData, "jobId");
   const back = (q: string) => backTo(formData, jobId, companyId, q);
@@ -231,18 +240,54 @@ export async function inviteCandidateAction(formData: FormData) {
 export async function createPromotionAction(formData: FormData) {
   const companyId = await memberOf(formData);
   const userId = await requireUserId("/employers/promote");
-  const result = await createPromotion(db(), companyId, userId, {
-    jobId: text(formData, "jobId"),
-    headline: text(formData, "headline"),
-    pitch: text(formData, "pitch"),
-    days: text(formData, "days"),
-  });
+  const result = await createPromotion(
+    db(),
+    companyId,
+    userId,
+    {
+      jobId: text(formData, "jobId"),
+      headline: text(formData, "headline"),
+      pitch: text(formData, "pitch"),
+      days: text(formData, "days"),
+    },
+    new Date(),
+    billingOn() ? "unpaid" : "pending",
+  );
   if (!result.ok) {
     redirect(
       `/employers/promote?company=${companyId}&error=${encodeURIComponent(result.message)}&field=${result.field}`,
     );
   }
+  if (billingOn()) await payFor(companyId, result.id);
   redirect(`/employers/promote?company=${companyId}&done=submitted`);
+}
+
+/** Off to checkout for a promotion that's waiting for payment. */
+async function payFor(companyId: string, promotionId: string) {
+  const promo = (await companyPromotions(db(), companyId)).find(
+    (p) => p.id === promotionId && p.state === "awaiting_payment",
+  );
+  if (!promo) redirect(`/employers/promote?company=${companyId}`);
+  const days = Math.round((promo.endsAt.getTime() - promo.startsAt.getTime()) / 86_400_000);
+  const me = await currentUser();
+  redirect(
+    await promotionCheckoutUrl(
+      companyId,
+      { id: promo.id, days, headline: promo.headline },
+      me?.email ?? null,
+    ),
+  );
+}
+
+export async function payPromotionAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  await payFor(companyId, text(formData, "id"));
+}
+
+export async function cancelPromotionAction(formData: FormData) {
+  const companyId = await memberOf(formData);
+  await cancelUnpaidPromotion(db(), companyId, text(formData, "id"));
+  redirect(`/employers/promote?company=${companyId}&done=removed`);
 }
 
 export async function togglePromotionAction(formData: FormData) {
@@ -256,6 +301,7 @@ export async function togglePromotionAction(formData: FormData) {
 
 export async function shortlistAction(formData: FormData) {
   const { companyId, jobId, userId } = await onJob(formData, "manage");
+  await withCandidates(companyId, "/employers/candidates");
   const candidateId = text(formData, "userId");
   const result = await shortlistCandidate(db(), {
     companyId,
@@ -481,6 +527,7 @@ export async function removeCollaboratorAction(formData: FormData) {
 
 export async function saveTalentSearchAction(formData: FormData) {
   const companyId = await memberOf(formData);
+  await withCandidates(companyId, "/employers/candidates");
   const userId = await requireUserId("/employers/candidates");
   const query = text(formData, "query");
   const result = await saveTalentSearch(db(), {

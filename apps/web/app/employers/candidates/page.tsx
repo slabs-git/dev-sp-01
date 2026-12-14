@@ -14,6 +14,7 @@ import {
 import { RARITIES, RARITY_LABEL, skillLabel } from "@samepath/members";
 import { Button } from "@samepath/ui";
 import { db } from "@/lib/db";
+import { requireCompanyFeature } from "@/lib/billing";
 import { requireManager } from "@/lib/employer";
 import { deleteTalentSearchAction, saveTalentSearchAction, shortlistAction } from "../actions";
 import { EmployerNav } from "../_components/EmployerNav";
@@ -33,6 +34,7 @@ const WORK: Record<TalentResult["workPref"], string> = {
 export default async function FindCandidatesPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { userId, membership } = await requireManager(sp.company, "/employers/candidates");
+  await requireCompanyFeature(membership.companyId, "candidates", "/employers/candidates");
   const companyId = membership.companyId;
   const params = new URLSearchParams();
   for (const k of ["skills", "place", "work", "verified", "tier"]) {

@@ -14,6 +14,7 @@ import { reviewPromotion } from "@samepath/employers";
 import { redirect } from "next/navigation";
 import { tell } from "@/lib/notify";
 import { requireAdmin } from "@/lib/admin";
+import { refundPromotion } from "@/lib/billing";
 import { db } from "@/lib/db";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -93,6 +94,12 @@ export async function reviewPromotionAction(formData: FormData) {
       `/admin?tab=promotions&error=${encodeURIComponent("Add a short note so the employer knows what to change")}`,
     );
   }
-  await reviewPromotion(db(), text(formData, "id"), decision, note);
-  back("promotions", decision === "approve" ? "promo-approved" : "promo-rejected");
+  const id = text(formData, "id");
+  const reviewed = await reviewPromotion(db(), id, decision, note);
+  // A promotion we turn down is refunded in full, straight away.
+  const refunded = reviewed && decision === "reject" ? await refundPromotion(id) : false;
+  back(
+    "promotions",
+    decision === "approve" ? "promo-approved" : refunded ? "promo-refunded" : "promo-rejected",
+  );
 }

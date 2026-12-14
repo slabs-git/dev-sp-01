@@ -27,6 +27,9 @@ export function SiteFooter() {
           <li>
             <Link href="/employers">For employers</Link>
           </li>
+          <li>
+            <Link href="/pricing">Pricing</Link>
+          </li>
         </ul>
       </div>
     </footer>

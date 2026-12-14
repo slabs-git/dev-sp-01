@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { deleteUser } from "@/lib/account";
+import { syncKeyPlans } from "@samepath/billing";
+import { billingOn } from "@/lib/billing";
 import { db } from "@/lib/db";
 
 export async function signOutAction() {
@@ -33,6 +35,8 @@ export async function createApiKeyAction(
   const name = formData.get("name");
   const made = await createApiKey(db(), userId, typeof name === "string" ? name : "");
   if (!made.ok) return { error: "You have the most keys allowed. Revoke one you don’t use first." };
+  // A new key starts on the plan its owner has already paid for.
+  if (billingOn()) await syncKeyPlans(db(), userId);
   revalidatePath("/account");
   return { token: made.token };
 }

@@ -3,6 +3,7 @@ import { createTestDb } from "@samepath/db/testing";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  cancelUnpaidPromotion,
   companyPromotions,
   createPromotion,
   livePromotions,
@@ -180,5 +181,16 @@ describe.skipIf(!testDb)("promotions", () => {
     const [p] = await db.select().from(promotions);
     expect(p?.status).toBe("rejected");
     expect(await companyPromotions(db, "nope")).toEqual([]);
+  });
+
+  it("keeps an unpaid promotion out of review until it's paid, and lets the employer drop it", async () => {
+    const r = await createPromotion(db, company, user, { ...good, jobId: job }, NOW, "unpaid");
+    if (!r.ok) throw new Error(r.message);
+    expect(await pendingPromotions(db)).toHaveLength(0);
+    expect((await companyPromotions(db, company, NOW))[0]?.state).toBe("awaiting_payment");
+    expect(await cancelUnpaidPromotion(db, other, r.id)).toBe(false);
+    expect(await cancelUnpaidPromotion(db, company, "nope")).toBe(false);
+    expect(await cancelUnpaidPromotion(db, company, r.id)).toBe(true);
+    expect(await companyPromotions(db, company, NOW)).toHaveLength(0);
   });
 });

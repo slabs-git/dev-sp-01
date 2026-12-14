@@ -4,6 +4,8 @@ import { BLOCK_TYPE_LABEL, getTailoredResume } from "@samepath/members";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ResumePaper } from "../../../_components/ResumePaper";
+import { FREE_TAILORED_PER_MONTH, money, PLANS, tailoringLeft } from "@samepath/billing";
+import { userHas } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { loadResume } from "@/lib/resume";
 import { requireUserId } from "@/lib/session";
@@ -36,6 +38,12 @@ export default async function TailorPage({ params, searchParams }: Props) {
   if (!loaded?.job) notFound();
   const { profile, doc, report, hidden, job, matches } = loaded;
   const sent = await getTailoredResume(db(), userId, job.id);
+  const left = await tailoringLeft(
+    db(),
+    userId,
+    await userHas(userId, "unlimited_tailoring"),
+    job.id,
+  );
   const back = jobPath(job);
 
   // The copy kept from the last download, as it was then.
@@ -93,35 +101,54 @@ export default async function TailorPage({ params, searchParams }: Props) {
       ) : (
         <div className="resume-layout">
           <div className="resume-preview">
-            <div className="resume-downloads">
-              <ButtonLink
-                href={`/jobs/${job.id}/resume/download?format=pdf&hide=${hide}`}
-                variant="primary"
-                download
-              >
-                Download PDF
-              </ButtonLink>
-              <ButtonLink
-                href={`/jobs/${job.id}/resume/download?format=txt&hide=${hide}`}
-                variant="secondary"
-                download
-              >
-                Plain text
-              </ButtonLink>
-              {job.closedAt ? null : (
-                <ButtonLink
-                  href={`/jobs/${job.id}/apply`}
-                  variant="quiet"
-                  target="_blank"
-                  rel="noopener nofollow"
-                >
-                  Apply on {job.companyName}’s site
-                  <span className="sw-visually-hidden"> (opens in a new tab)</span>
+            {left === 0 ? (
+              <div className="upgrade-callout">
+                <p className="sw-body-strong">
+                  You&rsquo;ve used this month&rsquo;s {FREE_TAILORED_PER_MONTH} tailored resumes.
+                </p>
+                <p className="sw-muted">
+                  Plus tailors a resume for every job you apply to, for{" "}
+                  {money(PLANS.plus.monthlyCents)} a month. Your untailored resume is always free
+                  from <Link href="/profile/resume">your profile</Link>.
+                </p>
+                <ButtonLink href="/pricing#plan-plus" variant="primary">
+                  Get Plus
                 </ButtonLink>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="resume-downloads">
+                <ButtonLink
+                  href={`/jobs/${job.id}/resume/download?format=pdf&hide=${hide}`}
+                  variant="primary"
+                  download
+                >
+                  Download PDF
+                </ButtonLink>
+                <ButtonLink
+                  href={`/jobs/${job.id}/resume/download?format=txt&hide=${hide}`}
+                  variant="secondary"
+                  download
+                >
+                  Plain text
+                </ButtonLink>
+                {job.closedAt ? null : (
+                  <ButtonLink
+                    href={`/jobs/${job.id}/apply`}
+                    variant="quiet"
+                    target="_blank"
+                    rel="noopener nofollow"
+                  >
+                    Apply on {job.companyName}’s site
+                    <span className="sw-visually-hidden"> (opens in a new tab)</span>
+                  </ButtonLink>
+                )}
+              </div>
+            )}
             <p className="sw-small sw-muted">
               Downloading keeps a copy here, so you can see what you sent before an interview.
+              {left !== null && left > 0
+                ? ` ${String(left)} of ${String(FREE_TAILORED_PER_MONTH)} tailored resumes left this month.`
+                : ""}
             </p>
             <ResumePaper doc={doc} highlight />
           </div>

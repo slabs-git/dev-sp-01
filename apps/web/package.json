@@ -12,12 +12,13 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test && playwright test -c playwright.billing.config.ts",
     "lhci": "lhci autorun --config=lighthouserc.cjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "1.11.3",
     "@samepath/admin": "workspace:*",
+    "@samepath/billing": "workspace:*",
     "@samepath/core": "workspace:*",
     "@samepath/db": "workspace:*",
     "@samepath/email": "workspace:*",
