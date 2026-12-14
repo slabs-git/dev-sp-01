@@ -35,6 +35,7 @@ is in [`docs/build-queue.md`](docs/build-queue.md).
 | `packages/members`                  | Saved jobs and searches, alert runner, profiles, public cards                                                    |
 | `packages/employers`                | Company claims, direct posts, role insights and matching, pipeline, conversations, team seats, match alerts      |
 | `packages/planning`                 | Samepath for employers: teams, staffing needs, budget lines, WFM forecasts, FP&A analytics, supply counts        |
+| `packages/mcp`                      | MCP server for AI assistants: tools, API keys, plans and usage metering ([docs](docs/mcp.md))                    |
 | `packages/admin`                    | Review, reports, sources, duplicates, removals                                                                   |
 | `packages/email`                    | Resend or local-outbox delivery, email templates                                                                 |
 | `packages/ops`                      | Rate limits, PostHog events, Sentry error reports                                                                |
