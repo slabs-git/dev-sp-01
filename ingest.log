@@ -1,0 +1,637 @@
+
+> @samepath/worker@0.0.0 ingest /home/runner/work/dev-sp-01/dev-sp-01/apps/worker
+> tsx src/cli.ts ingest
+
+ok        ashby:abridge            fetched   34  upserted   34  closed   0
+ok        ashby:airbyte            fetched   12  upserted   12  closed   0
+not_found ashby:alloy              fetched    0  upserted    0  closed   0
+ok        ashby:ambiencehealthcare fetched   19  upserted   19  closed   0
+ok        ashby:apollo             fetched   28  upserted   28  closed   0
+ok        ashby:attio              fetched   24  upserted   24  closed   0
+ok        ashby:away               fetched   16  upserted   16  closed   0
+ok        ashby:baseten            fetched  112  upserted  112  closed   0
+not_found ashby:blackforestlabs    fetched    0  upserted    0  closed   0
+not_found ashby:cal                fetched    0  upserted    0  closed   0
+ok        ashby:character          fetched   13  upserted   13  closed   0
+ok        ashby:claylabs           fetched   57  upserted   57  closed   0
+ok        ashby:clerk              fetched    2  upserted    2  closed   0
+ok        ashby:clickhouse         fetched  214  upserted  214  closed   0
+ok        ashby:cognition          fetched  147  upserted  147  closed   0
+ok        ashby:cohere             fetched  116  upserted  116  closed   0
+ok        ashby:column             fetched   26  upserted   26  closed   0
+not_found ashby:coreweave          fetched    0  upserted    0  closed   0
+ok        ashby:crusoe             fetched  263  upserted  263  closed   0
+not_found ashby:dagster            fetched    0  upserted    0  closed   0
+ok        ashby:decagon            fetched   87  upserted   87  closed   0
+ok        ashby:elevenlabs         fetched   83  upserted   83  closed   0
+ok        ashby:fireworks          fetched  103  upserted  103  closed   0
+not_found ashby:flyio              fetched    0  upserted    0  closed   0
+not_found ashby:gong               fetched    0  upserted    0  closed   0
+ok        ashby:granola            fetched   24  upserted   24  closed   0
+not_found ashby:hadrian            fetched    0  upserted    0  closed   0
+ok        ashby:harvey             fetched  334  upserted  334  closed   0
+not_found ashby:hebbia             fetched    0  upserted    0  closed   0
+ok        ashby:hex                fetched   45  upserted   45  closed   0
+ok        ashby:hightouch          fetched    1  upserted    1  closed   0
+not_found ashby:hingehealth        fetched    0  upserted    0  closed   0
+not_found ashby:increase           fetched    0  upserted    0  closed   0
+not_found ashby:jasper             fetched    0  upserted    0  closed   0
+ok        ashby:kalshi             fetched   44  upserted   44  closed   0
+ok        ashby:lambda             fetched  115  upserted  115  closed   0
+ok        ashby:langchain          fetched  105  upserted  105  closed   0
+ok        ashby:linear             fetched   31  upserted   31  closed   0
+not_found ashby:lithic             fetched    0  upserted    0  closed   0
+ok        ashby:llamaindex         fetched    5  upserted    5  closed   0
+ok        ashby:loom               fetched    0  upserted    0  closed   0
+not_found ashby:lumalabs           fetched    0  upserted    0  closed   0
+ok        ashby:magic              fetched    9  upserted    9  closed   0
+ok        ashby:modal              fetched   63  upserted   63  closed   0
+not_found ashby:mode               fetched    0  upserted    0  closed   0
+ok        ashby:moderntreasury     fetched    3  upserted    3  closed   0
+ok        ashby:motherduck         fetched    7  upserted    7  closed   0
+ok        ashby:neon               fetched    1  upserted    1  closed   0
+not_found ashby:netlify            fetched    0  upserted    0  closed   0
+ok        ashby:notion             fetched  171  upserted  171  closed   0
+ok        ashby:openai             fetched  904  upserted  904  closed   0
+ok        ashby:perplexity         fetched  147  upserted  147  closed   0
+ok        ashby:persona            fetched    9  upserted    9  closed   0
+ok        ashby:physicalintelligence fetched   43  upserted   43  closed   0
+ok        ashby:pika               fetched   17  upserted   17  closed   0
+not_found ashby:pilot              fetched    0  upserted    0  closed   0
+ok        ashby:pinecone           fetched    9  upserted    9  closed   0
+ok        ashby:plaid              fetched  138  upserted  138  closed   0
+ok        ashby:polymarket         fetched   28  upserted   28  closed   0
+ok        ashby:poolside           fetched    4  upserted    4  closed   0
+ok        ashby:posthog            fetched   11  upserted   11  closed   0
+ok        ashby:railway            fetched    7  upserted    7  closed   0
+ok        ashby:ramp               fetched  186  upserted  186  closed   0
+ok        ashby:raycast            fetched    0  upserted    0  closed   0
+ok        ashby:reflectionai       fetched   40  upserted   40  closed   0
+ok        ashby:render             fetched   40  upserted   40  closed   0
+ok        ashby:replit             fetched   36  upserted   36  closed   0
+ok        ashby:resend             fetched    7  upserted    7  closed   0
+ok        ashby:rho                fetched   48  upserted   48  closed   0
+not_found ashby:rilldata           fetched    0  upserted    0  closed   0
+ok        ashby:Rothys             fetched   69  upserted   69  closed   0
+ok        ashby:runway             fetched    3  upserted    3  closed   0
+ok        ashby:sentry             fetched   39  upserted   39  closed   0
+ok        ashby:sierra             fetched  200  upserted  200  closed   0
+not_found ashby:skild              fetched    0  upserted    0  closed   0
+ok        ashby:snyk               fetched   36  upserted   36  closed   0
+ok        ashby:stytch             fetched    0  upserted    0  closed   0
+ok        ashby:suno               fetched   48  upserted   48  closed   0
+ok        ashby:supabase           fetched   81  upserted   81  closed   0
+not_found ashby:superhuman         fetched    0  upserted    0  closed   0
+not_found ashby:tailscale          fetched    0  upserted    0  closed   0
+ok        ashby:temporal           fetched  102  upserted  102  closed   0
+not_found ashby:thebrowsercompany  fetched    0  upserted    0  closed   0
+ok        ashby:unit               fetched    1  upserted    1  closed   0
+ok        ashby:vanta              fetched   49  upserted   49  closed   0
+ok        ashby:veho-tech-inc      fetched   42  upserted   42  closed   0
+not_found ashby:wandb              fetched    0  upserted    0  closed   0
+ok        ashby:warp               fetched   22  upserted   22  closed   0
+ok        ashby:watershed          fetched   44  upserted   44  closed   0
+ok        ashby:weaviate           fetched    2  upserted    2  closed   0
+not_found ashby:whatnot            fetched    0  upserted    0  closed   0
+ok        ashby:workos             fetched   27  upserted   27  closed   0
+ok        ashby:writer             fetched   49  upserted   49  closed   0
+ok        ashby:zapier             fetched    6  upserted    6  closed   0
+ok        ashby:zed                fetched    0  upserted    0  closed   0
+not_found ashby:zipline            fetched    0  upserted    0  closed   0
+not_found greenhouse:1password     fetched    0  upserted    0  closed   0
+not_found greenhouse:abnormalsecurity fetched    0  upserted    0  closed   0
+ok        greenhouse:affirm        fetched  220  upserted  220  closed   0
+ok        greenhouse:airbnb        fetched  184  upserted  184  closed   0
+ok        greenhouse:airtable      fetched   11  upserted   11  closed   0
+not_found greenhouse:amplitude     fetched    0  upserted    0  closed   0
+ok        greenhouse:andurilindustries fetched 2633  upserted 2633  closed   0
+ok        greenhouse:anthropic     fetched  720  upserted  720  closed   0
+not_found greenhouse:arcticwolf    fetched    0  upserted    0  closed   0
+ok        greenhouse:asana         fetched  118  upserted  118  closed   0
+not_found greenhouse:aurorainnovation fetched    0  upserted    0  closed   0
+not_found greenhouse:benchling     fetched    0  upserted    0  closed   0
+ok        greenhouse:betterment    fetched   19  upserted   19  closed   0
+ok        greenhouse:billcom       fetched   42  upserted   42  closed   0
+ok        greenhouse:brex          fetched  284  upserted  284  closed   0
+ok        greenhouse:calendly      fetched    2  upserted    2  closed   0
+ok        greenhouse:carta         fetched   64  upserted   64  closed   0
+ok        greenhouse:celonis       fetched  247  upserted  247  closed   0
+not_found greenhouse:chainalysis   fetched    0  upserted    0  closed   0
+ok        greenhouse:chanzuckerberginitiative fetched    3  upserted    3  closed   0
+not_found greenhouse:checkoutcom   fetched    0  upserted    0  closed   0
+ok        greenhouse:checkr        fetched   34  upserted   34  closed   0
+ok        greenhouse:chime         fetched   75  upserted   75  closed   0
+ok        greenhouse:cloudflare    fetched  551  upserted  551  closed   0
+ok        greenhouse:cockroachlabs fetched    7  upserted    7  closed   0
+not_found greenhouse:cohesity      fetched    0  upserted    0  closed   0
+ok        greenhouse:coinbase      fetched  245  upserted  245  closed   0
+ok        greenhouse:contentful    fetched   47  upserted   47  closed   0
+ok        greenhouse:databricks    fetched  798  upserted  798  closed   0
+ok        greenhouse:datadog       fetched  404  upserted  404  closed   0
+not_found greenhouse:dave          fetched    0  upserted    0  closed   0
+not_found greenhouse:dbtlabsinc    fetched    0  upserted    0  closed   0
+ok        greenhouse:discord       fetched   28  upserted   28  closed   0
+ok        greenhouse:dollarshaveclub fetched    6  upserted    6  closed   0
+ok        greenhouse:doordashusa   fetched  407  upserted  407  closed   0
+ok        greenhouse:dropbox       fetched   89  upserted   89  closed   0
+ok        greenhouse:duolingo      fetched   61  upserted   61  closed   0
+ok        greenhouse:elastic       fetched  334  upserted  334  closed   0
+ok        greenhouse:epicgames     fetched  106  upserted  106  closed   0
+not_found greenhouse:etsy          fetched    0  upserted    0  closed   0
+ok        greenhouse:evolvevacationrental fetched   10  upserted   10  closed   0
+ok        greenhouse:faire         fetched   71  upserted   71  closed   0
+ok        greenhouse:figma         fetched  148  upserted  148  closed   0
+ok        greenhouse:figureai      fetched  112  upserted  112  closed   0
+ok        greenhouse:fivetran      fetched  175  upserted  175  closed   0
+ok        greenhouse:flatironhealth fetched   17  upserted   17  closed   0
+ok        greenhouse:flexport      fetched  227  upserted  227  closed   0
+ok        greenhouse:gemini        fetched    5  upserted    5  closed   0
+ok        greenhouse:ginkgobioworks fetched   16  upserted   16  closed   0
+ok        greenhouse:gitlab        fetched  227  upserted  227  closed   0
+ok        greenhouse:gleanwork     fetched  108  upserted  108  closed   0
+ok        greenhouse:glossier      fetched    9  upserted    9  closed   0
+ok        greenhouse:gocardless    fetched   26  upserted   26  closed   0
+ok        greenhouse:grafanalabs   fetched  117  upserted  117  closed   0
+ok        greenhouse:gusto         fetched   84  upserted   84  closed   0
+ok        greenhouse:gymshark      fetched    2  upserted    2  closed   0
+ok        greenhouse:harrys        fetched   15  upserted   15  closed   0
+ok        greenhouse:hasbro        fetched   93  upserted   93  closed   0
+not_found greenhouse:himshers      fetched    0  upserted    0  closed   0
+ok        greenhouse:instacart     fetched  111  upserted  111  closed   0
+ok        greenhouse:intercom      fetched  143  upserted  143  closed   0
+ok        greenhouse:justworks     fetched   93  upserted   93  closed   0
+not_found greenhouse:klarna        fetched    0  upserted    0  closed   0
+ok        greenhouse:launchdarkly  fetched   30  upserted   30  closed   0
+ok        greenhouse:lucidsoftware fetched   19  upserted   19  closed   0
+ok        greenhouse:lyft          fetched  148  upserted  148  closed   0
+not_found greenhouse:marqeta       fetched    0  upserted    0  closed   0
+not_found greenhouse:miro          fetched    0  upserted    0  closed   0
+not_found greenhouse:mistplay      fetched    0  upserted    0  closed   0
+ok        greenhouse:mixpanel      fetched   43  upserted   43  closed   0
+not_found greenhouse:momentive     fetched    0  upserted    0  closed   0
+ok        greenhouse:mongodb       fetched  452  upserted  452  closed   0
+ok        greenhouse:monzo         fetched   61  upserted   61  closed   0
+ok        greenhouse:msfcareers    fetched    6  upserted    6  closed   0
+ok        greenhouse:n26           fetched   23  upserted   23  closed   0
+ok        greenhouse:newrelic      fetched   38  upserted   38  closed   0
+ok        greenhouse:nextdoor      fetched   26  upserted   26  closed   0
+ok        greenhouse:nflcareers    fetched   44  upserted   44  closed   0
+not_found greenhouse:niantic       fetched    0  upserted    0  closed   0
+ok        greenhouse:nuro          fetched   90  upserted   90  closed   0
+not_found greenhouse:nutanix       fetched    0  upserted    0  closed   0
+ok        greenhouse:okta          fetched  339  upserted  339  closed   0
+ok        greenhouse:omadahealth   fetched   27  upserted   27  closed   0
+ok        greenhouse:onemedical    fetched  306  upserted  306  closed   0
+ok        greenhouse:oscar         fetched  168  upserted  168  closed   0
+ok        greenhouse:pagerduty     fetched   52  upserted   52  closed   0
+ok        greenhouse:peloton       fetched   50  upserted   50  closed   0
+ok        greenhouse:penninteractive fetched   23  upserted   23  closed   0
+not_found greenhouse:personio      fetched    0  upserted    0  closed   0
+ok        greenhouse:pinterest     fetched  131  upserted  131  closed   0
+not_found greenhouse:postman       fetched    0  upserted    0  closed   0
+ok        greenhouse:qualtrics     fetched  212  upserted  212  closed   0
+ok        greenhouse:recursionpharmaceuticals fetched   26  upserted   26  closed   0
+ok        greenhouse:reddit        fetched  183  upserted  183  closed   0
+ok        greenhouse:remotecom     fetched    0  upserted    0  closed   0
+not_found greenhouse:revolut       fetched    0  upserted    0  closed   0
+ok        greenhouse:riotgames     fetched  194  upserted  194  closed   0
+not_found greenhouse:rippling      fetched    0  upserted    0  closed   0
+ok        greenhouse:robinhood     fetched  183  upserted  183  closed   0
+ok        greenhouse:roblox        fetched  257  upserted  257  closed   0
+not_found greenhouse:robustintelligence fetched    0  upserted    0  closed   0
+ok        greenhouse:rubrik        fetched  226  upserted  226  closed   0
+ok        greenhouse:samsara       fetched  317  upserted  317  closed   0
+ok        greenhouse:scaleai       fetched  164  upserted  164  closed   0
+ok        greenhouse:scopely       fetched  156  upserted  156  closed   0
+ok        greenhouse:smartsheet    fetched   77  upserted   77  closed   0
+ok        greenhouse:sofi          fetched   61  upserted   61  closed   0
+ok        greenhouse:spacex        fetched 3495  upserted 3495  closed   0
+ok        greenhouse:squarespace   fetched   22  upserted   22  closed   0
+ok        greenhouse:stabilityai   fetched    5  upserted    5  closed   0
+ok        greenhouse:stripe        fetched  730  upserted  730  closed   0
+ok        greenhouse:talkspacetherapist fetched   48  upserted   48  closed   0
+ok        greenhouse:tanium        fetched   70  upserted   70  closed   0
+ok        greenhouse:tegnainc      fetched  276  upserted  276  closed   0
+not_found greenhouse:tempus        fetched    0  upserted    0  closed   0
+not_found greenhouse:thumbtack     fetched    0  upserted    0  closed   0
+ok        greenhouse:toast         fetched  263  upserted  263  closed   0
+ok        greenhouse:togetherai    fetched   80  upserted   80  closed   0
+ok        greenhouse:traegergrills fetched   14  upserted   14  closed   0
+ok        greenhouse:tripactions   fetched  223  upserted  223  closed   0
+ok        greenhouse:twilio        fetched  110  upserted  110  closed   0
+ok        greenhouse:twitch        fetched   50  upserted   50  closed   0
+not_found greenhouse:udemy         fetched    0  upserted    0  closed   0
+not_found greenhouse:unity3d       fetched    0  upserted    0  closed   0
+ok        greenhouse:upstart       fetched   70  upserted   70  closed   0
+ok        greenhouse:vercel        fetched   77  upserted   77  closed   0
+not_found greenhouse:vimeo         fetched    0  upserted    0  closed   0
+ok        greenhouse:waymo         fetched  333  upserted  333  closed   0
+ok        greenhouse:wise          fetched   18  upserted   18  closed   0
+ok        greenhouse:wizinc        fetched   84  upserted   84  closed   0
+not_found greenhouse:xai           fetched    0  upserted    0  closed   0
+ok        greenhouse:yext          fetched   33  upserted   33  closed   0
+ok        greenhouse:zocdoc        fetched   65  upserted   65  closed   0
+not_found lever:appliedintuition   fetched    0  upserted    0  closed   0
+not_found lever:atlassian          fetched    0  upserted    0  closed   0
+ok        lever:binance            fetched    4  upserted    4  closed   0
+not_found lever:canva              fetched    0  upserted    0  closed   0
+ok        lever:cfsenergy          fetched  137  upserted  137  closed   0
+not_found lever:cruise             fetched    0  upserted    0  closed   0
+ok        lever:dnb                fetched   79  upserted   79  closed   0
+ok        lever:gopuff             fetched  757  upserted  757  closed   0
+ok        lever:hive               fetched   75  upserted   75  closed   0
+ok        lever:kraken123          fetched    0  upserted    0  closed   0
+not_found lever:leidos             fetched    0  upserted    0  closed   0
+not_found lever:lime               fetched    0  upserted    0  closed   0
+ok        lever:lyrahealth         fetched  400  upserted  400  closed   0
+ok        lever:matchgroup         fetched   74  upserted   74  closed   0
+not_found lever:matterport         fetched    0  upserted    0  closed   0
+ok        lever:metabase           fetched   21  upserted   21  closed   0
+ok        lever:nium               fetched   37  upserted   37  closed   0
+ok        lever:nomihealth         fetched    5  upserted    5  closed   0
+ok        lever:outreach           fetched   13  upserted   13  closed   0
+ok        lever:palantir           fetched  309  upserted  309  closed   0
+ok        lever:pigment            fetched  123  upserted  123  closed   0
+ok        lever:ppfa               fetched   26  upserted   26  closed   0
+ok        lever:ro                 fetched   54  upserted   54  closed   0
+not_found lever:rokt               fetched    0  upserted    0  closed   0
+ok        lever:rover              fetched   12  upserted   12  closed   0
+not_found lever:saronic            fetched    0  upserted    0  closed   0
+ok        lever:spotify            fetched    0  upserted    0  closed   0
+ok        lever:veeva              fetched  869  upserted  869  closed   0
+ok        lever:wealthfront        fetched   14  upserted   14  closed   0
+ok        lever:wmg                fetched   34  upserted   34  closed   0
+not_found lever:zetaglobal         fetched    0  upserted    0  closed   0
+ok        lever:zoox               fetched  259  upserted  259  closed   0
+ok        smartrecruiters:Allegro  fetched    1  upserted    1  closed   0
+ok        smartrecruiters:Avast    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Bolt     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:BookingHoldings fetched    0  upserted    0  closed   0
+ok        smartrecruiters:BoschGroup fetched 2000  upserted 2000  closed   0
+ok        smartrecruiters:Canonical fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Colliers fetched   72  upserted   72  closed   0
+ok        smartrecruiters:DeliveryHero fetched  804  upserted  804  closed   0
+ok        smartrecruiters:Deloitte6 fetched  185  upserted  185  closed   0
+ok        smartrecruiters:Devoteam fetched  998  upserted  998  closed   0
+ok        smartrecruiters:Endava   fetched  169  upserted  169  closed   0
+ok        smartrecruiters:Equinox  fetched  783  upserted  783  closed   0
+ok        smartrecruiters:Experian fetched  419  upserted  419  closed   0
+ok        smartrecruiters:GenDigital fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Getir    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:KAYAK    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:McAfee   fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Nagarro  fetched    0  upserted    0  closed   0
+ok        smartrecruiters:NielsenIQ fetched  403  upserted  403  closed   0
+ok        smartrecruiters:PublicisGroupe fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Sabre    fetched    0  upserted    0  closed   0
+ok        smartrecruiters:ServiceNow fetched    2  upserted    2  closed   0
+ok        smartrecruiters:Skillsoft fetched    0  upserted    0  closed   0
+ok        smartrecruiters:SquareEnix fetched    0  upserted    0  closed   0
+ok        smartrecruiters:SteelcaseInc fetched   25  upserted   25  closed   0
+ok        smartrecruiters:TheNielsenCompany fetched  122  upserted  122  closed   0
+ok        smartrecruiters:UberFreight fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Ubisoft2 fetched  244  upserted  244  closed   0
+ok        smartrecruiters:Visa     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:VuoriInc fetched  276  upserted  276  closed   0
+ok        smartrecruiters:WesternDigital fetched  360  upserted  360  closed   0
+ok        smartrecruiters:Wix2     fetched   91  upserted   91  closed   0
+ok        smartrecruiters:Wolt     fetched    0  upserted    0  closed   0
+ok        smartrecruiters:Zalando  fetched    0  upserted    0  closed   0
+ok        workable:agileactors     fetched   21  upserted   21  closed   0
+ok        workable:blueground      fetched    3  upserted    3  closed   0
+ok        workable:doist           fetched    0  upserted    0  closed   0
+ok        workable:epignosis       fetched   12  upserted    8  closed   0
+ok        workable:hackajob        fetched    0  upserted    0  closed   0
+not_found workable:hostinger       fetched    0  upserted    0  closed   0
+ok        workable:huggg           fetched    0  upserted    0  closed   0
+ok        workable:huggingface     fetched    7  upserted    7  closed   0
+ok        workable:kiwi            fetched    0  upserted    0  closed   0
+not_found workable:lokalise        fetched    0  upserted    0  closed   0
+not_found workable:mews            fetched    0  upserted    0  closed   0
+ok        workable:omnipresent     fetched    0  upserted    0  closed   0
+ok        workable:paddle          fetched    0  upserted    0  closed   0
+not_found workable:photoroom       fetched    0  upserted    0  closed   0
+not_found workable:pleo            fetched    0  upserted    0  closed   0
+ok        workable:productboard    fetched    0  upserted    0  closed   0
+ok        workable:satispay        fetched    0  upserted    0  closed   0
+ok        workable:scaleway        fetched    0  upserted    0  closed   0
+ok        workable:skroutz         fetched    8  upserted    8  closed   0
+not_found workable:taxfix          fetched    0  upserted    0  closed   0
+not_found workable:thebeat         fetched    0  upserted    0  closed   0
+ok        workable:toggl           fetched    0  upserted    0  closed   0
+ok        workable:typeform        fetched    0  upserted    0  closed   0
+ok        workable:vivawallet      fetched    0  upserted    0  closed   0
+not_found workable:workable        fetched    0  upserted    0  closed   0
+error     workday:3m/wd1/Search    fetched    0  upserted    0  closed   0  HTTP 429 for https://3m.wd1.myworkdayjobs.com/wday/cxs/3m/Search/jobs
+error     workday:aah/wd115/External fetched    0  upserted    0  closed   0  HTTP 429 for https://aah.wd115.myworkdayjobs.com/wday/cxs/aah/External/jobs
+error     workday:abbott/wd5/abbottcareers fetched    0  upserted    0  closed   0  HTTP 429 for https://abbott.wd5.myworkdayjobs.com/wday/cxs/abbott/abbottcareers/jobs
+ok        workday:abercrombie/wd108/anf fetched 2000  upserted 2000  closed   0
+error     workday:academy/wd1/careers fetched    0  upserted    0  closed   0  HTTP 429 for https://academy.wd1.myworkdayjobs.com/wday/cxs/academy/careers/jobs
+error     workday:activision/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://activision.wd1.myworkdayjobs.com/wday/cxs/activision/External/jobs
+error     workday:adobe/wd5/external_experienced fetched    0  upserted    0  closed   0  HTTP 429 for https://adobe.wd5.myworkdayjobs.com/wday/cxs/adobe/external_experienced/jobs
+error     workday:agilent/wd5/Agilent_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://agilent.wd5.myworkdayjobs.com/wday/cxs/agilent/Agilent_Careers/jobs
+error     workday:aig/wd1/aig      fetched    0  upserted    0  closed   0  HTTP 429 for https://aig.wd1.myworkdayjobs.com/wday/cxs/aig/aig/jobs
+error     workday:allstate/wd5/Allstate_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://allstate.wd5.myworkdayjobs.com/wday/cxs/allstate/Allstate_Careers/jobs
+error     workday:amat/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://amat.wd1.myworkdayjobs.com/wday/cxs/amat/External/jobs
+error     workday:ameren/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://ameren.wd1.myworkdayjobs.com/wday/cxs/ameren/External/jobs
+error     workday:ameriprise/wd5/Ameriprise fetched    0  upserted    0  closed   0  HTTP 429 for https://ameriprise.wd5.myworkdayjobs.com/wday/cxs/ameriprise/Ameriprise/jobs
+error     workday:amfam/wd1/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://amfam.wd1.myworkdayjobs.com/wday/cxs/amfam/Careers/jobs
+error     workday:amgen/wd1/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://amgen.wd1.myworkdayjobs.com/wday/cxs/amgen/Careers/jobs
+error     workday:analogdevices/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://analogdevices.wd1.myworkdayjobs.com/wday/cxs/analogdevices/External/jobs
+error     workday:autodesk/wd1/Ext fetched    0  upserted    0  closed   0  HTTP 429 for https://autodesk.wd1.myworkdayjobs.com/wday/cxs/autodesk/Ext/jobs
+error     workday:bannerhealth/wd108/Careers fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      2,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      2,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:baxter/wd1/baxter fetched    0  upserted    0  closed   0  HTTP 429 for https://baxter.wd1.myworkdayjobs.com/wday/cxs/baxter/baxter/jobs
+error     workday:bdx/wd1/EXTERNAL_CAREER_SITE_USA fetched    0  upserted    0  closed   0  HTTP 429 for https://bdx.wd1.myworkdayjobs.com/wday/cxs/bdx/EXTERNAL_CAREER_SITE_USA/jobs
+error     workday:becu/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://becu.wd1.myworkdayjobs.com/wday/cxs/becu/External/jobs
+error     workday:beyondmeat/wd1/External_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://beyondmeat.wd1.myworkdayjobs.com/wday/cxs/beyondmeat/External_Careers/jobs
+error     workday:biibhr/wd3/external fetched    0  upserted    0  closed   0  HTTP 429 for https://biibhr.wd3.myworkdayjobs.com/wday/cxs/biibhr/external/jobs
+error     workday:blackrock/wd1/BlackRock_Professional fetched    0  upserted    0  closed   0  HTTP 429 for https://blackrock.wd1.myworkdayjobs.com/wday/cxs/blackrock/BlackRock_Professional/jobs
+error     workday:blackstone/wd1/Blackstone_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://blackstone.wd1.myworkdayjobs.com/wday/cxs/blackstone/Blackstone_Careers/jobs
+error     workday:boeing/wd1/EXTERNAL_CAREERS fetched    0  upserted    0  closed   0  HTTP 429 for https://boeing.wd1.myworkdayjobs.com/wday/cxs/boeing/EXTERNAL_CAREERS/jobs
+error     workday:bpinternational/wd3/bpCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://bpinternational.wd3.myworkdayjobs.com/wday/cxs/bpinternational/bpCareers/jobs
+error     workday:bristolmyerssquibb/wd5/BMS fetched    0  upserted    0  closed   0  HTTP 429 for https://bristolmyerssquibb.wd5.myworkdayjobs.com/wday/cxs/bristolmyerssquibb/BMS/jobs
+error     workday:broadcom/wd1/External_Career fetched    0  upserted    0  closed   0  HTTP 429 for https://broadcom.wd1.myworkdayjobs.com/wday/cxs/broadcom/External_Career/jobs
+error     workday:brown/wd5/staff-careers-brown fetched    0  upserted    0  closed   0  HTTP 429 for https://brown.wd5.myworkdayjobs.com/wday/cxs/brown/staff-careers-brown/jobs
+ok        workday:capitalone/wd12/Capital_One fetched 2000  upserted 1999  closed   0
+error     workday:caresource/wd1/Caresource fetched    0  upserted    0  closed   0  HTTP 429 for https://caresource.wd1.myworkdayjobs.com/wday/cxs/caresource/Caresource/jobs
+ok        workday:carilionclinic/wd12/External_Careers fetched  399  upserted  399  closed   0
+error     workday:carlyle/wd1/carlyle fetched    0  upserted    0  closed   0  HTTP 429 for https://carlyle.wd1.myworkdayjobs.com/wday/cxs/carlyle/carlyle/jobs
+error     workday:carters/wd1/CartersCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://carters.wd1.myworkdayjobs.com/wday/cxs/carters/CartersCareers/jobs
+ok        workday:cengage/wd5/CengageNorthAmericaCareers fetched   45  upserted   45  closed   0
+error     workday:centene/wd5/centene_external fetched    0  upserted    0  closed   0  HTTP 429 for https://centene.wd5.myworkdayjobs.com/wday/cxs/centene/centene_external/jobs
+ok        workday:chop/wd108/CHOPExternalCareers fetched  292  upserted  292  closed   0
+error     workday:churchdwight/wd1/chdcareers fetched    0  upserted    0  closed   0  HTTP 429 for https://churchdwight.wd1.myworkdayjobs.com/wday/cxs/churchdwight/chdcareers/jobs
+error     workday:cigna/wd5/cignacareers fetched    0  upserted    0  closed   0  HTTP 429 for https://cigna.wd5.myworkdayjobs.com/wday/cxs/cigna/cignacareers/jobs
+error     workday:citi/wd5/2       fetched    0  upserted    0  closed   0  HTTP 429 for https://citi.wd5.myworkdayjobs.com/wday/cxs/citi/2/jobs
+error     workday:cityblockhealth/wd1/CityblockExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://cityblockhealth.wd1.myworkdayjobs.com/wday/cxs/cityblockhealth/CityblockExternalCareerSite/jobs
+error     workday:cmu/wd115/CMU    fetched    0  upserted    0  closed   0  HTTP 429 for https://cmu.wd115.myworkdayjobs.com/wday/cxs/cmu/CMU/jobs
+error     workday:comcast/wd5/Comcast_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://comcast.wd5.myworkdayjobs.com/wday/cxs/comcast/Comcast_Careers/jobs
+error     workday:condenast/wd115/CondeCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://condenast.wd115.myworkdayjobs.com/wday/cxs/condenast/CondeCareers/jobs
+error     workday:conocophillips/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://conocophillips.wd1.myworkdayjobs.com/wday/cxs/conocophillips/External/jobs
+error     workday:crowdstrike/wd5/crowdstrikecareers fetched    0  upserted    0  closed   0  HTTP 429 for https://crowdstrike.wd5.myworkdayjobs.com/wday/cxs/crowdstrike/crowdstrikecareers/jobs
+error     workday:crowe/wd12/External_Careers fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      7,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:crownholdings/wd501/CrownHoldings fetched    0  upserted    0  closed   0  HTTP 429 for https://crownholdings.wd501.myworkdayjobs.com/wday/cxs/crownholdings/CrownHoldings/jobs
+error     workday:dell/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://dell.wd1.myworkdayjobs.com/wday/cxs/dell/External/jobs
+error     workday:denver/wd1/CCD-denver-denvergov-CSC_Jobs-Civil_service_jobs-Police_Jobs-Fire_Jobs fetched    0  upserted    0  closed   0  HTTP 429 for https://denver.wd1.myworkdayjobs.com/wday/cxs/denver/CCD-denver-denvergov-CSC_Jobs-Civil_service_jobs-Police_Jobs-Fire_Jobs/jobs
+error     workday:devoted/wd1/Devoted fetched    0  upserted    0  closed   0  HTTP 429 for https://devoted.wd1.myworkdayjobs.com/wday/cxs/devoted/Devoted/jobs
+ok        workday:diamondbackenergy/wd12/DBE fetched   28  upserted   28  closed   0
+error     workday:disney/wd5/disneycareer fetched    0  upserted    0  closed   0  HTTP 429 for https://disney.wd5.myworkdayjobs.com/wday/cxs/disney/disneycareer/jobs
+error     workday:ea/wd1/EA_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://ea.wd1.myworkdayjobs.com/wday/cxs/ea/EA_Careers/jobs
+error     workday:ebay/wd5/apply   fetched    0  upserted    0  closed   0  HTTP 429 for https://ebay.wd5.myworkdayjobs.com/wday/cxs/ebay/apply/jobs
+error     workday:edwards/wd5/EdwardsCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://edwards.wd5.myworkdayjobs.com/wday/cxs/edwards/EdwardsCareers/jobs
+error     workday:elevancehealth/wd1/ANT fetched    0  upserted    0  closed   0  HTTP 429 for https://elevancehealth.wd1.myworkdayjobs.com/wday/cxs/elevancehealth/ANT/jobs
+error     workday:expedia/wd5/search fetched    0  upserted    0  closed   0  HTTP 429 for https://expedia.wd5.myworkdayjobs.com/wday/cxs/expedia/search/jobs
+error     workday:fanniemae/wd1/FannieMaeCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://fanniemae.wd1.myworkdayjobs.com/wday/cxs/fanniemae/FannieMaeCareers/jobs
+error     workday:ferguson/wd1/Ferguson_Experienced fetched    0  upserted    0  closed   0  HTTP 429 for https://ferguson.wd1.myworkdayjobs.com/wday/cxs/ferguson/Ferguson_Experienced/jobs
+error     workday:fivebelow/wd1/FivebelowCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://fivebelow.wd1.myworkdayjobs.com/wday/cxs/fivebelow/FivebelowCareers/jobs
+error     workday:flextronics/wd1/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://flextronics.wd1.myworkdayjobs.com/wday/cxs/flextronics/Careers/jobs
+ok        workday:fluenceenergy/wd12/fluenceenergy-jobs fetched    8  upserted    8  closed   0
+error     workday:fmr/wd1/FidelityCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://fmr.wd1.myworkdayjobs.com/wday/cxs/fmr/FidelityCareers/jobs
+ok        workday:fticonsulting/wd108/FticonsultingCareers fetched  220  upserted  220  closed   0
+error     workday:geisinger/wd5/GeisingerExternal fetched    0  upserted    0  closed   0  HTTP 429 for https://geisinger.wd5.myworkdayjobs.com/wday/cxs/geisinger/GeisingerExternal/jobs
+error     workday:generalmotors/wd5/Careers_GM fetched    0  upserted    0  closed   0  HTTP 429 for https://generalmotors.wd5.myworkdayjobs.com/wday/cxs/generalmotors/Careers_GM/jobs
+error     workday:genmills/wd1/GMI_External_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://genmills.wd1.myworkdayjobs.com/wday/cxs/genmills/GMI_External_Careers/jobs
+ok        workday:genpact/wd108/External_Careers fetched 1997  upserted 1983  closed   0
+error     workday:georgia/wd5/TGC  fetched    0  upserted    0  closed   0  HTTP 429 for https://georgia.wd5.myworkdayjobs.com/wday/cxs/georgia/TGC/jobs
+error     workday:gfs/wd5/usjobs-gen-gfs fetched    0  upserted    0  closed   0  HTTP 429 for https://gfs.wd5.myworkdayjobs.com/wday/cxs/gfs/usjobs-gen-gfs/jobs
+error     workday:ghc/wd1/Kaplan_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://ghc.wd1.myworkdayjobs.com/wday/cxs/ghc/Kaplan_Careers/jobs
+error     workday:gilead/wd1/GileadCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://gilead.wd1.myworkdayjobs.com/wday/cxs/gilead/GileadCareers/jobs
+ok        workday:habitat/wd12/External fetched    9  upserted    9  closed   0
+ok        workday:houstonmethodist/wd12/GTI fetched 1299  upserted 1299  closed   0
+error     workday:hp/wd5/ExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://hp.wd5.myworkdayjobs.com/wday/cxs/hp/ExternalCareerSite/jobs
+error     workday:icon/wd3/broadbean_external fetched    0  upserted    0  closed   0  HTTP 429 for https://icon.wd3.myworkdayjobs.com/wday/cxs/icon/broadbean_external/jobs
+error     workday:imh/wd108/IntermountainCareers fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      3,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      3,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:insulet/wd5/insuletcareers fetched    0  upserted    0  closed   0  HTTP 429 for https://insulet.wd5.myworkdayjobs.com/wday/cxs/insulet/insuletcareers/jobs
+error     workday:intel/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs
+error     workday:intuit/wd1/Intuit fetched    0  upserted    0  closed   0  HTTP 429 for https://intuit.wd1.myworkdayjobs.com/wday/cxs/intuit/Intuit/jobs
+error     workday:invesco/wd1/IVZ  fetched    0  upserted    0  closed   0  HTTP 429 for https://invesco.wd1.myworkdayjobs.com/wday/cxs/invesco/IVZ/jobs
+ok        workday:invitationhomes/wd503/INVH fetched   49  upserted   49  closed   0
+error     workday:iqvia/wd1/Iqvia  fetched    0  upserted    0  closed   0  HTTP 429 for https://iqvia.wd1.myworkdayjobs.com/wday/cxs/iqvia/Iqvia/jobs
+error     workday:isu/wd1/IowaStateJobs fetched    0  upserted    0  closed   0  HTTP 429 for https://isu.wd1.myworkdayjobs.com/wday/cxs/isu/IowaStateJobs/jobs
+error     workday:jbhunt/wd501/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://jbhunt.wd501.myworkdayjobs.com/wday/cxs/jbhunt/Careers/jobs
+error     workday:jj/wd5/JJ        fetched    0  upserted    0  closed   0  HTTP 429 for https://jj.wd5.myworkdayjobs.com/wday/cxs/jj/JJ/jobs
+error     workday:kellyservices/wd503/corporatecareers-kellyservices-com fetched    0  upserted    0  closed   0  HTTP 429 for https://kellyservices.wd503.myworkdayjobs.com/wday/cxs/kellyservices/corporatecareers-kellyservices-com/jobs
+error     workday:kindercare/wd5/ExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://kindercare.wd5.myworkdayjobs.com/wday/cxs/kindercare/ExternalCareerSite/jobs
+error     workday:kohls/wd504/kohlscareers fetched    0  upserted    0  closed   0  HTTP 429 for https://kohls.wd504.myworkdayjobs.com/wday/cxs/kohls/kohlscareers/jobs
+error     workday:landolakes/wd1/LandOLakes fetched    0  upserted    0  closed   0  HTTP 429 for https://landolakes.wd1.myworkdayjobs.com/wday/cxs/landolakes/LandOLakes/jobs
+error     workday:levistraussandco/wd5/External fetched    0  upserted    0  closed   0  HTTP 429 for https://levistraussandco.wd5.myworkdayjobs.com/wday/cxs/levistraussandco/External/jobs
+error     workday:lsu/wd1/lsu      fetched    0  upserted    0  closed   0  HTTP 429 for https://lsu.wd1.myworkdayjobs.com/wday/cxs/lsu/lsu/jobs
+error     workday:marvell/wd1/MarvellCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://marvell.wd1.myworkdayjobs.com/wday/cxs/marvell/MarvellCareers/jobs
+error     workday:mastercard/wd1/CorporateCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://mastercard.wd1.myworkdayjobs.com/wday/cxs/mastercard/CorporateCareers/jobs
+error     workday:mckesson/wd3/External_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://mckesson.wd3.myworkdayjobs.com/wday/cxs/mckesson/External_Careers/jobs
+error     workday:mclaneco/wd5/McLaneCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://mclaneco.wd5.myworkdayjobs.com/wday/cxs/mclaneco/McLaneCareers/jobs
+error     workday:meijer/wd5/Meijer_Stores_Hourly fetched    0  upserted    0  closed   0  HTTP 429 for https://meijer.wd5.myworkdayjobs.com/wday/cxs/meijer/Meijer_Stores_Hourly/jobs
+error     workday:mercy/wd1/MercyCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://mercy.wd1.myworkdayjobs.com/wday/cxs/mercy/MercyCareers/jobs
+error     workday:micron/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://micron.wd1.myworkdayjobs.com/wday/cxs/micron/External/jobs
+error     workday:millerknoll/wd1/Millerknoll fetched    0  upserted    0  closed   0  HTTP 429 for https://millerknoll.wd1.myworkdayjobs.com/wday/cxs/millerknoll/Millerknoll/jobs
+error     workday:moodys/wd5/External fetched    0  upserted    0  closed   0  HTTP 429 for https://moodys.wd5.myworkdayjobs.com/wday/cxs/moodys/External/jobs
+error     workday:motorolasolutions/wd5/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://motorolasolutions.wd5.myworkdayjobs.com/wday/cxs/motorolasolutions/Careers/jobs
+error     workday:nationwidechildrens/wd5/NCHCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://nationwidechildrens.wd5.myworkdayjobs.com/wday/cxs/nationwidechildrens/NCHCareers/jobs
+ok        workday:nature/wd108/ExternalCareers fetched   66  upserted   66  closed   0
+ok        workday:nba/wd108/NbaCareers fetched   45  upserted   45  closed   0
+ok        workday:nc/wd108/Nc_Careers fetched  969  upserted  969  closed   0
+error     workday:netskope/wd5/Netskope_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://netskope.wd5.myworkdayjobs.com/wday/cxs/netskope/Netskope_Careers/jobs
+error     workday:nike/wd1/nke     fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      3,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      3,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:northeastern/wd1/careers fetched    0  upserted    0  closed   0  HTTP 429 for https://northeastern.wd1.myworkdayjobs.com/wday/cxs/northeastern/careers/jobs
+error     workday:nvidia/wd5/NVIDIAExternalCareerSite fetched    0  upserted    0  closed   0  HTTP 429 for https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs
+error     workday:ochsner/wd1/Ochsner fetched    0  upserted    0  closed   0  HTTP 429 for https://ochsner.wd1.myworkdayjobs.com/wday/cxs/ochsner/Ochsner/jobs
+error     workday:oregonstate/wd501/OSU_Careers_Site fetched    0  upserted    0  closed   0  HTTP 429 for https://oregonstate.wd501.myworkdayjobs.com/wday/cxs/oregonstate/OSU_Careers_Site/jobs
+error     workday:osu/wd1/OSUCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://osu.wd1.myworkdayjobs.com/wday/cxs/osu/OSUCareers/jobs
+error     workday:otis/wd504/REC_Ext_Gateway fetched    0  upserted    0  closed   0  HTTP 429 for https://otis.wd504.myworkdayjobs.com/wday/cxs/otis/REC_Ext_Gateway/jobs
+error     workday:ouryahoo/wd5/careers fetched    0  upserted    0  closed   0  HTTP 429 for https://ouryahoo.wd5.myworkdayjobs.com/wday/cxs/ouryahoo/careers/jobs
+error     workday:owensminor/wd1/OMCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://owensminor.wd1.myworkdayjobs.com/wday/cxs/owensminor/OMCareers/jobs
+error     workday:oxy/wd5/Corporate fetched    0  upserted    0  closed   0  HTTP 429 for https://oxy.wd5.myworkdayjobs.com/wday/cxs/oxy/Corporate/jobs
+error     workday:paloaltonetworks/wd1/External fetched    0  upserted    0  closed   0  HTTP 422 for https://paloaltonetworks.wd1.myworkdayjobs.com/wday/cxs/paloaltonetworks/External/jobs
+error     workday:paypal/wd1/jobs  fetched    0  upserted    0  closed   0  HTTP 429 for https://paypal.wd1.myworkdayjobs.com/wday/cxs/paypal/jobs/jobs
+error     workday:petco/wd504/External fetched    0  upserted    0  closed   0  HTTP 429 for https://petco.wd504.myworkdayjobs.com/wday/cxs/petco/External/jobs
+error     workday:pnc/wd5/External fetched    0  upserted    0  closed   0  HTTP 429 for https://pnc.wd5.myworkdayjobs.com/wday/cxs/pnc/External/jobs
+ok        workday:prim/wd108/Primoris fetched  780  upserted  768  closed   0
+error     workday:purple/wd1/purplecareers fetched    0  upserted    0  closed   0  HTTP 429 for https://purple.wd1.myworkdayjobs.com/wday/cxs/purple/purplecareers/jobs
+ok        workday:quakerhoughton/wd108/External fetched   46  upserted   46  closed   0
+error     workday:redhat/wd5/jobs  fetched    0  upserted    0  closed   0  HTTP 429 for https://redhat.wd5.myworkdayjobs.com/wday/cxs/redhat/jobs/jobs
+error     workday:rochester/wd5/UR_Nursing fetched    0  upserted    0  closed   0  HTTP 429 for https://rochester.wd5.myworkdayjobs.com/wday/cxs/rochester/UR_Nursing/jobs
+error     workday:rxo/wd501/rxojobs fetched    0  upserted    0  closed   0  HTTP 429 for https://rxo.wd501.myworkdayjobs.com/wday/cxs/rxo/rxojobs/jobs
+ok        workday:salesforce/wd12/External_Career_Site fetched 1457  upserted 1457  closed   0
+error     workday:sanofi/wd3/SanofiCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://sanofi.wd3.myworkdayjobs.com/wday/cxs/sanofi/SanofiCareers/jobs
+error     workday:scholastic/wd5/External fetched    0  upserted    0  closed   0  HTTP 429 for https://scholastic.wd5.myworkdayjobs.com/wday/cxs/scholastic/External/jobs
+ok        workday:schoolsfirstfcu/wd115/Careers fetched   56  upserted   56  closed   0
+error     workday:sec/wd3/Samsung_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://sec.wd3.myworkdayjobs.com/wday/cxs/sec/Samsung_Careers/jobs
+error     workday:sentara/wd1/SCS  fetched    0  upserted    0  closed   0  HTTP 429 for https://sentara.wd1.myworkdayjobs.com/wday/cxs/sentara/SCS/jobs
+error     workday:sharp/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://sharp.wd1.myworkdayjobs.com/wday/cxs/sharp/External/jobs
+error     workday:snapchat/wd1/snap fetched    0  upserted    0  closed   0  HTTP 429 for https://snapchat.wd1.myworkdayjobs.com/wday/cxs/snapchat/snap/jobs
+error     workday:sonos/wd1/sonos  fetched    0  upserted    0  closed   0  HTTP 429 for https://sonos.wd1.myworkdayjobs.com/wday/cxs/sonos/sonos/jobs
+error     workday:spgi/wd5/SPGI_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://spgi.wd5.myworkdayjobs.com/wday/cxs/spgi/SPGI_Careers/jobs
+error     workday:splunk/wd1/splunk fetched    0  upserted    0  closed   0  HTTP 422 for https://splunk.wd1.myworkdayjobs.com/wday/cxs/splunk/splunk/jobs
+error     workday:stanfordmedicine/wd115/SHC_External_Career_Site fetched    0  upserted    0  closed   0  HTTP 429 for https://stanfordmedicine.wd115.myworkdayjobs.com/wday/cxs/stanfordmedicine/SHC_External_Career_Site/jobs
+error     workday:statestreet/wd1/Global fetched    0  upserted    0  closed   0  HTTP 429 for https://statestreet.wd1.myworkdayjobs.com/wday/cxs/statestreet/Global/jobs
+error     workday:stryker/wd1/StrykerCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://stryker.wd1.myworkdayjobs.com/wday/cxs/stryker/StrykerCareers/jobs
+error     workday:sunriseseniorliving/wd12/SUNRISE_EXT_CAREERS fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      12,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      12,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:synchronyfinancial/wd5/careers fetched    0  upserted    0  closed   0  HTTP 429 for https://synchronyfinancial.wd5.myworkdayjobs.com/wday/cxs/synchronyfinancial/careers/jobs
+ok        workday:tapestry/wd108/Tapestry_Careers fetched 2000  upserted 2000  closed   0
+error     workday:target/wd5/targetcareers fetched    0  upserted    0  closed   0  HTTP 429 for https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers/jobs
+error     workday:taskus/wd1/Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://taskus.wd1.myworkdayjobs.com/wday/cxs/taskus/Careers/jobs
+error     workday:td/wd3/TD_Bank_Careers fetched    0  upserted    0  closed   0  HTTP 429 for https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD_Bank_Careers/jobs
+ok        workday:teladoc/wd503/teladochealth_is_hiring fetched   68  upserted   68  closed   0
+ok        workday:tempurpedic/wd108/Tempur-Sealy-Careers fetched  222  upserted  222  closed   0
+error     workday:topgolf/wd501/TopgolfCareers fetched    0  upserted    0  closed   0  HTTP 429 for https://topgolf.wd501.myworkdayjobs.com/wday/cxs/topgolf/TopgolfCareers/jobs
+error     workday:toyota/wd503/TMNA fetched    0  upserted    0  closed   0  HTTP 429 for https://toyota.wd503.myworkdayjobs.com/wday/cxs/toyota/TMNA/jobs
+ok        workday:tranetechnologies/wd12/Trane_Technologies_Careers fetched 1245  upserted 1232  closed   0
+error     workday:transunion/wd5/TransUnion fetched    0  upserted    0  closed   0  HTTP 429 for https://transunion.wd5.myworkdayjobs.com/wday/cxs/transunion/TransUnion/jobs
+error     workday:troweprice/wd5/TRowePrice fetched    0  upserted    0  closed   0  HTTP 429 for https://troweprice.wd5.myworkdayjobs.com/wday/cxs/troweprice/TRowePrice/jobs
+error     workday:uchicago/wd5/External fetched    0  upserted    0  closed   0  HTTP 429 for https://uchicago.wd5.myworkdayjobs.com/wday/cxs/uchicago/External/jobs
+error     workday:umiami/wd1/UMCareerStaff fetched    0  upserted    0  closed   0  HTTP 429 for https://umiami.wd1.myworkdayjobs.com/wday/cxs/umiami/UMCareerStaff/jobs
+ok        workday:valleychildrens/wd12/VCH_External fetched   83  upserted   83  closed   0
+ok        workday:veritiv/wd5/VeritivCareers fetched  159  upserted  159  closed   0
+error     workday:verizon/wd12/verizon-careers fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      0,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      0,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:vfc/wd5/vfc_careers fetched    0  upserted    0  closed   0  HTTP 429 for https://vfc.wd5.myworkdayjobs.com/wday/cxs/vfc/vfc_careers/jobs
+error     workday:vst/wd5/vistra_careers fetched    0  upserted    0  closed   0  HTTP 429 for https://vst.wd5.myworkdayjobs.com/wday/cxs/vst/vistra_careers/jobs
+error     workday:walmart/wd5/WalmartExternal fetched    0  upserted    0  closed   0  HTTP 429 for https://walmart.wd5.myworkdayjobs.com/wday/cxs/walmart/WalmartExternal/jobs
+ok        workday:weber/wd115/WB   fetched   40  upserted   40  closed   0
+ok        workday:werner/wd501/Werner fetched  116  upserted  116  closed   0
+error     workday:williams/wd5/PowerExternal fetched    0  upserted    0  closed   0  HTTP 429 for https://williams.wd5.myworkdayjobs.com/wday/cxs/williams/PowerExternal/jobs
+error     workday:workday/wd5/Workday fetched    0  upserted    0  closed   0  HTTP 429 for https://workday.wd5.myworkdayjobs.com/wday/cxs/workday/Workday/jobs
+error     workday:worldpay/wd5/Worldpay_External_Careers_Site fetched    0  upserted    0  closed   0  HTTP 429 for https://worldpay.wd5.myworkdayjobs.com/wday/cxs/worldpay/Worldpay_External_Careers_Site/jobs
+error     workday:wustl/wd1/External fetched    0  upserted    0  closed   0  HTTP 429 for https://wustl.wd1.myworkdayjobs.com/wday/cxs/wustl/External/jobs
+error     workday:xcelenergy/wd1/External fetched    0  upserted    0  closed   0  [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      6,
+      "title"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "jobPostings",
+      6,
+      "externalPath"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]
+error     workday:zoetis/wd5/zoetis fetched    0  upserted    0  closed   0  HTTP 429 for https://zoetis.wd5.myworkdayjobs.com/wday/cxs/zoetis/zoetis/jobs
+error     workday:zoom/wd5/Zoom    fetched    0  upserted    0  closed   0  HTTP 429 for https://zoom.wd5.myworkdayjobs.com/wday/cxs/zoom/Zoom/jobs
+error     workday:zscaler/wd1/Zscaler_Careers fetched    0  upserted    0  closed   0  HTTP 422 for https://zscaler.wd1.myworkdayjobs.com/wday/cxs/zscaler/Zscaler_Careers/jobs
+
+494 sources, 50515 jobs upserted in 2320.4s
