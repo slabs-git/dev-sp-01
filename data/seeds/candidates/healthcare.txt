@@ -1,0 +1,184 @@
+# Name|domain|hints (wd:tenant/pod/site gh: lv: sr: wk: ab:). Unhinted rows get Workday guesses from the domain.
+HCA Healthcare|hcahealthcare.com|
+CommonSpirit Health|commonspirit.org|wd:commonspirit/wd5/CommonSpirit
+Ascension|ascension.org|
+Trinity Health|trinity-health.org|
+Providence|providence.org|wd:providence/wd5/ProvidenceCareers
+Kaiser Permanente|kaiserpermanente.org|
+Tenet Healthcare|tenethealth.com|
+Advocate Health|advocatehealth.org|
+Mayo Clinic|mayoclinic.org|
+Cleveland Clinic|clevelandclinic.org|
+UPMC|upmc.com|
+AdventHealth|adventhealth.com|
+Banner Health|bannerhealth.com|
+Intermountain Health|intermountainhealthcare.org|
+Sutter Health|sutterhealth.org|wd:sutterhealth/wd1/SH
+Baylor Scott & White Health|bswhealth.com|
+Northwell Health|northwell.edu|
+NYU Langone Health|nyulangone.org|
+Mass General Brigham|massgeneralbrigham.org|wd:massgeneralbrigham/wd1/MGBExternal
+Johns Hopkins Medicine|hopkinsmedicine.org|
+Mount Sinai Health System|mountsinai.org|
+Duke Health|dukehealth.org|
+Stanford Health Care|stanfordhealthcare.org|
+Corewell Health|corewellhealth.org|
+Ochsner Health|ochsner.org|
+Novant Health|novanthealth.org|
+Prisma Health|prismahealth.org|
+Sanford Health|sanfordhealth.org|
+Allina Health|allinahealth.org|
+Essentia Health|essentiahealth.org|
+MultiCare|multicare.org|
+Geisinger|geisinger.org|
+Jefferson Health|jeffersonhealth.org|
+Penn Medicine|pennmedicine.org|
+Yale New Haven Health|ynhhs.org|
+Hartford HealthCare|hartfordhealthcare.org|
+Houston Methodist|houstonmethodist.org|
+Memorial Hermann|memorialhermann.org|
+Texas Health Resources|texashealth.org|
+CHRISTUS Health|christushealth.org|
+OhioHealth|ohiohealth.com|
+Cedars-Sinai|cedars-sinai.org|
+UCHealth|uchealth.org|
+Henry Ford Health|henryford.com|
+Froedtert ThedaCare|froedtert.com|
+SSM Health|ssmhealth.com|
+Mercy|mercy.net|
+BJC HealthCare|bjc.org|
+Bon Secours Mercy Health|bsmhealth.org|
+WakeMed|wakemed.org|
+Emory Healthcare|emoryhealthcare.org|
+Piedmont Healthcare|piedmont.org|
+Wellstar Health System|wellstar.org|
+Orlando Health|orlandohealth.com|
+Tampa General Hospital|tgh.org|
+BayCare|baycare.org|
+Inova|inova.org|
+MedStar Health|medstarhealth.org|
+Sentara Health|sentara.com|
+Carilion Clinic|carilionclinic.org|
+Children's Hospital of Philadelphia|chop.edu|
+Boston Children's Hospital|childrenshospital.org|
+Nationwide Children's Hospital|nationwidechildrens.org|
+Seattle Children's|seattlechildrens.org|
+Children's Health Texas|childrens.com|
+Atrium Health|atriumhealth.org|
+Endeavor Health|endeavorhealth.org|
+Rush University Medical Center|rush.edu|
+Northwestern Medicine|nm.org|
+University of Chicago Medicine|uchicagomedicine.org|
+Valley Children's Healthcare|valleychildrens.org|
+Scripps Health|scripps.org|
+Sharp HealthCare|sharp.com|
+Hoag|hoag.org|
+MemorialCare|memorialcare.org|
+Kettering Health|ketteringhealth.org|
+Premier Health|premierhealth.com|
+Community Health Systems|chs.net|
+LifePoint Health|lifepointhealth.net|
+Universal Health Services|uhs.com|
+Encompass Health|encompasshealth.com|
+Select Medical|selectmedical.com|
+Kindred Healthcare|kindredhealthcare.com|
+Ensign Group|ensigngroup.net|
+Brookdale Senior Living|brookdale.com|
+Sunrise Senior Living|sunriseseniorliving.com|
+Amedisys|amedisys.com|
+Option Care Health|optioncarehealth.com|
+DaVita|davita.com|wd:davita/wd1/DKC_External
+Fresenius Medical Care|freseniusmedicalcare.com|
+US Renal Care|usrenalcare.com|
+Quest Diagnostics|questdiagnostics.com|
+Labcorp|labcorp.com|wd:labcorp/wd1/External
+CVS Health|cvshealth.com|wd:cvshealth/wd1/CVS_Health_Careers
+Walgreens|walgreens.com|wd:walgreens/wd5/External
+Elevance Health|elevancehealth.com|wd:elevancehealth/wd1/ANT
+Cigna Group|thecignagroup.com|wd:cigna/wd5/cignacareers
+Humana|humana.com|wd:humana/wd5/Humana_External_Career_Site
+Centene|centene.com|wd:centene/wd5/Centene_External
+Molina Healthcare|molinahealthcare.com|wd:molinahealthcare/wd1/External
+UnitedHealth Group|unitedhealthgroup.com|
+CareSource|caresource.com|
+Highmark Health|highmarkhealth.org|wd:highmarkhealth/wd1/highmark
+Blue Shield of California|blueshieldca.com|
+Blue Cross Blue Shield of Michigan|bcbsm.com|
+Florida Blue|floridablue.com|
+Oscar Health|hioscar.com|
+McKesson|mckesson.com|wd:mckesson/wd3/External_Careers
+Cardinal Health|cardinalhealth.com|wd:cardinalhealth/wd1/EXT
+Cencora|cencora.com|wd:myhrabc/wd5/Global
+Owens & Minor|owens-minor.com|
+Henry Schein|henryschein.com|
+Pfizer|pfizer.com|wd:pfizer/wd1/PfizerCareers
+Johnson & Johnson|jnj.com|wd:jj/wd5/JJ
+Merck|merck.com|wd:msd/wd5/SearchJobs
+AbbVie|abbvie.com|
+Bristol Myers Squibb|bms.com|wd:bms/wd5/BMS
+Eli Lilly|lilly.com|wd:lilly/wd5/LLY
+Amgen|amgen.com|wd:amgen/wd1/Careers
+Gilead Sciences|gilead.com|wd:gilead/wd1/gileadcareers
+Regeneron|regeneron.com|wd:regeneron/wd1/Careers
+Vertex Pharmaceuticals|vrtx.com|wd:vrtx/wd501/vertex_careers
+Moderna|modernatx.com|wd:modernatx/wd1/M_tx
+Biogen|biogen.com|wd:biibhr/wd3/external
+Novartis|novartis.com|wd:novartis/wd3/Novartis_Careers
+Sanofi|sanofi.com|wd:sanofi/wd3/SanofiCareers
+AstraZeneca|astrazeneca.com|wd:astrazeneca/wd3/Careers
+GSK|gsk.com|wd:gsk/wd5/GSKCareers
+Takeda|takeda.com|wd:takeda/wd3/External
+Novo Nordisk|novonordisk.com|
+Bayer|bayer.com|
+Medtronic|medtronic.com|wd:medtronic/wd1/MedtronicCareers
+Abbott|abbott.com|wd:abbott/wd5/abbottcareers
+Boston Scientific|bostonscientific.com|wd:bostonscientific/wd1/BSCI
+Stryker|stryker.com|wd:stryker/wd1/StrykerCareers
+BD|bd.com|wd:bdx/wd1/EXTERNAL_CAREER_SITE_USA
+Baxter|baxter.com|wd:baxter/wd1/baxter
+Thermo Fisher Scientific|thermofisher.com|wd:thermofisher/wd5/ThermoFisherCareers
+Danaher|danaher.com|wd:danaher/wd1/DanaherJobs
+GE HealthCare|gehealthcare.com|wd:gehc/wd5/GEHC_ExternalSite
+Zimmer Biomet|zimmerbiomet.com|wd:zimmerbiomet/wd5/careers
+Edwards Lifesciences|edwards.com|wd:edwards/wd5/EdwardsCareers
+Intuitive Surgical|intuitive.com|wd:intuitive/wd1/IntuitiveCareers
+Illumina|illumina.com|wd:illumina/wd1/illumina-careers
+Hologic|hologic.com|wd:hologic/wd1/HologicCareers
+ResMed|resmed.com|wd:resmed/wd3/ResMed_External_Careers
+Dexcom|dexcom.com|wd:dexcom/wd1/Dexcom
+Insulet|insulet.com|wd:insulet/wd5/insuletcareers
+Teleflex|teleflex.com|
+Agilent|agilent.com|wd:agilent/wd5/Agilent_Careers
+Revvity|revvity.com|
+IQVIA|iqvia.com|wd:iqvia/wd1/IQVIA
+ICON plc|iconplc.com|wd:icon/wd3/broadbean_external
+Syneos Health|syneoshealth.com|wd:syneoshealth/wd12/syneoshealthcareers
+Parexel|parexel.com|
+Charles River Laboratories|criver.com|
+Catalent|catalent.com|
+Zoetis|zoetis.com|wd:zoetis/wd5/zoetis
+Elanco|elanco.com|
+Mars Veterinary Health|marsvh.com|
+Banfield Pet Hospital|banfield.com|
+VCA Animal Hospitals|vcahospitals.com|
+Heartland Dental|heartland.com|
+Aspen Dental|aspendental.com|
+Pacific Dental Services|pacificdentalservices.com|
+One Medical|onemedical.com|gh:onemedical
+Oak Street Health|oakstreethealth.com|
+ChenMed|chenmed.com|
+CareMax|caremax.com|
+Included Health|includedhealth.com|gh:includedhealth
+Headway|headway.co|gh:headway
+Spring Health|springhealth.com|gh:springhealth66
+Lyra Health|lyrahealth.com|lv:lyrahealth
+Cityblock Health|cityblock.com|gh:cityblockhealth
+Devoted Health|devoted.com|gh:devoted
+Carbon Health|carbonhealth.com|gh:carbonhealth
+Talkspace|talkspace.com|
+Teladoc Health|teladochealth.com|wd:teladoc/wd503/teladochealth
+Omada Health|omadahealth.com|gh:omadahealth
+Thirty Madison|thirtymadison.com|gh:thirtymadison
+Nomi Health|nomihealth.com|
+Cerebral|cerebral.com|
+Ro|ro.co|

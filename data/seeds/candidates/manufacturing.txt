@@ -1,0 +1,151 @@
+General Motors|gm.com|wd:generalmotors/wd5/Careers_GM
+Ford Motor Company|ford.com|
+Stellantis|stellantis.com|
+Toyota North America|toyota.com|
+Honda North America|honda.com|
+Hyundai Motor America|hyundaiusa.com|
+Rivian|rivian.com|
+Lucid Motors|lucidmotors.com|
+Tesla|tesla.com|
+Harley-Davidson|harley-davidson.com|
+Polaris|polaris.com|
+PACCAR|paccar.com|
+Cummins|cummins.com|
+Navistar|navistar.com|
+Oshkosh|oshkoshcorp.com|
+Caterpillar|caterpillar.com|
+Deere & Company|deere.com|wd:johndeere/wd5/johndeere
+CNH Industrial|cnh.com|
+AGCO|agcocorp.com|
+Boeing|boeing.com|wd:boeing/wd1/EXTERNAL_CAREERS
+Lockheed Martin|lockheedmartin.com|
+RTX|rtx.com|wd:globalhr/wd5/REC_RTX_Ext_Gateway
+Northrop Grumman|northropgrumman.com|wd:ngc/wd1/Northrop_Grumman_External_Site
+General Dynamics|gd.com|
+L3Harris|l3harris.com|
+Textron|textron.com|
+Huntington Ingalls|hii.com|
+Leidos|leidos.com|wd:leidos/wd5/External
+BAE Systems Inc.|baesystems.com|
+GE Aerospace|geaerospace.com|wd:geaerospace/wd5/GE_ExternalSite
+GE Vernova|gevernova.com|wd:gevernova/wd5/Vernova_ExternalSite
+Honeywell|honeywell.com|
+3M|3m.com|wd:3m/wd1/Search
+Emerson|emerson.com|
+Eaton|eaton.com|wd:eaton/wd1/Eaton_Careers
+Parker Hannifin|parker.com|
+Rockwell Automation|rockwellautomation.com|
+Johnson Controls|johnsoncontrols.com|
+Carrier|carrier.com|
+Trane Technologies|tranetechnologies.com|
+Lennox|lennox.com|
+Otis|otis.com|
+Illinois Tool Works|itw.com|
+Dover|dovercorporation.com|
+Ingersoll Rand|irco.com|
+Stanley Black & Decker|stanleyblackanddecker.com|
+Whirlpool|whirlpoolcorp.com|
+Siemens USA|siemens.com|
+ABB|abb.com|
+Schneider Electric|se.com|
+Hubbell|hubbell.com|
+AMETEK|ametek.com|
+Fortive|fortive.com|
+Xylem|xylem.com|
+Corning|corning.com|
+Dow|dow.com|
+DuPont|dupont.com|
+LyondellBasell|lyondellbasell.com|
+Eastman Chemical|eastman.com|
+Celanese|celanese.com|
+PPG|ppg.com|
+Air Products|airproducts.com|
+Linde|linde.com|
+Ecolab|ecolab.com|
+International Paper|internationalpaper.com|
+WestRock|westrock.com|
+Ball Corporation|ball.com|
+Crown Holdings|crowncork.com|
+Berry Global|berryglobal.com|
+Sealed Air|sealedair.com|
+Nucor|nucor.com|
+U.S. Steel|ussteel.com|
+Cleveland-Cliffs|clevelandcliffs.com|
+Steel Dynamics|steeldynamics.com|
+Alcoa|alcoa.com|
+Owens Corning|owenscorning.com|
+Masco|masco.com|
+Mohawk Industries|mohawkind.com|
+Procter & Gamble|pg.com|
+Colgate-Palmolive|colgatepalmolive.com|
+Kimberly-Clark|kimberly-clark.com|
+Clorox|thecloroxcompany.com|
+Church & Dwight|churchdwight.com|
+PepsiCo|pepsico.com|
+Coca-Cola|coca-colacompany.com|
+Keurig Dr Pepper|keurigdrpepper.com|
+Anheuser-Busch|anheuser-busch.com|
+Molson Coors|molsoncoors.com|
+Constellation Brands|cbrands.com|
+Mondelez|mondelezinternational.com|
+Kraft Heinz|kraftheinzcompany.com|
+General Mills|generalmills.com|
+Kellanova|kellanova.com|
+Conagra Brands|conagrabrands.com|
+Campbell's|thecampbellscompany.com|
+Hershey|thehersheycompany.com|
+Mars|mars.com|
+Nestle USA|nestleusa.com|
+Tyson Foods|tysonfoods.com|
+Hormel Foods|hormelfoods.com|
+JBS USA|jbsfoodsgroup.com|
+Cargill|cargill.com|
+ADM|adm.com|
+Bunge|bunge.com|
+Smithfield Foods|smithfieldfoods.com|
+McCormick|mccormick.com|
+J.M. Smucker|jmsmucker.com|
+Land O'Lakes|landolakesinc.com|
+Hewlett Packard Enterprise|hpe.com|
+Jabil|jabil.com|
+Flex|flex.com|
+Sanmina|sanmina.com|
+TE Connectivity|te.com|
+Amphenol|amphenol.com|
+Applied Materials|appliedmaterials.com|
+Lam Research|lamresearch.com|
+KLA|kla.com|
+Micron|micron.com|
+Texas Instruments|ti.com|
+GlobalFoundries|gf.com|
+Intel|intel.com|wd:intel/wd1/External
+Western Digital|westerndigital.com|
+Seagate|seagate.com|
+Mattel|mattel.com|
+Hasbro|hasbro.com|
+Newell Brands|newellbrands.com|
+Spectrum Brands|spectrumbrands.com|
+Energizer|energizerholdings.com|
+Brunswick|brunswick.com|
+Thor Industries|thorindustries.com|
+Winnebago|winnebagoind.com|
+Generac|generac.com|
+Lincoln Electric|lincolnelectric.com|
+Timken|timken.com|
+Regal Rexnord|regalrexnord.com|
+Watts Water|watts.com|
+Mueller Industries|muellerindustries.com|
+Graco|graco.com|
+Nordson|nordson.com|
+IDEX|idexcorp.com|
+Zebra Technologies|zebra.com|
+Garmin|garmin.com|
+Trimble|trimble.com|
+Anduril|anduril.com|
+SpaceX|spacex.com|
+Blue Origin|blueorigin.com|
+Relativity Space|relativityspace.com|
+Joby Aviation|jobyaviation.com|
+Archer Aviation|archer.com|
+Saronic|saronic.com|
+Hadrian|hadrian.co|

@@ -1,0 +1,51 @@
+State of California|ca.gov|
+State of Texas (Texas Workforce)|texas.gov|
+State of Washington|wa.gov|
+State of Colorado|colorado.gov|
+Commonwealth of Massachusetts|mass.gov|
+State of Minnesota|mn.gov|
+State of Oregon|oregon.gov|
+State of Michigan|michigan.gov|
+State of Ohio|ohio.gov|
+State of North Carolina|nc.gov|
+Commonwealth of Virginia|virginia.gov|
+State of New York|ny.gov|
+State of Arizona|az.gov|
+State of Georgia|georgia.gov|
+State of Florida|myflorida.com|
+State of Illinois|illinois.gov|
+State of Tennessee|tn.gov|
+State of Utah|utah.gov|
+City of New York|nyc.gov|
+City of Los Angeles|lacity.gov|
+City of Chicago|chicago.gov|
+City of Houston|houstontx.gov|
+City of Seattle|seattle.gov|
+City of Austin|austintexas.gov|
+City and County of Denver|denvergov.org|
+City of Boston|boston.gov|
+City of San Francisco|sf.gov|
+City of Phoenix|phoenix.gov|
+King County|kingcounty.gov|
+Los Angeles County|lacounty.gov|
+Maricopa County|maricopa.gov|
+Miami-Dade County|miamidade.gov|
+Port Authority of NY & NJ|panynj.gov|
+MTA New York|mta.info|
+Federal Reserve Bank of New York|newyorkfed.org|
+Federal Reserve Board|federalreserve.gov|
+US Postal Service|usps.com|
+Fannie Mae|fanniemae.com|
+Freddie Mac|freddiemac.com|
+MITRE|mitre.org|
+RAND Corporation|rand.org|
+Battelle|battelle.org|
+Lawrence Livermore National Laboratory|llnl.gov|
+Los Alamos National Laboratory|lanl.gov|
+Sandia National Laboratories|sandia.gov|
+Oak Ridge National Laboratory|ornl.gov|
+Argonne National Laboratory|anl.gov|
+Pacific Northwest National Laboratory|pnnl.gov|
+NREL|nrel.gov|
+Jet Propulsion Laboratory|jpl.nasa.gov|
+Johns Hopkins APL|jhuapl.edu|

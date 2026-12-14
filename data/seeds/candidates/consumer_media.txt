@@ -1,0 +1,82 @@
+# industry from the file name is "consumer" unless the row says media/technology after the hint column
+Comcast|comcastcorporation.com||media
+Charter Communications|spectrum.com||media
+Verizon|verizon.com||technology
+AT&T|att.com||technology
+T-Mobile|t-mobile.com||technology
+Lumen Technologies|lumen.com||technology
+Frontier Communications|frontier.com||technology
+Paramount|paramount.com||media
+Warner Bros. Discovery|wbd.com||media
+Fox Corporation|foxcorporation.com||media
+NBCUniversal|nbcuniversal.com||media
+iHeartMedia|iheartmedia.com||media
+Sinclair|sbgi.net||media
+Nexstar Media|nexstar.tv||media
+TEGNA|tegna.com||media
+Gannett|gannett.com||media
+The New York Times|nytco.com||media
+Dow Jones|dowjones.com||media
+Conde Nast|condenast.com||media
+Hearst|hearst.com||media
+Penguin Random House|penguinrandomhouse.com||media
+HarperCollins|harpercollins.com||media
+Electronic Arts|ea.com||media
+Take-Two Interactive|take2games.com||media
+Activision Blizzard|activisionblizzard.com||media
+Universal Music Group|universalmusic.com||media
+Sony Music|sonymusic.com||media
+Warner Music Group|wmg.com||media
+Endeavor|endeavorco.com||media
+Madison Square Garden|msg.com||media
+NFL|nfl.com||media
+NBA|nba.com||media
+MLB|mlb.com||media
+Omnicom|omnicomgroup.com||media
+Interpublic Group|interpublic.com||media
+WPP|wpp.com||media
+Publicis|publicisgroupe.com||media
+Dentsu|dentsu.com||media
+Unilever US|unileverusa.com||consumer
+L'Oreal USA|loreal.com||consumer
+Coty|coty.com||consumer
+e.l.f. Beauty|elfbeauty.com||consumer
+Kenvue|kenvue.com||consumer
+Haleon|haleon.com||consumer
+Reckitt|reckitt.com||consumer
+Edgewell|edgewell.com||consumer
+Hanesbrands|hanes.com||consumer
+Carter's|carters.com||consumer
+Wolverine Worldwide|wolverineworldwide.com||consumer
+Newell Rubbermaid|newellrubbermaid.com||consumer
+SharkNinja|sharkninja.com||consumer
+Weber|weber.com||consumer
+Traeger|traeger.com||consumer
+Solo Brands|solobrands.com||consumer
+Olaplex|olaplex.com||consumer
+Liquid Death|liquiddeath.com||consumer
+Athletic Brewing|athleticbrewing.com||consumer
+Celsius|celsius.com||consumer
+Monster Beverage|monsterbevcorp.com||consumer
+BlueTriton|bluetriton.com||consumer
+Oatly|oatly.com||consumer
+Beyond Meat|beyondmeat.com||consumer
+Impossible Foods|impossiblefoods.com||consumer
+Hims & Hers|hims.com||consumer
+Harry's|harrys.com||consumer
+Dollar Shave Club|dollarshaveclub.com||consumer
+Ritual|ritual.com||consumer
+Function of Beauty|functionofbeauty.com||consumer
+Spanx|spanx.com||consumer
+Bombas|bombas.com||consumer
+Away|awaytravel.com||consumer
+Brooklinen|brooklinen.com||consumer
+Parachute Home|parachutehome.com||consumer
+Casper|casper.com||consumer
+Purple|purple.com||consumer
+Tempur Sealy|tempursealy.com||consumer
+Sleep Number|sleepnumber.com||consumer
+La-Z-Boy|la-z-boy.com||consumer
+Ashley Furniture|ashleyfurniture.com||consumer
+Herman Miller (MillerKnoll)|millerknoll.com||consumer
+Steelcase|steelcase.com||consumer

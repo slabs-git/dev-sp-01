@@ -1,0 +1,125 @@
+Walmart|walmart.com|wd:walmart/wd5/WalmartExternal
+Target|target.com|wd:target/wd5/targetcareers
+Costco|costco.com|
+Kroger|kroger.com|
+Home Depot|homedepot.com|
+Lowe's|lowes.com|
+Albertsons|albertsons.com|
+Publix|publix.com|
+H-E-B|heb.com|
+Meijer|meijer.com|
+Wegmans|wegmans.com|
+Ahold Delhaize USA|aholddelhaize.com|
+Dollar General|dollargeneral.com|
+Dollar Tree|dollartree.com|
+Best Buy|bestbuy.com|
+Macy's|macys.com|
+Nordstrom|nordstrom.com|
+Kohl's|kohls.com|
+TJX Companies|tjx.com|
+Ross Stores|rossstores.com|
+Burlington|burlington.com|
+Gap Inc.|gapinc.com|wd:gapinc/wd1/GAPINC
+Levi Strauss|levistrauss.com|
+Nike|nike.com|wd:nike/wd1/nke
+Adidas|adidas.com|
+Lululemon|lululemon.com|
+Under Armour|underarmour.com|
+VF Corporation|vfc.com|
+PVH|pvh.com|
+Ralph Lauren|ralphlauren.com|
+Tapestry|tapestry.com|
+Capri Holdings|capriholdings.com|
+Abercrombie & Fitch|abercrombie.com|
+American Eagle Outfitters|ae.com|
+Urban Outfitters|urbn.com|
+Foot Locker|footlocker.com|
+Dick's Sporting Goods|dicks.com|
+Academy Sports|academy.com|
+REI|rei.com|
+Bath & Body Works|bathandbodyworks.com|
+Victoria's Secret|victoriassecret.com|
+Ulta Beauty|ulta.com|
+Sephora|sephora.com|
+Estee Lauder|elcompanies.com|
+Williams-Sonoma|williams-sonoma.com|
+RH|rh.com|
+Wayfair|wayfair.com|
+Bed Bath & Beyond|bedbathandbeyond.com|
+Petco|petco.com|
+PetSmart|petsmart.com|
+Chewy|chewy.com|wd:chewy/wd5/External
+Tractor Supply|tractorsupply.com|
+AutoZone|autozone.com|
+O'Reilly Auto Parts|oreillyauto.com|
+Advance Auto Parts|advanceautoparts.com|
+CarMax|carmax.com|
+Carvana|carvana.com|
+AutoNation|autonation.com|
+Lithia Motors|lithia.com|
+GameStop|gamestop.com|
+Barnes & Noble|barnesandnoble.com|
+Michaels|michaels.com|
+Hobby Lobby|hobbylobby.com|
+JOANN|joann.com|
+Five Below|fivebelow.com|
+Big Lots|biglots.com|
+Ollie's Bargain Outlet|ollies.us|
+Sprouts Farmers Market|sprouts.com|
+Whole Foods Market|wholefoodsmarket.com|
+Trader Joe's|traderjoes.com|
+Aldi US|aldi.us|
+Lidl US|lidl.com|
+Giant Eagle|gianteagle.com|
+Hy-Vee|hy-vee.com|
+Raley's|raleys.com|
+Save Mart|savemart.com|
+Southeastern Grocers|segrocers.com|
+Stater Bros|staterbros.com|
+WinCo Foods|wincofoods.com|
+7-Eleven|7-eleven.com|
+Circle K|circlek.com|
+Casey's|caseys.com|
+Wawa|wawa.com|
+Sheetz|sheetz.com|
+QuikTrip|quiktrip.com|
+Murphy USA|murphyusa.com|
+RaceTrac|racetrac.com|
+Love's Travel Stops|loves.com|
+Pilot Company|pilotcompany.com|
+Buc-ee's|buc-ees.com|
+Walgreens Boots Alliance|walgreensbootsalliance.com|
+Rite Aid|riteaid.com|
+IKEA US|ikea.com|
+Sherwin-Williams|sherwin-williams.com|
+Floor & Decor|flooranddecor.com|
+Harbor Freight|harborfreight.com|
+Ace Hardware|acehardware.com|
+Menards|menards.com|
+Staples|staples.com|
+Office Depot|officedepot.com|
+Sally Beauty|sallybeauty.com|
+Signet Jewelers|signetjewelers.com|
+Pandora|pandora.net|
+Warby Parker|warbyparker.com|gh:warbyparker
+Allbirds|allbirds.com|
+Glossier|glossier.com|gh:glossier
+Rothy's|rothys.com|
+Everlane|everlane.com|
+Fabletics|fabletics.com|
+Skims|skims.com|
+Gymshark|gymshark.com|
+Vuori|vuoriclothing.com|
+On|on.com|
+Hoka (Deckers)|deckers.com|
+Skechers|skechers.com|
+Crocs|crocs.com|
+Columbia Sportswear|columbia.com|
+Patagonia|patagonia.com|
+The North Face|thenorthface.com|
+Yeti|yeti.com|
+Peloton|onepeloton.com|
+Sonos|sonos.com|
+Bose|bose.com|
+Dyson|dyson.com|
+Instacart|instacart.com|
