@@ -1,0 +1,143 @@
+name,domain,ats,slug,industry,jobs,via,existing
+Verizon,verizon.com,workday,verizon/wd12/verizon-careers,technology,1071,careers page,0
+Paramount,paramount.com,lever,skydance,media,1,careers page,0
+TEGNA,tegna.com,greenhouse,tegnainc,media,277,careers page,0
+Conde Nast,condenast.com,workday,condenast/wd115/CondeCareers,media,149,careers page,0
+Warner Music Group,wmg.com,lever,wmg,media,34,careers page,0
+NFL,nfl.com,greenhouse,nflcareers,media,44,careers page,0
+Carter's,carters.com,workday,carters/wd1/CartersCareers,consumer,720,careers page,0
+Weber,weber.com,workday,weber/wd115/WB,consumer,40,careers page,0
+Traeger,traeger.com,greenhouse,traegergrills,consumer,14,careers page,0
+Beyond Meat,beyondmeat.com,workday,beyondmeat/wd1/External_Careers,consumer,11,careers page,0
+Harry's,harrys.com,greenhouse,harrys,consumer,15,careers page,0
+Dollar Shave Club,dollarshaveclub.com,greenhouse,dollarshaveclub,consumer,6,careers page,0
+Away,awaytravel.com,ashby,away,consumer,16,careers page,0
+Purple,purple.com,workday,purple/wd1/purplecareers,consumer,94,careers page,0
+Tempur Sealy,tempursealy.com,workday,tempurpedic/wd108/Tempur-Sealy-Careers,consumer,221,careers page,0
+Steelcase,steelcase.com,smartrecruiters,SteelcaseInc,consumer,24,careers page,0
+Brown University,brown.edu,workday,brown/wd5/staff-careers-brown,education,115,careers page,0
+University of Chicago,uchicago.edu,workday,uchicago/wd5/External,education,421,careers page,0
+Carnegie Mellon University,cmu.edu,workday,cmu/wd115/CMU,education,226,careers page,0
+University of Rochester,rochester.edu,workday,rochester/wd5/UR_Nursing,education,260,careers page,0
+University of Miami,miami.edu,workday,umiami/wd1/UMCareerStaff,education,1892,careers page,0
+Iowa State University,iastate.edu,workday,isu/wd1/IowaStateJobs,education,103,careers page,0
+Kaplan,kaplan.com,workday,ghc/wd1/Kaplan_Careers,education,46,careers page,0
+Cengage,cengage.com,workday,cengage/wd5/CengageNorthAmericaCareers,education,47,careers page,0
+Scholastic,scholastic.com,workday,scholastic/wd5/External,education,41,careers page,0
+Duolingo,duolingo.com,greenhouse,duolingo,education,61,careers page,1
+KinderCare,kindercare.com,workday,kindercare/wd5/ExternalCareerSite,education,2000,careers page,0
+KIPP,kipp.org,lever,kippsocal,education,30,careers page,0
+BP America,bp.com,workday,bpinternational/wd3/bpCareers,energy,161,careers page,0
+Occidental Petroleum,oxy.com,workday,oxy/wd5/Corporate,energy,47,careers page,0
+Diamondback Energy,diamondbackenergy.com,workday,diamondbackenergy/wd12/DBE,energy,29,careers page,0
+Williams Companies,williams.com,workday,williams/wd5/PowerExternal,energy,36,careers page,0
+Fluence,fluenceenergy.com,workday,fluenceenergy/wd12/fluenceenergy-jobs,energy,8,careers page,0
+Commonwealth Fusion Systems,cfs.energy,lever,cfsenergy,energy,138,careers page,0
+Citi,citigroup.com,workday,citi/wd5/2,finance,2000,careers page,0
+PNC,pnc.com,workday,pnc/wd5/External,finance,2000,hint,0
+Capital One,capitalone.com,workday,capitalone/wd12/Capital_One,finance,2075,hint,1
+TD Bank,td.com,workday,td/wd3/TD_Bank_Careers,finance,1704,careers page,0
+Discover Financial,discover.com,workday,capitalone/wd12/Capital_One,finance,2075,careers page,0
+Synchrony,synchrony.com,workday,synchronyfinancial/wd5/careers,finance,18,hint,0
+Fidelity Investments,fidelity.com,workday,fmr/wd1/FidelityCareers,finance,820,hint,0
+BlackRock,blackrock.com,workday,blackrock/wd1/BlackRock_Professional,finance,251,hint,1
+State Street,statestreet.com,workday,statestreet/wd1/Global,finance,881,careers page,0
+T. Rowe Price,troweprice.com,workday,troweprice/wd5/TRowePrice,finance,138,hint,0
+Ameriprise Financial,ameriprise.com,workday,ameriprise/wd5/Ameriprise,finance,187,careers page,0
+AIG,aig.com,workday,aig/wd1/aig,finance,378,careers page,0
+Mastercard,mastercard.com,workday,mastercard/wd1/CorporateCareers,finance,486,careers page,1
+PayPal,paypal.com,workday,paypal/wd1/jobs,finance,444,hint,1
+Global Payments,globalpayments.com,workday,worldpay/wd5/Worldpay_External_Careers_Site,finance,11,careers page,0
+SchoolsFirst FCU,schoolsfirstfcu.org,workday,schoolsfirstfcu/wd115/Careers,finance,55,careers page,0
+BECU,becu.org,workday,becu/wd1/External,finance,17,careers page,0
+Fannie Mae,fanniemae.com,workday,fanniemae/wd1/FannieMaeCareers,government,56,careers page,0
+UPMC,upmc.com,workday,gohealthuc/wd12/External,healthcare,428,careers page,0
+Intermountain Health,intermountainhealthcare.org,workday,imh/wd108/IntermountainCareers,healthcare,1420,careers page,0
+Ochsner Health,ochsner.org,workday,ochsner/wd1/Ochsner,healthcare,1795,careers page,0
+Geisinger,geisinger.org,workday,geisinger/wd5/GeisingerExternal,healthcare,1358,careers page,0
+Houston Methodist,houstonmethodist.org,workday,houstonmethodist/wd12/GTI,healthcare,1319,careers page,0
+BJC HealthCare,bjc.org,workday,saintlukes/wd1/saintlukeshealthcareers,healthcare,551,careers page,0
+Emory Healthcare,emoryhealthcare.org,workday,hhc/wd5/HHC,healthcare,86,careers page,0
+Sentara Health,sentara.com,workday,sentara/wd1/SCS,healthcare,2000,careers page,0
+Carilion Clinic,carilionclinic.org,workday,carilionclinic/wd12/External_Careers,healthcare,394,careers page,0
+Children's Hospital of Philadelphia,chop.edu,workday,chop/wd108/CHOPExternalCareers,healthcare,290,careers page,0
+Nationwide Children's Hospital,nationwidechildrens.org,workday,nationwidechildrens/wd5/NCHCareers,healthcare,627,careers page,0
+Atrium Health,atriumhealth.org,workday,aah/wd115/External,healthcare,2000,careers page,0
+Valley Children's Healthcare,valleychildrens.org,workday,valleychildrens/wd12/VCH_External,healthcare,83,careers page,0
+Sunrise Senior Living,sunriseseniorliving.com,workday,sunriseseniorliving/wd12/SUNRISE_EXT_CAREERS,healthcare,1434,careers page,0
+Centene,centene.com,workday,centene/wd5/centene_external,healthcare,425,careers page,0
+Johnson & Johnson,jnj.com,workday,jj/wd5/JJ,healthcare,1474,hint,0
+Bristol Myers Squibb,bms.com,workday,bristolmyerssquibb/wd5/BMS,healthcare,687,careers page,0
+Biogen,biogen.com,workday,biibhr/wd3/external,healthcare,244,careers page,0
+Sanofi,sanofi.com,workday,sanofi/wd3/SanofiCareers,healthcare,1151,hint,0
+Abbott,abbott.com,workday,abbott/wd5/abbottcareers,healthcare,2000,hint,0
+Stryker,stryker.com,workday,stryker/wd1/StrykerCareers,healthcare,1517,careers page,0
+BD,bd.com,workday,bdx/wd1/EXTERNAL_CAREER_SITE_USA,healthcare,592,hint,0
+Edwards Lifesciences,edwards.com,workday,edwards/wd5/EdwardsCareers,healthcare,371,hint,0
+Agilent,agilent.com,workday,agilent/wd5/Agilent_Careers,healthcare,344,careers page,0
+Zoetis,zoetis.com,workday,zoetis/wd5/zoetis,healthcare,171,careers page,0
+One Medical,onemedical.com,greenhouse,onemedical,healthcare,306,hint,0
+Lyra Health,lyrahealth.com,lever,lyrahealth,healthcare,399,hint,0
+Cityblock Health,cityblock.com,workday,cityblockhealth/wd1/CityblockExternalCareerSite,healthcare,40,careers page,0
+Devoted Health,devoted.com,workday,devoted/wd1/Devoted,healthcare,77,careers page,0
+Talkspace,talkspace.com,greenhouse,talkspacetherapist,healthcare,48,careers page,0
+Teladoc Health,teladochealth.com,workday,teladoc/wd503/teladochealth_is_hiring,healthcare,68,careers page,0
+Omada Health,omadahealth.com,greenhouse,omadahealth,healthcare,27,hint,0
+Nomi Health,nomihealth.com,lever,nomihealth,healthcare,5,careers page,0
+Ro,ro.co,lever,ro,healthcare,54,careers page,1
+Penn Entertainment,pennentertainment.com,greenhouse,penninteractive,hospitality,23,careers page,0
+Topgolf,topgolf.com,workday,topgolf/wd501/TopgolfCareers,hospitality,636,careers page,0
+Evolve,evolve.com,greenhouse,evolvevacationrental,hospitality,10,careers page,0
+Expedia Group,expediagroup.com,workday,expedia/wd108/search,hospitality,117,careers page,1
+J.B. Hunt,jbhunt.com,workday,jbhunt/wd501/Careers,logistics,385,careers page,0
+Werner Enterprises,werner.com,workday,werner/wd501/Werner,logistics,118,careers page,0
+RXO,rxo.com,workday,rxo/wd501/rxojobs,logistics,323,careers page,0
+Flexport,flexport.com,greenhouse,flexport,logistics,227,hint,1
+Uber Freight,uberfreight.com,greenhouse,uberfreight,logistics,96,careers page,1
+Gordon Food Service,gfs.com,workday,gfs/wd5/usjobs-gen-gfs,logistics,628,careers page,0
+McLane Company,mclaneco.com,workday,mclaneco/wd5/McLaneCareers,logistics,635,careers page,0
+Ferguson,ferguson.com,workday,ferguson/wd1/Ferguson_Experienced,logistics,468,careers page,0
+Builders FirstSource,bldr.com,ashby,myparadigm,logistics,4,careers page,0
+Veritiv,veritivcorp.com,workday,veritiv/wd5/VeritivCareers,logistics,163,careers page,0
+Veho,shipveho.com,ashby,veho-tech-inc,logistics,43,careers page,0
+General Motors,gm.com,workday,generalmotors/wd5/Careers_GM,manufacturing,569,hint,0
+Toyota North America,toyota.com,workday,toyota/wd503/TMNA,manufacturing,104,careers page,0
+Boeing,boeing.com,workday,boeing/wd1/EXTERNAL_CAREERS,manufacturing,759,careers page,0
+3M,3m.com,workday,3m/wd1/Search,manufacturing,751,hint,0
+Trane Technologies,tranetechnologies.com,workday,tranetechnologies/wd12/Trane_Technologies_Careers,manufacturing,1269,careers page,0
+Otis,otis.com,workday,otis/wd504/REC_Ext_Gateway,manufacturing,1352,careers page,0
+Crown Holdings,crowncork.com,workday,crownholdings/wd501/CrownHoldings,manufacturing,262,careers page,0
+Church & Dwight,churchdwight.com,workday,churchdwight/wd1/chdcareers,manufacturing,81,careers page,0
+General Mills,generalmills.com,workday,genmills/wd1/GMI_External_Careers,manufacturing,352,careers page,0
+Intel,intel.com,workday,intel/wd1/External,manufacturing,913,careers page,1
+Western Digital,westerndigital.com,smartrecruiters,WesternDigital,manufacturing,361,careers page,1
+Hasbro,hasbro.com,greenhouse,hasbro,manufacturing,93,careers page,0
+Saronic,saronic.com,ashby,saronic,manufacturing,322,careers page,1
+Hadrian,hadrian.co,ashby,hadrian-automation,manufacturing,199,careers page,1
+Habitat for Humanity,habitat.org,workday,habitat/wd12/External,nonprofit,9,careers page,0
+Planned Parenthood,plannedparenthood.org,lever,ppfa,nonprofit,26,careers page,0
+Doctors Without Borders USA,doctorswithoutborders.org,greenhouse,msfcareers,nonprofit,5,careers page,0
+Chan Zuckerberg Initiative,chanzuckerberg.com,greenhouse,chanzuckerberginitiative,nonprofit,3,careers page,0
+Deloitte,deloitte.com,smartrecruiters,Deloitte6,professional_services,184,careers page,0
+Primoris,prim.com,workday,prim/wd108/Primoris,professional_services,774,careers page,0
+Invitation Homes,invitationhomes.com,workday,invitationhomes/wd503/INVH,professional_services,46,careers page,0
+Kelly Services,kellyservices.com,workday,kellyservices/wd503/corporatecareers-kellyservices-com,professional_services,104,careers page,0
+ABM Industries,abm.com,lever,ableserve,professional_services,63,careers page,0
+TaskUs,taskus.com,workday,taskus/wd1/Careers,professional_services,364,careers page,0
+Genpact,genpact.com,workday,genpact/wd108/External_Careers,professional_services,1948,careers page,0
+Nielsen,nielsen.com,smartrecruiters,TheNielsenCompany,professional_services,124,careers page,0
+Target,target.com,workday,target/wd5/targetcareers,retail,2000,careers page,1
+Meijer,meijer.com,workday,meijer/wd5/Meijer_Stores_Hourly,retail,1116,careers page,0
+Kohl's,kohls.com,workday,kohls/wd504/kohlscareers,retail,1175,careers page,0
+Levi Strauss,levistrauss.com,workday,levistraussandco/wd5/External,retail,1202,careers page,0
+Nike,nike.com,workday,nike/wd1/nke,retail,608,hint,0
+VF Corporation,vfc.com,workday,vfc/wd5/vfc_careers,retail,1197,careers page,0
+Tapestry,tapestry.com,workday,tapestry/wd108/Tapestry_Careers,retail,2000,careers page,0
+Abercrombie & Fitch,abercrombie.com,workday,abercrombie/wd108/anf,retail,2661,careers page,0
+Petco,petco.com,workday,petco/wd504/External,retail,2000,careers page,0
+Hy-Vee,hy-vee.com,workday,hyvee/wd1/MidwestHeritageCareers,retail,12,careers page,0
+Glossier,glossier.com,greenhouse,glossier,retail,9,hint,0
+Rothy's,rothys.com,ashby,Rothys,retail,69,careers page,0
+Gymshark,gymshark.com,greenhouse,gymshark,retail,2,careers page,0
+Vuori,vuoriclothing.com,smartrecruiters,VuoriInc,retail,284,careers page,0
+Sonos,sonos.com,workday,sonos/wd1/sonos,retail,53,careers page,0

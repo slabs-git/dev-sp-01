@@ -1,0 +1,1085 @@
+# Board discovery 2026-12-14T09:16:28.673Z
+
+142 of 1180 candidates have a live board we can read; 75080 open jobs.
+
+## By hiring system
+- workday: 104
+- lever: 9
+- greenhouse: 18
+- ashby: 6
+- smartrecruiters: 5
+
+## By industry
+- technology: 1
+- media: 5
+- consumer: 10
+- education: 12
+- energy: 6
+- finance: 17
+- government: 1
+- healthcare: 34
+- hospitality: 4
+- logistics: 11
+- manufacturing: 14
+- nonprofit: 4
+- professional_services: 8
+- retail: 15
+
+## Misses that use a system we can't read yet
+- phenom: 117
+- successfactors: 100
+- jobs2web: 92
+- icims: 85
+- paradox: 80
+- oracle: 72
+- eightfold: 31
+- taleo: 30
+- avature: 20
+- brassring: 13
+- governmentjobs: 8
+- ukg: 7
+- adp: 7
+- dayforce: 4
+- jobvite: 3
+- paylocity: 2
+- usajobs: 1
+
+## Misses
+- Comcast (comcastcorporation.com)
+- Charter Communications (spectrum.com)
+- AT&T (att.com)
+- T-Mobile (t-mobile.com)
+- Lumen Technologies (lumen.com): eightfold
+- Frontier Communications (frontier.com): eightfold
+- Warner Bros. Discovery (wbd.com): phenom
+- Fox Corporation (foxcorporation.com)
+- NBCUniversal (nbcuniversal.com)
+- iHeartMedia (iheartmedia.com)
+- Sinclair (sbgi.net): oracle
+- Nexstar Media (nexstar.tv)
+- Gannett (gannett.com): dayforce
+- The New York Times (nytco.com)
+- Dow Jones (dowjones.com)
+- Hearst (hearst.com)
+- Penguin Random House (penguinrandomhouse.com)
+- HarperCollins (harpercollins.com): icims
+- Electronic Arts (ea.com)
+- Take-Two Interactive (take2games.com)
+- Activision Blizzard (activisionblizzard.com): phenom, eightfold
+- Universal Music Group (universalmusic.com): jobvite
+- Sony Music (sonymusic.com)
+- Endeavor (endeavorco.com)
+- Madison Square Garden (msg.com)
+- NBA (nba.com): phenom
+- MLB (mlb.com)
+- Omnicom (omnicomgroup.com)
+- Interpublic Group (interpublic.com)
+- WPP (wpp.com)
+- Publicis (publicisgroupe.com): icims
+- Dentsu (dentsu.com)
+- Unilever US (unileverusa.com)
+- L'Oreal USA (loreal.com)
+- Coty (coty.com): successfactors, jobs2web
+- e.l.f. Beauty (elfbeauty.com)
+- Kenvue (kenvue.com): paradox
+- Haleon (haleon.com): eightfold
+- Reckitt (reckitt.com): successfactors, jobs2web
+- Edgewell (edgewell.com): successfactors, jobs2web
+- Hanesbrands (hanes.com): phenom, dayforce, icims
+- Wolverine Worldwide (wolverineworldwide.com)
+- Newell Rubbermaid (newellrubbermaid.com)
+- SharkNinja (sharkninja.com)
+- Solo Brands (solobrands.com): ukg
+- Olaplex (olaplex.com)
+- Liquid Death (liquiddeath.com)
+- Athletic Brewing (athleticbrewing.com)
+- Celsius (celsius.com)
+- Monster Beverage (monsterbevcorp.com)
+- BlueTriton (bluetriton.com): icims
+- Oatly (oatly.com)
+- Impossible Foods (impossiblefoods.com)
+- Hims & Hers (hims.com)
+- Ritual (ritual.com)
+- Function of Beauty (functionofbeauty.com)
+- Spanx (spanx.com)
+- Bombas (bombas.com)
+- Brooklinen (brooklinen.com)
+- Parachute Home (parachutehome.com)
+- Casper (casper.com): ukg
+- Sleep Number (sleepnumber.com): phenom
+- La-Z-Boy (la-z-boy.com)
+- Ashley Furniture (ashleyfurniture.com)
+- Herman Miller (MillerKnoll) (millerknoll.com)
+- Harvard University (harvard.edu)
+- Stanford University (stanford.edu)
+- Massachusetts Institute of Technology (mit.edu)
+- Yale University (yale.edu): phenom
+- Princeton University (princeton.edu)
+- Columbia University (columbia.edu)
+- University of Pennsylvania (upenn.edu)
+- Cornell University (cornell.edu)
+- Dartmouth College (dartmouth.edu)
+- Duke University (duke.edu): successfactors, jobs2web
+- Northwestern University (northwestern.edu)
+- Johns Hopkins University (jhu.edu)
+- Vanderbilt University (vanderbilt.edu): oracle
+- Emory University (emory.edu): icims
+- Washington University in St. Louis (wustl.edu)
+- Georgetown University (georgetown.edu)
+- Boston University (bu.edu)
+- Northeastern University (northeastern.edu)
+- New York University (nyu.edu)
+- University of Southern California (usc.edu)
+- University of California (ucop.edu)
+- UCLA (ucla.edu): icims, avature
+- UC Berkeley (berkeley.edu)
+- UC San Diego (ucsd.edu): paradox
+- UC Davis (ucdavis.edu)
+- UC Irvine (uci.edu): icims
+- UCSF (ucsf.edu): oracle
+- University of Washington (washington.edu)
+- University of Michigan (umich.edu)
+- University of Wisconsin-Madison (wisc.edu)
+- University of Minnesota (umn.edu)
+- Ohio State University (osu.edu)
+- Penn State (psu.edu)
+- University of Texas at Austin (utexas.edu)
+- Texas A&M University (tamu.edu)
+- University of Florida (ufl.edu)
+- University of Georgia (uga.edu)
+- Georgia Tech (gatech.edu)
+- University of North Carolina (unc.edu)
+- University of Virginia (virginia.edu): phenom
+- University of Illinois (illinois.edu)
+- Purdue University (purdue.edu): successfactors, jobs2web
+- Indiana University (iu.edu)
+- Arizona State University (asu.edu)
+- University of Arizona (arizona.edu): adp
+- University of Colorado (cu.edu): taleo
+- University of Utah (utah.edu)
+- Rutgers University (rutgers.edu)
+- University of Maryland (umd.edu)
+- University of Pittsburgh (pitt.edu)
+- Rice University (rice.edu): oracle
+- Tufts University (tufts.edu): icims
+- Case Western Reserve University (case.edu)
+- Florida State University (fsu.edu)
+- University of Central Florida (ucf.edu)
+- University of Iowa (uiowa.edu)
+- University of Kansas (ku.edu)
+- University of Kentucky (uky.edu)
+- University of Tennessee (tennessee.edu): oracle
+- University of Alabama (ua.edu)
+- Louisiana State University (lsu.edu)
+- University of Oregon (uoregon.edu)
+- Oregon State University (oregonstate.edu)
+- Michigan State University (msu.edu)
+- Virginia Tech (vt.edu)
+- NC State University (ncsu.edu)
+- University of Missouri (missouri.edu)
+- University of Nebraska (nebraska.edu): successfactors, jobs2web
+- University of Oklahoma (ou.edu)
+- Southern New Hampshire University (snhu.edu)
+- Western Governors University (wgu.edu): paradox
+- Pearson (pearson.com): oracle
+- McGraw Hill (mheducation.com): icims, paradox
+- Houghton Mifflin Harcourt (hmhco.com): successfactors, jobs2web
+- Chegg (chegg.com)
+- Coursera (coursera.org)
+- 2U (2u.com)
+- Bright Horizons (brighthorizons.com): phenom
+- Primrose Schools (primroseschools.com)
+- Learning Care Group (learningcaregroup.com): oracle
+- Stride (K12) (stridelearning.com)
+- Success Academy (successacademies.org)
+- Teach For America (teachforamerica.org)
+- ExxonMobil (exxonmobil.com): successfactors, jobs2web
+- Chevron (chevron.com): eightfold
+- ConocoPhillips (conocophillips.com)
+- Shell USA (shell.us)
+- Marathon Petroleum (marathonpetroleum.com)
+- Phillips 66 (phillips66.com): successfactors, paradox, jobs2web
+- Valero (valero.com): taleo
+- EOG Resources (eogresources.com)
+- Devon Energy (devonenergy.com)
+- Halliburton (halliburton.com): successfactors, jobs2web
+- SLB (slb.com)
+- Baker Hughes (bakerhughes.com)
+- Kinder Morgan (kindermorgan.com): icims
+- Energy Transfer (energytransfer.com)
+- Enterprise Products (enterpriseproducts.com): taleo
+- Cheniere Energy (cheniere.com): oracle
+- NextEra Energy (nexteraenergy.com): successfactors, avature, paradox, jobs2web
+- Duke Energy (duke-energy.com)
+- Southern Company (southerncompany.com)
+- Dominion Energy (dominionenergy.com): successfactors, jobs2web
+- Exelon (exeloncorp.com): icims
+- American Electric Power (aep.com)
+- Xcel Energy (xcelenergy.com): paradox
+- Entergy (entergy.com): successfactors, jobs2web
+- FirstEnergy (firstenergycorp.com): oracle
+- PG&E (pge.com): successfactors, jobs2web
+- Edison International (edison.com): successfactors
+- Sempra (sempra.com): adp
+- Consolidated Edison (conedison.com): oracle
+- National Grid US (nationalgridus.com)
+- Eversource (eversource.com): paradox
+- PSEG (pseg.com): successfactors, jobs2web
+- DTE Energy (dteenergy.com): successfactors, jobs2web
+- CMS Energy (cmsenergy.com)
+- Ameren (ameren.com)
+- WEC Energy Group (wecenergygroup.com): successfactors, jobs2web
+- CenterPoint Energy (centerpointenergy.com): successfactors, jobs2web
+- Evergy (evergy.com): taleo
+- PPL (pplweb.com): icims
+- AES (aes.com)
+- Constellation Energy (constellationenergy.com): icims
+- Vistra (vistracorp.com)
+- NRG Energy (nrg.com): successfactors, jobs2web
+- Avangrid (avangrid.com)
+- Pacific Gas Holdings (PacifiCorp) (pacificorp.com): successfactors, jobs2web
+- Puget Sound Energy (pse.com): successfactors, jobs2web
+- Portland General Electric (portlandgeneral.com)
+- Tennessee Valley Authority (tva.com)
+- American Water (amwater.com): successfactors, paradox, jobs2web
+- Essential Utilities (essential.co)
+- Sunrun (sunrun.com): paradox
+- First Solar (firstsolar.com): oracle
+- Enphase Energy (enphase.com)
+- SunPower (sunpower.com)
+- ChargePoint (chargepoint.com)
+- Form Energy (formenergy.com)
+- Redwood Materials (redwoodmaterials.com)
+- Quaker Houghton (home.quakerhoughton.com)
+- JPMorgan Chase (jpmorganchase.com): oracle
+- Bank of America (bankofamerica.com): avature
+- Wells Fargo (wellsfargo.com)
+- Goldman Sachs (goldmansachs.com)
+- Morgan Stanley (morganstanley.com)
+- U.S. Bancorp (usbank.com): phenom
+- Truist (truist.com): phenom
+- Citizens Financial (citizensbank.com): oracle, paradox
+- Fifth Third Bank (53.com)
+- KeyCorp (key.com)
+- Huntington Bancshares (huntington.com): paradox
+- M&T Bank (mtb.com): eightfold
+- Regions Financial (regions.com): phenom
+- First Citizens Bank (firstcitizens.com): icims
+- Ally Financial (ally.com)
+- American Express (americanexpress.com): oracle
+- Charles Schwab (schwab.com)
+- Vanguard (vanguard.com)
+- BNY (bny.com): oracle
+- Northern Trust (northerntrust.com)
+- Franklin Templeton (franklintempleton.com): phenom
+- Invesco (invesco.com)
+- Edward Jones (edwardjones.com): brassring
+- Raymond James (raymondjames.com)
+- LPL Financial (lpl.com): phenom
+- Northwestern Mutual (northwesternmutual.com): icims
+- MassMutual (massmutual.com)
+- New York Life (newyorklife.com): successfactors, jobs2web
+- Prudential Financial (prudential.com)
+- MetLife (metlife.com): avature
+- Principal Financial Group (principal.com): icims
+- Lincoln Financial (lincolnfinancial.com): successfactors, jobs2web
+- Equitable (equitable.com): taleo
+- Allstate (allstate.com)
+- Progressive (progressive.com)
+- State Farm (statefarm.com): icims
+- GEICO (geico.com)
+- Liberty Mutual (libertymutual.com)
+- Travelers (travelers.com)
+- Chubb (chubb.com): oracle
+- The Hartford (thehartford.com)
+- Nationwide (nationwide.com): paradox
+- USAA (usaa.com)
+- Farmers Insurance (farmers.com)
+- American Family Insurance (amfam.com)
+- Erie Insurance (erieinsurance.com): successfactors, jobs2web
+- Marsh McLennan (marshmclennan.com): phenom
+- Aon (aon.com): icims
+- Willis Towers Watson (wtwco.com)
+- Arthur J. Gallagher (ajg.com): icims, paradox
+- Brown & Brown (bbrown.com)
+- Lemonade (lemonade.com)
+- Root Insurance (joinroot.com)
+- Visa (visa.com)
+- Fiserv (fiserv.com): phenom
+- FIS (fisglobal.com): phenom
+- Block (block.xyz)
+- Intuit (intuit.com)
+- H&R Block (hrblock.com): icims
+- ADP (adp.com): paradox
+- Paychex (paychex.com): icims
+- Moody's (moodys.com): successfactors
+- S&P Global (spglobal.com): icims
+- MSCI (msci.com): icims
+- Nasdaq (nasdaq.com)
+- Intercontinental Exchange (ice.com): icims
+- CME Group (cmegroup.com)
+- Cboe Global Markets (cboe.com): phenom
+- Equifax (equifax.com)
+- TransUnion (transunion.com)
+- Experian (experian.com)
+- Rocket Companies (rocketcompanies.com)
+- United Wholesale Mortgage (uwm.com): icims
+- Mr. Cooper (mrcooper.com)
+- Navy Federal Credit Union (navyfederal.org): oracle
+- PenFed (penfed.org): icims
+- Santander US (santanderus.com)
+- HSBC US (us.hsbc.com)
+- Barclays US (barclaysus.com)
+- BMO US (bmo.com): phenom
+- Comerica (comerica.com)
+- Zions Bancorporation (zionsbancorp.com): taleo
+- First Horizon (firsthorizon.com)
+- Webster Bank (websterbank.com)
+- East West Bank (eastwestbank.com): icims
+- Western Alliance (westernalliancebancorp.com)
+- Credit Karma (creditkarma.com)
+- SoFi (sofi.com)
+- NerdWallet (nerdwallet.com)
+- Carlyle (carlyle.com)
+- KKR (kkr.com)
+- Blackstone (blackstone.com)
+- Apollo Global (apollo.com)
+- Citadel (citadel.com)
+- Two Sigma (twosigma.com)
+- Jane Street (janestreet.com)
+- State of California (ca.gov)
+- State of Texas (Texas Workforce) (texas.gov): taleo
+- State of Washington (wa.gov): governmentjobs
+- State of Colorado (colorado.gov): governmentjobs
+- Commonwealth of Massachusetts (mass.gov)
+- State of Minnesota (mn.gov)
+- State of Oregon (oregon.gov): icims, governmentjobs
+- State of Michigan (michigan.gov)
+- State of Ohio (ohio.gov)
+- State of North Carolina (nc.gov): usajobs
+- Commonwealth of Virginia (virginia.gov)
+- State of New York (ny.gov)
+- State of Arizona (az.gov)
+- State of Georgia (georgia.gov): taleo
+- State of Florida (myflorida.com): successfactors, jobs2web
+- State of Illinois (illinois.gov): jobs2web, successfactors
+- State of Tennessee (tn.gov)
+- State of Utah (utah.gov)
+- City of New York (nyc.gov)
+- City of Los Angeles (lacity.gov)
+- City of Chicago (chicago.gov)
+- City of Houston (houstontx.gov): governmentjobs
+- City of Seattle (seattle.gov): governmentjobs
+- City of Austin (austintexas.gov)
+- City and County of Denver (denvergov.org)
+- City of Boston (boston.gov): adp, governmentjobs
+- City of San Francisco (sf.gov)
+- City of Phoenix (phoenix.gov)
+- King County (kingcounty.gov): governmentjobs
+- Los Angeles County (lacounty.gov): governmentjobs
+- Maricopa County (maricopa.gov)
+- Miami-Dade County (miamidade.gov)
+- Port Authority of NY & NJ (panynj.gov)
+- MTA New York (mta.info)
+- Federal Reserve Bank of New York (newyorkfed.org)
+- Federal Reserve Board (federalreserve.gov)
+- US Postal Service (usps.com)
+- Freddie Mac (freddiemac.com): phenom
+- MITRE (mitre.org): phenom
+- RAND Corporation (rand.org)
+- Battelle (battelle.org): phenom
+- Lawrence Livermore National Laboratory (llnl.gov)
+- Los Alamos National Laboratory (lanl.gov)
+- Sandia National Laboratories (sandia.gov): avature
+- Oak Ridge National Laboratory (ornl.gov): successfactors, jobs2web
+- Argonne National Laboratory (anl.gov)
+- Pacific Northwest National Laboratory (pnnl.gov): icims
+- NREL (nrel.gov)
+- Jet Propulsion Laboratory (jpl.nasa.gov)
+- Johns Hopkins APL (jhuapl.edu): icims
+- HCA Healthcare (hcahealthcare.com)
+- CommonSpirit Health (commonspirit.org): icims
+- Ascension (ascension.org): oracle, phenom
+- Trinity Health (trinity-health.org): phenom
+- Providence (providence.org): oracle, avature
+- Kaiser Permanente (kaiserpermanente.org): taleo, avature
+- Tenet Healthcare (tenethealth.com): oracle
+- Advocate Health (advocatehealth.org)
+- Mayo Clinic (mayoclinic.org): oracle, eightfold
+- Cleveland Clinic (clevelandclinic.org)
+- AdventHealth (adventhealth.com)
+- Banner Health (bannerhealth.com)
+- Sutter Health (sutterhealth.org): phenom
+- Baylor Scott & White Health (bswhealth.com): phenom
+- Northwell Health (northwell.edu): oracle
+- NYU Langone Health (nyulangone.org)
+- Mass General Brigham (massgeneralbrigham.org)
+- Johns Hopkins Medicine (hopkinsmedicine.org): successfactors
+- Mount Sinai Health System (mountsinai.org): icims, oracle, taleo
+- Duke Health (dukehealth.org): phenom
+- Stanford Health Care (stanfordhealthcare.org): phenom
+- Corewell Health (corewellhealth.org): phenom
+- Novant Health (novanthealth.org): icims
+- Prisma Health (prismahealth.org)
+- Sanford Health (sanfordhealth.org)
+- Allina Health (allinahealth.org)
+- Essentia Health (essentiahealth.org): paradox
+- MultiCare (multicare.org)
+- Jefferson Health (jeffersonhealth.org)
+- Penn Medicine (pennmedicine.org)
+- Yale New Haven Health (ynhhs.org): icims
+- Hartford HealthCare (hartfordhealthcare.org): phenom
+- Memorial Hermann (memorialhermann.org): phenom
+- Texas Health Resources (texashealth.org): taleo
+- CHRISTUS Health (christushealth.org)
+- OhioHealth (ohiohealth.com)
+- Cedars-Sinai (cedars-sinai.org): oracle
+- UCHealth (uchealth.org)
+- Henry Ford Health (henryford.com)
+- Froedtert ThedaCare (froedtert.com): phenom
+- SSM Health (ssmhealth.com): phenom
+- Mercy (mercy.net)
+- Bon Secours Mercy Health (bsmhealth.org): phenom
+- WakeMed (wakemed.org): icims
+- Piedmont Healthcare (piedmont.org): icims
+- Wellstar Health System (wellstar.org): phenom
+- Orlando Health (orlandohealth.com): icims
+- Tampa General Hospital (tgh.org): taleo, paylocity
+- BayCare (baycare.org): icims
+- Inova (inova.org): oracle
+- MedStar Health (medstarhealth.org): icims
+- Boston Children's Hospital (childrenshospital.org): brassring
+- Seattle Children's (seattlechildrens.org): phenom
+- Children's Health Texas (childrens.com): phenom
+- Endeavor Health (endeavorhealth.org)
+- Rush University Medical Center (rush.edu)
+- Northwestern Medicine (nm.org)
+- University of Chicago Medicine (uchicagomedicine.org): oracle, icims
+- Scripps Health (scripps.org): taleo
+- Sharp HealthCare (sharp.com)
+- Hoag (hoag.org): successfactors, paylocity, jobs2web, oracle
+- MemorialCare (memorialcare.org): icims, taleo
+- Kettering Health (ketteringhealth.org): icims
+- Premier Health (premierhealth.com): eightfold
+- Community Health Systems (chs.net): oracle
+- LifePoint Health (lifepointhealth.net): oracle
+- Universal Health Services (uhs.com): icims
+- Encompass Health (encompasshealth.com): avature
+- Select Medical (selectmedical.com)
+- Kindred Healthcare (kindredhealthcare.com): taleo
+- Ensign Group (ensigngroup.net)
+- Brookdale Senior Living (brookdale.com): oracle
+- Amedisys (amedisys.com): icims, taleo
+- Option Care Health (optioncarehealth.com)
+- DaVita (davita.com): phenom
+- Fresenius Medical Care (freseniusmedicalcare.com): paradox
+- US Renal Care (usrenalcare.com): icims, phenom
+- Quest Diagnostics (questdiagnostics.com): oracle
+- Labcorp (labcorp.com): paradox
+- CVS Health (cvshealth.com): phenom
+- Walgreens (walgreens.com): brassring, paradox
+- Elevance Health (elevancehealth.com): paradox
+- Cigna Group (thecignagroup.com): phenom
+- Humana (humana.com): phenom
+- Molina Healthcare (molinahealthcare.com): oracle
+- UnitedHealth Group (unitedhealthgroup.com): taleo
+- CareSource (caresource.com)
+- Highmark Health (highmarkhealth.org): paradox
+- Blue Shield of California (blueshieldca.com): oracle
+- Blue Cross Blue Shield of Michigan (bcbsm.com): oracle
+- Florida Blue (floridablue.com): oracle
+- Oscar Health (hioscar.com)
+- McKesson (mckesson.com): paradox
+- Cardinal Health (cardinalhealth.com)
+- Cencora (cencora.com): phenom
+- Owens & Minor (owens-minor.com)
+- Henry Schein (henryschein.com): taleo, adp
+- Pfizer (pfizer.com)
+- Merck (merck.com): phenom
+- AbbVie (abbvie.com)
+- Eli Lilly (lilly.com)
+- Amgen (amgen.com): eightfold
+- Gilead Sciences (gilead.com)
+- Regeneron (regeneron.com)
+- Vertex Pharmaceuticals (vrtx.com)
+- Moderna (modernatx.com)
+- Novartis (novartis.com)
+- AstraZeneca (astrazeneca.com): eightfold
+- GSK (gsk.com): phenom
+- Takeda (takeda.com): avature
+- Novo Nordisk (novonordisk.com): successfactors, jobs2web
+- Bayer (bayer.com): paradox
+- Medtronic (medtronic.com)
+- Boston Scientific (bostonscientific.com): eightfold, successfactors, paradox, jobs2web
+- Baxter (baxter.com): paradox
+- Thermo Fisher Scientific (thermofisher.com): phenom, brassring
+- Danaher (danaher.com): phenom
+- GE HealthCare (gehealthcare.com): phenom
+- Zimmer Biomet (zimmerbiomet.com): phenom
+- Intuitive Surgical (intuitive.com)
+- Illumina (illumina.com)
+- Hologic (hologic.com)
+- ResMed (resmed.com)
+- Dexcom (dexcom.com): successfactors, eightfold
+- Insulet (insulet.com)
+- Teleflex (teleflex.com): successfactors, jobs2web
+- Revvity (revvity.com)
+- IQVIA (iqvia.com)
+- ICON plc (iconplc.com)
+- Syneos Health (syneoshealth.com)
+- Parexel (parexel.com)
+- Charles River Laboratories (criver.com): successfactors, jobs2web, avature
+- Catalent (catalent.com): phenom
+- Elanco (elanco.com)
+- Mars Veterinary Health (marsvh.com)
+- Banfield Pet Hospital (banfield.com)
+- VCA Animal Hospitals (vcahospitals.com): phenom
+- Heartland Dental (heartland.com)
+- Aspen Dental (aspendental.com): phenom
+- Pacific Dental Services (pacificdentalservices.com): icims
+- Oak Street Health (oakstreethealth.com): phenom
+- ChenMed (chenmed.com): phenom
+- CareMax (caremax.com)
+- Included Health (includedhealth.com)
+- Headway (headway.co)
+- Spring Health (springhealth.com)
+- Carbon Health (carbonhealth.com)
+- Thirty Madison (thirtymadison.com)
+- Cerebral (cerebral.com)
+- Marriott International (marriott.com): oracle, paradox
+- Hilton (hilton.com): oracle
+- Hyatt (hyatt.com)
+- IHG Hotels & Resorts (ihg.com)
+- Wyndham Hotels & Resorts (wyndhamhotels.com): successfactors, paradox, jobs2web
+- Choice Hotels (choicehotels.com)
+- Accor (accor.com)
+- Four Seasons (fourseasons.com): phenom
+- MGM Resorts (mgmresorts.com)
+- Caesars Entertainment (caesars.com): oracle
+- Wynn Resorts (wynnresorts.com)
+- Las Vegas Sands (sands.com)
+- Boyd Gaming (boydgaming.com)
+- Vail Resorts (vailresorts.com): successfactors, paradox, jobs2web
+- Aramark (aramark.com): paradox
+- Compass Group USA (compass-usa.com): successfactors, paradox, jobs2web
+- Sodexo (sodexo.com)
+- Delaware North (delawarenorth.com)
+- Walt Disney Parks (disney.com): phenom
+- Universal Parks & Resorts (universalparks.com)
+- Six Flags (sixflags.com): icims
+- SeaWorld (unitedparks.com)
+- Live Nation (livenation.com)
+- Carnival Corporation (carnivalcorp.com): oracle
+- Royal Caribbean Group (royalcaribbeangroup.com): successfactors, jobs2web
+- Norwegian Cruise Line Holdings (nclhltd.com)
+- McDonald's (mcdonalds.com): successfactors, jobs2web
+- Starbucks (starbucks.com): eightfold
+- Chipotle (chipotle.com): paradox
+- Yum! Brands (yum.com)
+- Taco Bell (tacobell.com)
+- KFC (kfc.com)
+- Pizza Hut (pizzahut.com)
+- Domino's (dominos.com)
+- Papa John's (papajohns.com): paradox
+- Restaurant Brands International (rbi.com): phenom
+- Burger King (bk.com)
+- Tim Hortons (timhortons.com)
+- Popeyes (popeyes.com)
+- Wendy's (wendys.com)
+- Chick-fil-A (chick-fil-a.com): icims, avature
+- Darden Restaurants (darden.com): paradox
+- Olive Garden (olivegarden.com): paradox
+- Texas Roadhouse (texasroadhouse.com)
+- Bloomin' Brands (bloominbrands.com): paradox
+- Brinker International (brinker.com)
+- Cheesecake Factory (thecheesecakefactory.com): icims
+- Cracker Barrel (crackerbarrel.com)
+- Dine Brands (dinebrands.com)
+- Denny's (dennys.com): phenom
+- Inspire Brands (inspirebrands.com): paradox
+- Dutch Bros (dutchbros.com): phenom
+- Panera Bread (panerabread.com): phenom
+- Sweetgreen (sweetgreen.com)
+- Shake Shack (shakeshack.com): paradox
+- CAVA (cava.com)
+- Wingstop (wingstop.com)
+- Jack in the Box (jackinthebox.com)
+- Raising Cane's (raisingcanes.com): paradox
+- In-N-Out Burger (in-n-out.com)
+- Whataburger (whataburger.com): phenom
+- Culver's (culvers.com): ukg
+- Jersey Mike's (jerseymikes.com)
+- Subway (subway.com)
+- First Watch (firstwatch.com)
+- Planet Fitness (planetfitness.com)
+- Life Time (lifetime.life): phenom
+- Equinox (equinox.com)
+- Crunch Fitness (crunch.com)
+- 24 Hour Fitness (24hourfitness.com)
+- Dave & Buster's (daveandbusters.com)
+- AMC Theatres (amctheatres.com): paradox
+- Cinemark (cinemark.com): paradox
+- Sonder (sonder.com)
+- Vacasa (vacasa.com)
+- Booking Holdings (bookingholdings.com)
+- Delta Air Lines (delta.com): avature
+- United Airlines (united.com): phenom
+- American Airlines (aa.com)
+- Southwest Airlines (southwest.com): phenom
+- Alaska Airlines (alaskaair.com): icims
+- JetBlue (jetblue.com): successfactors, jobs2web
+- Spirit Airlines (spirit.com): icims
+- Frontier Airlines (flyfrontier.com): ukg
+- Hawaiian Airlines (hawaiianairlines.com): icims
+- SkyWest (skywest.com): icims
+- Allegiant (allegiantair.com)
+- Hertz (hertz.com): oracle
+- Avis Budget Group (avisbudgetgroup.com): paradox
+- Enterprise Mobility (enterprisemobility.com)
+- UPS (ups.com)
+- FedEx (fedex.com): paradox
+- DHL (dhl.com): phenom
+- XPO (xpo.com): successfactors, jobs2web
+- GXO Logistics (gxo.com): successfactors, jobs2web
+- C.H. Robinson (chrobinson.com)
+- Ryder (ryder.com): icims
+- Penske Logistics (penskelogistics.com): oracle, paradox
+- Penske Truck Leasing (pensketruckleasing.com): oracle, paradox, taleo
+- Old Dominion Freight Line (odfl.com)
+- Saia (saia.com): paradox
+- Schneider National (schneider.com): taleo
+- Knight-Swift (knight-swift.com)
+- Landstar (landstar.com): dayforce
+- Estes Express Lines (estes-express.com): oracle
+- ArcBest (arcb.com)
+- TFI International (tfiintl.com): oracle
+- Union Pacific (up.com): successfactors, phenom, jobs2web
+- BNSF Railway (bnsf.com): phenom
+- CSX (csx.com): oracle
+- Norfolk Southern (nscorp.com): successfactors, jobs2web
+- CPKC (cpkcr.com)
+- Amtrak (amtrak.com): successfactors, jobs2web
+- Maersk (maersk.com)
+- Expeditors (expeditors.com)
+- Kuehne+Nagel (kuehne-nagel.com): successfactors, jobs2web, phenom
+- DSV (dsv.com): successfactors, jobs2web
+- Americold (americold.com): oracle, paradox
+- Lineage (onelineage.com): phenom
+- Prologis (prologis.com)
+- project44 (project44.com)
+- Convoy (convoy.com)
+- Sysco (sysco.com)
+- US Foods (usfoods.com): phenom
+- Performance Food Group (pfgc.com): brassring
+- Core-Mark (core-mark.com): paradox
+- UNFI (unfi.com)
+- Genuine Parts Company (genpt.com): paradox
+- W.W. Grainger (grainger.com): successfactors, jobs2web
+- Fastenal (fastenal.com)
+- MSC Industrial (mscdirect.com): successfactors, jobs2web, taleo
+- Uline (uline.com)
+- WESCO (wesco.com)
+- Graybar (graybar.com): paradox
+- Beacon Building Products (becn.com): oracle
+- Pool Corporation (poolcorp.com)
+- Waste Management (wm.com): oracle
+- Republic Services (republicservices.com): phenom
+- Waste Connections (wasteconnections.com): phenom
+- Clean Harbors (cleanharbors.com): oracle
+- Cintas (cintas.com): successfactors, jobs2web
+- UniFirst (unifirst.com): taleo
+- Iron Mountain (ironmountain.com): paradox
+- Brink's (brinks.com): paradox
+- Loomis (loomis.us)
+- GoPuff (gopuff.com)
+- DoorDash (doordash.com)
+- Shipt (shipt.com)
+- OnTrac (ontrac.com)
+- Ford Motor Company (ford.com): oracle, eightfold
+- Stellantis (stellantis.com)
+- Honda North America (honda.com): phenom
+- Hyundai Motor America (hyundaiusa.com)
+- Rivian (rivian.com): icims
+- Lucid Motors (lucidmotors.com)
+- Tesla (tesla.com)
+- Harley-Davidson (harley-davidson.com): successfactors, adp, jobs2web
+- Polaris (polaris.com)
+- PACCAR (paccar.com): successfactors, jobs2web
+- Cummins (cummins.com): oracle
+- Navistar (navistar.com): icims
+- Oshkosh (oshkoshcorp.com): phenom
+- Caterpillar (caterpillar.com)
+- Deere & Company (deere.com): eightfold, successfactors, jobs2web
+- CNH Industrial (cnh.com): successfactors, jobs2web
+- AGCO (agcocorp.com): successfactors, jobs2web
+- Lockheed Martin (lockheedmartin.com): eightfold
+- RTX (rtx.com): phenom
+- Northrop Grumman (northropgrumman.com): eightfold
+- General Dynamics (gd.com)
+- L3Harris (l3harris.com): successfactors, jobs2web
+- Textron (textron.com): taleo
+- Huntington Ingalls (hii.com)
+- Leidos (leidos.com)
+- BAE Systems Inc. (baesystems.com): phenom
+- GE Aerospace (geaerospace.com): phenom
+- GE Vernova (gevernova.com): paradox
+- Honeywell (honeywell.com): oracle
+- Emerson (emerson.com): oracle
+- Eaton (eaton.com): eightfold
+- Parker Hannifin (parker.com)
+- Rockwell Automation (rockwellautomation.com)
+- Johnson Controls (johnsoncontrols.com): paradox
+- Carrier (carrier.com): paradox
+- Lennox (lennox.com): icims
+- Illinois Tool Works (itw.com): phenom
+- Dover (dovercorporation.com)
+- Ingersoll Rand (irco.com): successfactors, jobs2web
+- Stanley Black & Decker (stanleyblackanddecker.com)
+- Whirlpool (whirlpoolcorp.com)
+- Siemens USA (siemens.com)
+- ABB (abb.com)
+- Schneider Electric (se.com)
+- Hubbell (hubbell.com): successfactors, paradox, jobs2web
+- AMETEK (ametek.com): successfactors, jobs2web
+- Fortive (fortive.com): eightfold
+- Xylem (xylem.com)
+- Corning (corning.com): phenom
+- Dow (dow.com)
+- DuPont (dupont.com): phenom
+- LyondellBasell (lyondellbasell.com): successfactors, jobs2web
+- Eastman Chemical (eastman.com): successfactors, jobs2web
+- Celanese (celanese.com): icims
+- PPG (ppg.com): phenom
+- Air Products (airproducts.com)
+- Linde (linde.com)
+- Ecolab (ecolab.com): phenom
+- International Paper (internationalpaper.com): oracle
+- WestRock (westrock.com): avature
+- Ball Corporation (ball.com): successfactors, jobs2web
+- Berry Global (berryglobal.com)
+- Sealed Air (sealedair.com): successfactors, jobs2web
+- Nucor (nucor.com): successfactors, jobs2web
+- U.S. Steel (ussteel.com): brassring
+- Cleveland-Cliffs (clevelandcliffs.com)
+- Steel Dynamics (steeldynamics.com): icims
+- Alcoa (alcoa.com)
+- Owens Corning (owenscorning.com): successfactors, paradox, jobs2web
+- Masco (masco.com): phenom
+- Mohawk Industries (mohawkind.com): successfactors, jobs2web
+- Procter & Gamble (pg.com): phenom
+- Colgate-Palmolive (colgatepalmolive.com): successfactors, jobs2web
+- Kimberly-Clark (kimberly-clark.com)
+- Clorox (thecloroxcompany.com)
+- PepsiCo (pepsico.com): icims, avature, paradox
+- Coca-Cola (coca-colacompany.com)
+- Keurig Dr Pepper (keurigdrpepper.com): eightfold
+- Anheuser-Busch (anheuser-busch.com)
+- Molson Coors (molsoncoors.com): phenom, successfactors, jobs2web
+- Constellation Brands (cbrands.com)
+- Mondelez (mondelezinternational.com): phenom
+- Kraft Heinz (kraftheinzcompany.com)
+- Kellanova (kellanova.com): successfactors, jobs2web
+- Conagra Brands (conagrabrands.com): phenom
+- Campbell's (thecampbellscompany.com): paradox
+- Hershey (thehersheycompany.com): successfactors, jobs2web
+- Mars (mars.com): phenom
+- Nestle USA (nestleusa.com): successfactors, avature, paradox, jobs2web
+- Tyson Foods (tysonfoods.com)
+- Hormel Foods (hormelfoods.com): oracle
+- JBS USA (jbsfoodsgroup.com): successfactors, jobs2web
+- Cargill (cargill.com): successfactors, paradox, jobs2web
+- ADM (adm.com): brassring
+- Bunge (bunge.com): successfactors, jobs2web
+- Smithfield Foods (smithfieldfoods.com)
+- McCormick (mccormick.com): successfactors, jobs2web
+- J.M. Smucker (jmsmucker.com)
+- Land O'Lakes (landolakesinc.com): phenom
+- Hewlett Packard Enterprise (hpe.com): phenom
+- Jabil (jabil.com)
+- Flex (flex.com)
+- Sanmina (sanmina.com)
+- TE Connectivity (te.com): successfactors, jobs2web
+- Amphenol (amphenol.com)
+- Applied Materials (appliedmaterials.com): eightfold
+- Lam Research (lamresearch.com): successfactors, eightfold
+- KLA (kla.com)
+- Micron (micron.com): eightfold
+- Texas Instruments (ti.com): oracle
+- GlobalFoundries (gf.com): eightfold
+- Seagate (seagate.com)
+- Mattel (mattel.com)
+- Newell Brands (newellbrands.com): successfactors, paradox, jobs2web
+- Spectrum Brands (spectrumbrands.com)
+- Energizer (energizerholdings.com): icims
+- Brunswick (brunswick.com)
+- Thor Industries (thorindustries.com): adp
+- Winnebago (winnebagoind.com): adp
+- Generac (generac.com)
+- Lincoln Electric (lincolnelectric.com): successfactors, jobs2web
+- Timken (timken.com): paradox, successfactors, jobs2web
+- Regal Rexnord (regalrexnord.com)
+- Watts Water (watts.com)
+- Mueller Industries (muellerindustries.com): dayforce
+- Graco (graco.com)
+- Nordson (nordson.com)
+- IDEX (idexcorp.com)
+- Zebra Technologies (zebra.com)
+- Garmin (garmin.com)
+- Trimble (trimble.com)
+- Anduril (anduril.com)
+- SpaceX (spacex.com)
+- Blue Origin (blueorigin.com)
+- Relativity Space (relativityspace.com)
+- Joby Aviation (jobyaviation.com): icims
+- Archer Aviation (archer.com)
+- American Red Cross (redcross.org)
+- YMCA of the USA (ymca.org)
+- Boys & Girls Clubs of America (bgca.org): icims
+- Goodwill Industries (goodwill.org)
+- Salvation Army USA (salvationarmyusa.org)
+- United Way (unitedway.org)
+- Feeding America (feedingamerica.org): jobvite
+- American Heart Association (heart.org): icims
+- American Cancer Society (cancer.org)
+- St. Jude Children's Research Hospital (stjude.org)
+- World Wildlife Fund (worldwildlife.org)
+- The Nature Conservancy (nature.org): phenom
+- Bill & Melinda Gates Foundation (gatesfoundation.org)
+- Wikimedia Foundation (wikimediafoundation.org)
+- Mozilla (mozilla.org)
+- Khan Academy (khanacademy.org)
+- Code for America (codeforamerica.org)
+- International Rescue Committee (rescue.org)
+- Save the Children (savethechildren.org)
+- CARE USA (care.org): taleo
+- UNICEF USA (unicefusa.org)
+- Catholic Charities USA (catholiccharitiesusa.org)
+- Big Brothers Big Sisters (bbbs.org)
+- Girl Scouts of the USA (girlscouts.org): icims
+- AARP (aarp.org): icims, eightfold
+- Smithsonian Institution (si.edu)
+- Metropolitan Museum of Art (metmuseum.org)
+- NPR (npr.org)
+- PBS (pbs.org)
+- ACLU (aclu.org)
+- Howard Hughes Medical Institute (hhmi.org)
+- PwC (pwc.com): successfactors, jobs2web
+- EY (ey.com): successfactors, jobs2web
+- KPMG (kpmg.com)
+- Accenture (accenture.com): paradox
+- McKinsey & Company (mckinsey.com)
+- Boston Consulting Group (bcg.com): phenom, eightfold
+- Bain & Company (bain.com)
+- Booz Allen Hamilton (boozallen.com)
+- Grant Thornton (grantthornton.com): oracle
+- RSM US (rsmus.com)
+- BDO USA (bdo.com): oracle
+- CBIZ (cbiz.com): oracle
+- Crowe (crowe.com): phenom
+- Baker Tilly (bakertilly.com)
+- Huron Consulting (huronconsultinggroup.com)
+- FTI Consulting (fticonsulting.com)
+- Alvarez & Marsal (alvarezandmarsal.com)
+- Guidehouse (guidehouse.com)
+- ICF (icf.com): phenom
+- SAIC (saic.com)
+- CACI (caci.com): eightfold
+- ManTech (mantech.com): avature
+- Parsons (parsons.com): phenom
+- Jacobs (jacobs.com): avature
+- AECOM (aecom.com)
+- WSP USA (wsp.com)
+- Stantec (stantec.com)
+- Tetra Tech (tetratech.com)
+- Burns & McDonnell (burnsmcd.com)
+- Black & Veatch (bv.com): successfactors, jobs2web
+- HDR (hdrinc.com): taleo
+- Kimley-Horn (kimley-horn.com): icims
+- Bechtel (bechtel.com): phenom
+- Fluor (fluor.com): successfactors, eightfold
+- Kiewit (kiewit.com): successfactors, paradox, jobs2web
+- Turner Construction (turnerconstruction.com)
+- Skanska USA (usa.skanska.com): icims
+- Clark Construction (clarkconstruction.com)
+- Whiting-Turner (whiting-turner.com)
+- Gilbane (gilbaneco.com): icims
+- DPR Construction (dpr.com): eightfold
+- Mortenson (mortenson.com)
+- McCarthy Building Companies (mccarthy.com): jobvite
+- Quanta Services (quantaservices.com): icims
+- MasTec (mastec.com): icims
+- EMCOR (emcorgroup.com): icims
+- Comfort Systems USA (comfortsystemsusa.com)
+- APi Group (apigroupcorp.com)
+- Granite Construction (graniteconstruction.com)
+- D.R. Horton (drhorton.com): taleo
+- Lennar (lennar.com): paradox
+- PulteGroup (pultegroup.com)
+- NVR (nvrinc.com): taleo
+- Toll Brothers (tollbrothers.com): icims
+- CBRE (cbre.com)
+- JLL (jll.com)
+- Cushman & Wakefield (cushmanwakefield.com)
+- Colliers (colliers.com)
+- Newmark (nmrk.com)
+- Compass (compass.com)
+- Redfin (redfin.com)
+- Zillow (zillow.com)
+- Opendoor (opendoor.com)
+- Greystar (greystar.com)
+- Equity Residential (equityapartments.com): oracle
+- AvalonBay (avalonbay.com)
+- Robert Half (roberthalf.com): phenom
+- ManpowerGroup (manpowergroup.com)
+- Adecco (adeccousa.com)
+- Randstad USA (randstadusa.com)
+- Insight Global (insightglobal.com): icims
+- TEKsystems (teksystems.com): phenom
+- Aerotek (aerotek.com): phenom
+- Allegis Group (allegisgroup.com): icims
+- AMN Healthcare (amnhealthcare.com)
+- Cross Country Healthcare (crosscountry.com)
+- Aya Healthcare (ayahealthcare.com)
+- Korn Ferry (kornferry.com)
+- Heidrick & Struggles (heidrick.com)
+- Allied Universal (aus.com): icims
+- Securitas USA (securitasinc.com): oracle
+- GardaWorld (garda.com): successfactors, jobs2web
+- ISS Facility Services (us.issworld.com): paradox
+- Rollins (rollins.com): icims
+- Terminix (terminix.com)
+- ServiceMaster (servicemaster.com)
+- BrightView (brightview.com)
+- Conduent (conduent.com): phenom
+- Concentrix (concentrix.com)
+- Teleperformance (teleperformance.com)
+- TTEC (ttec.com)
+- Cognizant (cognizant.com)
+- Infosys (infosys.com)
+- Wipro (wipro.com): successfactors, jobs2web
+- Tata Consultancy Services (tcs.com)
+- HCLTech (hcltech.com): successfactors, jobs2web
+- Capgemini (capgemini.com): successfactors, jobs2web
+- EPAM (epam.com)
+- Kirkland & Ellis (kirkland.com)
+- Latham & Watkins (lw.com)
+- DLA Piper (dlapiper.com): successfactors, jobs2web
+- Baker McKenzie (bakermckenzie.com)
+- Skadden (skadden.com)
+- Gartner (gartner.com)
+- Forrester (forrester.com)
+- Ipsos (ipsos.com): oracle
+- Thomson Reuters (thomsonreuters.com): paradox
+- Wolters Kluwer (wolterskluwer.com)
+- RELX (relx.com)
+- Cox Enterprises (coxenterprises.com)
+- Walmart (walmart.com): avature
+- Costco (costco.com): icims, taleo
+- Kroger (kroger.com): oracle
+- Home Depot (homedepot.com): brassring
+- Lowe's (lowes.com): phenom
+- Albertsons (albertsons.com): oracle
+- Publix (publix.com): brassring
+- H-E-B (heb.com): icims
+- Wegmans (wegmans.com)
+- Ahold Delhaize USA (aholddelhaize.com)
+- Dollar General (dollargeneral.com): oracle, paradox
+- Dollar Tree (dollartree.com): phenom
+- Best Buy (bestbuy.com): brassring
+- Macy's (macys.com)
+- Nordstrom (nordstrom.com): paradox
+- TJX Companies (tjx.com): phenom
+- Ross Stores (rossstores.com): avature, successfactors, jobs2web
+- Burlington (burlington.com)
+- Gap Inc. (gapinc.com): paradox
+- Adidas (adidas.com)
+- Lululemon (lululemon.com)
+- Under Armour (underarmour.com): successfactors, paradox, jobs2web
+- PVH (pvh.com): phenom
+- Ralph Lauren (ralphlauren.com)
+- Capri Holdings (capriholdings.com)
+- American Eagle Outfitters (ae.com): oracle
+- Urban Outfitters (urbn.com): icims
+- Foot Locker (footlocker.com): icims
+- Dick's Sporting Goods (dicks.com)
+- Academy Sports (academy.com): phenom
+- REI (rei.com)
+- Bath & Body Works (bathandbodyworks.com): taleo, paradox
+- Victoria's Secret (victoriassecret.com): taleo, avature
+- Ulta Beauty (ulta.com): icims
+- Sephora (sephora.com): successfactors, jobs2web
+- Estee Lauder (elcompanies.com): eightfold
+- Williams-Sonoma (williams-sonoma.com): oracle
+- RH (rh.com): oracle
+- Wayfair (wayfair.com)
+- Bed Bath & Beyond (bedbathandbeyond.com)
+- PetSmart (petsmart.com): icims
+- Chewy (chewy.com): phenom
+- Tractor Supply (tractorsupply.com)
+- AutoZone (autozone.com): oracle
+- O'Reilly Auto Parts (oreillyauto.com): phenom
+- Advance Auto Parts (advanceautoparts.com): phenom
+- CarMax (carmax.com): paradox
+- Carvana (carvana.com)
+- AutoNation (autonation.com): phenom
+- Lithia Motors (lithia.com)
+- GameStop (gamestop.com): ukg
+- Barnes & Noble (barnesandnoble.com)
+- Michaels (michaels.com): phenom
+- Hobby Lobby (hobbylobby.com): brassring
+- JOANN (joann.com): phenom
+- Five Below (fivebelow.com): phenom
+- Big Lots (biglots.com): ukg
+- Ollie's Bargain Outlet (ollies.us): ukg
+- Sprouts Farmers Market (sprouts.com): phenom
+- Whole Foods Market (wholefoodsmarket.com): paradox
+- Trader Joe's (traderjoes.com)
+- Aldi US (aldi.us)
+- Lidl US (lidl.com): successfactors
+- Giant Eagle (gianteagle.com): phenom
+- Raley's (raleys.com)
+- Save Mart (savemart.com)
+- Southeastern Grocers (segrocers.com)
+- Stater Bros (staterbros.com): successfactors, jobs2web
+- WinCo Foods (wincofoods.com): icims
+- 7-Eleven (7-eleven.com): paradox
+- Circle K (circlek.com)
+- Casey's (caseys.com)
+- Wawa (wawa.com): phenom
+- Sheetz (sheetz.com): icims
+- QuikTrip (quiktrip.com): successfactors, jobs2web
+- Murphy USA (murphyusa.com)
+- RaceTrac (racetrac.com)
+- Love's Travel Stops (loves.com): successfactors, paradox
+- Pilot Company (pilotcompany.com): paradox
+- Buc-ee's (buc-ees.com)
+- Walgreens Boots Alliance (walgreensbootsalliance.com): brassring, paradox
+- Rite Aid (riteaid.com)
+- IKEA US (ikea.com)
+- Sherwin-Williams (sherwin-williams.com): oracle
+- Floor & Decor (flooranddecor.com): phenom
+- Harbor Freight (harborfreight.com): brassring
+- Ace Hardware (acehardware.com): paradox
+- Menards (menards.com)
+- Staples (staples.com): oracle
+- Office Depot (officedepot.com)
+- Sally Beauty (sallybeauty.com): oracle
+- Signet Jewelers (signetjewelers.com)
+- Pandora (pandora.net)
+- Warby Parker (warbyparker.com)
+- Allbirds (allbirds.com)
+- Everlane (everlane.com)
+- Fabletics (fabletics.com)
+- Skims (skims.com)
+- On (on.com): eightfold
+- Hoka (Deckers) (deckers.com)
+- Skechers (skechers.com): phenom
+- Crocs (crocs.com): paradox
+- Columbia Sportswear (columbia.com)
+- Patagonia (patagonia.com)
+- The North Face (thenorthface.com)
+- Yeti (yeti.com)
+- Peloton (onepeloton.com)
+- Bose (bose.com): phenom
+- Dyson (dyson.com)
+- Instacart (instacart.com)
