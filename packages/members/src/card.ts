@@ -151,8 +151,12 @@ interface StrengthCheck {
 export const verifiedCount = (blocks: ProfileBlock[]) =>
   blocks.reduce((n, b) => n + b.verified.domains.length + b.verified.vouches.length, 0);
 
-/** Career breaks never need outcomes or proof; everything else can have both. */
-const storyBlocks = (blocks: ProfileBlock[]) => blocks.filter((b) => b.type !== "break");
+/**
+ * Career breaks never need outcomes or proof, and a certification speaks for itself; everything
+ * else is a story that can have both.
+ */
+const storyBlocks = (blocks: ProfileBlock[]) =>
+  blocks.filter((b) => b.type !== "break" && b.type !== "certification");
 
 export function strengthChecks(p: CardInput): StrengthCheck[] {
   const stories = storyBlocks(p.blocks);
@@ -186,21 +190,21 @@ export function strengthChecks(p: CardInput): StrengthCheck[] {
       group: "complete",
       points: 10,
       met: p.blocks.length >= 1,
-      hint: "Add a block: a job, project, course, volunteering, anything you’re proud of",
+      hint: "Add a milestone: a job, project, course, volunteering, anything you’re proud of",
     },
     {
       id: "second-block",
       group: "complete",
       points: 5,
       met: p.blocks.length >= 2,
-      hint: "Add a second block of any kind",
+      hint: "Add a second milestone of any kind",
     },
     {
       id: "stories",
       group: "complete",
       points: 15,
       met: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
-      hint: "Add at least one outcome to every block",
+      hint: "Add at least one outcome to every milestone",
     },
     {
       id: "measured",
@@ -221,7 +225,7 @@ export function strengthChecks(p: CardInput): StrengthCheck[] {
       group: "verified",
       points: 20,
       met: verified >= 1,
-      hint: "Verify a block with a work email, or ask someone to vouch for it",
+      hint: "Verify a milestone with a work email, or ask someone to vouch for it",
     },
     {
       id: "verified-2",
@@ -293,13 +297,13 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "first-block",
       name: "First card",
-      description: "Added a first block",
+      description: "Added a first milestone",
       earned: p.blocks.length > 0,
     },
     {
       id: "stories",
       name: "Every story told",
-      description: "An outcome on every block",
+      description: "An outcome on every milestone",
       earned: stories.length > 0 && stories.every((b) => b.outcomes.length > 0),
     },
     {
@@ -311,7 +315,7 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "signature",
       name: "Signature skill",
-      description: "One skill used in two or more blocks",
+      description: "One skill used in two or more milestones",
       earned: skills.some((s) => s.uses >= 2),
     },
     {
@@ -320,17 +324,29 @@ export function achievements(p: CardInput): Achievement[] {
       description: "Skills across three or more types",
       earned: types.size >= 3,
     },
-    { id: "builder", name: "Builder", description: "A project block", earned: has("project") },
+    { id: "builder", name: "Builder", description: "A project milestone", earned: has("project") },
     {
       id: "learner",
       name: "Always learning",
-      description: "A learning block: a degree, course, bootcamp or self-taught",
+      description: "A learning milestone: a degree, course, bootcamp or self-taught",
       earned: has("education"),
+    },
+    {
+      id: "certified",
+      name: "Certified",
+      description: "A certification on the card",
+      earned: has("certification"),
+    },
+    {
+      id: "checkable",
+      name: "Check it yourself",
+      description: "A certification with a link to check it with the issuer",
+      earned: p.blocks.some((b) => b.type === "certification" && !!b.credentialUrl),
     },
     {
       id: "giving",
       name: "Giving back",
-      description: "A volunteering block",
+      description: "A volunteering milestone",
       earned: has("volunteer"),
     },
     {
@@ -342,7 +358,7 @@ export function achievements(p: CardInput): Achievement[] {
     {
       id: "verified",
       name: "Verified",
-      description: "A block confirmed with a work email",
+      description: "A milestone confirmed with a work email",
       earned: p.blocks.some((b) => b.verified.domains.length > 0),
     },
     {
@@ -377,6 +393,56 @@ export interface CardSummary {
   /** Confirmed proofs: work-email domains plus people who vouched. */
   verified: number;
   achievements: Achievement[];
+  /** Certifications, newest first, for the card's credential shelf. */
+  certifications: Certification[];
+}
+
+export interface Certification {
+  title: string;
+  issuer: string | null;
+  /** YYYY-MM issued, if given. */
+  issued: string | null;
+  /** YYYY-MM it expires, if given. */
+  expires: string | null;
+  /** True once the expiry month has passed. Shown, not hidden: it still happened. */
+  expired: boolean;
+  credentialUrl: string | null;
+}
+
+const thisMonth = (now: Date) =>
+  `${String(now.getUTCFullYear())}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+
+export function certifications(blocks: ProfileBlock[], now = new Date()): Certification[] {
+  const month = thisMonth(now);
+  return blocks
+    .filter((b) => b.type === "certification")
+    .map((b) => ({
+      title: b.title,
+      issuer: b.org,
+      issued: b.start,
+      expires: b.end,
+      expired: !!b.end && b.end < month,
+      credentialUrl: b.credentialUrl ?? null,
+    }))
+    .sort((a, b) => (b.issued ?? "").localeCompare(a.issued ?? ""));
+}
+
+/**
+ * The badges shown on the face of the card: up to `max` earned achievements, rarest-feeling first
+ * (proof, then certifications, then the rest in list order).
+ */
+const BADGE_ORDER = ["verified", "vouched", "certified", "complete", "measured", "signature"];
+export function featuredBadges(items: Achievement[], max = 4): Achievement[] {
+  const rank = (a: Achievement) => {
+    const i = BADGE_ORDER.indexOf(a.id);
+    return i < 0 ? BADGE_ORDER.length : i;
+  };
+  return items
+    .map((a, i) => ({ a, i }))
+    .filter(({ a }) => a.earned)
+    .sort((x, y) => rank(x.a) - rank(y.a) || x.i - y.i)
+    .slice(0, max)
+    .map(({ a }) => a);
 }
 
 export function cardSummary(p: CardInput): CardSummary {
@@ -392,5 +458,6 @@ export function cardSummary(p: CardInput): CardSummary {
     outcomes: p.blocks.reduce((n, b) => n + b.outcomes.length, 0),
     verified: verifiedCount(p.blocks),
     achievements: achievements(p),
+    certifications: certifications(p.blocks),
   };
 }

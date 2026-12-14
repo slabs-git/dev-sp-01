@@ -1,0 +1,319 @@
+/*
+ * Polish: the finishing layer that makes samepath feel premium. Loaded last, so it wins ties.
+ * What it changes, and why:
+ *  - Quieter chrome: a translucent sticky header, hairline borders, links without underlines
+ *    where they act as navigation (underline comes back on hover).
+ *  - Calmer surfaces: cards lift on hover instead of only changing border colour; fewer heavy
+ *    outlines on pills and chips.
+ *  - Type: slightly looser display tracking, Inter's open alternates, balanced headings.
+ *  - Buttons with a little depth, and a light cookie note instead of a dark slab.
+ * Colour and radius values live in @samepath/ui tokens.json; this file only uses tokens.
+ */
+
+/* ---------------------------------------------------------------------------------------------
+ * Type
+ * ------------------------------------------------------------------------------------------- */
+body {
+  font-feature-settings:
+    "cv11" 1,
+    "ss03" 1;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+.sw-display,
+.sw-h1,
+.sw-h2 {
+  text-wrap: balance;
+}
+.sw-display,
+.promo-headline {
+  letter-spacing: -0.018em;
+}
+.sw-h1 {
+  letter-spacing: -0.012em;
+}
+.sw-h2 {
+  letter-spacing: -0.008em;
+}
+.sw-label {
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+::selection {
+  background: var(--fern-soft);
+  color: var(--ink);
+}
+
+/* Links: a fine, low-contrast underline in running text; none on navigation-style links. */
+a {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease-out,
+    text-decoration-color 0.15s ease-out;
+}
+a:hover {
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
+.site-footer a,
+.breadcrumb a,
+.home-band-head a,
+.section-link,
+.company-card a,
+.job-card-company,
+.job-card-company:hover {
+  text-decoration: none;
+}
+.site-footer a:hover,
+.breadcrumb a:hover,
+.home-band-head a:hover,
+.company-card a:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Header and footer
+ * ------------------------------------------------------------------------------------------- */
+@media (min-width: 760px) {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+  /* Sticky panels sit under the header, not behind it. */
+  .split-pane {
+    top: calc(64px + var(--space-4));
+    max-height: calc(100vh - 64px - 2 * var(--space-4));
+  }
+  .job-aside {
+    top: calc(64px + var(--space-4));
+  }
+  html {
+    scroll-padding-top: 80px;
+  }
+}
+.site-nav-link {
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition:
+    color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.site-nav-link:hover {
+  color: var(--ink);
+  background: transparent;
+}
+.site-nav-link[aria-current] {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--fern);
+  border-radius: 0;
+}
+.site-footer {
+  background: var(--surface-raised);
+}
+.site-footer a {
+  color: var(--ink-muted);
+}
+.site-footer a:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Buttons and form controls
+ * ------------------------------------------------------------------------------------------- */
+.sw-btn {
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    transform 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+.sw-btn:not(.sw-btn-primary, .sw-btn-accent, .sw-btn-quiet) {
+  border-color: var(--line);
+  box-shadow: 0 1px 1px rgba(30, 27, 23, 0.04);
+}
+.sw-btn:not(.sw-btn-primary, .sw-btn-accent, .sw-btn-quiet):hover {
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
+}
+.sw-btn-primary,
+.sw-btn-accent {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(30, 27, 23, 0.16),
+    0 2px 6px rgba(30, 27, 23, 0.08);
+}
+.sw-btn-primary:hover,
+.sw-btn-accent:hover {
+  filter: brightness(1.1);
+}
+.sw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.sw-input,
+.sw-select {
+  border-color: var(--line);
+  box-shadow: inset 0 1px 1px rgba(30, 27, 23, 0.03);
+}
+.sw-input:hover,
+.sw-select:hover {
+  border-color: var(--line-strong);
+}
+.sw-input:focus-visible,
+.sw-select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--fern) 22%, transparent);
+  outline-offset: 0;
+  border-color: var(--fern);
+}
+.sw-field-label {
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Badges, pills, chips: lighter weight, fewer filled blobs
+ * ------------------------------------------------------------------------------------------- */
+.sw-badge {
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-muted);
+}
+.sw-badge-fern {
+  background: var(--fern-soft);
+  box-shadow: none;
+  color: var(--fern);
+}
+.sw-badge-ochre {
+  background: var(--ochre-soft);
+  box-shadow: none;
+  color: var(--ochre-ink);
+}
+.sw-badge-berry {
+  background: var(--berry-soft);
+  box-shadow: none;
+  color: var(--berry);
+}
+.sw-badge-terracotta {
+  background: var(--terracotta-soft);
+  box-shadow: none;
+  color: var(--terracotta);
+}
+.pill-summary,
+.pill-toggle {
+  font-weight: 500;
+  border-color: var(--line);
+  box-shadow: 0 1px 1px rgba(30, 27, 23, 0.04);
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.pill-summary:hover,
+.pill-toggle:hover {
+  border-color: var(--line-strong);
+}
+.pill[data-active] > .pill-summary,
+.pill-toggle[data-active] {
+  border-color: color-mix(in srgb, var(--fern) 45%, transparent);
+}
+.quick-search {
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Cards: hairline, a whisper of shadow, and a lift on hover
+ * ------------------------------------------------------------------------------------------- */
+.sw-card,
+.job-card,
+.company-card,
+.company-chip,
+.directory-card,
+.split-pane {
+  border-color: var(--line);
+  box-shadow: var(--shadow-soft);
+}
+.job-card,
+.company-card,
+.company-chip,
+.directory-card {
+  transition:
+    border-color 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+.job-card:hover,
+.company-card:hover,
+.company-chip:hover,
+.directory-card:hover {
+  border-color: color-mix(in srgb, var(--line-strong) 45%, var(--line));
+  box-shadow:
+    0 1px 2px rgba(30, 27, 23, 0.04),
+    0 10px 28px rgba(30, 27, 23, 0.08);
+  transform: translateY(-1px);
+}
+.job-card[data-selected] {
+  border-color: color-mix(in srgb, var(--fern) 55%, transparent);
+  box-shadow:
+    inset 3px 0 0 var(--fern),
+    var(--shadow-soft);
+  transform: none;
+}
+.job-card-title a {
+  letter-spacing: -0.01em;
+}
+.job-card-title a:hover {
+  text-decoration: none;
+}
+.job-card-company {
+  font-weight: 500;
+}
+.job-card-salary .sw-numeric {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Company marks: a crisper monogram with a hairline edge. */
+.company-mark {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(30, 27, 23, 0.06);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Cookie note: a light floating card, not a dark slab over the content.
+ * ------------------------------------------------------------------------------------------- */
+.cookie-notice {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  line-height: 19px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+}
+.cookie-notice a {
+  color: var(--fern);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job-card:hover,
+  .company-card:hover,
+  .company-chip:hover,
+  .directory-card:hover,
+  .sw-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

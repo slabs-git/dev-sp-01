@@ -64,8 +64,8 @@ export default function TermsPage() {
             doesn’t see or store your application.
           </li>
           <li>
-            Match scores are a guide based on your profile blocks. They rank listings; they never
-            hide them.
+            Match scores are a guide based on your profile milestones. They rank listings; they
+            never hide them.
           </li>
           <li>
             If a listing looks wrong or fake, please use “Report this job”. Never pay an employer to

@@ -85,7 +85,7 @@ test.describe("profile", () => {
     await expect(page.getByRole("status")).toHaveText("Preferences saved.");
     await expect(page.getByLabel("Salary floor (USD a year)")).toHaveValue("150,000");
     await expect(
-      page.getByText(/Verified employers can see your blocks, skills and verification/),
+      page.getByText(/Verified employers can see your milestones, skills and verification/),
     ).toBeVisible();
 
     const form = page.locator("#add-block");
@@ -96,8 +96,8 @@ test.describe("profile", () => {
       .getByLabel("Outcomes, one per line")
       .fill("Cut warehouse cost 38%\nBuilt the claims pipeline");
     await form.getByLabel("Skills used").fill("Python, SQL, dbt");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
     const block = page.locator(".block-card").first();
     await expect(block.getByRole("heading")).toHaveText("Senior Data Engineer");
     await expect(block).toContainText("Brightline Retail · Work · Jan 2023 – now");
@@ -111,16 +111,16 @@ test.describe("profile", () => {
     await form.getByLabel("Role or project").fill("Time traveller");
     await form.getByLabel("Started").fill("2024-05");
     await form.getByLabel("Ended").fill("2023-01");
-    await form.getByRole("button", { name: "Add block" }).click();
+    await form.getByRole("button", { name: "Add milestone" }).click();
     await expect(form.getByRole("alert")).toHaveText("The end date is before the start date");
 
-    await page.getByRole("button", { name: "Remove block: Senior Data Engineer" }).click();
-    await expect(page.getByText("No blocks yet.")).toBeVisible();
+    await page.getByRole("button", { name: "Remove milestone: Senior Data Engineer" }).click();
+    await expect(page.getByText("No milestones yet.")).toBeVisible();
   });
 });
 
 test.describe("skill growth", () => {
-  test("suggests AI, certification and learning ideas for the skills in blocks", async ({
+  test("suggests AI, certification and learning ideas for the skills in milestones", async ({
     page,
   }, info) => {
     await signIn(page, freshEmail(info), "/profile");
@@ -128,8 +128,8 @@ test.describe("skill growth", () => {
     const form = page.locator("#add-block");
     await form.getByLabel("Role or project").fill("Data Analyst");
     await form.getByLabel("Skills used").fill("SQL, Kubernetes");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
 
     const grow = page.locator("#grow");
     await expect(grow.getByRole("heading", { level: 2 })).toHaveText("Make your skills go further");
@@ -145,16 +145,16 @@ test.describe("skill growth", () => {
     // Finishing a certification: the link fills the add-block form as a learning block.
     await k8s
       .getByRole("link", {
-        name: /Done it\? Add it as a block\s?: Certified Kubernetes Administrator/,
+        name: /Done it\? Add it as a milestone\s?: Certified Kubernetes Administrator/,
       })
       .click();
-    await expect(form.getByLabel("Kind")).toHaveValue("education");
+    await expect(form.getByLabel("Kind")).toHaveValue("certification");
     await expect(form.getByLabel("Role or project")).toHaveValue(
       "Certified Kubernetes Administrator (CKA)",
     );
     await expect(form.getByLabel("Skills used")).toHaveValue("Kubernetes");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
     await expect(
       grow
         .getByRole("listitem")

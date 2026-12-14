@@ -12,12 +12,13 @@ import { buttonClasses } from "@samepath/ui";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 import { siteUrl } from "@/lib/urls";
-import { CopyLink } from "../../_components/CopyLink";
 import { HoloCard } from "../../_components/HoloCard";
+import { ShareKit } from "../../_components/ShareKit";
 import {
   AchievementList,
   DeckCard,
   EnergyBar,
+  hostOf,
   TradingCard,
   TypeGlyph,
 } from "../../_components/TradingCard";
@@ -34,6 +35,13 @@ const REMOTE: Record<string, string> = {
   onsite: "On-site",
   unknown: "",
 };
+
+const monthLabel = (ym: string) =>
+  new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).handle);
@@ -90,6 +98,7 @@ export default async function PublicCardPage({ params }: Props) {
               summary={summary}
               memberSince={p.memberSince}
               photoUrl={p.photoVersion ? `/p/${p.handle}/photo?v=${p.photoVersion}` : null}
+              flair={p.flair}
             />
           </HoloCard>
         </div>
@@ -107,6 +116,8 @@ export default async function PublicCardPage({ params }: Props) {
               ))}
             </section>
           ) : null}
+
+          {isOwner ? <ShareKit url={url} handle={p.handle} name={p.displayName} isOwner /> : null}
 
           <section aria-labelledby="types-heading" className="card-panel">
             <h2 id="types-heading" className="panel-label">
@@ -137,7 +148,7 @@ export default async function PublicCardPage({ params }: Props) {
 
           <section aria-labelledby="ach-heading" className="card-panel">
             <h2 id="ach-heading" className="panel-label">
-              Achievements{" "}
+              Badges{" "}
               <span className="sw-numeric">
                 {earned}/{summary.achievements.length}
               </span>
@@ -145,9 +156,56 @@ export default async function PublicCardPage({ params }: Props) {
             <AchievementList items={summary.achievements} />
           </section>
 
-          <div className="card-share">
-            <CopyLink url={url} label="Copy card link" />
-          </div>
+          {summary.certifications.length ? (
+            <section aria-labelledby="certs-heading" className="card-panel">
+              <h2 id="certs-heading" className="panel-label">
+                Certifications <span className="sw-numeric">{summary.certifications.length}</span>
+              </h2>
+              <ul className="cert-shelf">
+                {summary.certifications.map((c) => (
+                  <li
+                    key={`${c.title}-${c.issued ?? ""}`}
+                    className="cert"
+                    data-expired={c.expired || undefined}
+                  >
+                    <span className="cert-seal" aria-hidden="true">
+                      ◈
+                    </span>
+                    <span className="cert-body">
+                      <strong>{c.title}</strong>
+                      <span className="cert-meta">
+                        {[c.issuer, c.issued ? `Issued ${monthLabel(c.issued)}` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        {c.expires ? (
+                          <>
+                            {" · "}
+                            {c.expired ? "Expired" : "Valid until"} {monthLabel(c.expires)}
+                          </>
+                        ) : null}
+                      </span>
+                      {c.credentialUrl ? (
+                        <a
+                          className="cert-check"
+                          href={c.credentialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                        >
+                          Check with {hostOf(c.credentialUrl)}
+                          <span className="sw-visually-hidden"> (opens in a new tab)</span>
+                        </a>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {/* Visitors meet the card first and the share links last; the owner came to share. */}
+          {isOwner ? null : (
+            <ShareKit url={url} handle={p.handle} name={p.displayName} isOwner={false} />
+          )}
         </div>
       </section>
 
@@ -183,8 +241,8 @@ export default async function PublicCardPage({ params }: Props) {
             Make your own card
           </h2>
           <p className="sw-muted">
-            Build a profile block by block, see how you match real jobs that show their pay, and
-            share it when you’re ready.
+            Build a profile one milestone at a time, see how you match real jobs that show their
+            pay, and share it when you’re ready.
           </p>
           <Link
             className={buttonClasses({ variant: "primary" })}

@@ -72,8 +72,9 @@ export function MatchPanel({
       </ul>
       {lacks.length ? (
         <p className="sw-small sw-muted">
-          Used one of the others? <Link href="/profile#add-block">Add it to a block</Link> and it
-          counts. Listings name more than they need, so a partial match is still worth applying to.
+          Used one of the others? <Link href="/profile#add-block">Add it to a milestone</Link> and
+          it counts. Listings name more than they need, so a partial match is still worth applying
+          to.
         </p>
       ) : (
         <p className="sw-small sw-muted">Every skill this listing names is on your profile.</p>

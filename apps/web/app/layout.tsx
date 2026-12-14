@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import "@samepath/ui/styles.css";
 import "./site.css";
 import "./discovery.css";
+import "./share.css";
+import "./polish.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
@@ -23,7 +25,7 @@ export const viewport: Viewport = {
   // Lets the tab bar and apply bar pad themselves around a phone's home indicator.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F1E7" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F5F0" },
     { media: "(prefers-color-scheme: dark)", color: "#1C1A16" },
   ],
 };

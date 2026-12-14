@@ -2,6 +2,7 @@ import { profilePhotos, profiles, users, type Db } from "@samepath/db";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { CARD_FINISHES, type CardFinish } from "./card.js";
+import { cleanFlair, FLAIR_IDS, MAX_FLAIR, type FlairId } from "./flair.js";
 import { getProfile, type Profile } from "./profile.js";
 
 /** Handles that would collide with site routes or impersonate the service. */
@@ -65,6 +66,10 @@ export const PublicSettingsInput = z
       .default(""),
     isIndexable: z.boolean().default(false),
     cardFinish: z.enum(CARD_FINISHES).default("fern"),
+    flair: z
+      .array(z.enum(FLAIR_IDS))
+      .max(MAX_FLAIR, `Pick up to ${String(MAX_FLAIR)} flair`)
+      .default([]),
   })
   .superRefine((v, ctx) => {
     if (!v.isPublic && !v.handle) return;
@@ -90,6 +95,7 @@ export interface PublicSettings {
   displayName: string;
   isIndexable: boolean;
   cardFinish: CardFinish;
+  flair: FlairId[];
 }
 
 const finish = (v: string): CardFinish =>
@@ -103,6 +109,7 @@ export async function getPublicSettings(db: Db, userId: string): Promise<PublicS
       displayName: profiles.displayName,
       isIndexable: profiles.isIndexable,
       cardFinish: profiles.cardFinish,
+      flair: profiles.flair,
       name: users.name,
     })
     .from(users)
@@ -114,6 +121,7 @@ export async function getPublicSettings(db: Db, userId: string): Promise<PublicS
     displayName: row?.displayName ?? row?.name ?? "",
     isIndexable: row?.isIndexable ?? false,
     cardFinish: finish(row?.cardFinish ?? "fern"),
+    flair: cleanFlair(row?.flair ?? []),
   };
 }
 
@@ -149,6 +157,7 @@ export async function updatePublicSettings(
     isPublic: v.isPublic,
     isIndexable: v.isPublic && v.isIndexable,
     cardFinish: v.cardFinish,
+    flair: [...new Set(v.flair)],
   };
   try {
     await db
@@ -182,6 +191,8 @@ export interface PublicProfile {
   remotePref: Profile["remotePref"];
   blocks: Profile["blocks"];
   cardFinish: CardFinish;
+  /** Flair ids, at most three, in the owner's order. */
+  flair: FlairId[];
   isIndexable: boolean;
   memberSince: Date;
   /** Set when there is a headshot: the version for its URL (/p/<handle>/photo?v=...). */
@@ -198,6 +209,7 @@ export async function getPublicProfile(db: Db, handle: string): Promise<PublicPr
       displayName: profiles.displayName,
       isIndexable: profiles.isIndexable,
       cardFinish: profiles.cardFinish,
+      flair: profiles.flair,
       createdAt: users.createdAt,
       photoVersion: profilePhotos.version,
     })
@@ -222,6 +234,7 @@ export async function getPublicProfile(db: Db, handle: string): Promise<PublicPr
     remotePref: p.remotePref,
     blocks: p.blocks,
     cardFinish: finish(row.cardFinish),
+    flair: cleanFlair(row.flair),
     isIndexable: row.isIndexable,
     memberSince: row.createdAt,
     photoVersion: row.photoVersion,

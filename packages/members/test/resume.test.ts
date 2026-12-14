@@ -142,7 +142,7 @@ AWS Certified Solutions Architect, Amazon Web Services   May 2022
 `);
     expect(d.blocks).toMatchObject([
       { type: "volunteer", title: "Mentor", org: "Code Club", start: "2020-01", end: "2023-12" },
-      { type: "education", title: "AWS Certified Solutions Architect", end: "2022-05" },
+      { type: "certification", title: "AWS Certified Solutions Architect", start: "2022-05" },
     ]);
   });
 

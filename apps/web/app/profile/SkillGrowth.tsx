@@ -10,9 +10,13 @@ import type { SkillDemand } from "@samepath/search";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** Link that fills the "Add a block" form with a finished certification or course. */
+/** Link that fills the "Add a milestone" form with a finished certification or course. */
 function addBlockHref(idea: GrowthIdea, skill: string) {
-  const q = new URLSearchParams({ draft: "education", title: idea.title, skills: skill });
+  const q = new URLSearchParams({
+    draft: idea.kind === "cert" ? "certification" : "education",
+    title: idea.title,
+    skills: skill,
+  });
   if (idea.by) q.set("org", idea.by);
   return `/profile?${q.toString()}#add-block`;
 }
@@ -38,8 +42,8 @@ export function SkillGrowth({
         </h2>
         <p className="sw-muted">
           For the skills you use most: a way to pair each one with AI, a certification that proves
-          it, and a course to go deeper. Finished one? Add it as a learning block and it counts on
-          your card.
+          it, and a course to go deeper. Finished one? Add it as a milestone and it counts on your
+          card.
         </p>
       </div>
       <ol className="grow-list">
@@ -94,7 +98,7 @@ export function SkillGrowth({
                       </p>
                     ) : idea.kind === "ai" ? null : (
                       <Link className="sw-small grow-add" href={addBlockHref(idea, s.name)}>
-                        Done it? Add it as a block
+                        Done it? Add it as a milestone
                         <span className="sw-visually-hidden">: {idea.title}</span>
                       </Link>
                     )}

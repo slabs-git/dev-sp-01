@@ -16,7 +16,7 @@ const key = (title: string, org: string | null) =>
 
 /**
  * Upload a resume, review what we read from it, and add the blocks you keep. Nothing is saved
- * until "Add blocks"; the file itself is never stored.
+ * until "Add milestones"; the file itself is never stored.
  */
 export function ResumeImport({
   existing,
@@ -47,7 +47,7 @@ export function ResumeImport({
           Check what we read from your resume
         </h3>
         <p className="sw-small sw-muted">
-          Fix anything we got wrong, untick what you don’t want, then add the blocks. Nothing is
+          Fix anything we got wrong, untick what you don’t want, then add the milestones. Nothing is
           saved until you do, and we don’t keep the file.
         </p>
         {saveError && saveError.index < 0 ? (
@@ -154,13 +154,13 @@ export function ResumeImport({
           </ol>
           {draft.otherSkills.length ? (
             <p className="sw-small">
-              Also listed on your resume: {draft.otherSkills.join(", ")}. Add each to the blocks
+              Also listed on your resume: {draft.otherSkills.join(", ")}. Add each to the milestones
               where you used it.
             </p>
           ) : null}
           <div className="resume-actions">
             <Button type="submit" variant="primary" disabled={saving}>
-              {saving ? "Adding…" : "Add blocks"}
+              {saving ? "Adding…" : "Add milestones"}
             </Button>
             <Button
               type="button"
@@ -186,8 +186,8 @@ export function ResumeImport({
           </h3>
         </summary>
         <p className="sw-small sw-muted">
-          We read your jobs, projects, education and skills into blocks you can check before adding.
-          The file is read on our server and never stored or shared.
+          We read your jobs, projects, education and skills into milestones you can check before
+          adding. The file is read on our server and never stored or shared.
         </p>
         <form action={readAction} className="block-form">
           <div className="sw-field">

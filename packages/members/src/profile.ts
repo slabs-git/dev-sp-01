@@ -84,12 +84,20 @@ export type ProfileInput = z.input<typeof ProfileInput>;
  * Every kind of work counts. "education" covers any learning (degrees, bootcamps, courses, self-taught);
  * "break" lets people name a career break (caregiving, health, travel, study) instead of leaving a gap.
  */
-export const BLOCK_TYPES = ["experience", "project", "education", "volunteer", "break"] as const;
+export const BLOCK_TYPES = [
+  "experience",
+  "project",
+  "education",
+  "certification",
+  "volunteer",
+  "break",
+] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 export const BLOCK_TYPE_LABEL: Record<BlockType, string> = {
   experience: "Work",
   project: "Project",
   education: "Learning",
+  certification: "Certification",
   volunteer: "Volunteering",
   break: "Career break",
 };
@@ -97,19 +105,41 @@ export const BLOCK_TYPE_LABEL: Record<BlockType, string> = {
 export const BlockInput = z
   .object({
     type: z.enum(BLOCK_TYPES).default("experience"),
-    title: z.string().trim().min(1, "Give the block a title").max(120),
+    title: z.string().trim().min(1, "Give the milestone a title").max(120),
     org: z.string().trim().max(120).optional().default(""),
     start: yearMonth,
     end: yearMonth,
     // One per line: outcomes often contain commas ("1,400 users", "faster, cheaper").
     outcomes: list(5, 240, /\n/).default([]),
     skills: list(20, 40).default([]),
+    credentialUrl: z
+      .string()
+      .trim()
+      .max(500, "Keep the link under 500 characters")
+      .optional()
+      .default(""),
   })
   .refine((b) => !b.start || !b.end || b.end >= b.start, {
     error: "The end date is before the start date",
     path: ["end"],
-  });
+  })
+  .refine((b) => !b.credentialUrl || isCredentialUrl(b.credentialUrl), {
+    error: "Use the https link where anyone can check the credential",
+    path: ["credentialUrl"],
+  })
+  // Only certifications carry a credential link; it is dropped from any other kind of block.
+  .transform((b) => ({ ...b, credentialUrl: b.type === "certification" ? b.credentialUrl : "" }));
 export type BlockInput = z.input<typeof BlockInput>;
+
+/** A public https page, not a file or a link with a login in it. */
+export function isCredentialUrl(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" && !u.username && !u.password && u.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
 
 export interface ProfileBlock {
   id: string;
@@ -122,6 +152,8 @@ export interface ProfileBlock {
   skills: string[];
   /** Confirmed proof only: work-email domains, and the relationship of each person who vouched. */
   verified: { domains: string[]; vouches: string[] };
+  /** Certifications only: where anyone can check it with the issuer. */
+  credentialUrl?: string | null;
 }
 
 export interface Profile {
@@ -200,6 +232,7 @@ export async function getProfile(db: Db, userId: string): Promise<Profile> {
       start: toYearMonth(b.startDate),
       end: toYearMonth(b.endDate),
       outcomes: b.outcomes,
+      credentialUrl: b.credentialUrl,
       // Sorted here, not in SQL, so the order doesn't depend on the database's collation.
       skills: skillRows
         .filter((s) => s.blockId === b.id)
@@ -290,6 +323,7 @@ export async function addBlock(db: Db, userId: string, input: BlockInput): Promi
       startDate: b.start ? `${b.start}-01` : null,
       endDate: b.end ? `${b.end}-01` : null,
       outcomes: b.outcomes,
+      credentialUrl: b.credentialUrl || null,
       position: next,
     })
     .returning({ id: profileBlocks.id });

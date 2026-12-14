@@ -1,10 +1,13 @@
 import {
   BLOCK_TYPE_LABEL,
+  featuredBadges,
+  flairInfo,
   RARITIES,
   RARITY_LABEL,
   SKILL_TYPE_LABEL,
   type CardFinish,
   type CardSummary,
+  type FlairId,
   type ProfileBlock,
   type SkillType,
 } from "@samepath/members";
@@ -162,7 +165,7 @@ export function RarityMark({ rarity }: { rarity: CardSummary["rarity"] }) {
 
 export function EnergyBar({ mix, legend = true }: { mix: CardSummary["mix"]; legend?: boolean }) {
   if (!mix.length)
-    return <p className="tcg-energy-empty">Tag skills on your blocks to charge this bar.</p>;
+    return <p className="tcg-energy-empty">Tag skills on your milestones to charge this bar.</p>;
   const top = mix.slice(0, 4);
   return (
     <div className="tcg-energy">
@@ -202,6 +205,57 @@ export interface TradingCardProps {
   size?: "full" | "mini";
   /** The headshot's URL, if they added one. */
   photoUrl?: string | null;
+  /** Flair the owner pinned (up to three). */
+  flair?: readonly FlairId[];
+}
+
+/** The owner's pinned flair as small chips. Marks are decoration; the words carry the meaning. */
+export function FlairList({
+  flair,
+  className = "",
+}: {
+  flair: readonly string[];
+  className?: string;
+}) {
+  const items = flair.map(flairInfo).filter((f) => f !== null);
+  if (!items.length) return null;
+  return (
+    <ul className={`flair-list ${className}`.trim()} aria-label="Flair">
+      {items.map((f) => (
+        <li key={f.id} className="flair-chip" data-flair={f.id}>
+          <span className="flair-mark" aria-hidden="true">
+            {f.mark}
+          </span>
+          {f.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Up to four earned badges as medals on the face of the card. */
+function BadgeRow({ summary }: { summary: CardSummary }) {
+  const badges = featuredBadges(summary.achievements);
+  if (!badges.length) return null;
+  const more = summary.achievements.filter((a) => a.earned).length - badges.length;
+  return (
+    <ul className="tcg-badges" aria-label="Badges">
+      {badges.map((b) => (
+        <li key={b.id} className="tcg-badge" title={`${b.name}: ${b.description}`}>
+          <span className="medal" aria-hidden="true">
+            {MEDAL[b.id] ?? "•"}
+          </span>
+          <span className="sw-visually-hidden">{b.name}</span>
+        </li>
+      ))}
+      {more > 0 ? (
+        <li className="tcg-badge-more sw-numeric">
+          +{more}
+          <span className="sw-visually-hidden"> more {more === 1 ? "badge" : "badges"}</span>
+        </li>
+      ) : null}
+    </ul>
+  );
 }
 
 export function TradingCard({
@@ -214,6 +268,7 @@ export function TradingCard({
   as: H = "h2",
   size = "full",
   photoUrl = null,
+  flair = [],
 }: TradingCardProps) {
   const types = summary.mix.slice(0, 2).map((m) => SKILL_TYPE_LABEL[m.type]);
   return (
@@ -240,9 +295,10 @@ export function TradingCard({
           ) : null}
         </p>
         <p className="tcg-headline">{headline || "No headline yet."}</p>
+        <FlairList flair={flair} className="tcg-flair" />
         <dl className="tcg-stats">
           <div>
-            <dt>Blocks</dt>
+            <dt>Milestones</dt>
             <dd className="sw-numeric">{summary.blocks}</dd>
           </div>
           <div>
@@ -259,6 +315,7 @@ export function TradingCard({
           </div>
         </dl>
         <EnergyBar mix={summary.mix} legend={size === "full"} />
+        <BadgeRow summary={summary} />
         <footer className="tcg-foot">
           <span>@{handle}</span>
           <span className="sw-numeric">
@@ -279,6 +336,15 @@ const monthLabel = (ym: string | null) =>
         timeZone: "UTC",
       })
     : null;
+
+/** The issuer's site, without "www.", for "Check with credly.com". */
+export const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "the issuer";
+  }
+};
 
 /** One experience block as a card in the person's deck. */
 export function DeckCard({
@@ -312,7 +378,12 @@ export function DeckCard({
         <p className="deck-meta">
           {block.org}
           {block.org && block.start ? " · " : null}
-          {block.start ? (
+          {block.start && block.type === "certification" ? (
+            <span className="sw-numeric">
+              Issued {monthLabel(block.start)}
+              {block.end ? ` · Expires ${monthLabel(block.end) ?? ""}` : null}
+            </span>
+          ) : block.start ? (
             <span className="sw-numeric">
               {monthLabel(block.start)} – {monthLabel(block.end) ?? "now"}
             </span>
@@ -343,7 +414,7 @@ export function DeckCard({
                       {"★".repeat(stat.stars)}
                     </span>
                     <span className="sw-visually-hidden">
-                      , used in {stat.uses} {stat.uses === 1 ? "block" : "blocks"}
+                      , used in {stat.uses} {stat.uses === 1 ? "milestone" : "milestones"}
                     </span>
                   </>
                 ) : null}
@@ -351,6 +422,14 @@ export function DeckCard({
             );
           })}
         </ul>
+      ) : null}
+      {block.type === "certification" && block.credentialUrl ? (
+        <p className="deck-credential">
+          <a href={block.credentialUrl} rel="noopener noreferrer nofollow" target="_blank">
+            Check this credential with {hostOf(block.credentialUrl)}
+            <span className="sw-visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
       ) : null}
       {proven ? (
         <ul className="deck-proof" aria-label={`Verification for ${block.title}`}>
@@ -391,6 +470,8 @@ const MEDAL: Record<string, string> = {
   learner: "§",
   giving: "♥",
   "whole-story": "∞",
+  certified: "◈",
+  checkable: "↗",
   verified: "✓",
   vouched: "“",
   complete: "●",
