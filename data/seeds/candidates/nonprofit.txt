@@ -1,0 +1,35 @@
+American Red Cross|redcross.org|
+YMCA of the USA|ymca.org|
+Boys & Girls Clubs of America|bgca.org|
+Goodwill Industries|goodwill.org|
+Salvation Army USA|salvationarmyusa.org|
+Habitat for Humanity|habitat.org|
+United Way|unitedway.org|
+Feeding America|feedingamerica.org|
+American Heart Association|heart.org|
+American Cancer Society|cancer.org|
+St. Jude Children's Research Hospital|stjude.org|
+Planned Parenthood|plannedparenthood.org|
+World Wildlife Fund|worldwildlife.org|
+The Nature Conservancy|nature.org|
+Bill & Melinda Gates Foundation|gatesfoundation.org|
+Wikimedia Foundation|wikimediafoundation.org|
+Mozilla|mozilla.org|
+Khan Academy|khanacademy.org|
+Code for America|codeforamerica.org|
+Doctors Without Borders USA|doctorswithoutborders.org|
+International Rescue Committee|rescue.org|
+Save the Children|savethechildren.org|
+CARE USA|care.org|
+UNICEF USA|unicefusa.org|
+Catholic Charities USA|catholiccharitiesusa.org|
+Big Brothers Big Sisters|bbbs.org|
+Girl Scouts of the USA|girlscouts.org|
+AARP|aarp.org|
+Smithsonian Institution|si.edu|
+Metropolitan Museum of Art|metmuseum.org|
+NPR|npr.org|
+PBS|pbs.org|
+ACLU|aclu.org|
+Howard Hughes Medical Institute|hhmi.org|
+Chan Zuckerberg Initiative|chanzuckerberg.com|

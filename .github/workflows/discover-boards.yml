@@ -1,0 +1,38 @@
+name: Discover job boards
+
+# One-off: check which candidate employers have a live job board we can read (the cloud sandbox
+# can't reach ATS hosts) and publish the results to the seed-discovery branch.
+# Runs only by hand or on pushes to this branch that change the candidates or the script.
+# Delete before merging.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-iw6ev1]
+    paths:
+      [
+        .github/workflows/discover-boards.yml,
+        .github/scripts/discover-boards.mjs,
+        data/seeds/candidates/**,
+      ]
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version-file: .nvmrc }
+      - run: node .github/scripts/discover-boards.mjs "$RUNNER_TEMP/out"
+      - name: Publish to the seed-discovery branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b seed-discovery
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Board discovery $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" seed-discovery

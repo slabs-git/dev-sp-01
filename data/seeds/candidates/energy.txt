@@ -1,0 +1,64 @@
+ExxonMobil|exxonmobil.com|
+Chevron|chevron.com|
+ConocoPhillips|conocophillips.com|
+Shell USA|shell.us|
+BP America|bp.com|
+Marathon Petroleum|marathonpetroleum.com|
+Phillips 66|phillips66.com|
+Valero|valero.com|
+Occidental Petroleum|oxy.com|
+EOG Resources|eogresources.com|
+Devon Energy|devonenergy.com|
+Diamondback Energy|diamondbackenergy.com|
+Halliburton|halliburton.com|
+SLB|slb.com|
+Baker Hughes|bakerhughes.com|
+Kinder Morgan|kindermorgan.com|
+Williams Companies|williams.com|
+Energy Transfer|energytransfer.com|
+Enterprise Products|enterpriseproducts.com|
+Cheniere Energy|cheniere.com|
+NextEra Energy|nexteraenergy.com|
+Duke Energy|duke-energy.com|
+Southern Company|southerncompany.com|
+Dominion Energy|dominionenergy.com|
+Exelon|exeloncorp.com|
+American Electric Power|aep.com|
+Xcel Energy|xcelenergy.com|
+Entergy|entergy.com|
+FirstEnergy|firstenergycorp.com|
+PG&E|pge.com|
+Edison International|edison.com|
+Sempra|sempra.com|
+Consolidated Edison|conedison.com|
+National Grid US|nationalgridus.com|
+Eversource|eversource.com|
+PSEG|pseg.com|
+DTE Energy|dteenergy.com|
+CMS Energy|cmsenergy.com|
+Ameren|ameren.com|
+WEC Energy Group|wecenergygroup.com|
+CenterPoint Energy|centerpointenergy.com|
+Evergy|evergy.com|
+PPL|pplweb.com|
+AES|aes.com|
+Constellation Energy|constellationenergy.com|
+Vistra|vistracorp.com|
+NRG Energy|nrg.com|
+Avangrid|avangrid.com|
+Pacific Gas Holdings (PacifiCorp)|pacificorp.com|
+Puget Sound Energy|pse.com|
+Portland General Electric|portlandgeneral.com|
+Tennessee Valley Authority|tva.com|
+American Water|amwater.com|
+Essential Utilities|essential.co|
+Sunrun|sunrun.com|
+First Solar|firstsolar.com|
+Enphase Energy|enphase.com|
+SunPower|sunpower.com|
+Fluence|fluenceenergy.com|
+ChargePoint|chargepoint.com|
+Form Energy|formenergy.com|
+Commonwealth Fusion Systems|cfs.energy|
+Redwood Materials|redwoodmaterials.com|
+Quaker Houghton|home.quakerhoughton.com|

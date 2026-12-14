@@ -1,0 +1,94 @@
+Marriott International|marriott.com|
+Hilton|hilton.com|
+Hyatt|hyatt.com|
+IHG Hotels & Resorts|ihg.com|
+Wyndham Hotels & Resorts|wyndhamhotels.com|
+Choice Hotels|choicehotels.com|
+Accor|accor.com|
+Four Seasons|fourseasons.com|
+MGM Resorts|mgmresorts.com|
+Caesars Entertainment|caesars.com|
+Wynn Resorts|wynnresorts.com|
+Las Vegas Sands|sands.com|
+Penn Entertainment|pennentertainment.com|
+Boyd Gaming|boydgaming.com|
+Vail Resorts|vailresorts.com|
+Aramark|aramark.com|
+Compass Group USA|compass-usa.com|
+Sodexo|sodexo.com|
+Delaware North|delawarenorth.com|
+Walt Disney Parks|disney.com|
+Universal Parks & Resorts|universalparks.com|
+Six Flags|sixflags.com|
+SeaWorld|unitedparks.com|
+Live Nation|livenation.com|
+Carnival Corporation|carnivalcorp.com|
+Royal Caribbean Group|royalcaribbeangroup.com|
+Norwegian Cruise Line Holdings|nclhltd.com|
+McDonald's|mcdonalds.com|
+Starbucks|starbucks.com|
+Chipotle|chipotle.com|
+Yum! Brands|yum.com|
+Taco Bell|tacobell.com|
+KFC|kfc.com|
+Pizza Hut|pizzahut.com|
+Domino's|dominos.com|
+Papa John's|papajohns.com|
+Restaurant Brands International|rbi.com|
+Burger King|bk.com|
+Tim Hortons|timhortons.com|
+Popeyes|popeyes.com|
+Wendy's|wendys.com|
+Chick-fil-A|chick-fil-a.com|
+Darden Restaurants|darden.com|
+Olive Garden|olivegarden.com|
+Texas Roadhouse|texasroadhouse.com|
+Bloomin' Brands|bloominbrands.com|
+Brinker International|brinker.com|
+Cheesecake Factory|thecheesecakefactory.com|
+Cracker Barrel|crackerbarrel.com|
+Dine Brands|dinebrands.com|
+Denny's|dennys.com|
+Inspire Brands|inspirebrands.com|
+Dutch Bros|dutchbros.com|
+Panera Bread|panerabread.com|
+Sweetgreen|sweetgreen.com|
+Shake Shack|shakeshack.com|
+CAVA|cava.com|
+Wingstop|wingstop.com|
+Jack in the Box|jackinthebox.com|
+Raising Cane's|raisingcanes.com|
+In-N-Out Burger|in-n-out.com|
+Whataburger|whataburger.com|
+Culver's|culvers.com|
+Jersey Mike's|jerseymikes.com|
+Subway|subway.com|
+First Watch|firstwatch.com|
+Planet Fitness|planetfitness.com|
+Life Time|lifetime.life|
+Equinox|equinox.com|
+Crunch Fitness|crunch.com|
+24 Hour Fitness|24hourfitness.com|
+Topgolf|topgolf.com|
+Dave & Buster's|daveandbusters.com|
+AMC Theatres|amctheatres.com|
+Cinemark|cinemark.com|
+Sonder|sonder.com|
+Vacasa|vacasa.com|
+Evolve|evolve.com|
+Expedia Group|expediagroup.com|
+Booking Holdings|bookingholdings.com|
+Delta Air Lines|delta.com|
+United Airlines|united.com|
+American Airlines|aa.com|
+Southwest Airlines|southwest.com|
+Alaska Airlines|alaskaair.com|
+JetBlue|jetblue.com|
+Spirit Airlines|spirit.com|
+Frontier Airlines|flyfrontier.com|
+Hawaiian Airlines|hawaiianairlines.com|
+SkyWest|skywest.com|
+Allegiant|allegiantair.com|
+Hertz|hertz.com|
+Avis Budget Group|avisbudgetgroup.com|
+Enterprise Mobility|enterprisemobility.com|

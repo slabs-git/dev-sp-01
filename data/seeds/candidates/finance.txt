@@ -1,0 +1,113 @@
+JPMorgan Chase|jpmorganchase.com|
+Bank of America|bankofamerica.com|
+Wells Fargo|wellsfargo.com|wd:wf/wd1/WellsFargoJobs
+Citi|citigroup.com|
+Goldman Sachs|goldmansachs.com|
+Morgan Stanley|morganstanley.com|
+U.S. Bancorp|usbank.com|wd:usbank/wd1/US_Bank_Careers
+PNC|pnc.com|wd:pnc/wd5/External
+Truist|truist.com|wd:truist/wd1/Careers
+Capital One|capitalone.com|wd:capitalone/wd12/Capital_One
+TD Bank|td.com|wd:td/wd3/TD_Bank_Careers
+Citizens Financial|citizensbank.com|wd:citizens/wd5/_citizens
+Fifth Third Bank|53.com|wd:fifththird/wd5/53
+KeyCorp|key.com|
+Huntington Bancshares|huntington.com|
+M&T Bank|mtb.com|wd:mtb/wd5/MTB
+Regions Financial|regions.com|wd:regions/wd5/Regions_Careers
+First Citizens Bank|firstcitizens.com|
+Ally Financial|ally.com|wd:ally/wd1/Ally
+Discover Financial|discover.com|wd:discover/wd5/Discover
+American Express|americanexpress.com|
+Synchrony|synchrony.com|wd:synchronyfinancial/wd5/careers
+Charles Schwab|schwab.com|wd:schwab/wd1/Schwab
+Fidelity Investments|fidelity.com|wd:fmr/wd1/FidelityCareers
+Vanguard|vanguard.com|
+BlackRock|blackrock.com|wd:blackrock/wd1/BlackRock_Professional
+State Street|statestreet.com|wd:statestreet/wd1/Global
+BNY|bny.com|wd:bnymellon/wd1/BNY_Careers
+Northern Trust|northerntrust.com|wd:ntrs/wd1/northerntrust
+T. Rowe Price|troweprice.com|wd:troweprice/wd5/TRowePrice
+Franklin Templeton|franklintempleton.com|wd:franklintempleton/wd5/Primary-External-1
+Invesco|invesco.com|
+Edward Jones|edwardjones.com|
+Raymond James|raymondjames.com|
+LPL Financial|lpl.com|
+Ameriprise Financial|ameriprise.com|
+Northwestern Mutual|northwesternmutual.com|
+MassMutual|massmutual.com|
+New York Life|newyorklife.com|
+Prudential Financial|prudential.com|wd:pru/wd5/Careers
+MetLife|metlife.com|
+Principal Financial Group|principal.com|wd:principal/wd5/Principal
+Lincoln Financial|lincolnfinancial.com|
+Equitable|equitable.com|
+Allstate|allstate.com|
+Progressive|progressive.com|
+State Farm|statefarm.com|
+GEICO|geico.com|wd:geico/wd1/External
+Liberty Mutual|libertymutual.com|
+Travelers|travelers.com|
+Chubb|chubb.com|
+The Hartford|thehartford.com|
+Nationwide|nationwide.com|
+USAA|usaa.com|
+Farmers Insurance|farmers.com|
+American Family Insurance|amfam.com|
+Erie Insurance|erieinsurance.com|
+AIG|aig.com|wd:aig/wd1/aig
+Marsh McLennan|marshmclennan.com|wd:mmc/wd1/MMC
+Aon|aon.com|
+Willis Towers Watson|wtwco.com|
+Arthur J. Gallagher|ajg.com|
+Brown & Brown|bbrown.com|
+Lemonade|lemonade.com|gh:lemonade
+Root Insurance|joinroot.com|
+Visa|visa.com|
+Mastercard|mastercard.com|wd:mastercard/wd1/CorporateCareers
+PayPal|paypal.com|wd:paypal/wd1/jobs
+Fiserv|fiserv.com|
+FIS|fisglobal.com|
+Global Payments|globalpayments.com|
+Block|block.xyz|
+Intuit|intuit.com|
+H&R Block|hrblock.com|
+ADP|adp.com|
+Paychex|paychex.com|
+Moody's|moodys.com|
+S&P Global|spglobal.com|wd:spgi/wd5/SPGI_Careers
+MSCI|msci.com|
+Nasdaq|nasdaq.com|
+Intercontinental Exchange|ice.com|
+CME Group|cmegroup.com|wd:cmegroup/wd1/cme_careers
+Cboe Global Markets|cboe.com|
+Equifax|equifax.com|wd:equifax/wd5/External
+TransUnion|transunion.com|wd:transunion/wd5/TransUnion
+Experian|experian.com|
+Rocket Companies|rocketcompanies.com|
+United Wholesale Mortgage|uwm.com|
+Mr. Cooper|mrcooper.com|
+Navy Federal Credit Union|navyfederal.org|
+PenFed|penfed.org|
+SchoolsFirst FCU|schoolsfirstfcu.org|
+BECU|becu.org|
+Santander US|santanderus.com|
+HSBC US|us.hsbc.com|
+Barclays US|barclaysus.com|
+BMO US|bmo.com|
+Comerica|comerica.com|
+Zions Bancorporation|zionsbancorp.com|
+First Horizon|firsthorizon.com|
+Webster Bank|websterbank.com|
+East West Bank|eastwestbank.com|
+Western Alliance|westernalliancebancorp.com|
+Credit Karma|creditkarma.com|
+SoFi|sofi.com|
+NerdWallet|nerdwallet.com|
+Carlyle|carlyle.com|
+KKR|kkr.com|
+Blackstone|blackstone.com|
+Apollo Global|apollo.com|
+Citadel|citadel.com|
+Two Sigma|twosigma.com|
+Jane Street|janestreet.com|

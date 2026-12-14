@@ -1,0 +1,70 @@
+UPS|ups.com|
+FedEx|fedex.com|
+DHL|dhl.com|
+XPO|xpo.com|
+GXO Logistics|gxo.com|
+J.B. Hunt|jbhunt.com|
+C.H. Robinson|chrobinson.com|
+Ryder|ryder.com|
+Penske Logistics|penskelogistics.com|
+Penske Truck Leasing|pensketruckleasing.com|
+Old Dominion Freight Line|odfl.com|
+Saia|saia.com|
+Werner Enterprises|werner.com|
+Schneider National|schneider.com|
+Knight-Swift|knight-swift.com|
+Landstar|landstar.com|
+RXO|rxo.com|
+Estes Express Lines|estes-express.com|
+ArcBest|arcb.com|
+TFI International|tfiintl.com|
+Union Pacific|up.com|
+BNSF Railway|bnsf.com|
+CSX|csx.com|
+Norfolk Southern|nscorp.com|
+CPKC|cpkcr.com|
+Amtrak|amtrak.com|
+Maersk|maersk.com|
+Expeditors|expeditors.com|
+Kuehne+Nagel|kuehne-nagel.com|
+DSV|dsv.com|
+Americold|americold.com|
+Lineage|onelineage.com|
+Prologis|prologis.com|
+Flexport|flexport.com|gh:flexport
+project44|project44.com|
+Uber Freight|uberfreight.com|
+Convoy|convoy.com|
+Sysco|sysco.com|
+US Foods|usfoods.com|
+Performance Food Group|pfgc.com|
+Gordon Food Service|gfs.com|
+McLane Company|mclaneco.com|
+Core-Mark|core-mark.com|
+UNFI|unfi.com|
+Genuine Parts Company|genpt.com|
+W.W. Grainger|grainger.com|
+Fastenal|fastenal.com|
+MSC Industrial|mscdirect.com|
+Uline|uline.com|
+WESCO|wesco.com|
+Graybar|graybar.com|
+Ferguson|ferguson.com|
+Beacon Building Products|becn.com|
+Builders FirstSource|bldr.com|
+Pool Corporation|poolcorp.com|
+Veritiv|veritivcorp.com|
+Waste Management|wm.com|
+Republic Services|republicservices.com|
+Waste Connections|wasteconnections.com|
+Clean Harbors|cleanharbors.com|
+Cintas|cintas.com|
+UniFirst|unifirst.com|
+Iron Mountain|ironmountain.com|
+Brink's|brinks.com|
+Loomis|loomis.us|
+GoPuff|gopuff.com|
+DoorDash|doordash.com|
+Shipt|shipt.com|
+OnTrac|ontrac.com|
+Veho|shipveho.com|
