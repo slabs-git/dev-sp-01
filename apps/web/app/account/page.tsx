@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { Badge, Button, Card, Checkbox } from "@samepath/ui";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@samepath/admin";
+import { listApiKeys, PLANS } from "@samepath/mcp";
 import Link from "next/link";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { siteUrl } from "@/lib/urls";
+import { ApiKeys } from "./ApiKeys";
 import { deleteAccountAction, signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +23,8 @@ export default async function AccountPage({
   if (!session?.user) redirect("/signin?next=/account");
   const { error } = await searchParams;
   const admin = session.user.id ? await isAdmin(db(), session.user.id) : false;
+  const keys = session.user.id ? await listApiKeys(db(), session.user.id) : [];
+  const endpoint = `${siteUrl()}/api/mcp`;
   return (
     <div className="sw-container account-page">
       <header className="page-head">
@@ -55,6 +60,27 @@ export default async function AccountPage({
           <a className="sw-btn sw-btn-secondary sw-btn-md" href="/account/export" download>
             Download my data (JSON)
           </a>
+        </Card>
+
+        <Card id="api-keys">
+          <h2 className="sw-h3">Use Samepath in your AI assistant</h2>
+          <p className="sw-muted">
+            Add <code>{endpoint}</code> as a connector (MCP server) in Claude or another assistant
+            to search jobs, read listings and check pay from a chat. It works without a key; a free
+            key adds your saved jobs and a higher allowance.
+          </p>
+          <ApiKeys
+            endpoint={endpoint}
+            keys={keys.map((k) => ({
+              id: k.id,
+              name: k.name,
+              prefix: k.prefix,
+              plan: PLANS[k.plan].label,
+              lastUsed: k.lastUsedAt
+                ? k.lastUsedAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                : null,
+            }))}
+          />
         </Card>
 
         <Card className="account-danger">

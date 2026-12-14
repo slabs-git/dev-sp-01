@@ -115,8 +115,8 @@ test("a job page shows how your skills match, and a new profile starts with its 
   const form = page.locator("#add-block");
   await form.getByLabel("Role or project").fill("Backend Engineer");
   await form.getByLabel("Skills used").fill("Go, Kafka");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByRole("status")).toHaveText("Block added.");
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
   // With a block, the card leads again.
   await expect(page.locator(".profile-welcome")).toHaveCount(0);
 
@@ -262,9 +262,9 @@ test("phones: no page is wider than the screen", async ({ page, isMobile, browse
   const form = page.locator("#add-block");
   await form.getByLabel("Role or project").fill("Backend Engineer");
   await form.getByLabel("Skills used").fill("Go, Kafka");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByRole("status")).toHaveText("Block added.");
-  await page.locator(".block-card").getByText("Verify this block").click();
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
+  await page.locator(".block-card").getByText("Verify this milestone").click();
   await fits(page, "profile with verification open");
   for (const path of ["/saved", "/notifications", "/account"]) {
     await page.goto(path);

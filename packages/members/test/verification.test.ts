@@ -72,7 +72,7 @@ describe.skipIf(!testDb)("block verification", () => {
 
     expect(await requestWorkEmail(db, alex, job, "other@acme.com", NOW)).toMatchObject({
       ok: false,
-      message: "This block is already verified with acme.com.",
+      message: "This milestone is already verified with acme.com.",
     });
   });
 
@@ -82,7 +82,7 @@ describe.skipIf(!testDb)("block verification", () => {
     expect(await requestWorkEmail(db, alex, job, "not an email", NOW)).toMatchObject({ ok: false });
     expect(await requestWorkEmail(db, sam, job, "sam@acme.com", NOW)).toEqual({
       ok: false,
-      message: "That block wasn’t found.",
+      message: "That milestone wasn’t found.",
     });
     expect(await requestWorkEmail(db, alex, "not-a-uuid", "a@acme.com", NOW)).toMatchObject({
       ok: false,

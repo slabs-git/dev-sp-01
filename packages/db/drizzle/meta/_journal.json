@@ -127,6 +127,13 @@
       "when": 1797199150718,
       "tag": "0017_card_flair_certifications",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797205009116,
+      "tag": "0018_mcp_api_keys",
+      "breakpoints": true
     }
   ]
 }

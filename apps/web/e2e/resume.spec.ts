@@ -78,15 +78,15 @@ test("import blocks from a resume: review, fix, add", async ({ page }, info) => 
 
   // A bad date is caught on the block it belongs to, and nothing is saved.
   await review.getByLabel("Ended").nth(1).fill("2017-01");
-  await review.getByRole("button", { name: "Add blocks" }).click();
+  await review.getByRole("button", { name: "Add milestones" }).click();
   await expect(review.getByText("The end date is before the start date")).toBeVisible();
   await review.getByLabel("Ended").nth(1).fill("2021-02");
 
   // Leave out the education block, then add the rest.
   await review.getByLabel(/Add B\.S\. Statistics/).uncheck();
-  await review.getByRole("button", { name: "Add blocks" }).click();
+  await review.getByRole("button", { name: "Add milestones" }).click();
   await expect(page.getByRole("status").first()).toHaveText(
-    "Blocks added from your resume. Verify them to strengthen your card.",
+    "Milestones added from your resume. Verify them to strengthen your card.",
   );
   const blocks = page.locator("#blocks .block-list > li");
   await expect(blocks).toHaveCount(2);

@@ -19,16 +19,17 @@
     "admin": "tsx src/cli.ts admin"
   },
   "dependencies": {
+    "@samepath/admin": "workspace:*",
     "@samepath/core": "workspace:*",
     "@samepath/db": "workspace:*",
-    "@samepath/ingest": "workspace:*",
-    "drizzle-orm": "^0.45.4",
-    "pg-boss": "^12.40.0",
-    "@samepath/members": "workspace:*",
     "@samepath/email": "workspace:*",
-    "@samepath/admin": "workspace:*",
+    "@samepath/employers": "workspace:*",
+    "@samepath/ingest": "workspace:*",
+    "@samepath/mcp": "workspace:*",
+    "@samepath/members": "workspace:*",
     "@samepath/ops": "workspace:*",
-    "@samepath/employers": "workspace:*"
+    "drizzle-orm": "^0.45.4",
+    "pg-boss": "^12.40.0"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

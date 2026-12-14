@@ -22,8 +22,8 @@ test.describe("public cards", () => {
       .getByLabel("Outcomes, one per line")
       .fill("Cut deploy time from 40 to 6 minutes\nRan 1,200 services, on budget");
     await form.getByLabel("Skills used").fill("Go, Kubernetes, Terraform");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
 
     // The owner sees strength, rarity and what to do next before going public.
     const card = page.locator("#card");
@@ -104,7 +104,7 @@ test.describe("public cards", () => {
     await form.getByLabel("Company or context").fill("Google");
     await form.getByLabel("Started").fill("2025-03");
     await form.getByLabel(/Credential link/).fill("http://not-secure.example/x");
-    await form.getByRole("button", { name: "Add block" }).click();
+    await form.getByRole("button", { name: "Add milestone" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "https link" })).toBeVisible();
 
     await form.getByLabel("Kind").selectOption("certification");
@@ -112,8 +112,8 @@ test.describe("public cards", () => {
     await form.getByLabel("Company or context").fill("Google");
     await form.getByLabel("Started").fill("2025-03");
     await form.getByLabel(/Credential link/).fill("https://credentials.example.org/x");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
 
     const handle = uniqueHandle();
     const card = page.locator("#card");

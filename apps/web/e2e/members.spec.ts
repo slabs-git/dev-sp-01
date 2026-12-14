@@ -85,7 +85,7 @@ test.describe("profile", () => {
     await expect(page.getByRole("status")).toHaveText("Preferences saved.");
     await expect(page.getByLabel("Salary floor (USD a year)")).toHaveValue("150,000");
     await expect(
-      page.getByText(/Verified employers can see your blocks, skills and verification/),
+      page.getByText(/Verified employers can see your milestones, skills and verification/),
     ).toBeVisible();
 
     const form = page.locator("#add-block");
@@ -96,8 +96,8 @@ test.describe("profile", () => {
       .getByLabel("Outcomes, one per line")
       .fill("Cut warehouse cost 38%\nBuilt the claims pipeline");
     await form.getByLabel("Skills used").fill("Python, SQL, dbt");
-    await form.getByRole("button", { name: "Add block" }).click();
-    await expect(page.getByRole("status")).toHaveText("Block added.");
+    await form.getByRole("button", { name: "Add milestone" }).click();
+    await expect(page.getByRole("status")).toHaveText("Milestone added.");
     const block = page.locator(".block-card").first();
     await expect(block.getByRole("heading")).toHaveText("Senior Data Engineer");
     await expect(block).toContainText("Brightline Retail · Work · Jan 2023 – now");
@@ -111,11 +111,11 @@ test.describe("profile", () => {
     await form.getByLabel("Role or project").fill("Time traveller");
     await form.getByLabel("Started").fill("2024-05");
     await form.getByLabel("Ended").fill("2023-01");
-    await form.getByRole("button", { name: "Add block" }).click();
+    await form.getByRole("button", { name: "Add milestone" }).click();
     await expect(form.getByRole("alert")).toHaveText("The end date is before the start date");
 
-    await page.getByRole("button", { name: "Remove block: Senior Data Engineer" }).click();
-    await expect(page.getByText("No blocks yet.")).toBeVisible();
+    await page.getByRole("button", { name: "Remove milestone: Senior Data Engineer" }).click();
+    await expect(page.getByText("No milestones yet.")).toBeVisible();
   });
 });
 

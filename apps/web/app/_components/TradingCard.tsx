@@ -165,7 +165,7 @@ export function RarityMark({ rarity }: { rarity: CardSummary["rarity"] }) {
 
 export function EnergyBar({ mix, legend = true }: { mix: CardSummary["mix"]; legend?: boolean }) {
   if (!mix.length)
-    return <p className="tcg-energy-empty">Tag skills on your blocks to charge this bar.</p>;
+    return <p className="tcg-energy-empty">Tag skills on your milestones to charge this bar.</p>;
   const top = mix.slice(0, 4);
   return (
     <div className="tcg-energy">
@@ -298,7 +298,7 @@ export function TradingCard({
         <FlairList flair={flair} className="tcg-flair" />
         <dl className="tcg-stats">
           <div>
-            <dt>Blocks</dt>
+            <dt>Milestones</dt>
             <dd className="sw-numeric">{summary.blocks}</dd>
           </div>
           <div>
@@ -414,7 +414,7 @@ export function DeckCard({
                       {"★".repeat(stat.stars)}
                     </span>
                     <span className="sw-visually-hidden">
-                      , used in {stat.uses} {stat.uses === 1 ? "block" : "blocks"}
+                      , used in {stat.uses} {stat.uses === 1 ? "milestone" : "milestones"}
                     </span>
                   </>
                 ) : null}

@@ -46,8 +46,8 @@ test("an employer finds an open-to-work candidate on a role's page and invites t
     .getByLabel("Outcomes, one per line")
     .fill("Moved billing events to Kafka, 0 lost messages in a year");
   await form.getByLabel("Skills used").fill("Go, PostgreSQL, Kafka");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(candidate.getByRole("status")).toHaveText("Block added.");
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(candidate.getByRole("status")).toHaveText("Milestone added.");
 
   // The employer's dashboard leads with what needs them, then each role with its numbers.
   await signIn(page, `ctrl-${tag}@fernwood.example`, "/employers/claim");

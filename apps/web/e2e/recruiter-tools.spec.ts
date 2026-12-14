@@ -39,8 +39,8 @@ async function openCandidate(
   await form.getByLabel("Company or context").fill("Sage Payments");
   await form.getByLabel("Outcomes, one per line").fill("Moved billing events to Kafka");
   await form.getByLabel("Skills used").fill("Go, PostgreSQL, Kafka");
-  await form.getByRole("button", { name: "Add block" }).click();
-  await expect(page.getByRole("status")).toHaveText("Block added.");
+  await form.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
   return { page, email };
 }
 

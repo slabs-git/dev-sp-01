@@ -22,6 +22,7 @@
     "@samepath/db": "workspace:*",
     "@samepath/email": "workspace:*",
     "@samepath/employers": "workspace:*",
+    "@samepath/mcp": "workspace:*",
     "@samepath/members": "workspace:*",
     "@samepath/ops": "workspace:*",
     "@samepath/planning": "workspace:*",
