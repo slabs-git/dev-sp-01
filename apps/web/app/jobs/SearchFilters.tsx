@@ -1,5 +1,8 @@
 import { Button, Input } from "@samepath/ui";
+import { INDUSTRY_LABEL, JOB_CATEGORY_LABEL } from "@samepath/core";
 import {
+  CATEGORY_OPTIONS,
+  INDUSTRY_OPTIONS,
   REMOTE_LABEL,
   REMOTE_OPTIONS,
   SALARY_FLOORS,
@@ -104,7 +107,11 @@ const summarize = (labels: string[]) =>
  */
 export function SearchFilters({ params, facets }: { params: SearchParams; facets: SearchFacets }) {
   const posted = POSTED.find((p) => p.value === (params.posted ?? ""));
-  const payValue = [params.salary ? k(params.salary) : "", params.paid ? "Lists pay" : ""]
+  const payValue = [
+    params.salary ? k(params.salary) : "",
+    params.paid ? "Lists pay" : "",
+    params.hourly ? "Hourly" : "",
+  ]
     .filter(Boolean)
     .join(", ");
   return (
@@ -121,7 +128,7 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
           name="q"
           label="Role or skill"
           defaultValue={params.q}
-          placeholder="e.g. remote senior data engineer, $150K+"
+          placeholder="e.g. nurse, warehouse, remote data engineer"
           autoComplete="off"
         />
         <Input
@@ -136,6 +143,19 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
         </Button>
       </div>
       <div className="pill-row" aria-label="Filters" role="group">
+        <Pill label="Field" value={summarize(params.category.map((c) => JOB_CATEGORY_LABEL[c]))}>
+          {CATEGORY_OPTIONS.map((c) => (
+            <Option
+              key={c}
+              type="checkbox"
+              name="category"
+              value={c}
+              label={JOB_CATEGORY_LABEL[c]}
+              count={facets.category[c] ?? 0}
+              checked={params.category.includes(c)}
+            />
+          ))}
+        </Pill>
         <Pill
           label="Work arrangement"
           value={summarize(params.remote.map((r) => REMOTE_LABEL[r] ?? r))}
@@ -174,6 +194,14 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
             count={facets.paid}
             checked={params.paid}
           />
+          <Option
+            type="checkbox"
+            name="hourly"
+            value="1"
+            label="Paid by the hour"
+            count={facets.hourly}
+            checked={params.hourly}
+          />
         </Pill>
         <Pill label="Level" value={summarize(params.seniority.map((s) => SENIORITY_LABEL[s] ?? s))}>
           {SENIORITY_OPTIONS.map((s) => (
@@ -185,6 +213,19 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
               label={SENIORITY_LABEL[s] ?? s}
               count={facets.seniority[s] ?? 0}
               checked={params.seniority.includes(s)}
+            />
+          ))}
+        </Pill>
+        <Pill label="Industry" value={summarize(params.industry.map((i) => INDUSTRY_LABEL[i]))}>
+          {INDUSTRY_OPTIONS.map((i) => (
+            <Option
+              key={i}
+              type="checkbox"
+              name="industry"
+              value={i}
+              label={INDUSTRY_LABEL[i]}
+              count={facets.industry[i] ?? 0}
+              checked={params.industry.includes(i)}
             />
           ))}
         </Pill>

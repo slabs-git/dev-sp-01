@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, EmptyState } from "@samepath/ui";
+import { JOB_CATEGORY_LABEL } from "@samepath/core";
 import {
   getJob,
   parseSearchParams,
@@ -48,7 +49,8 @@ async function readParams(searchParams: Props["searchParams"]) {
 function headingFor(p: SearchParams) {
   if (p.q) return `${p.q} jobs`;
   if (p.skills?.length) return `Jobs using ${p.skills.map(skillLabel).join(", ")}`;
-  return "Tech jobs";
+  if (p.category.length === 1) return `${JOB_CATEGORY_LABEL[p.category[0]!]} jobs`;
+  return "All jobs";
 }
 
 /** Sort as links: no JavaScript needed, and each order has its own URL. */
@@ -83,6 +85,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !p.salary &&
     !p.paid &&
     !p.visa &&
+    !p.category.length &&
+    !p.industry.length &&
+    !p.hourly &&
     !p.posted &&
     !p.sort &&
     !p.company &&

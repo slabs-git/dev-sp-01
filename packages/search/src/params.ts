@@ -1,3 +1,4 @@
+import { Industry, JobCategory } from "@samepath/core";
 import { z } from "zod";
 
 export const REMOTE_OPTIONS = ["remote", "hybrid", "onsite"] as const;
@@ -12,12 +13,14 @@ export const SENIORITY_OPTIONS = [
   "director",
   "executive",
 ] as const;
+export const CATEGORY_OPTIONS = JobCategory.options;
+export const INDUSTRY_OPTIONS = Industry.options;
 export const POSTED_OPTIONS = ["1", "7", "30"] as const;
 export const SORT_OPTIONS = ["relevance", "newest", "salary"] as const;
 export const PAGE_SIZE = 20;
 export const MAX_SKILLS = 10;
 
-const list = <T extends readonly [string, ...string[]]>(values: T) =>
+const list = <T extends string>(values: readonly T[]) =>
   z
     .union([z.string(), z.array(z.string())])
     .optional()
@@ -25,7 +28,7 @@ const list = <T extends readonly [string, ...string[]]>(values: T) =>
       v === undefined ? [] : (Array.isArray(v) ? v : [v]).flatMap((x) => x.split(",")),
     )
     .transform((v) => [
-      ...new Set(v.filter((x): x is T[number] => (values as readonly string[]).includes(x))),
+      ...new Set(v.filter((x): x is T => (values as readonly string[]).includes(x))),
     ]);
 
 const text = (max: number) =>
@@ -40,6 +43,15 @@ export const SearchParams = z.object({
   l: text(80),
   remote: list(REMOTE_OPTIONS),
   seniority: list(SENIORITY_OPTIONS),
+  /** Kinds of work (job categories), any of. */
+  category: list(CATEGORY_OPTIONS),
+  /** Company industries, any of. */
+  industry: list(INDUSTRY_OPTIONS),
+  /** Only jobs paid by the hour. */
+  hourly: z
+    .string()
+    .optional()
+    .transform((v) => v === "1" || v === "true" || v === "on"),
   /** Annual USD salary floor: jobs whose range reaches at least this. */
   salary: z.coerce.number().int().min(0).max(1_000_000).optional().catch(undefined),
   /** Only jobs that list pay. */
@@ -109,6 +121,7 @@ export function parseSearchParams(
     "paid",
     "posted",
     "visa",
+    "hourly",
     "company",
     "sort",
     "page",
@@ -127,6 +140,9 @@ export function toQueryString(p: Partial<SearchParams>): string {
   if (p.l) out.set("l", p.l);
   if (p.remote?.length) out.set("remote", p.remote.join(","));
   if (p.seniority?.length) out.set("seniority", p.seniority.join(","));
+  if (p.category?.length) out.set("category", p.category.join(","));
+  if (p.industry?.length) out.set("industry", p.industry.join(","));
+  if (p.hourly) out.set("hourly", "1");
   if (p.salary) out.set("salary", String(p.salary));
   if (p.paid) out.set("paid", "1");
   if (p.posted) out.set("posted", p.posted);

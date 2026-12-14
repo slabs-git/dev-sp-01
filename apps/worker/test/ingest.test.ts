@@ -7,7 +7,7 @@ import { Http, type FetchLike } from "@samepath/ingest";
 import { eq, isNull, sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { FAILING_AFTER, runAllSources, runSource } from "../src/ingest.js";
+import { FAILING_AFTER, recategorizeJobs, runAllSources, runSource } from "../src/ingest.js";
 import { DiskRawStore, nullRawStore } from "../src/raw-store.js";
 import { parseCompanyProfilesCsv } from "@samepath/core";
 import {
@@ -97,8 +97,35 @@ describe.skipIf(!testDb)("ingestion", () => {
     expect(profiles.filter((d) => !seeds.includes(d))).toEqual([]);
   });
 
+  it("reads each seed company's industry, and loads it", async () => {
+    const seeds = parseSeedCsv(
+      "name,domain,ats,slug,industry\nCare Co,care.example,workday,care/wd5/External,healthcare\nNew Co,new.example,ashby,newco,\n",
+    );
+    expect(seeds.map((s) => s.industry)).toEqual(["healthcare", undefined]);
+    await loadSeeds(db, seeds);
+    const rows = await db.select().from(companies).where(eq(companies.domain, "care.example"));
+    expect(rows[0]?.industry).toBe("healthcare");
+    // Every company in the shipped seed file has a known industry.
+    expect(parseSeedCsv(readFileSync(DEFAULT_SEEDS, "utf8")).every((s) => s.industry)).toBe(true);
+  });
+
+  it("sets each job's category from its title, and recategorize fixes old rows", async () => {
+    const http = httpReturning(() => [200, fixture("ashby")]);
+    const { source, company } = await rampSource();
+    await runSource(db, source, company, { http, rawStore: nullRawStore });
+    const categories = async () => (await db.select().from(jobs)).map((j) => j.category);
+    expect((await categories()).every((c) => c !== "other")).toBe(true);
+    await db.update(jobs).set({ category: "other" });
+    expect(await recategorizeJobs(db)).toBe(2);
+    expect((await categories()).every((c) => c !== "other")).toBe(true);
+    expect(await recategorizeJobs(db)).toBe(0);
+  });
+
   it("rejects malformed seed files", () => {
     expect(() => parseSeedCsv("wrong,header\n")).toThrow("unexpected seed header");
+    expect(() =>
+      parseSeedCsv("name,domain,ats,slug,industry\nA,a.example,ashby,a,spaceships\n"),
+    ).toThrow("unknown industry");
     expect(() => parseSeedCsv("name,domain,ats,slug\nOnly Name,,,\n")).toThrow("bad seed row");
   });
 

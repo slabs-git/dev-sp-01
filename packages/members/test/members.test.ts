@@ -178,7 +178,10 @@ describe.skipIf(!testDb)("members", () => {
           ),
         ),
       ).toBe("react · Austin · Remote or Hybrid · $120K+ · Pay listed · senior · acme.example");
-      expect(describeSearch(p(""))).toBe("All tech jobs");
+      expect(describeSearch(p(""))).toBe("All jobs");
+      expect(describeSearch(p("category=healthcare&hourly=1"))).toBe(
+        "All jobs · Healthcare · Hourly",
+      );
       expect(toQueryJson(p("q=go&page=2&sort=salary"))).toEqual({ q: "go" });
     });
   });

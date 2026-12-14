@@ -2,7 +2,8 @@ import type { AtsType } from "@samepath/core";
 
 /**
  * Hand-picked tech employers believed to use each ATS. `discover` keeps only boards that
- * answer with at least one job, then writes data/seeds/tech-companies.csv.
+ * answer with at least one job, then writes data/seeds/companies.csv (keeping each
+ * company's industry column).
  * Domains are best guesses until a company claims its page (domain verification).
  * Workday slugs are "tenant/wdN/site", read off the company's myworkdayjobs.com URL.
  * Each domain appears once: `companies.domain` is unique.
@@ -303,6 +304,7 @@ export const CANDIDATES: Record<
     ["Nagarro", "Nagarro", "nagarro.com"],
     ["Devoteam", "Devoteam", "devoteam.com"],
     ["Publicis Sapient", "PublicisGroupe", "publicissapient.com"],
+    ["Skillsoft", "Skillsoft", "skillsoft.com"],
     ["Colliers", "Colliers", "colliers.com"],
     ["Booking Holdings", "BookingHoldings", "bookingholdings.com"],
     ["Uber Freight", "UberFreight", "uberfreight.com"],

@@ -1,8 +1,10 @@
 import {
+  detectCategory,
   detectVisaSponsorship,
   htmlToText,
   jobFingerprint,
   type CompanySeed,
+  type JobCategory,
   type NormalizedJob,
 } from "@samepath/core";
 import { companies, jobs, sources, type Db } from "@samepath/db";
@@ -54,6 +56,7 @@ function toRow(
     seniority: job.seniority,
     employmentType: job.employmentType,
     visaSponsorship: detectVisaSponsorship(descriptionText),
+    category: detectCategory(job.title),
     applyUrl: job.applyUrl,
     postedAt: job.postedAt,
     firstSeenAt: now,
@@ -162,6 +165,7 @@ export async function runSource(
           seniority: sql`excluded.seniority`,
           employmentType: sql`excluded.employment_type`,
           visaSponsorship: sql`excluded.visa_sponsorship`,
+          category: sql`excluded.category`,
           applyUrl: sql`excluded.apply_url`,
           postedAt: sql`excluded.posted_at`,
           fingerprint: sql`excluded.fingerprint`,
@@ -237,4 +241,29 @@ export async function runAllSources(
   );
   await Promise.all(workers);
   return results.sort((a, b) => a.source.localeCompare(b.source));
+}
+
+/**
+ * Set every job's category from its title again: after the category rules change, or once after
+ * the migration that added the column (ingested jobs get theirs on the next run anyway, but
+ * jobs employers posted here are never re-ingested). Returns the number of jobs that changed.
+ */
+export async function recategorizeJobs(db: Db): Promise<number> {
+  const rows = await db
+    .select({ id: jobs.id, title: jobs.title, category: jobs.category })
+    .from(jobs);
+  const changed = new Map<JobCategory, string[]>();
+  for (const r of rows) {
+    const category = detectCategory(r.title);
+    if (category !== r.category) changed.set(category, [...(changed.get(category) ?? []), r.id]);
+  }
+  let n = 0;
+  for (const [category, ids] of changed) {
+    for (let i = 0; i < ids.length; i += 1000) {
+      const batch = ids.slice(i, i + 1000);
+      await db.update(jobs).set({ category }).where(inArray(jobs.id, batch));
+      n += batch.length;
+    }
+  }
+  return n;
 }

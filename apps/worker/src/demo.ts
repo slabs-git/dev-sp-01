@@ -2,7 +2,13 @@
  * Deterministic demo data for end-to-end tests and offline development: fictional companies on
  * reserved `.example` domains. Never loaded in production (the CLI refuses unless asked twice).
  */
-import { detectVisaSponsorship, htmlToText, jobFingerprint, normalizeTitle } from "@samepath/core";
+import {
+  detectCategory,
+  detectVisaSponsorship,
+  htmlToText,
+  jobFingerprint,
+  normalizeTitle,
+} from "@samepath/core";
 import { companies, events, jobs, promotions, sources, type Db } from "@samepath/db";
 import { sql } from "drizzle-orm";
 
@@ -224,6 +230,7 @@ export async function loadDemoData(db: Db, now = new Date()): Promise<number> {
       descriptionHtml: html,
       descriptionText: htmlToText(html),
       visaSponsorship: detectVisaSponsorship(htmlToText(html)),
+      category: detectCategory(j.title),
       location: j.location,
       remoteType: j.remote,
       seniority: j.seniority,

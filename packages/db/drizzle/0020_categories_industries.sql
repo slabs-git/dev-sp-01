@@ -1,0 +1,5 @@
+CREATE TYPE "public"."industry" AS ENUM('technology', 'healthcare', 'finance', 'retail', 'hospitality', 'logistics', 'manufacturing', 'energy', 'education', 'government', 'media', 'professional_services', 'consumer', 'nonprofit');--> statement-breakpoint
+CREATE TYPE "public"."job_category" AS ENUM('software', 'data', 'it', 'design', 'product', 'engineering', 'science', 'healthcare', 'sales', 'marketing', 'support', 'finance', 'people', 'legal', 'admin', 'operations', 'education', 'retail', 'hospitality', 'logistics', 'trades', 'manufacturing', 'other');--> statement-breakpoint
+ALTER TABLE "companies" ADD COLUMN "industry" "industry";--> statement-breakpoint
+ALTER TABLE "jobs" ADD COLUMN "category" "job_category" DEFAULT 'other' NOT NULL;--> statement-breakpoint
+CREATE INDEX "jobs_category_idx" ON "jobs" USING btree ("category");

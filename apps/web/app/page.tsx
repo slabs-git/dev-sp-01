@@ -93,12 +93,12 @@ export default async function Home({ searchParams }: Props) {
       <section className="home-intro home-hero-v2" aria-labelledby="hero-heading">
         <div className="home-hero-top">
           <h1 id="hero-heading" className="sw-display home-title">
-            Tech jobs that are real, recent and <em>show their pay.</em>
+            Jobs that are real, recent and <em>show their pay.</em>
           </h1>
           {stats.jobs ? (
             <dl className="home-proof" aria-label="On samepath today">
               <div>
-                <dt>Open tech jobs</dt>
+                <dt>Open jobs</dt>
                 <dd className="sw-numeric">{stats.jobs.toLocaleString("en-US")}</dd>
               </div>
               <div>
