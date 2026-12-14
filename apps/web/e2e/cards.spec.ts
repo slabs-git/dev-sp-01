@@ -53,6 +53,7 @@ test.describe("public cards", () => {
     await expect(page.getByText("This is your public card.")).toBeVisible();
     // The owner gets share links and images sized for posts and stories.
     const share = page.getByRole("region", { name: "Share your card" });
+    await share.getByText("Share on LinkedIn, X, Bluesky and more").click();
     await expect(share.getByRole("link", { name: /^LinkedIn/ })).toHaveAttribute(
       "href",
       new RegExp(`linkedin\\.com/sharing/share-offsite/\\?url=.*%2Fp%2F${handle}`),
@@ -71,6 +72,7 @@ test.describe("public cards", () => {
       await expect(stranger.locator(".tcg .flair-chip")).toHaveText(["♥Happy to mentor"]);
       // Visitors can pass the card on, but the image downloads are the owner's.
       const share = stranger.getByRole("region", { name: "Share this card" });
+      await share.getByText("Share on LinkedIn, X, Bluesky and more").click();
       await expect(share.getByRole("link", { name: /^Bluesky/ })).toBeVisible();
       await expect(share.locator(".share-images")).toHaveCount(0);
       await expect(stranger.getByText("This is your public card.")).toHaveCount(0);
@@ -213,7 +215,8 @@ test.describe("public cards", () => {
     // A new graduate starts as a seed, with achievements already earned.
     await page.goto("/p/demo-ash-patel");
     await expect(page.locator(".tcg")).toHaveAttribute("data-rarity", "seed");
-    await expect(page.locator(".achievement strong")).toHaveText(["First card", "Always learning"]);
+    // The card page shows the most telling badges first.
+    await expect(page.locator(".achievement strong")).toHaveText(["Always learning", "First card"]);
 
     expect((await request.get("/p/nobody-here")).status()).toBe(404);
     expect((await request.get("/p/..%2Fadmin")).status()).toBe(404);

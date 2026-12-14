@@ -13,6 +13,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { landingCounts } from "@/lib/landing";
 import { companyPath } from "@/lib/urls";
 import { JobCard } from "../../_components/JobCard";
@@ -64,6 +65,7 @@ export default async function LandingPage({ params }: Props) {
       linkable(p.slug),
   );
   const searchHref = `/jobs${toQueryString({ q: (page.family.query.split(" or ")[0] ?? "").replaceAll('"', ""), l: page.city ?? "", remote: page.remote ? ["remote"] : [] })}`;
+  const fits = await fitsFor(result.jobs.map((j) => j.id));
 
   return (
     <div className="sw-container">
@@ -104,7 +106,7 @@ export default async function LandingPage({ params }: Props) {
           <ol className="job-list">
             {result.jobs.map((job) => (
               <li key={job.id}>
-                <JobCard job={job} />
+                <JobCard job={job} fit={fits.get(job.id)} />
               </li>
             ))}
           </ol>

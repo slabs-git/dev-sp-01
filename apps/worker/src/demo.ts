@@ -206,7 +206,7 @@ export async function loadDemoData(db: Db, now = new Date()): Promise<number> {
     // One description carries markup a feed might send, so tests can check it's sanitized.
     const evil =
       i === 0
-        ? `<script>window.__pwned = true</script><p onclick="alert(1)">Click-free zone.</p>`
+        ? `<script>window.__pwned = true</script><p onclick="alert(1)">You’ll have a real say in the roadmap from your first week.</p>`
         : "";
     // A mix of visa wording, so the sponsorship badge and filter have something to show.
     const visa = [

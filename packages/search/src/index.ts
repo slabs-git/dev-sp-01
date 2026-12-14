@@ -57,6 +57,7 @@ export {
 export {
   companyMoments,
   jobSummariesByIds,
+  jobTextsByIds,
   recentJobsWithText,
   trendingJobs,
   type CompanyMoment,

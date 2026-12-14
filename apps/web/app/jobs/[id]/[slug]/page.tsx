@@ -34,6 +34,7 @@ import {
 } from "@samepath/members";
 import { companySizeLabel, companyStageLabel, formatLastRound, htmlToText } from "@samepath/core";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
@@ -255,6 +256,7 @@ export default async function JobPage({ params, searchParams }: Props) {
     companyDirectory(db(), { q: job.companyDomain, limit: 5 }),
   ]);
   const companyStats = directory.find((c) => c.domain === job.companyDomain) ?? null;
+  const fits = await fitsFor([...(more ?? []), ...similar].map((j) => j.id));
 
   return (
     <div className="sw-container job-page">
@@ -310,11 +312,6 @@ export default async function JobPage({ params, searchParams }: Props) {
               </h1>
               <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
               <ul className="job-chips" aria-label="At a glance">
-                {salary ? (
-                  <li data-tone="fern">
-                    <span className="sw-numeric">{salary.range}</span> {salary.period}
-                  </li>
-                ) : null}
                 {seniority ? <li>{seniority}</li> : null}
                 {employment ? <li>{employment}</li> : null}
                 {job.visaSponsorship === "yes" ? <li>{visa}</li> : null}
@@ -482,7 +479,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           <ol className="job-grid">
             {more.map((j) => (
               <li key={j.id}>
-                <JobCard job={j} showCompany={false} />
+                <JobCard job={j} showCompany={false} fit={fits.get(j.id)} />
               </li>
             ))}
           </ol>
@@ -498,7 +495,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           <ol className="job-grid">
             {similar.map((j) => (
               <li key={j.id}>
-                <JobCard job={j} />
+                <JobCard job={j} fit={fits.get(j.id)} />
               </li>
             ))}
           </ol>

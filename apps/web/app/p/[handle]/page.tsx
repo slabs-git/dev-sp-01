@@ -153,7 +153,7 @@ export default async function PublicCardPage({ params }: Props) {
                 {earned}/{summary.achievements.length}
               </span>
             </h2>
-            <AchievementList items={summary.achievements} />
+            <AchievementList items={summary.achievements} feature={3} />
           </section>
 
           {summary.certifications.length ? (

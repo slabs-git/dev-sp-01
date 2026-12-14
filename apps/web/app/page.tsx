@@ -10,6 +10,7 @@ import {
 } from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { fitsFor } from "@/lib/fit";
 import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
 import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
@@ -37,15 +38,15 @@ const TAB_LABEL: Record<FeedTab, string> = {
 
 const STEPS = [
   {
-    title: "Build your profile in milestones",
-    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one milestone at a time.",
+    title: "Every listing is checked at the source",
+    body: "We read employers’ own hiring systems several times a day and drop roles once they close, so what you see is still open.",
   },
   {
-    title: "Get a feed that knows you",
-    body: "New roles that match your skills land at the top of your feed, with the reason they match.",
+    title: "Your profile is a path, not a CV",
+    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one milestone at a time, and your feed puts matching roles first.",
   },
   {
-    title: "Apply at the source",
+    title: "You apply on the employer’s site",
     body: "We send you to the employer’s own application. Your data stays yours; employers only find you if you say you’re open to work.",
   },
 ];
@@ -79,6 +80,7 @@ export default async function Home({ searchParams }: Props) {
         feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])),
       )
     : new Set<string>();
+  const fits = await fitsFor(feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])));
   const popular = landing
     .filter((p) => !p.city)
     .sort((a, b) => b.count - a.count)
@@ -88,35 +90,28 @@ export default async function Home({ searchParams }: Props) {
 
   return (
     <div className="sw-container home">
-      {promos.length ? (
-        <PromoCarousel
-          slides={promos.map((p) => ({
-            id: p.id,
-            company: p.company,
-            verified: p.verified,
-            headline: p.headline,
-            pitch: p.pitch,
-            role: p.job.title,
-            details: [p.job.location, REMOTE_LABEL[p.job.remoteType as keyof typeof REMOTE_LABEL]]
-              .filter(Boolean)
-              .join(" · "),
-            salary: formatSalary(
-              p.job.salaryMin,
-              p.job.salaryMax,
-              p.job.salaryCurrency,
-              p.job.salaryPeriod,
-            ),
-          }))}
-        />
-      ) : null}
-
       <section className="home-intro home-hero-v2" aria-labelledby="hero-heading">
-        <h1
-          id="hero-heading"
-          className={promos.length || userId ? "sw-h1 home-title-compact" : "sw-display"}
-        >
-          Tech jobs that are real, recent and show their pay.
-        </h1>
+        <div className="home-hero-top">
+          <h1 id="hero-heading" className="sw-display home-title">
+            Tech jobs that are real, recent and <em>show their pay.</em>
+          </h1>
+          {stats.jobs ? (
+            <dl className="home-proof" aria-label="On samepath today">
+              <div>
+                <dt>Open tech jobs</dt>
+                <dd className="sw-numeric">{stats.jobs.toLocaleString("en-US")}</dd>
+              </div>
+              <div>
+                <dt>Companies hiring</dt>
+                <dd className="sw-numeric">{stats.companies.toLocaleString("en-US")}</dd>
+              </div>
+              <div>
+                <dt>List their pay</dt>
+                <dd className="sw-numeric">{Math.round(stats.salaryShare * 100)}%</dd>
+              </div>
+            </dl>
+          ) : null}
+        </div>
         <form
           className="home-search"
           action="/jobs"
@@ -149,64 +144,26 @@ export default async function Home({ searchParams }: Props) {
         </ul>
       </section>
 
-      {families.length ? (
-        <section className="home-band" aria-labelledby="roles-heading">
-          <div className="home-band-head">
-            <h2 id="roles-heading" className="sw-h2">
-              Explore by role
-            </h2>
-            <Link href="/browse" className="sw-small">
-              All roles and cities
-            </Link>
-          </div>
-          <ul className="category-grid">
-            {families.map((f) => (
-              <li key={f.key}>
-                <Link href={`/browse/${f.key}-jobs`} className="category-tile" prefetch={false}>
-                  <span className="category-tile-name">{f.name}</span>
-                  <span className="sw-small sw-muted">
-                    <span className="sw-numeric">{f.count.toLocaleString("en-US")}</span> open{" "}
-                    {f.count === 1 ? "job" : "jobs"}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {hiring.length ? (
-        <section className="home-band" aria-labelledby="hiring-heading">
-          <div className="home-band-head">
-            <h2 id="hiring-heading" className="sw-h2">
-              Companies hiring now
-            </h2>
-            <Link href="/companies" className="sw-small">
-              All companies
-            </Link>
-          </div>
-          <ul className="company-strip">
-            {hiring.map((c) => (
-              <li key={c.domain}>
-                <Link
-                  href={`/companies/${encodeURIComponent(c.domain)}`}
-                  className="company-chip"
-                  prefetch={false}
-                >
-                  <CompanyMark name={c.name} domain={c.domain} size="sm" />
-                  <span className="company-chip-text">
-                    <span className="company-chip-name">{c.name}</span>
-                    <span className="sw-small sw-muted">
-                      <span className="sw-numeric">{c.openJobs.toLocaleString("en-US")}</span> open{" "}
-                      {c.openJobs === 1 ? "role" : "roles"}
-                      {c.newThisWeek ? ` · ${String(c.newThisWeek)} new` : ""}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {promos.length ? (
+        <PromoCarousel
+          slides={promos.map((p) => ({
+            id: p.id,
+            company: p.company,
+            verified: p.verified,
+            headline: p.headline,
+            pitch: p.pitch,
+            role: p.job.title,
+            details: [p.job.location, REMOTE_LABEL[p.job.remoteType as keyof typeof REMOTE_LABEL]]
+              .filter(Boolean)
+              .join(" · "),
+            salary: formatSalary(
+              p.job.salaryMin,
+              p.job.salaryMax,
+              p.job.salaryCurrency,
+              p.job.salaryPeriod,
+            ),
+          }))}
+        />
       ) : null}
 
       <div className="home-layout">
@@ -255,6 +212,7 @@ export default async function Home({ searchParams }: Props) {
                     ) : null}
                     <JobCard
                       job={e.job}
+                      fit={fits.get(e.job.id)}
                       {...(userId ? { save: { saved: saved.has(e.job.id), back } } : {})}
                     />
                   </li>
@@ -359,27 +317,6 @@ export default async function Home({ searchParams }: Props) {
               </div>
             </section>
           )}
-          {stats.jobs ? (
-            <section className="side-panel" aria-labelledby="today-h">
-              <h2 id="today-h" className="side-title">
-                On samepath today
-              </h2>
-              <dl className="rail-stats">
-                <div>
-                  <dt>Open tech jobs</dt>
-                  <dd className="sw-numeric">{stats.jobs.toLocaleString("en-US")}</dd>
-                </div>
-                <div>
-                  <dt>Companies hiring</dt>
-                  <dd className="sw-numeric">{stats.companies.toLocaleString("en-US")}</dd>
-                </div>
-                <div>
-                  <dt>Show pay</dt>
-                  <dd className="sw-numeric">{Math.round(stats.salaryShare * 100)}%</dd>
-                </div>
-              </dl>
-            </section>
-          ) : null}
           {popular.length ? (
             <section className="side-panel" aria-labelledby="popular-heading">
               <h2 id="popular-heading" className="side-title">
@@ -402,7 +339,7 @@ export default async function Home({ searchParams }: Props) {
               Hiring?
             </h2>
             <p className="sw-small">
-              Promote a role here, at the top of the home page, and see who’s open to work.
+              Promote a role right under the search on this page, and see who’s open to work.
             </p>
             <p className="sw-small">
               <Link href="/employers">samepath for employers</Link>
@@ -411,19 +348,78 @@ export default async function Home({ searchParams }: Props) {
         </aside>
       </div>
 
-      {userId ? null : (
-        <section className="home-section" aria-labelledby="how-heading">
-          <h2 id="how-heading" className="sw-label">
-            How samepath works
-          </h2>
-          <ol className="home-steps">
-            {STEPS.map((s) => (
-              <li key={s.title}>
-                <h3 className="sw-h3">{s.title}</h3>
-                <p>{s.body}</p>
+      {families.length ? (
+        <section className="home-band" aria-labelledby="roles-heading">
+          <div className="home-band-head">
+            <h2 id="roles-heading" className="sw-h2">
+              Explore by role
+            </h2>
+            <Link href="/browse" className="sw-small">
+              All roles and cities
+            </Link>
+          </div>
+          <ul className="category-grid">
+            {families.map((f) => (
+              <li key={f.key}>
+                <Link href={`/browse/${f.key}-jobs`} className="category-tile" prefetch={false}>
+                  <span className="category-tile-name">{f.name}</span>
+                  <span className="sw-small sw-muted">
+                    <span className="sw-numeric">{f.count.toLocaleString("en-US")}</span> open{" "}
+                    {f.count === 1 ? "job" : "jobs"}
+                  </span>
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
+        </section>
+      ) : null}
+
+      {hiring.length ? (
+        <section className="home-band" aria-labelledby="hiring-heading">
+          <div className="home-band-head">
+            <h2 id="hiring-heading" className="sw-h2">
+              Companies hiring now
+            </h2>
+            <Link href="/companies" className="sw-small">
+              All companies
+            </Link>
+          </div>
+          <ul className="company-strip">
+            {hiring.map((c) => (
+              <li key={c.domain}>
+                <Link
+                  href={`/companies/${encodeURIComponent(c.domain)}`}
+                  className="company-chip"
+                  prefetch={false}
+                >
+                  <CompanyMark name={c.name} domain={c.domain} size="sm" />
+                  <span className="company-chip-text">
+                    <span className="company-chip-name">{c.name}</span>
+                    <span className="sw-small sw-muted">
+                      <span className="sw-numeric">{c.openJobs.toLocaleString("en-US")}</span> open{" "}
+                      {c.openJobs === 1 ? "role" : "roles"}
+                      {c.newThisWeek ? ` · ${String(c.newThisWeek)} new` : ""}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {userId ? null : (
+        <section className="home-about" aria-labelledby="how-heading">
+          <h2 id="how-heading" className="sw-h2">
+            Why samepath is different
+          </h2>
+          <div className="home-about-body">
+            {STEPS.map((s) => (
+              <p key={s.title}>
+                <strong>{s.title}.</strong> {s.body}
+              </p>
+            ))}
+          </div>
         </section>
       )}
     </div>

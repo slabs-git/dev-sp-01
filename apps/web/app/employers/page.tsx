@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Card } from "@samepath/ui";
 import { membershipsFor } from "@samepath/employers";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -55,7 +54,7 @@ const WHAT_YOU_GET = [
   },
   {
     title: "The top of the home page",
-    body: "Promote a role in the carousel job seekers see first. You get how often it was seen, clicks and click rate, and can pause it any time.",
+    body: "Promote a role in the slot job seekers see first, right under the home page search. You get how often it was seen, clicks and click rate, and can pause it any time.",
   },
   {
     title: "A fair first look",
@@ -69,7 +68,7 @@ export default async function EmployersPage() {
   return (
     <div className="sw-container">
       <div className="page-head employers-head">
-        <h1 className="sw-h1">Hire from a board that job seekers trust</h1>
+        <h1 className="sw-display">Hire from a board that job seekers trust</h1>
         <p>
           Your public roles are already on samepath if you use Greenhouse, Lever or Ashby. Claim
           your company to see how each role performs, meet open-to-work candidates who match it, and
@@ -90,52 +89,61 @@ export default async function EmployersPage() {
           )}
         </div>
       </div>
-      <ol className="home-steps employers-steps">
-        {STEPS.map((s) => (
-          <li key={s.title}>
-            <h2 className="sw-h3">{s.title}</h2>
-            <p>{s.body}</p>
-          </li>
-        ))}
-      </ol>
-      <section aria-labelledby="get-h" className="employers-get">
+      <section aria-labelledby="start-h" className="spec-section">
+        <h2 id="start-h" className="sw-h2">
+          Getting started
+        </h2>
+        <ol className="spec-list spec-list-numbered">
+          {STEPS.map((s) => (
+            <li key={s.title}>
+              <h3 className="spec-title">{s.title}</h3>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section aria-labelledby="get-h" className="spec-section">
         <h2 id="get-h" className="sw-h2">
           What you get
         </h2>
-        <ul className="employers-features">
+        <ul className="spec-list">
           {WHAT_YOU_GET.map((f) => (
             <li key={f.title}>
-              <h3 className="sw-h3">{f.title}</h3>
+              <h3 className="spec-title">{f.title}</h3>
               <p>{f.body}</p>
             </li>
           ))}
         </ul>
       </section>
-      <section aria-labelledby="plan-h" className="employers-get employers-plan">
-        <h2 id="plan-h" className="sw-h2">
-          Plan your hiring before the req
-        </h2>
-        <p className="sw-muted">
-          Work out what staffing every team needs, not just the contact center. Workforce planners
-          forecast the work, managers confirm the need, finance funds it, and recruiters get a
-          vetted role that publishes here in one click.
-        </p>
-        <ul className="employers-features">
+      <section aria-labelledby="plan-h" className="spec-section">
+        <div>
+          <h2 id="plan-h" className="sw-h2">
+            Plan your hiring before the req
+          </h2>
+          <p className="sw-muted spec-intro">
+            Work out what staffing every team needs, not just the contact center. Workforce planners
+            forecast the work, managers confirm the need, finance funds it, and recruiters get a
+            vetted role that publishes here in one click.
+          </p>
+        </div>
+        <ul className="spec-list">
           {PLAN.map((f) => (
             <li key={f.title}>
-              <h3 className="sw-h3">{f.title}</h3>
+              <h3 className="spec-title">{f.title}</h3>
               <p>{f.body}</p>
             </li>
           ))}
         </ul>
       </section>
-      <Card className="employers-card">
-        <h2 className="sw-h2">Free while we grow</h2>
-        <p className="sw-muted">
+      <section aria-labelledby="free-h" className="spec-section spec-section-last">
+        <h2 id="free-h" className="sw-h2">
+          Free while we grow
+        </h2>
+        <p className="spec-statement">
           Direct posts are free during launch. Every post needs a salary range: it keeps you
           compliant with pay-transparency laws, and it’s why job seekers come here.
         </p>
-      </Card>
+      </section>
     </div>
   );
 }

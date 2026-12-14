@@ -234,35 +234,42 @@ export default async function DashboardPage({ searchParams }: Props) {
         <h2 id="stats-heading" className="sw-label">
           Last 30 days
         </h2>
-        <div className="kpis">
-          <div className="metric">
-            <p className="metric-label">Listing views</p>
-            <p className="metric-value sw-numeric">{fmt(stats.views)}</p>
-            <p className="metric-note">
-              Across {fmt(stats.liveListings)} live {stats.liveListings === 1 ? "role" : "roles"}
-            </p>
+        {listings.length ? (
+          <div className="kpis">
+            <div className="metric">
+              <p className="metric-label">Listing views</p>
+              <p className="metric-value sw-numeric">{fmt(stats.views)}</p>
+              <p className="metric-note">
+                Across {fmt(stats.liveListings)} live {stats.liveListings === 1 ? "role" : "roles"}
+              </p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Apply rate</p>
+              <p className="metric-value sw-numeric">{pct(applyRate)}</p>
+              <p className="metric-note">
+                {fmt(stats.applyClicks)} apply clicks
+                {siteRate !== null && applyRate !== null
+                  ? ` · samepath average ${pct(siteRate)}`
+                  : ""}
+              </p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Saves</p>
+              <p className="metric-value sw-numeric">{fmt(stats.saves)}</p>
+              <p className="metric-note">Job seekers keeping your roles</p>
+            </div>
+            <div className="metric">
+              <p className="metric-label">Strong matches</p>
+              <p className="metric-value sw-numeric">{fmt(strongTotal)}</p>
+              <p className="metric-note">Open to work, half the skills or more</p>
+            </div>
           </div>
-          <div className="metric">
-            <p className="metric-label">Apply rate</p>
-            <p className="metric-value sw-numeric">{pct(applyRate)}</p>
-            <p className="metric-note">
-              {fmt(stats.applyClicks)} apply clicks
-              {siteRate !== null && applyRate !== null
-                ? ` · samepath average ${pct(siteRate)}`
-                : ""}
-            </p>
-          </div>
-          <div className="metric">
-            <p className="metric-label">Saves</p>
-            <p className="metric-value sw-numeric">{fmt(stats.saves)}</p>
-            <p className="metric-note">Job seekers keeping your roles</p>
-          </div>
-          <div className="metric">
-            <p className="metric-label">Strong matches</p>
-            <p className="metric-value sw-numeric">{fmt(strongTotal)}</p>
-            <p className="metric-note">Open to work, half the skills or more</p>
-          </div>
-        </div>
+        ) : (
+          <p className="dashboard-empty-note">
+            Views, apply rate, saves and matching candidates show up here once your first role is
+            live.
+          </p>
+        )}
       </section>
 
       {report.filled || report.notFilled || report.invites.sent ? (
