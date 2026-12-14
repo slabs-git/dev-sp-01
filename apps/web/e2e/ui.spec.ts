@@ -46,9 +46,11 @@ test("filters sit in one row of pills; on phones results still start on the firs
   await expect(form.getByLabel("Role or skill")).toBeVisible();
   const pills = form.getByRole("group", { name: "Filters" });
   await expect(pills.locator("summary")).toHaveText([
+    "Field",
     "Work arrangement",
     "Pay",
     "Level",
+    "Industry",
     "Date posted",
     "Skills",
   ]);
