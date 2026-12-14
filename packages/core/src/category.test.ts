@@ -62,6 +62,19 @@ const CASES: [string, JobCategory][] = [
   ["Receptionist", "admin"],
   ["Business Operations Manager", "operations"],
   ["Chief of Staff", "operations"],
+  ["Data Science Intern, Algorithms (Summer 2027)", "data"],
+  ["Member of Technical Staff, Security", "software"],
+  ["Microsoft SQL Server DBA | Senior", "it"],
+  ["Senior Solutions Architect, Commercial", "sales"],
+  ["Business Development Manager, Retail Channel", "sales"],
+  ["Seasonal Retail Sales Associate, Issaquah", "retail"],
+  ["Style Advisor, Tysons Corner", "retail"],
+  ["Billing Supervisor", "finance"],
+  ["Specialist Demand Planning", "logistics"],
+  ["Applied AI Delivery Lead", "other"], // not a delivery driver
+  ["Assembly Technician", "manufacturing"],
+  ["Production Technician", "manufacturing"],
+  ["Millwright (Gas/Steam Turbines)", "trades"],
   ["Astronaut", "other"],
 ];
 

@@ -102,15 +102,15 @@ export const INDUSTRY_LABEL: Record<Industry, string> = {
 const RULES: [RegExp, JobCategory][] = [
   // Software before everything: product companies put industry words in engineering titles.
   [
-    /\b(software|frontend|front[- ]end|backend|back[- ]end|full[- ]?stack|mobile|ios|android|web|devops|site reliability|sre|platform|infrastructure|firmware|embedded software|qa automation|test automation|sdet)\b.*\b(engineer|developer|architect|lead)\b|\b(developer|programmer|swe)\b|\bsoftware\b/,
+    /\b(software|frontend|front[- ]end|backend|back[- ]end|full[- ]?stack|mobile|ios|android|web|devops|site reliability|sre|platform|infrastructure|firmware|embedded software|qa automation|test automation|sdet)\b.*\b(engineer|developer|architect|lead)\b|\b(developer|programmer|swe)\b|\bsoftware\b|\bmember of technical staff\b/,
     "software",
   ],
   [
-    /\b(data|machine learning|ml|ai|deep learning|analytics|bi|business intelligence)\b.*\b(scientist|engineer|analyst|architect|researcher)\b|\bdata (scientist|analyst)\b|\bresearch scientist\b.*\b(ai|ml|machine learning)\b|\bstatistician\b|\bactuar/,
+    /\b(data|machine learning|ml|ai|deep learning|analytics|bi|business intelligence)\b.*\b(scientist|engineer|analyst|architect|researcher)\b|\bdata (scien\w*|analyst)\b|\bresearch scientist\b.*\b(ai|ml|machine learning)\b|\bstatistician\b|\bactuar/,
     "data",
   ],
   [
-    /\b(security|cyber|it|information technology|help ?desk|desktop support|network|systems administrator|sysadmin|cloud|database administrator|dba)\b.*\b(engineer|analyst|administrator|specialist|technician|architect|support|manager)\b|\bhelp ?desk\b|\bsoc analyst\b/,
+    /\b(security|cyber|it|information technology|help ?desk|desktop support|network|systems administrator|sysadmin|cloud|database administrator|dba)\b.*\b(engineer|analyst|administrator|specialist|technician|architect|support|manager)\b|\bhelp ?desk\b|\bsoc analyst\b|\bdba\b|\bsql server\b/,
     "it",
   ],
   [
@@ -118,7 +118,7 @@ const RULES: [RegExp, JobCategory][] = [
     "design",
   ],
   [
-    /\b(product (manager|owner|lead|director)|program manager|project manager|technical program|scrum master|pmo)\b/,
+    /\b(product (manager|owner|lead|director)|chef de projet|program manager|project manager|technical program|scrum master|pmo)\b/,
     "product",
   ],
   // Clinical roles before generic "technician", "assistant", "manager".
@@ -135,7 +135,7 @@ const RULES: [RegExp, JobCategory][] = [
     "legal",
   ],
   [
-    /\b(account(ant|ing)|controller|auditor|audit|tax|treasury|payroll|bookkeep\w*|accounts (payable|receivable)|billing specialist|financial (analyst|planning|advisor|adviser)|fp&a|finance|investment|portfolio|underwriter|credit analyst|loan officer|mortgage|banker|teller|claims (adjuster|examiner)|insurance agent)\b/,
+    /\b(account(ant|ing)|controller|auditor|audit|tax|treasury|payroll|bookkeep\w*|accounts (payable|receivable)|billing|financial (analyst|planning|advisor|adviser)|fp&a|finance|investment|portfolio|underwriter|credit analyst|loan officer|mortgage|banker|teller|claims (adjuster|examiner)|insurance agent)\b/,
     "finance",
   ],
   [
@@ -147,12 +147,12 @@ const RULES: [RegExp, JobCategory][] = [
     "support",
   ],
   [
-    /\b(cashier|retail|retail sales|store (manager|associate|team)|sales (associate|floor)|merchandis\w*|stocker|shelf|visual merchandis\w*|key holder|shift lead|pharmacy (associate|cashier)|team member)\b/,
-    "retail",
+    /\b(account executive|sales(?! (associate|floor))|solutions? (architect|engineer)|sales engineer|business development|bdr|sdr|account manager|territory|inside sales|solutions consultant|presales|partnerships?)\b/,
+    "sales",
   ],
   [
-    /\b(account executive|sales|business development|bdr|sdr|account manager|territory|inside sales|solutions consultant|presales|partnerships?)\b/,
-    "sales",
+    /\b(cashier|retail|retail sales|store (manager|associate|team)|sales (associate|floor)|merchandis\w*|stocker|shelf|visual merchandis\w*|key holder|shift lead|stylist|style advisor|pharmacy (associate|cashier)|team member)\b/,
+    "retail",
   ],
   [
     /\b(marketing|brand|content|copywriter|communications|public relations|pr manager|seo|social media|growth marketing|market research|demand generation|events? (manager|coordinator)|community manager|editor|writer|journalist)\b/,
@@ -171,16 +171,16 @@ const RULES: [RegExp, JobCategory][] = [
     "hospitality",
   ],
   [
-    /\b(warehouse|forklift|picker|packer|order (picker|selector)|material handler|fulfillment|shipping|receiving|inventory (associate|clerk)|delivery|courier|driver|cdl|truck|dispatcher|logistics|supply chain|freight|loader|unloader|package handler|transportation|fleet|pilot|flight attendant)\b/,
+    /\b(warehouse|forklift|picker|packer|order (picker|selector)|material handler|fulfillment|shipping|receiving|inventory (associate|clerk)|delivery (driver|associate|helper)|courier|demand plann\w*|driver|cdl|truck|dispatcher|logistics|supply chain|freight|loader|unloader|package handler|transportation|fleet|pilot|flight attendant)\b/,
     "logistics",
+  ],
+  [
+    /\b(production (worker|associate|operator|supervisor|technician)|assembly technician|assembler|assembly|machine operator|manufacturing|plant (manager|operator)|fabricat\w*|quality (inspector|control|technician)|operator|packaging)\b/,
+    "manufacturing",
   ],
   [
     /\b(electrician|plumber|hvac|carpenter|mechanic|technician|maintenance|welder|machinist|millwright|pipefitter|lineman|line worker|installer|construction|laborer|painter|roofer|landscap\w*|groundskeeper|janitor|custodian|facilities)\b/,
     "trades",
-  ],
-  [
-    /\b(production (worker|associate|operator|supervisor)|assembler|assembly|machine operator|manufacturing|plant (manager|operator)|fabricat\w*|quality (inspector|control|technician)|operator|packaging)\b/,
-    "manufacturing",
   ],
   [
     /\b(administrative|admin|receptionist|office (manager|assistant|coordinator)|executive assistant|secretary|clerk|data entry|scheduler|coordinator)\b/,
