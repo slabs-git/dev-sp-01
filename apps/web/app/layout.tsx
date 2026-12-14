@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@samepath/ui/styles.css";
 import "./site.css";
+import "./phone-type.css";
 import "./discovery.css";
 import "./share.css";
 import "./polish.css";
