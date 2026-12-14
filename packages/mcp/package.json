@@ -1,0 +1,33 @@
+{
+  "name": "@samepath/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Samepath MCP server: job search tools for AI assistants, with API keys, plans and metering.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@samepath/db": "workspace:*",
+    "@samepath/employers": "workspace:*",
+    "@samepath/members": "workspace:*",
+    "@samepath/search": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

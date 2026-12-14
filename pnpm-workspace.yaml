@@ -12,3 +12,6 @@ onlyBuiltDependencies:
 minimumReleaseAge: 10080
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+# The MCP SDK pins cross-spawn ^7.0.5; 7.1.1+ fixes Windows command injection advisories.
+overrides:
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
