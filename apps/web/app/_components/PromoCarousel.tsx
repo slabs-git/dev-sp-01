@@ -15,10 +15,10 @@ export interface PromoSlide {
 }
 
 const INTERVAL = 7000;
-const TONES = ["fern", "terracotta", "ochre"] as const;
 
 /**
- * The promoted carousel at the top of the home page. Built to the WAI carousel pattern: real
+ * The promoted slot under the home page search: one slim, clearly labelled row at a time, so paid
+ * roles are seen without pushing the product's own promise below the fold. Built to the WAI carousel pattern: real
  * buttons, "slide 2 of 4" labels, rotation that stops on hover, focus or the pause button, and
  * no rotation at all for people who prefer reduced motion. Every slide says "Promoted".
  */
@@ -89,41 +89,35 @@ export function PromoCarousel({ slides }: { slides: PromoSlide[] }) {
             <div
               key={s.id}
               className="promo-slide"
-              data-tone={TONES[i % TONES.length]}
               role="group"
               aria-roledescription="slide"
               aria-label={`${String(i + 1)} of ${String(count)}`}
               hidden={i !== index}
             >
+              <span className="promo-tag">Promoted</span>
               <div className="promo-copy">
-                <p className="promo-kicker">
-                  <span className="promo-tag">Promoted</span> {s.company}
-                  {s.verified ? <span className="promo-verified"> · Verified employer</span> : null}
-                </p>
-                <h2 className="promo-headline">{s.headline}</h2>
+                <p className="promo-headline">{s.headline}</p>
                 <p className="promo-pitch">{s.pitch}</p>
                 <p className="promo-role">
-                  <strong>{s.role}</strong>
+                  <strong>{s.company}</strong>
+                  {" · "}
+                  {s.role}
                   {s.details ? ` · ${s.details}` : ""}
                   {s.salary ? <span className="promo-salary sw-numeric"> · {s.salary}</span> : null}
                 </p>
-                <Link
-                  href={`/promo/${s.id}`}
-                  // The route counts a click: prefetching it would count every view.
-                  prefetch={false}
-                  className="sw-btn sw-btn-primary sw-btn-md promo-cta"
-                >
-                  See the role and pay
-                  <span className="sw-visually-hidden">
-                    : {s.role} at {s.company}
-                  </span>
-                </Link>
               </div>
-              <div className="promo-art" aria-hidden="true">
-                <span className="promo-arch a" />
-                <span className="promo-arch b" />
-                <span className="promo-arch c" />
-              </div>
+              <Link
+                href={`/promo/${s.id}`}
+                // The route counts a click: prefetching it would count every view.
+                prefetch={false}
+                className="promo-cta"
+              >
+                See the role and pay
+                <span className="sw-visually-hidden">
+                  : {s.role} at {s.company}
+                </span>
+                <span aria-hidden="true"> →</span>
+              </Link>
             </div>
           ))}
         </div>

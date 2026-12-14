@@ -6,10 +6,11 @@ import "./discovery.css";
 import "./share.css";
 import "./polish.css";
 import "./resume.css";
+import "./crafted.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
-import { display, sans } from "./fonts";
+import { display, sans, serif } from "./fonts";
 import { siteUrl } from "@/lib/urls";
 
 export const metadata: Metadata = {
@@ -33,7 +34,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${serif.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Sets data-cookie-seen before paint; inline scripts are allowed by the CSP. */}
         <script dangerouslySetInnerHTML={{ __html: cookieNoticeHeadScript }} />

@@ -11,9 +11,13 @@ import {
 import Link from "next/link";
 import { companyPath, jobPath } from "@/lib/urls";
 import { CompanyMark } from "./CompanyMark";
+import { PayBar } from "./PayBar";
 import { SaveJobButton } from "./SaveJobButton";
 
-/** One search result. The title is the link; salary sits first because it's the brand promise. */
+/**
+ * One job as a row: mark, title and plain-text facts, then pay with its bar (the brand promise
+ * gets its own column), then freshness and Save. Rows sit on hairlines rather than in boxes.
+ */
 export function JobCard({
   job,
   showCompany = true,
@@ -38,6 +42,19 @@ export function JobCard({
   // Posted today or yesterday: what job sites flag as new.
   const fresh = !closed && (posted === "Posted today" || posted === "Posted yesterday");
   const context = showCompany ? companyContextLine(job.companyStage, job.companySize) : null;
+  // Plain words in one line, not a row of pills: where, how, what level, and the visa yes (on a
+  // row, "no" is noise for most readers; the job page says both).
+  const facts: { text: string; tone?: "fern" }[] = [
+    ...(job.location ? [{ text: job.location }] : []),
+    // "Remote (US)" already says it.
+    ...(remote && !job.location?.toLowerCase().startsWith(remote.toLowerCase())
+      ? [job.remoteType === "remote" ? { text: remote, tone: "fern" as const } : { text: remote }]
+      : []),
+    ...(seniority ? [{ text: seniority }] : []),
+    ...(job.visaSponsorship === "yes"
+      ? [{ text: VISA_LABEL.yes ?? "Sponsors visas", tone: "fern" as const }]
+      : []),
+  ];
   return (
     <article
       className={showCompany ? "job-card job-card-with-mark" : "job-card"}
@@ -69,43 +86,48 @@ export function JobCard({
                 <span className="job-card-context">{context}</span>
               </>
             ) : null}
-            {job.location ? <span aria-hidden="true"> · </span> : null}
           </>
         ) : null}
-        {job.location ? <span>{job.location}</span> : null}
-      </p>
-      {/* Two groups, so on phones the date and Save always share their own line instead of
-          wrapping wherever the badges happen to end. */}
-      <div className="job-card-row">
-        <div className="job-card-tags">
-          {fresh ? <span className="job-card-new">New</span> : null}
-          {salary ? (
-            <span className="job-card-salary">
-              <span className="sw-numeric">{salary.range}</span>{" "}
-              <span className="sw-small sw-muted">{salary.period}</span>
-            </span>
-          ) : (
-            <span className="sw-small sw-muted">Pay not listed</span>
-          )}
-          {remote ? (
-            <Badge tone={job.remoteType === "remote" ? "fern" : "neutral"}>{remote}</Badge>
-          ) : null}
-          {seniority ? <Badge dot={false}>{seniority}</Badge> : null}
-          {/* Only the yes: on a card, "no" is noise for most readers. The job page says both. */}
-          {job.visaSponsorship === "yes" ? <Badge dot={false}>{VISA_LABEL.yes}</Badge> : null}
-          {closed ? <Badge tone="berry">Closed</Badge> : null}
-        </div>
-        {posted || save ? (
-          <div className="job-card-foot">
-            {/* Shown once you've opened this job in the split view. */}
-            <span className="job-card-viewed sw-small">Viewed</span>
-            {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
-            {save ? (
-              <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
-            ) : null}
-          </div>
+        {facts.map((f, i) => (
+          <span key={f.text} className={f.tone ? `job-card-fact is-${f.tone}` : "job-card-fact"}>
+            {showCompany || i > 0 ? <span aria-hidden="true"> · </span> : null}
+            {f.text}
+          </span>
+        ))}
+        {closed ? (
+          <>
+            {" "}
+            <Badge tone="berry">Closed</Badge>
+          </>
         ) : null}
+      </p>
+      <div className="job-card-pay">
+        {salary ? (
+          <span className="job-card-salary">
+            <span className="sw-numeric">{salary.range}</span>{" "}
+            <span className="sw-small sw-muted">{salary.period}</span>
+          </span>
+        ) : (
+          <span className="sw-small sw-muted job-card-nopay">Pay not listed</span>
+        )}
+        <PayBar
+          min={job.salaryMin}
+          max={job.salaryMax}
+          currency={job.salaryCurrency}
+          period={job.salaryPeriod}
+        />
       </div>
+      {posted || save || fresh ? (
+        <div className="job-card-foot">
+          {fresh ? <span className="job-card-new">New</span> : null}
+          {/* Shown once you've opened this job in the split view. */}
+          <span className="job-card-viewed sw-small">Viewed</span>
+          {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
+          {save ? (
+            <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
+          ) : null}
+        </div>
+      ) : null}
     </article>
   );
 }

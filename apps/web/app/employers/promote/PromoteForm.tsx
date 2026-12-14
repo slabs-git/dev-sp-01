@@ -108,8 +108,8 @@ export function PromoteForm({
           ))}
         </fieldset>
         <p className="sw-small sw-muted">
-          We review promotions within one business day. They show on the home page carousel labelled
-          “Promoted”, take turns with other promotions, and stop when the role closes.
+          We review promotions within one business day. They show under the home page search,
+          labelled “Promoted”, take turns with other promotions, and stop when the role closes.
         </p>
         <div>
           <Button type="submit" variant="primary">
@@ -121,21 +121,19 @@ export function PromoteForm({
       <div className="promote-preview" aria-label="Preview of the slide">
         <p className="sw-label">Preview</p>
         <div className="promo-slide is-preview">
+          <span className="promo-tag">Promoted</span>
           <div className="promo-copy">
-            <p className="promo-kicker">
-              <span className="promo-tag">Promoted</span> {role?.company}
-            </p>
             <p className="promo-headline">{headline || "Your headline goes here"}</p>
             <p className="promo-pitch">
               {pitch || "A sentence or two about the role, the team and the pay."}
             </p>
             <p className="promo-role">
-              <strong>{role?.title}</strong> · {role?.meta}
+              <strong>{role?.company}</strong> · {role?.title} · {role?.meta}
             </p>
-            <span className="sw-btn sw-btn-primary sw-btn-md promo-cta" aria-hidden="true">
-              See the role
-            </span>
           </div>
+          <span className="promo-cta" aria-hidden="true">
+            See the role and pay →
+          </span>
         </div>
       </div>
     </div>

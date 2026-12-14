@@ -477,29 +477,70 @@ const MEDAL: Record<string, string> = {
   complete: "●",
 };
 
+/** The badges that say the most about a person, shown first when only a few are featured. */
+const RANK = [
+  "verified",
+  "vouched",
+  "complete",
+  "checkable",
+  "certified",
+  "measured",
+  "whole-story",
+  "signature",
+  "giving",
+  "range",
+  "builder",
+  "learner",
+  "stories",
+  "first-block",
+];
+const rankOf = (id: string) => {
+  const i = RANK.indexOf(id);
+  return i < 0 ? RANK.length : i;
+};
+
 export function AchievementList({
   items,
   showLocked = false,
+  feature,
 }: {
   items: CardSummary["achievements"];
   showLocked?: boolean;
+  /** Show only this many in full (the most telling); the rest as a quiet line of names. */
+  feature?: number;
 }) {
   const shown = showLocked ? items : items.filter((a) => a.earned);
   if (!shown.length) return <p className="sw-muted sw-small">No achievements yet.</p>;
+  const ordered = feature ? [...shown].sort((x, y) => rankOf(x.id) - rankOf(y.id)) : shown;
+  const full = feature ? ordered.slice(0, feature) : ordered;
+  const rest = feature ? ordered.slice(feature) : [];
   return (
-    <ul className="achievements">
-      {shown.map((a) => (
-        <li key={a.id} className={a.earned ? "achievement is-earned" : "achievement is-locked"}>
-          <span className="medal" aria-hidden="true">
-            {MEDAL[a.id] ?? "•"}
-          </span>
-          <span>
-            <strong>{a.name}</strong>
-            {showLocked && !a.earned ? <span className="sw-visually-hidden"> (locked)</span> : null}
-            <span className="achievement-desc">{a.description}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="achievements">
+        {full.map((a) => (
+          <li key={a.id} className={a.earned ? "achievement is-earned" : "achievement is-locked"}>
+            <span className="medal" aria-hidden="true">
+              {MEDAL[a.id] ?? "•"}
+            </span>
+            <span>
+              <strong>{a.name}</strong>
+              {showLocked && !a.earned ? (
+                <span className="sw-visually-hidden"> (locked)</span>
+              ) : null}
+              <span className="achievement-desc">{a.description}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {rest.length ? (
+        <ul className="achievements-rest" aria-label="More badges">
+          {rest.map((a) => (
+            <li key={a.id} className="achievement is-earned is-compact" title={a.description}>
+              <strong>{a.name}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }

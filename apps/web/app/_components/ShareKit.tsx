@@ -76,24 +76,29 @@ export function ShareKit({
         />
         <CopyLink url={url} label="Copy card link" />
       </div>
-      <ul className="share-sites" aria-label="Share on">
-        {shareLinks(url, text).map((s) => (
-          <li key={s.id}>
-            <a
-              className="share-site"
-              data-site={s.id}
-              href={s.href}
-              target={s.id === "email" ? undefined : "_blank"}
-              rel="noopener noreferrer"
-            >
-              {s.label}
-              {s.id === "email" ? null : (
-                <span className="sw-visually-hidden"> (opens in a new tab)</span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {/* One clear action first; the per-site links wait behind a disclosure instead of a wall
+          of eight buttons. */}
+      <details className="share-more">
+        <summary>Share on LinkedIn, X, Bluesky and more</summary>
+        <ul className="share-sites" aria-label="Share on">
+          {shareLinks(url, text).map((s) => (
+            <li key={s.id}>
+              <a
+                className="share-site"
+                data-site={s.id}
+                href={s.href}
+                target={s.id === "email" ? undefined : "_blank"}
+                rel="noopener noreferrer"
+              >
+                {s.label}
+                {s.id === "email" ? null : (
+                  <span className="sw-visually-hidden"> (opens in a new tab)</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
       {isOwner ? (
         <div className="share-images">
           <p className="sw-small sw-muted">

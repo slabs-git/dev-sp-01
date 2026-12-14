@@ -1,0 +1,799 @@
+/*
+ * Crafted: the editorial layer, loaded last. It replaces the patterns that made samepath read as
+ * template-built (every item in a rounded white box, pills for every fact, small-caps labels on
+ * everything, one sans face throughout) with an edited voice:
+ *  - Newsreader for display and section headings; Inter stays for the interface.
+ *  - Lists are rows on hairlines with aligned columns. Only real objects (the job panel, the
+ *    profile card, forms) keep a box.
+ *  - Pay gets its own column and the pay bar, samepath's signature mark (see PayBar.tsx).
+ *  - Labels in sentence case; facts as plain words, not pills.
+ * Tokens only; colour and radius values live in @samepath/ui tokens.json.
+ */
+
+/* ---------------------------------------------------------------------------------------------
+ * Type
+ * ------------------------------------------------------------------------------------------- */
+.sw-display {
+  letter-spacing: -0.02em;
+}
+.sw-h1 {
+  letter-spacing: -0.015em;
+}
+.sw-h2 {
+  letter-spacing: -0.01em;
+}
+.sw-display em,
+.sw-h1 em {
+  font-style: italic;
+  color: var(--fern);
+}
+.legal h2,
+.promo-headline,
+.deck-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+/* Sentence-case labels: quieter than tracked capitals, and they read as writing, not chrome. */
+.sw-label,
+.sw-stat-label,
+.side-title,
+.panel-label,
+.company-facts dt,
+.verify-kind,
+.pill-legend,
+.emp-nav-label,
+.data-table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Company mark: a quiet square tile; the company's own icon on top once it loads.
+ * ------------------------------------------------------------------------------------------- */
+.company-mark,
+.company-mark[data-tone] {
+  position: relative;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+.company-mark-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+}
+.company-mark-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  font-size: 1.5rem;
+}
+.company-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12%;
+  background: var(--surface-raised);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.company-logo[data-ok] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The pay bar
+ * ------------------------------------------------------------------------------------------- */
+.pay-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+.pay-bar-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--line-strong);
+  opacity: 0.45;
+}
+.pay-bar-job {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--fern);
+}
+.pay-bar-median {
+  position: absolute;
+  top: -3px;
+  width: 1.5px;
+  height: 10px;
+  margin-left: -0.75px;
+  background: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Job rows: hairlines, not boxes. Lists are size containers, so a row lays itself out for the
+ * room it has (the narrow split-view list stacks; a full-width feed gets a pay column).
+ * ------------------------------------------------------------------------------------------- */
+.job-list,
+.feed-list,
+.split-list,
+.similar-jobs,
+.saved-list {
+  container-type: inline-size;
+}
+.job-list,
+.feed-list {
+  gap: 0;
+  border-top: 1px solid var(--ink);
+}
+.job-card,
+.job-card:hover {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  padding: var(--space-4) var(--space-2);
+  row-gap: 2px;
+}
+.job-card:hover {
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
+}
+.job-card[data-selected] {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  box-shadow: inset 3px 0 0 var(--fern);
+}
+.job-card-with-mark {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+.job-card-title {
+  font-size: 16px;
+  line-height: 22px;
+}
+.job-card-meta {
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.job-card-fact.is-fern {
+  color: var(--fern);
+  font-weight: 500;
+}
+.job-card-meta .sw-badge {
+  vertical-align: 1px;
+}
+.job-card-pay {
+  margin-top: var(--space-2);
+}
+.job-card-salary {
+  white-space: nowrap;
+}
+.job-card-salary .sw-numeric {
+  font-size: 14.5px;
+}
+.job-card-company {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.job-card-foot {
+  margin-left: 0;
+  gap: var(--space-3);
+}
+.job-card-new {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--terracotta);
+  font-size: 13px;
+}
+.job-card-posted {
+  white-space: nowrap;
+}
+@container (min-width: 640px) {
+  .job-card,
+  .job-card-with-mark {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px 150px;
+    grid-template-areas:
+      "title pay foot"
+      "meta pay foot";
+    column-gap: var(--space-6);
+    align-items: center;
+  }
+  .job-card-with-mark {
+    grid-template-columns: 40px minmax(0, 1fr) 200px 150px;
+    grid-template-areas:
+      "mark title pay foot"
+      "mark meta pay foot";
+    column-gap: var(--space-4);
+  }
+  .job-card > .job-card-mark {
+    grid-area: mark;
+    align-self: center;
+  }
+  .job-card > .job-card-title {
+    grid-area: title;
+    align-self: end;
+  }
+  .job-card > .job-card-meta {
+    grid-area: meta;
+    align-self: start;
+  }
+  .job-card > .job-card-pay {
+    grid-area: pay;
+    margin-top: 0;
+  }
+  .job-card > .job-card-foot {
+    grid-area: foot;
+    justify-content: flex-end;
+    width: auto;
+    min-height: 0;
+  }
+}
+@container (max-width: 639px) {
+  .job-card-pay {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .job-card-pay .pay-bar {
+    flex: 0 1 140px;
+    margin-top: 0;
+  }
+  .job-card-foot {
+    margin-top: var(--space-1);
+  }
+}
+
+/* Feed extras: reasons and "hiring now" moments sit in the list as plain lines. */
+.feed-item {
+  gap: 0;
+}
+.feed-reason {
+  padding: var(--space-3) var(--space-2) 0;
+  margin-bottom: -10px;
+  position: relative;
+  z-index: 1;
+}
+.feed-moment {
+  padding: var(--space-4) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+.feed-moment .feed-reason {
+  padding: 0;
+  margin: 0 0 var(--space-1);
+}
+.moment {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.moment-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+.feed-head {
+  margin-bottom: 0;
+  padding-bottom: var(--space-3);
+}
+.feed-head .seg,
+.feed-head .seg a {
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.feed-head .seg a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+/* Rails: text sections between hairlines, not stacked boxes. */
+.home-rail {
+  gap: 0;
+}
+.side-panel {
+  padding: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.home-rail > .side-panel:first-child {
+  border-top: 1px solid var(--ink);
+}
+.rail-cta {
+  background: none;
+}
+.rail-cta h2,
+.side-panel .side-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Home
+ * ------------------------------------------------------------------------------------------- */
+.home-intro {
+  gap: var(--space-4);
+  margin: var(--space-12) 0 var(--space-8);
+}
+.home-hero-top {
+  display: grid;
+  gap: var(--space-6);
+  align-items: end;
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 900px) {
+  .home-hero-top {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: var(--space-12);
+  }
+}
+.home-title {
+  max-width: 19ch;
+  font-size: clamp(40px, 6.2vw, 64px);
+}
+.home-proof {
+  margin: 0;
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+}
+.home-proof div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.home-proof div:last-child {
+  border-bottom: 0;
+}
+.home-proof dt {
+  color: var(--ink-muted);
+}
+.home-proof dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (max-width: 899px) {
+  .home-intro {
+    margin-top: var(--space-8);
+  }
+  .home-proof {
+    display: none;
+  }
+}
+/* The search: one confident field, ink-edged. */
+.home-search {
+  padding: var(--space-3);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: none;
+}
+.home-search .sw-btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+/* Quick searches as underlined words, not a row of pills. */
+.quick-searches {
+  gap: var(--space-1) var(--space-4);
+}
+.quick-search,
+.quick-search:hover {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.quick-search:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 599px) {
+  .quick-search {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+}
+
+/* The promoted slot: one labelled row between rules. */
+.promo {
+  margin: 0 0 var(--space-12);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.promo-slide,
+.promo-slide[data-tone],
+.promo-slide.is-preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  min-height: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.promo-slide[hidden] {
+  display: none;
+}
+.promo-slide .promo-tag {
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+  align-self: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.promo-copy {
+  gap: 2px;
+  max-width: none;
+}
+.promo-headline {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+.promo-pitch {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.promo-role {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.promo-role strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.promo-cta {
+  color: var(--fern);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.promo-cta:hover {
+  text-decoration: underline;
+}
+.promo-art {
+  display: none;
+}
+.promo-controls {
+  justify-content: flex-end;
+  gap: 0;
+  margin: calc(-1 * var(--space-3)) 0 var(--space-2);
+  padding: 0;
+}
+.promo-btn {
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.promo-btn:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.promo-dot {
+  width: 24px;
+  height: 32px;
+}
+.promo-dot::before {
+  width: 6px;
+  height: 6px;
+}
+.promo-dot[aria-current="true"]::before {
+  width: 14px;
+  background: var(--ink);
+}
+@media (max-width: 759px) {
+  .promo-slide,
+  .promo-slide[data-tone],
+  .promo-slide.is-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+  .promo-pitch {
+    display: none;
+  }
+}
+.promote-preview .promo-slide.is-preview {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Role index and companies: links in columns, not tiles. */
+.home-band {
+  margin-top: var(--space-12);
+}
+.home-band-head {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--ink);
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 var(--space-8);
+}
+.category-tile,
+.category-tile:hover {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.category-tile-name {
+  font-weight: 500;
+}
+.category-tile:hover .category-tile-name {
+  color: var(--fern);
+}
+.company-strip {
+  gap: 0 var(--space-8);
+}
+.company-chip,
+.company-chip:hover {
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.company-chip:hover .company-chip-name {
+  color: var(--fern);
+}
+
+/* "Why samepath": a statement and three short paragraphs; no numbered circles. */
+.home-about {
+  display: grid;
+  gap: var(--space-6);
+  margin: var(--space-12) 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--ink);
+}
+@media (min-width: 900px) {
+  .home-about {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+.home-about-body {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 62ch;
+}
+.home-about-body p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.home-about-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Spec sections (employers): a heading column and a list of hairline rows.
+ * ------------------------------------------------------------------------------------------- */
+.employers-head {
+  padding-bottom: var(--space-8);
+}
+.spec-section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--ink);
+}
+.spec-section-last {
+  margin-bottom: var(--space-12);
+}
+@media (min-width: 900px) {
+  .spec-section {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+.spec-intro {
+  margin: var(--space-3) 0 0;
+  font-size: 14px;
+}
+.spec-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: spec;
+}
+.spec-list li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.spec-list li:first-child {
+  padding-top: 0;
+}
+.spec-list li p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-muted);
+}
+.spec-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.spec-list-numbered li {
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  counter-increment: spec;
+}
+.spec-list-numbered li::before {
+  content: counter(spec, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.125rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.spec-statement {
+  margin: 0;
+  max-width: 48ch;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Job page: facts as one line of words; salary lives in the aside and the pay comparison.
+ * ------------------------------------------------------------------------------------------- */
+.job-chips {
+  gap: 0;
+  color: var(--ink-muted);
+}
+.job-chips li,
+.job-chips li[data-tone] {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+}
+.job-chips li + li::before {
+  content: "·";
+  margin: 0 var(--space-2);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Profile card page: three badges in full, the rest as one quiet line; share links folded.
+ * ------------------------------------------------------------------------------------------- */
+.achievements-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.achievements-rest strong {
+  font-weight: 500;
+}
+.share-more {
+  margin-top: var(--space-2);
+}
+.share-more summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fern);
+}
+.share-more[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+/* Employer dashboard with no roles yet: one line instead of four zero tiles. */
+.dashboard-empty-note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-muted);
+}
+
+/* Preview pane facts: the same plain line as the job page. */
+.preview-facts {
+  gap: 0;
+  color: var(--ink-muted);
+}
+.preview-facts li {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.preview-facts li + li::before {
+  content: "·";
+  margin: 0 var(--space-2);
+}
+
+/* Card page side: sections on hairlines instead of a stack of boxes. */
+.card-side .card-panel {
+  padding: var(--space-6) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.card-side .card-panel:first-child {
+  padding-top: 0;
+  border-top: 0;
+}

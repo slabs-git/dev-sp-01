@@ -1,3 +1,5 @@
+import { CompanyLogo } from "./CompanyLogo";
+
 const TONES = ["fern", "terracotta", "ochre", "sage"] as const;
 
 /** A stable colour per company, so the same employer looks the same everywhere. */
@@ -16,8 +18,8 @@ export const monogram = (name: string) =>
     .join("");
 
 /**
- * The company's monogram in an arch, in its own colour. Decorative: the company's name is always
- * written next to it.
+ * The company's icon on a quiet tile, with its monogram underneath until the icon loads (or when
+ * it has none). Decorative: the company's name is always written next to it.
  */
 export function CompanyMark({
   name,
@@ -37,6 +39,7 @@ export function CompanyMark({
       aria-hidden="true"
     >
       {monogram(name)}
+      <CompanyLogo domain={domain} />
     </span>
   );
 }

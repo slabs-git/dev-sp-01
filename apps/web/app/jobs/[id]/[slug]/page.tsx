@@ -310,11 +310,6 @@ export default async function JobPage({ params, searchParams }: Props) {
               </h1>
               <p className="job-location">{[job.location, remote].filter(Boolean).join(" · ")}</p>
               <ul className="job-chips" aria-label="At a glance">
-                {salary ? (
-                  <li data-tone="fern">
-                    <span className="sw-numeric">{salary.range}</span> {salary.period}
-                  </li>
-                ) : null}
                 {seniority ? <li>{seniority}</li> : null}
                 {employment ? <li>{employment}</li> : null}
                 {job.visaSponsorship === "yes" ? <li>{visa}</li> : null}

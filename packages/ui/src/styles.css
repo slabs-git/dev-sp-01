@@ -1,5 +1,6 @@
 /* samepath UI — sourceWFM design system. Fonts are provided by the app as
-   --font-display (Inter Tight, headings) and --font-sans (Inter, text and tabular numbers). */
+   --font-serif (Newsreader, display and h1/h2), --font-display (Inter Tight, wordmark
+   and big figures) and --font-sans (Inter, text and tabular numbers). */
 @import "./tokens.css";
 
 *,
@@ -51,27 +52,27 @@ svg {
 
 /* Type styles (tokens.json → type.groups) */
 .sw-display {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(36px, 6vw, 48px);
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(40px, 6.4vw, 60px);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .sw-h1 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 32px;
-  line-height: 38px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 .sw-h2 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  font-size: 24px;
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  font-size: 26px;
   line-height: 30px;
-  font-weight: 600;
+  font-weight: 500;
   margin: 0;
 }
 .sw-h3 {
