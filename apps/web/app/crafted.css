@@ -24,7 +24,8 @@
 }
 .sw-display em,
 .sw-h1 em {
-  font-style: italic;
+  /* Colour, not italics: an italic face would be one more font file preloaded on every page. */
+  font-style: normal;
   color: var(--fern);
 }
 .legal h2,

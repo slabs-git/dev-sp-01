@@ -19,7 +19,8 @@ export const sans = Inter({
 export const serif = Newsreader({
   subsets: ["latin"],
   weight: ["400", "500"],
-  style: ["normal", "italic"],
+  // Upright only: each style is another preloaded file, and page weight is held to an LCP budget.
+  style: ["normal"],
   variable: "--font-serif",
   display: "swap",
 });
