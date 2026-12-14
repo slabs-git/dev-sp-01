@@ -16,6 +16,7 @@ import {
   listCompanies,
   parseSearchParams,
   searchJobs,
+  skillDemand,
 } from "../src/index.js";
 
 const url = process.env.DATABASE_URL;
@@ -186,6 +187,14 @@ describe.skipIf(!testDb)("search", () => {
     expect(ranked).toHaveLength(3);
     // Skills don't narrow a keyword search.
     expect((await search("q=engineer&skills=rust")).total).toBe((await search("q=engineer")).total);
+  });
+
+  it("counts open roles per skill, and those that also mention a paired term", async () => {
+    const d = await skillDemand(db, ["kafka", "sql", "rust"], ["tableau", "llm"], NOW);
+    expect(d.get("kafka")).toEqual({ jobs: 1, withPair: 0 });
+    expect(d.get("sql")).toEqual({ jobs: 1, withPair: 1 });
+    expect(d.get("rust")).toEqual({ jobs: 0, withPair: 0 });
+    expect((await skillDemand(db, [], ["llm"], NOW)).size).toBe(0);
   });
 
   it("filters by location text, escaping LIKE wildcards, and 'remote' as a location", async () => {
