@@ -57,7 +57,7 @@ const existing = new Set(
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Workday rate-limits hard (429) when hit in parallel: one shared, paced queue for all its hosts. */
-const WD_GAP = 220;
+const WD_GAP = 150;
 let wdNext = 0;
 async function pace(url) {
   if (!url.includes(".myworkdayjobs.com")) return;
@@ -249,20 +249,7 @@ async function scrape(c) {
   };
 }
 
-const PODS = [
-  "wd1",
-  "wd5",
-  "wd12",
-  "wd108",
-  "wd3",
-  "wd115",
-  "wd501",
-  "wd503",
-  "wd504",
-  "wd10",
-  "wd2",
-  "wd103",
-];
+const PODS = ["wd1", "wd5", "wd12", "wd108", "wd3", "wd115", "wd501", "wd503"];
 function tenants(c) {
   const stem = c.domain.split(".")[0].toLowerCase();
   const compact = c.name
@@ -272,7 +259,7 @@ function tenants(c) {
   const first = c.name.toLowerCase().split(/[^a-z0-9]+/)[0];
   return [
     ...new Set([stem, stem.replace(/-/g, ""), compact, first].filter((t) => t && t.length > 1)),
-  ].slice(0, 2);
+  ].slice(0, 1);
 }
 function sites(tenant) {
   const T = tenant.charAt(0).toUpperCase() + tenant.slice(1);
@@ -346,7 +333,8 @@ async function discover(c) {
     const n = await COUNT[ats](slug);
     if (n > 0) return { ats, slug, jobs: n, via: "careers page", other: page.other };
   }
-  const wd = await guessWorkday(c, Date.now() + 75_000);
+  // Guessing Workday tenants proved slow and rate-limited (429/406), so it is off by default.
+  const wd = process.env.GUESS_WORKDAY ? await guessWorkday(c, Date.now() + 75_000) : null;
   if (wd) return { ...wd, other: page.other };
   return { other: page.other, links: page.found.map((f) => f.join(":")) };
 }
@@ -354,8 +342,9 @@ async function discover(c) {
 // Small pool: be polite to each host and keep the whole run well under the job timeout.
 const results = new Array(candidates.length);
 let next = 0;
+const STOP_AT = Date.now() + Number(process.env.DISCOVER_MINUTES ?? 95) * 60_000;
 async function worker() {
-  while (next < candidates.length) {
+  while (next < candidates.length && Date.now() < STOP_AT) {
     const i = next++;
     const c = candidates[i];
     let r;
