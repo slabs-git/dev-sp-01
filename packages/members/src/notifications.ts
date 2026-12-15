@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = {
   verification: { label: "Verifications and vouches", mutable: true, hiring: false },
   // For people on a hiring team.
   invite_reply: { label: "Replies to invites you sent", mutable: true, hiring: true },
+  applicant: { label: "People applying to your roles", mutable: true, hiring: true },
   new_candidates: { label: "New candidates matching your roles", mutable: true, hiring: true },
   team: { label: "Your team’s notes and votes on candidates", mutable: true, hiring: true },
   staffing: { label: "Staffing needs waiting on you", mutable: true, hiring: true },

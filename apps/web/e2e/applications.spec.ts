@@ -25,7 +25,12 @@ test("track an application from Apply click through to the tracker", async ({ pa
   const stage = page.getByLabel("Application stage for Senior Backend Engineer");
   await expect(stage).toHaveValue("applied");
   await stage.selectOption("interviewing");
-  await page.getByRole("button", { name: "Update" }).click();
+  // Wait for the save itself: the select shows the new value before the server has it, and
+  // leaving the page straight away can cancel the request.
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/jobs/")),
+    page.getByRole("button", { name: "Update" }).click(),
+  ]);
   await expect(page.getByLabel("Application stage for Senior Backend Engineer")).toHaveValue(
     "interviewing",
   );

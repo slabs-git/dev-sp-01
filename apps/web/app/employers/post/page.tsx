@@ -177,16 +177,47 @@ export default async function PostJobPage({ searchParams }: Props) {
               </span>
             )}
           </div>
-          <Input
-            name="applyUrl"
-            type="url"
-            label="Where people apply"
-            required
-            placeholder="https://"
-            defaultValue={sp.applyUrl}
-            hint="Your own application page. samepath never handles applications."
-            error={err("applyUrl")}
-          />
+          <fieldset className="sw-field apply-method">
+            <legend className="sw-field-label">How people apply</legend>
+            <label className="apply-option" htmlFor="apply-samepath">
+              <input
+                id="apply-samepath"
+                type="radio"
+                name="applyMethod"
+                value="samepath"
+                defaultChecked={(sp.applyMethod ?? "samepath") === "samepath"}
+              />
+              <span className="apply-option-title">On samepath</span>
+              <span className="sw-small sw-muted apply-option-body">
+                One click with their profile. Applicants land in your pipeline at “Applied”, and you
+                move them through screening, interviews and offer here.
+              </span>
+            </label>
+            <label className="apply-option" htmlFor="apply-link">
+              <input
+                id="apply-link"
+                type="radio"
+                name="applyMethod"
+                value="link"
+                defaultChecked={sp.applyMethod === "link"}
+              />
+              <span className="apply-option-title">On your own site</span>
+              <span className="sw-small sw-muted apply-option-body">
+                We send them to your careers page or hiring system.
+              </span>
+            </label>
+          </fieldset>
+          <div className="apply-url">
+            <Input
+              name="applyUrl"
+              type="url"
+              label="Where people apply"
+              placeholder="https://"
+              defaultValue={sp.applyUrl}
+              hint="Only when they apply on your own site: your careers page or hiring system."
+              error={err("applyUrl")}
+            />
+          </div>
           <div className="sw-row">
             <Button type="submit" variant="primary">
               Submit for review

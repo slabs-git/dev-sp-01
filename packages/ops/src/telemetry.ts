@@ -39,6 +39,7 @@ export type ProductEvent =
   | "candidate_invited"
   | "candidate_shortlisted"
   | "candidate_moved"
+  | "applied_on_samepath"
   | "message_sent"
   | "teammate_invited"
   | "need_created"

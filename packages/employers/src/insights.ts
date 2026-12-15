@@ -17,6 +17,7 @@ import {
   jobMatchAlerts,
   jobs,
   pipelineEntries,
+  pipelineEvents,
   profileBlocks,
   profiles,
   skills,
@@ -348,7 +349,15 @@ const payFits = (entry: PoolEntry, jobMaxAnnual: number | null) =>
 /** A match counts as strong at half the listing's skills or more. */
 export const STRONG_MATCH = 50;
 
-export type Stage = "shortlisted" | "contacted" | "interviewing" | "hired" | "passed";
+export type Stage =
+  | "shortlisted"
+  | "contacted"
+  | "applied"
+  | "screening"
+  | "interviewing"
+  | "offer"
+  | "hired"
+  | "passed";
 
 export interface CandidateMatch {
   userId: string;
@@ -432,7 +441,11 @@ export async function describeCandidates(
       .from(jobInvites)
       .where(eq(jobInvites.jobId, jobId)),
     db
-      .select({ userId: pipelineEntries.userId, stage: pipelineEntries.stage })
+      .select({
+        userId: pipelineEntries.userId,
+        stage: pipelineEntries.stage,
+        source: pipelineEntries.source,
+      })
       .from(pipelineEntries)
       .where(eq(pipelineEntries.jobId, jobId)),
     db
@@ -455,6 +468,8 @@ export async function describeCandidates(
   ]);
   const invited = new Map(invites.map((r) => [r.userId, r.response]));
   const stages = new Map(staged.map((r) => [r.userId, r.stage as Stage]));
+  // Applying is consent to be seen by that company for that role, open to work or not.
+  const applied = new Set(staged.filter((r) => r.source === "applied").map((r) => r.userId));
   const alerts = new Map(alerted.map((r) => [r.userId, r.at]));
   const byId = new Map(people.map((p) => [p.userId, p]));
 
@@ -481,7 +496,7 @@ export async function describeCandidates(
         !!alertedAt &&
         now.getTime() - alertedAt.getTime() < NEW_MATCH_DAYS * DAY,
     };
-    if (!person.open && response !== "interested") {
+    if (!person.open && response !== "interested" && !applied.has(userId)) {
       out.push({
         ...base,
         isNew: false,
@@ -663,6 +678,19 @@ export async function inviteCandidate(
   const [made] = rows;
   if (!made) return { ok: false, message: "You’ve already invited this person to this role." };
   // An invited candidate is in the pipeline as contacted (and stays further along if they were).
+  const [before] = await db
+    .select({ stage: pipelineEntries.stage })
+    .from(pipelineEntries)
+    .where(and(eq(pipelineEntries.jobId, input.jobId), eq(pipelineEntries.userId, input.userId)));
+  if (!before || before.stage === "shortlisted")
+    await db.insert(pipelineEvents).values({
+      companyId: input.companyId,
+      jobId: input.jobId,
+      userId: input.userId,
+      fromStage: before?.stage ?? null,
+      toStage: "contacted",
+      actorId: input.invitedBy,
+    });
   await db
     .insert(pipelineEntries)
     .values({

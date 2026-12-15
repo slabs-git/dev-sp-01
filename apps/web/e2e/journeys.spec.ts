@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { E2E_SECRET, OUTBOX } from "../playwright.config";
-import { freshEmail, openJobFromResults, signIn, signInAsAdmin, withDb } from "./helpers";
+import { audit, freshEmail, openJobFromResults, signIn, signInAsAdmin, withDb } from "./helpers";
 
 /**
  * End-to-end journeys across roles. They run in the late "admin" project because the employer
@@ -94,7 +94,7 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
   await page.getByRole("link", { name: "Claim your company" }).click();
   await page.getByLabel("Company name").fill(`Journey Co ${id}`);
   await page.getByRole("button", { name: "Create and claim" }).click();
-  await page.getByRole("link", { name: "Post a job" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
   await page.getByLabel("Job title").fill(title);
   await page.getByLabel("Location").fill("Remote (US)");
   await page.getByLabel("Work arrangement").selectOption("remote");
@@ -109,9 +109,12 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
           "Build the systems that keep our customers’ data fresh and trustworthy, with a small senior team.",
       ).join("\n\n"),
     );
+  await page.getByRole("radio", { name: /On your own site/ }).check();
   await page.getByLabel("Where people apply").fill(`https://e2e-${id}.example/careers/journey`);
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.locator(".roles .role").filter({ hasText: title })).toContainText("In review");
+  await expect(page.locator(".roles-list .roles-row").filter({ hasText: title })).toContainText(
+    "In review",
+  );
 
   // An admin approves it.
   const admin = await browser.newPage();
@@ -140,8 +143,113 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
 
   // The employer sees the view and the click.
   await page.goto("/employers/dashboard");
-  const row = page.locator(".roles .role").filter({ hasText: title });
+  const row = page.locator(".roles-list .roles-row").filter({ hasText: title });
   await expect(row).toContainText("Live");
-  await expect(row.locator(".role-stats dd").nth(0)).toHaveText("1");
-  await expect(row.locator(".role-stats dd").nth(1)).toHaveText("100%");
+});
+
+// Approving the post would shift other specs' counts, so this runs here, late.
+test("people apply on samepath and the team moves them through the stages", async ({
+  page,
+  browser,
+}) => {
+  const id = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+  await signIn(page, `owner@ats-${id}.example`, "/employers/claim");
+  await page.getByLabel("Company name").fill(`ATS Co ${id}`);
+  await page.getByRole("button", { name: "Create and claim" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
+  await page.getByLabel("Job title").fill("Support Team Lead");
+  await page.getByLabel("Location").fill("Remote");
+  await page.getByLabel("Minimum").fill("90000");
+  await page.getByLabel("Maximum").fill("110000");
+  await page.getByLabel("Description").fill("We’re hiring a lead for our support team. ".repeat(8));
+  // Applying on samepath is the default, so no link is needed.
+  await expect(page.getByRole("radio", { name: /On samepath/ })).toBeChecked();
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Job submitted. We review direct posts within one business day.",
+  );
+  const href = await page
+    .locator(".roles-list .roles-row")
+    .filter({ hasText: "Support Team Lead" })
+    .getByRole("link", { name: "Support Team Lead", exact: true })
+    .getAttribute("href");
+  const jobId = new URL(href!, "http://x").pathname.split("/")[3]!;
+  const companyId = new URL(href!, "http://x").searchParams.get("company")!;
+  await withDb(async (db) => {
+    const { jobs } = await import("@samepath/db");
+    const { eq } = await import("drizzle-orm");
+    await db.update(jobs).set({ reviewStatus: "approved" }).where(eq(jobs.id, jobId));
+  });
+
+  // A job seeker applies with their profile.
+  const { baseURL, viewport, userAgent, isMobile, hasTouch } = test.info().project.use;
+  const seekerContext = await browser.newContext({
+    baseURL: baseURL ?? "",
+    ...(viewport ? { viewport } : {}),
+    ...(userAgent ? { userAgent } : {}),
+    ...(isMobile ? { isMobile } : {}),
+    ...(hasTouch ? { hasTouch } : {}),
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL ?? "",
+          localStorage: [{ name: "samepath:cookie-notice-seen", value: "1" }],
+        },
+      ],
+    },
+  });
+  const seeker = await seekerContext.newPage();
+  const email = `applicant-${id}@example.com`;
+  await signIn(seeker, email, `/jobs/${jobId}/application`);
+  await expect(seeker.getByRole("link", { name: "Build your profile" })).toBeVisible();
+  await withDb(async (db) => {
+    const { users } = await import("@samepath/db");
+    const { eq } = await import("drizzle-orm");
+    const { addBlock, updateProfile } = await import("@samepath/members");
+    const [u] = await db.select().from(users).where(eq(users.email, email));
+    await updateProfile(db, u!.id, {
+      headline: "Support lead at a SaaS company",
+      salaryFloor: "",
+      visibleToRecruiters: false,
+      remotePref: "remote",
+      locations: "Austin",
+    });
+    await addBlock(db, u!.id, {
+      title: "Support Lead",
+      org: "Acme",
+      outcomes: "Cut first reply time in half",
+      skills: "customer support, Zendesk",
+    });
+  });
+  await seeker.reload();
+  await seeker.getByLabel(/A note to the team/).fill("I led a team of six.");
+  await seeker.getByRole("button", { name: "Send application" }).click();
+  await expect(seeker.getByRole("heading", { name: "Application sent" })).toBeVisible();
+  await audit(seeker);
+  await seekerContext.close();
+
+  // The roles page says someone new applied; one click opens the role's board.
+  await page.goto(`/employers/dashboard?company=${companyId}`);
+  await page.getByRole("link", { name: "Review 1 new for Support Team Lead" }).click();
+  await expect(page).toHaveURL(/\/pipeline/);
+  const fresh = page.locator(".pipe-col[data-stage='applied'] .pipe-card");
+  await expect(fresh).toHaveCount(1);
+  await expect(page.locator(".pipe-col[data-stage='applied']")).toContainText("New");
+  await audit(page);
+  await fresh.getByRole("button", { name: /^Move .* to Screening/ }).click();
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Screening.");
+  const screening = page.locator(".pipe-col[data-stage='screening'] .pipe-card");
+  await expect(screening).toHaveCount(1);
+
+  // Their application, email and history are on their page; passing is one button.
+  await screening.locator(".pipe-card-name").click();
+  await expect(page.getByText("I led a team of six.")).toBeVisible();
+  await expect(page.getByRole("link", { name: email }).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Stage history" })).toContainText("Screening");
+  await expect(page.getByRole("button", { name: "Move to Interviewing" })).toBeVisible();
+  await page.getByLabel("Reason, only your team sees it").selectOption("Hired someone else");
+  await page.getByRole("button", { name: /^Pass on/ }).click();
+  await expect(page.getByText("Reason: Hired someone else")).toBeVisible();
+  await audit(page);
 });

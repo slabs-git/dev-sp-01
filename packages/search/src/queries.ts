@@ -169,6 +169,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export interface JobDetail extends JobSummary {
   descriptionHtml: string;
   applyUrl: string;
+  /** People apply on samepath, and land in the employer's pipeline. */
+  applyOnSamepath: boolean;
   closedAt: Date | null;
   lastSeenAt: Date;
   salaryFromText: boolean;
@@ -216,6 +218,7 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       postedAt: jobs.postedAt,
       descriptionHtml: jobs.descriptionHtml,
       applyUrl: jobs.applyUrl,
+      applyOnSamepath: jobs.applyOnSamepath,
       closedAt: jobs.closedAt,
       lastSeenAt: jobs.lastSeenAt,
       sourceKind: sources.kind,

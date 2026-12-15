@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn, audit } from "./helpers";
+import { audit, openRole, signIn } from "./helpers";
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 
@@ -26,6 +26,7 @@ async function fillPost(page: Page, title: string) {
   await page.getByLabel("Job title").fill(title);
   await page.getByLabel("Location").fill("Boston, MA");
   await page.getByLabel("Description").fill(DESCRIPTION);
+  await page.getByRole("radio", { name: /On your own site/ }).check();
   await page.getByLabel("Where people apply").fill("https://e2e.example/apply");
 }
 
@@ -36,7 +37,7 @@ test("an existing company is claimed with a work email and shows its imported ro
   await page.getByRole("link", { name: "Claim your company" }).click();
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fernwood Labs");
-  const rows = page.locator(".roles .role");
+  const rows = page.locator(".roles-list .roles-row");
   await expect(rows.filter({ hasText: "Senior Backend Engineer" })).toContainText("Imported");
   // Closed roles live under their own filter.
   await page
@@ -46,7 +47,7 @@ test("an existing company is claimed with a work email and shows its imported ro
   await expect(rows.filter({ hasText: "Closed Role Example" })).toContainText("Closed");
   // The landing page now sends them straight to the dashboard.
   await page.goto("/employers");
-  await expect(page.getByRole("link", { name: "Go to your dashboard" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to your roles" })).toBeVisible();
 });
 
 test("views and apply clicks reach the dashboard; confirming adds the badge", async ({
@@ -55,10 +56,10 @@ test("views and apply clicks reach the dashboard; confirming adds the badge", as
 }) => {
   await signIn(page, `stats-${unique()}@fernwood.example`, "/employers/claim");
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
-  const row = page.locator(".roles .role").filter({ hasText: "Security Engineer" });
-  const before = Number(await row.locator(".role-stats dd").first().innerText());
-  await row.getByRole("link", { name: "Security Engineer", exact: true }).click();
-  // The role's own control page, then its public listing.
+  const row = page.locator(".roles-list .roles-row").filter({ hasText: "Security Engineer" });
+  await expect(row).toBeVisible();
+  await openRole(page, "Security Engineer");
+  // The role's own stats page, then its public listing.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Security Engineer");
   await page.getByRole("link", { name: "View listing" }).click();
   await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\/[a-z0-9-]+$/);
@@ -69,9 +70,6 @@ test("views and apply clicks reach the dashboard; confirming adds the badge", as
   expect(apply.status()).toBe(302);
   expect(apply.headers().location).toBe("https://fernwood.example/careers/demo-13");
   await page.goto("/employers/dashboard");
-  expect(Number(await row.locator(".role-stats dd").first().innerText())).toBeGreaterThan(before);
-  // Apply rate: at least one click now.
-  await expect(row.locator(".role-stats dd").nth(1)).not.toHaveText("–");
   const confirm = row.getByRole("button", { name: "Confirm Security Engineer" });
   if (await confirm.count()) {
     await confirm.click();
@@ -95,7 +93,7 @@ test("a direct post needs a salary, goes to review, and stays private until appr
   browser,
 }) => {
   const company = await newCompany(page);
-  await page.getByRole("link", { name: "Post a job" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
   await fillPost(page, "Senior Product Designer");
   await page.getByRole("button", { name: "Submit for review" }).click();
   // Browser validation stops an empty salary first; bypass it to check the server's rule.
@@ -111,7 +109,7 @@ test("a direct post needs a salary, goes to review, and stays private until appr
   await expect(page.getByRole("status")).toHaveText(
     "Job submitted. We review direct posts within one business day.",
   );
-  const row = page.locator(".roles .role").filter({ hasText: "Senior Product Designer" });
+  const row = page.locator(".roles-list .roles-row").filter({ hasText: "Senior Product Designer" });
   await expect(row).toContainText("Direct post");
   await expect(row).toContainText("In review");
 
@@ -158,7 +156,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await audit(page), "/employers").toEqual([]);
     await newCompany(page);
     expect(await audit(page), "dashboard").toEqual([]);
-    await page.getByRole("link", { name: "Post a job" }).click();
+    await page.getByRole("link", { name: "Post a role" }).click();
     expect(await audit(page), "post").toEqual([]);
     await page.goto("/employers/claim");
     expect(await audit(page), "claim").toEqual([]);

@@ -162,6 +162,13 @@
       "when": 1797304728002,
       "tag": "0022_password_logins",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797307135767,
+      "tag": "0023_applicant_tracking",
+      "breakpoints": true
     }
   ]
 }

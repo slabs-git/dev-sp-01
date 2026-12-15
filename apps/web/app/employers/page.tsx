@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "For employers",
   description:
-    "Claim your company on samepath: see how each role performs, meet open-to-work candidates who match it, and promote roles on the home page.",
+    "Post roles on samepath, review who applies with their profile, and move them through to hired on one board.",
   alternates: { canonical: "/employers" },
 };
 
@@ -28,37 +28,18 @@ const STEPS = [
   },
 ];
 
-const PLAN = [
-  {
-    title: "Forecasts for any work",
-    body: "Claims, tickets, site visits or roadmap points turn into required FTE by team, with shrinkage and headcount taken into account.",
-  },
-  {
-    title: "One vetted need",
-    body: "Each need records who confirmed it, which budget line funds it, and every change after recruiting starts.",
-  },
-  {
-    title: "Analytics finance can use",
-    body: "Need vs. funded vs. filled by cost center and month, unfunded cost, hiring lag cost and time to fill, exported in the shape FP&A models take.",
-  },
-];
-
 const WHAT_YOU_GET = [
   {
-    title: "A control panel for every role",
-    body: "Views over time, apply rate against the samepath average, saves, and your pay against similar open roles. A “Needs you” list says what to do next.",
+    title: "Post a role in minutes",
+    body: "A title, a pay range and what the job needs. Imported roles from Greenhouse, Lever or Ashby are already here.",
   },
   {
-    title: "Candidates who asked to be found",
-    body: "People who are open to work, ranked by the skills your listing names and by how complete and verified their profile is. Invite them in one click; we send the email.",
+    title: "People apply with their profile",
+    body: "No forms to fill in twice. Each application shows their skills against your role, and you see skills and outcomes, never photos.",
   },
   {
-    title: "The top of the home page",
-    body: "Promote a role in the slot job seekers see first, right under the home page search. You get how often it was seen, clicks and click rate, and can pause it any time.",
-  },
-  {
-    title: "A fair first look",
-    body: "You see skills, outcomes and verification, never photos or pay expectations. Good people stop being filtered out for the wrong reasons.",
+    title: "One board from new to hired",
+    body: "Every applicant lands under New. Move them to Screening, Interviewing, Offer and Hired with one click, or pass with a private reason.",
   },
 ];
 
@@ -70,14 +51,13 @@ export default async function EmployersPage() {
       <div className="page-head employers-head">
         <h1 className="sw-display">Hire from a board that job seekers trust</h1>
         <p>
-          Your public roles are already on samepath if you use Greenhouse, Lever or Ashby. Claim
-          your company to see how each role performs, meet open-to-work candidates who match it, and
-          put your best roles at the top of the home page.
+          Post a role, review who applies, and move them through to hired, all on one board. If you
+          use Greenhouse, Lever or Ashby, your public roles are already here.
         </p>
         <div className="sw-row">
           {managing.length ? (
             <Link href="/employers/dashboard" className="sw-btn sw-btn-primary sw-btn-md">
-              Go to your dashboard
+              Go to your roles
             </Link>
           ) : (
             <Link
@@ -108,26 +88,6 @@ export default async function EmployersPage() {
         </h2>
         <ul className="spec-list">
           {WHAT_YOU_GET.map((f) => (
-            <li key={f.title}>
-              <h3 className="spec-title">{f.title}</h3>
-              <p>{f.body}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="plan-h" className="spec-section">
-        <div>
-          <h2 id="plan-h" className="sw-h2">
-            Plan your hiring before the req
-          </h2>
-          <p className="sw-muted spec-intro">
-            Work out what staffing every team needs, not just the contact center. Workforce planners
-            forecast the work, managers confirm the need, finance funds it, and recruiters get a
-            vetted role that publishes here in one click.
-          </p>
-        </div>
-        <ul className="spec-list">
-          {PLAN.map((f) => (
             <li key={f.title}>
               <h3 className="spec-title">{f.title}</h3>
               <p>{f.body}</p>

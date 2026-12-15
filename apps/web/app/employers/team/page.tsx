@@ -61,8 +61,11 @@ export default async function TeamPage({ searchParams }: Props) {
         <div>
           <h1 className="sw-h1">Hiring team</h1>
           <p className="sw-muted team-lede">
-            Recruiters run every role. Hiring managers see only the roles you add them to, where
-            they give a thumbs up or down and leave notes on the shortlist.
+            Recruiters run every role. Hiring managers see only the roles you add them to.
+          </p>
+          <p className="sw-small settings-links">
+            <Link href={`/employers/company${q}`}>Company page</Link>
+            <Link href={`/employers/billing${q}`}>Plan and billing</Link>
           </p>
         </div>
       </header>

@@ -334,7 +334,7 @@ describe.skipIf(!testDb)("recruiting tools", () => {
     ).toMatchObject({ ok: true });
     const move = (userId: string, stage: string, companyId = company) =>
       moveCandidate(db, { companyId, jobId, userId, stage }, NOW);
-    expect(await move(ren, "offer")).toBe(false);
+    expect(await move(ren, "promoted")).toBe(false);
     expect(await move(ren, "interviewing", other)).toBe(false);
     expect(await move(ren, "interviewing")).toBe(true);
 
@@ -342,7 +342,10 @@ describe.skipIf(!testDb)("recruiting tools", () => {
     expect(board?.map((c) => [c.stage, c.cards.map((x) => x.candidate.name)])).toEqual([
       ["shortlisted", []],
       ["contacted", ["Mae R."]],
+      ["applied", []],
+      ["screening", []],
       ["interviewing", ["Ren A."]],
+      ["offer", []],
       ["hired", []],
       ["passed", []],
     ]);
@@ -521,7 +524,10 @@ describe.skipIf(!testDb)("recruiting tools", () => {
     expect(await sendCandidateMessage(db, { userId: mae, inviteId, body: "Hi" })).toMatchObject({
       ok: false,
     });
-    expect((await jobPipeline(db, company, jobId, owner, NOW))?.[4]?.cards[0]).toMatchObject({
+    expect(
+      (await jobPipeline(db, company, jobId, owner, NOW))?.find((c) => c.stage === "passed")
+        ?.cards[0],
+    ).toMatchObject({
       stage: "passed",
       candidate: { declined: true, interested: false },
     });

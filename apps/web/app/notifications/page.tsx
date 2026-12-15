@@ -32,6 +32,7 @@ const MARK: Record<NotificationType, string> = {
   new_candidates: "★",
   team: "◎",
   staffing: "▤",
+  applicant: "＋",
 };
 
 function when(d: Date, now: Date) {

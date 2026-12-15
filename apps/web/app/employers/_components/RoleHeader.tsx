@@ -2,6 +2,7 @@ import type { JobAccess, RoleSummary } from "@samepath/employers";
 import { Badge, type BadgeTone } from "@samepath/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EmployerNav } from "./EmployerNav";
 
 export const ROLE_STATUS: Record<RoleSummary["status"], { label: string; tone: BadgeTone }> = {
   live: { label: "Live", tone: "fern" },
@@ -12,19 +13,20 @@ export const ROLE_STATUS: Record<RoleSummary["status"], { label: string; tone: B
 };
 
 /**
- * The top of every page about one role: where you are, what the role is, and the two views of it.
- * "Matches" is who you could reach; "Pipeline" is who you're already working with.
+ * The top of every page about one role: where you are and what the role is. The role's applicant
+ * board is its home; `tab` and `pipelineCount` are kept for the pages that still pass them.
  */
 export function RoleHeader({
   role,
   company,
-  tab,
   access,
-  pipelineCount,
   crumb,
   need,
+  memberRole,
   children,
 }: {
+  /** The viewer's role in the company, for the workspace sidebar. */
+  memberRole?: "owner" | "recruiter" | "hiring_manager" | "finance" | "planner";
   role: RoleSummary;
   company: { id: string; name: string };
   tab: "matches" | "pipeline";
@@ -39,14 +41,11 @@ export function RoleHeader({
 }) {
   const q = `?company=${company.id}`;
   const base = `/employers/jobs/${role.id}`;
-  const tabs = [
-    { id: "matches", label: "Matches and stats", href: `${base}${q}`, count: null },
-    { id: "pipeline", label: "Pipeline", href: `${base}/pipeline${q}`, count: pipelineCount },
-  ] as const;
   return (
     <>
+      <EmployerNav companyId={company.id} current={null} role={memberRole} />
       <nav aria-label="Breadcrumb" className="crumbs sw-small">
-        <Link href={`/employers/dashboard${q}`}>{company.name}</Link>
+        <Link href={`/employers/dashboard${q}`}>Roles</Link>
         <span aria-hidden="true"> / </span>
         {crumb ? (
           <>
@@ -85,20 +84,6 @@ export function RoleHeader({
         </div>
         {children}
       </header>
-
-      <nav className="tabs role-tabs" aria-label="Views of this role">
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            className={t.id === tab ? "tab is-active" : "tab"}
-            aria-current={t.id === tab && !crumb ? "page" : undefined}
-          >
-            {t.label}
-            {t.count !== null ? <span className="tab-count sw-numeric">{t.count}</span> : null}
-          </Link>
-        ))}
-      </nav>
     </>
   );
 }

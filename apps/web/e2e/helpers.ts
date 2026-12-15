@@ -77,3 +77,49 @@ export async function signInAsAdmin(page: Page, next = "/admin") {
   await withDb((db) => setAdmin(db, email));
   await page.goto(next);
 }
+
+/** Employer pages kept out of the workspace bar while the flow is pared down; tests reach them by URL. */
+const EMPLOYER_PATHS: Record<string, string> = {
+  Needs: "/employers/needs",
+  Forecasts: "/employers/forecasts",
+  Budget: "/employers/budget",
+  Analytics: "/employers/analytics",
+  Teams: "/employers/teams",
+  "Find candidates": "/employers/candidates",
+  Outreach: "/employers/outreach",
+  "Company page": "/employers/company",
+  Team: "/employers/team",
+  Plan: "/employers/billing",
+  Promote: "/employers/promote",
+};
+
+/** Open an employer section for the company the page is on. */
+export async function gotoEmployer(page: Page, section: string) {
+  const path = EMPLOYER_PATHS[section];
+  if (!path) throw new Error(`No employer path for ${section}`);
+  const company = new URL(page.url()).searchParams.get("company");
+  await page.goto(company ? `${path}?company=${company}` : path);
+}
+
+/** Open a role's applicant board from the roles page. */
+export async function openRoleBoard(page: Page, title: string) {
+  await page
+    .locator(".roles-list .roles-row")
+    .filter({ hasText: title })
+    .getByRole("link", { name: title, exact: true })
+    .click();
+  await page.waitForURL(/\/employers\/jobs\/[^/]+\/pipeline/);
+}
+
+/** Open a role's stats and matches page, which is off the main flow: board first, then by URL. */
+export async function openRole(page: Page, title: string) {
+  await openRoleBoard(page, title);
+  await page.goto(page.url().replace("/pipeline", ""));
+}
+
+/** From a role's stats page, open its applicant board. */
+export async function boardFromRole(page: Page) {
+  const url = new URL(page.url());
+  const role = url.pathname.replace(/\/(candidates\/.*|pipeline)$/, "").replace(/\/$/, "");
+  await page.goto(`${role}/pipeline${url.search}`);
+}

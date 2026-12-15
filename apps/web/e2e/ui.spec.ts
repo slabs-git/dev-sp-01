@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { audit, freshEmail, openJobFromResults, signIn } from "./helpers";
+import { audit, freshEmail, openJobFromResults, signIn, openRole } from "./helpers";
 
 // Navigation, phone layout and the smaller touches: current-page state, the tab bar, folded
 // filters, company monograms, "how you match" and the new-profile order.
@@ -137,10 +137,9 @@ test("the employer page says what employers get", async ({ page }) => {
   await page.goto("/employers");
   const get = page.getByRole("region", { name: "What you get" });
   await expect(get.getByRole("heading", { level: 3 })).toHaveText([
-    "A control panel for every role",
-    "Candidates who asked to be found",
-    "The top of the home page",
-    "A fair first look",
+    "Post a role in minutes",
+    "People apply with their profile",
+    "One board from new to hired",
   ]);
   expect(await audit(page)).toEqual([]);
 });
@@ -184,12 +183,6 @@ test("phones: employers get a Hiring tab, page tabs stay readable, and rows are 
   const nav = page.getByRole("navigation", { name: "Main" });
   await expect(nav.getByRole("link", { name: "Hiring" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Saved" })).toHaveCount(0);
-  // Stat tiles sit two to a row.
-  const tiles = await page
-    .locator(".kpis .metric")
-    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-  expect(tiles[0]).toBe(tiles[1]);
-  expect(tiles[2]).toBeGreaterThan(tiles[0]!);
 
   // Page tabs (Saved) keep their normal text size: the tab bar's styles don't leak into them.
   await page.goto("/saved");
@@ -293,11 +286,7 @@ test("phones: no page is wider than the screen", async ({ page, isMobile, browse
     await fits(employer, path);
   }
   await employer.goto("/employers/dashboard");
-  await employer
-    .locator(".roles .role")
-    .filter({ hasText: "Senior Backend Engineer" })
-    .getByRole("link", { name: "Senior Backend Engineer", exact: true })
-    .click();
+  await openRole(employer, "Senior Backend Engineer");
   await fits(employer, "role page");
   await employer.goto(
     `${employer.url().replace(/\?.*$/, "")}/pipeline${new URL(employer.url()).search}`,

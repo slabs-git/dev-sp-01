@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OUTBOX } from "../playwright.config";
-import { audit, freshEmail, signIn, withDb } from "./helpers";
+import { audit, freshEmail, openRole, signIn, withDb } from "./helpers";
 
 // The employer control panel against the demo data: Fernwood Labs' "Senior Backend Engineer" asks
 // for Go, PostgreSQL and Kafka.
@@ -53,15 +53,13 @@ test("an employer finds an open-to-work candidate on a role's page and invites t
   await signIn(page, `ctrl-${tag}@fernwood.example`, "/employers/claim");
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fernwood Labs");
-  await expect(page.locator(".attention")).toContainText("strong match");
-  const row = page.locator(".roles .role").filter({ hasText: "Senior Backend Engineer" });
-  await expect(row.getByRole("img")).toHaveAttribute("aria-label", /views in 14 days|No views/);
-  await expect(row.locator(".role-stats")).toContainText("Matches");
+  const row = page.locator(".roles-list .roles-row").filter({ hasText: "Senior Backend Engineer" });
+  await expect(row).toBeVisible();
   expect(await audit(page)).toEqual([]);
 
-  await row.getByRole("link", { name: "Senior Backend Engineer", exact: true }).click();
+  await openRole(page, "Senior Backend Engineer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Senior Backend Engineer");
-  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Fernwood Labs");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Roles");
   await expect(page.locator(".control-grid")).toContainText("Apply rate");
   await expect(page.locator(".control-grid")).toContainText("Pay vs market");
   await expect(page.locator(".skill-chips")).toContainText("Kafka");

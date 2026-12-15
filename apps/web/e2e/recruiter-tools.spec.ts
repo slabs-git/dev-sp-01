@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
-import { audit, freshEmail, signIn, withDb } from "./helpers";
+import { audit, freshEmail, signIn, withDb, openRole, gotoEmployer } from "./helpers";
 
 // Candidate search, outreach (templates, opens, reasons), sharing contact details, export,
 // outcomes and the company page, against the demo company Fernwood Labs.
@@ -55,11 +55,7 @@ async function inviteFromRole(page: Page, headline: string, template?: string) {
     .getByRole("navigation", { name: "Employer" })
     .getByRole("link", { name: "Roles" })
     .click();
-  await page
-    .locator(".roles .role")
-    .filter({ hasText: ROLE })
-    .getByRole("link", { name: ROLE, exact: true })
-    .click();
+  await openRole(page, ROLE);
   const card = page.locator(".cand").filter({ hasText: headline });
   await card.getByText("Invite to apply").click();
   if (template) await card.getByLabel("Start from a template").selectOption({ label: template });
@@ -78,10 +74,7 @@ test("a recruiter searches everyone open to work, shortlists and saves the searc
   await candidate.page.close();
 
   await recruiter(page, `search-${tag}@fernwood.example`);
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Find candidates" })
-    .click();
+  await gotoEmployer(page, "Find candidates");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find candidates");
   await page.getByRole("textbox", { name: "Skills" }).fill("Kafka, Go");
   await page.getByLabel("Place").fill(place);
@@ -117,10 +110,7 @@ test("templates, opens and reasons show how outreach lands", async ({ page, brow
   const { page: candidate } = await openCandidate(browser, info, headline);
 
   await recruiter(page, `out-${tag}@fernwood.example`);
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Outreach" })
-    .click();
+  await gotoEmployer(page, "Outreach");
   const title = `Warm ${tag}`;
   await page.getByLabel("Name").fill(title);
   await page
@@ -198,14 +188,8 @@ test("a hire is recorded, counted on the dashboard and shown on the company page
   await expect(page.getByRole("status").first()).toHaveText("Outcome recorded.");
   await expect(page.locator("#outcome")).toContainText("Filled through samepath");
 
-  await page.goto("/employers/dashboard");
-  await expect(page.locator(".kpis").filter({ hasText: "Hired through samepath" })).toBeVisible();
-
   // The company writes its description; the public page shows it with the measured facts.
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Company page" })
-    .click();
+  await gotoEmployer(page, "Company page");
   const about = `We build tools for small clinics. ${tag}`;
   await page.getByLabel("About Fernwood Labs").fill(about);
   await page.getByRole("button", { name: "Save" }).click();

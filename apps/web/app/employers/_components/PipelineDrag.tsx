@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Drag and drop for the pipeline board. Each card is draggable; dropping it on another stage's
- * column submits the card's own "Move" form, so the server does the
- * same work as choosing the stage from the menu. The menu stays for keyboards, screen readers and
- * touch screens, where browsers don't support drag and drop.
+ * column submits the card's own move form with that stage, so the server does the same work as the
+ * card's buttons. The buttons stay for keyboards, screen readers and touch screens.
  */
 export function PipelineDrag({ children }: { children: React.ReactNode }) {
   const board = useRef<HTMLDivElement>(null);
@@ -59,14 +58,15 @@ export function PipelineDrag({ children }: { children: React.ReactNode }) {
       e.preventDefault();
       const stage = col.dataset.stage;
       const form = card.querySelector<HTMLFormElement>("form.pipe-move");
-      const select = form?.querySelector<HTMLSelectElement>("select[name='stage']");
-      if (!stage || !form || !select) return;
+      const drop = form?.querySelector<HTMLInputElement>("input[data-drop-stage]");
+      if (!stage || !form || !drop) return;
       // React owns the board, so the card isn't moved by hand: it shows as saving, the column
       // stays lit, and the page comes back from the server with the card in its new place.
       card.classList.remove("is-dragging");
       card.classList.add("is-saving");
       col.classList.add("is-drop-target");
-      select.value = stage;
+      drop.name = "stage";
+      drop.value = stage;
       const label = col.querySelector(".pipe-col-title")?.firstChild?.textContent?.trim() ?? stage;
       setSaid(`Moving ${card.dataset.name ?? "candidate"} to ${label}.`);
       form.requestSubmit();

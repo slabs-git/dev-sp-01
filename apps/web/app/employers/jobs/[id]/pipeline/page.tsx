@@ -2,36 +2,26 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
+  CORE_STAGES,
   jobPipeline,
   roleSummary,
+  STAGE_HINT,
   STAGE_LABEL,
-  STAGES,
-  type PipelineCard,
+  STALE_DAYS,
 } from "@samepath/employers";
-import { Button } from "@samepath/ui";
 import { db } from "@/lib/db";
 import { requireJobAccess } from "@/lib/employer";
-import { moveCandidateAction } from "../../../actions";
-import { CandidateStatus } from "../../../_components/CandidateCard";
 import { needForRole } from "@samepath/planning";
 import { RoleHeader } from "../../../_components/RoleHeader";
-import { Thumb } from "../../../_components/Thumb";
 import { PipelineDrag } from "../../../_components/PipelineDrag";
+import { PipeCard } from "../../../_components/Ats";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Pipeline", robots: { index: false } };
+export const metadata: Metadata = { title: "Applicants", robots: { index: false } };
 
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ company?: string; done?: string; to?: string; error?: string }>;
-};
-
-const STAGE_HINT: Record<(typeof STAGES)[number], string> = {
-  shortlisted: "Worth a closer look",
-  contacted: "Invited to apply",
-  interviewing: "In your process",
-  hired: "Offer accepted",
-  passed: "Not this time",
 };
 
 export default async function PipelinePage({ params, searchParams }: Props) {
@@ -51,12 +41,20 @@ export default async function PipelinePage({ params, searchParams }: Props) {
   const active = columns
     .filter((c) => c.stage !== "hired" && c.stage !== "passed")
     .reduce((n, c) => n + c.cards.length, 0);
-  const waiting = columns.flatMap((c) => c.cards).filter((c) => c.awaitingReply).length;
+  const cards = columns.flatMap((c) => c.cards);
+  const stale = cards.filter((c) => c.stale).length;
+  // The five hiring stages always show; sourcing stages only when someone is in them.
+  const shown = columns.filter(
+    (c) =>
+      (CORE_STAGES as readonly string[]).includes(c.stage) ||
+      (c.stage !== "passed" && c.cards.length),
+  );
+  const passed = columns.find((c) => c.stage === "passed")?.cards ?? [];
   const notice =
     sp.done === "moved"
       ? `Moved to ${sp.to && Object.values(STAGE_LABEL).includes(sp.to) ? sp.to : "a new stage"}.`
       : sp.done === "removed"
-        ? "Removed from the pipeline."
+        ? "Removed from this role."
         : undefined;
 
   return (
@@ -68,6 +66,7 @@ export default async function PipelinePage({ params, searchParams }: Props) {
         access={access}
         need={await needForRole(db(), membership.companyId, id)}
         pipelineCount={active}
+        memberRole={membership.role}
       />
       {notice ? (
         <p className="notice" role="status">
@@ -82,31 +81,16 @@ export default async function PipelinePage({ params, searchParams }: Props) {
 
       {total ? (
         <>
-          {access === "manage" ? (
-            <p className="pipe-export sw-small">
-              <a href={`/employers/jobs/${id}/pipeline/export${q}`} download>
-                Download as CSV
-              </a>{" "}
-              <span className="sw-muted">
-                for your hiring system. Emails are included only for people who chose to share them.
-              </span>
-            </p>
-          ) : null}
           <p className="sw-small sw-muted pipe-summary">
             {active} in play
-            {waiting
-              ? ` · ${String(waiting)} ${waiting === 1 ? "is" : "are"} waiting on a reply from you`
+            {stale
+              ? ` · ${String(stale)} waiting more than ${String(STALE_DAYS)} days in one stage`
               : ""}
-            . Only your team sees this page. Candidates never see their stage, notes or votes.
+            {access === "manage" ? ". Drag a card, or use its buttons, to move someone on." : "."}
           </p>
-          {access === "manage" ? (
-            <p className="sw-small sw-muted pipe-hint">
-              Drag a card to another column to move it, or use the menu on the card.
-            </p>
-          ) : null}
           <PipelineDrag>
             <div className="pipe">
-              {columns.map((col) => (
+              {shown.map((col) => (
                 <section
                   key={col.stage}
                   className="pipe-col"
@@ -126,6 +110,7 @@ export default async function PipelinePage({ params, searchParams }: Props) {
                           jobId={id}
                           companyId={membership.companyId}
                           manages={access === "manage"}
+                          from="pipeline"
                         />
                       ))}
                     </ul>
@@ -136,104 +121,56 @@ export default async function PipelinePage({ params, searchParams }: Props) {
               ))}
             </div>
           </PipelineDrag>
+          {passed.length ? (
+            <details className="pipe-passed">
+              <summary>
+                Passed <span className="sw-numeric">{passed.length}</span>
+              </summary>
+              <ul className="pipe-passed-list">
+                {passed.map((card) => (
+                  <li key={card.candidate.userId}>
+                    <Link href={`/employers/jobs/${id}/candidates/${card.candidate.userId}${q}`}>
+                      {card.candidate.name}
+                    </Link>
+                    {card.candidate.hidden || !card.candidate.headline ? null : (
+                      <span className="sw-small sw-muted"> · {card.candidate.headline}</span>
+                    )}
+                    {card.passReason ? (
+                      <span className="sw-small sw-muted"> · {card.passReason}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          {access === "manage" ? (
+            <p className="pipe-export sw-small sw-muted">
+              <a href={`/employers/jobs/${id}/pipeline/export${q}`} download>
+                Download as CSV
+              </a>{" "}
+              for your hiring system. Emails are included only for people who chose to share them.
+            </p>
+          ) : null}
         </>
       ) : (
         <div className="empty-panel">
-          <p className="sw-body-strong">Nobody in the pipeline yet.</p>
+          <p className="sw-body-strong">No applicants yet.</p>
           <p className="sw-muted">
-            {access === "manage"
-              ? "Shortlist people from the matches, or invite them to apply, and they land here. Move them along as your process does, and ask your team what they think."
-              : "When a recruiter shortlists someone for this role they’ll show up here for your thumbs up or down."}
+            {role.status === "live"
+              ? "When someone applies with their samepath profile, they show up here under New."
+              : role.status === "in_review"
+                ? "We review new roles within one business day. Applicants show up here once it’s live."
+                : "This role isn’t live, so nobody can apply."}
           </p>
-          <div>
-            <Link
-              href={`/employers/jobs/${id}${q}#candidates`}
-              className="sw-btn sw-btn-secondary sw-btn-md"
-            >
-              See the matches
-            </Link>
-          </div>
+          {role.status === "live" ? (
+            <div>
+              <Link href={`/jobs/${id}`} className="sw-btn sw-btn-secondary sw-btn-md">
+                See the job post
+              </Link>
+            </div>
+          ) : null}
         </div>
       )}
     </div>
-  );
-}
-
-function PipeCard({
-  card,
-  jobId,
-  companyId,
-  manages,
-}: {
-  card: PipelineCard;
-  jobId: string;
-  companyId: string;
-  manages: boolean;
-}) {
-  const c = card.candidate;
-  const href = `/employers/jobs/${jobId}/candidates/${c.userId}?company=${companyId}`;
-  return (
-    <li
-      className="pipe-card"
-      data-waiting={card.awaitingReply ? "true" : undefined}
-      draggable={manages ? true : undefined}
-      data-name={c.name}
-    >
-      <div className="pipe-card-head">
-        <Link href={href} className="pipe-card-name">
-          {c.name}
-        </Link>
-        {c.hidden ? null : <span className="pipe-card-score sw-numeric">{c.score}%</span>}
-      </div>
-      {c.hidden ? null : <p className="pipe-card-headline">{c.headline || "No headline yet"}</p>}
-      <p className="pipe-card-meta">
-        {card.awaitingReply ? (
-          <Link href={`${href}#conversation`} className="cand-flag is-terracotta">
-            Replied, waiting on you
-          </Link>
-        ) : (
-          <CandidateStatus c={c} />
-        )}
-        <span className="pipe-card-votes">
-          <Thumb dir="up" />
-          <span className="sw-numeric">{card.votes.up}</span>
-          <span className="sw-visually-hidden"> thumbs up, </span>
-          <Thumb dir="down" />
-          <span className="sw-numeric">{card.votes.down}</span>
-          <span className="sw-visually-hidden"> thumbs down</span>
-        </span>
-        {card.notes ? (
-          <span>
-            <span className="sw-numeric">{card.notes}</span> {card.notes === 1 ? "note" : "notes"}
-          </span>
-        ) : null}
-      </p>
-      {manages ? (
-        <form action={moveCandidateAction} className="pipe-move">
-          <input type="hidden" name="companyId" value={companyId} />
-          <input type="hidden" name="jobId" value={jobId} />
-          <input type="hidden" name="userId" value={c.userId} />
-          <input type="hidden" name="from" value="pipeline" />
-          <label className="sw-visually-hidden" htmlFor={`move-${c.userId}`}>
-            Move {c.name} to
-          </label>
-          <select
-            id={`move-${c.userId}`}
-            name="stage"
-            className="sw-input pipe-move-select"
-            defaultValue={card.stage}
-          >
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                {STAGE_LABEL[s]}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="secondary" size="sm" aria-label={`Move ${c.name}`}>
-            Move
-          </Button>
-        </form>
-      ) : null}
-    </li>
   );
 }

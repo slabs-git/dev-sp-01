@@ -91,6 +91,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
   return (
     <div className="sw-container control">
       <RoleHeader
+        memberRole={membership.role}
         role={insights}
         company={{ id: membership.companyId, name: membership.name }}
         tab="matches"
