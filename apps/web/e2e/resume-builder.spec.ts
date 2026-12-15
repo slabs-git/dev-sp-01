@@ -113,6 +113,8 @@ test("resume: import details, build, choose, tailor to a job, keep what was sent
   // The application shows it too.
   await page.goto(jobUrl);
   await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  // Wait for the save to finish: navigating away straight after the click can cancel it.
+  await expect(page.getByText(/You applied/)).toBeVisible();
   await page.goto("/saved?tab=applications");
   await page.getByRole("link", { name: "Resume you sent for Senior Backend Engineer" }).click();
   await expect(page.getByRole("heading", { name: "The resume you downloaded" })).toBeVisible();
