@@ -2,6 +2,7 @@ import type { JobAccess, RoleSummary } from "@samepath/employers";
 import { Badge, type BadgeTone } from "@samepath/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EmployerNav } from "./EmployerNav";
 
 export const ROLE_STATUS: Record<RoleSummary["status"], { label: string; tone: BadgeTone }> = {
   live: { label: "Live", tone: "fern" },
@@ -23,8 +24,11 @@ export function RoleHeader({
   pipelineCount,
   crumb,
   need,
+  memberRole,
   children,
 }: {
+  /** The viewer's role in the company, for the workspace sidebar. */
+  memberRole?: "owner" | "recruiter" | "hiring_manager" | "finance" | "planner";
   role: RoleSummary;
   company: { id: string; name: string };
   tab: "matches" | "pipeline";
@@ -45,6 +49,7 @@ export function RoleHeader({
   ] as const;
   return (
     <>
+      <EmployerNav companyId={company.id} current={null} role={memberRole} />
       <nav aria-label="Breadcrumb" className="crumbs sw-small">
         <Link href={`/employers/dashboard${q}`}>{company.name}</Link>
         <span aria-hidden="true"> / </span>

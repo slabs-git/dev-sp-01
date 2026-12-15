@@ -244,6 +244,8 @@ export const jobs = pgTable(
     visaSponsorship: visaSponsorship("visa_sponsorship").notNull().default("unknown"),
     category: jobCategory("category").notNull().default("other"),
     applyUrl: text("apply_url").notNull(),
+    /** Direct posts only: people apply here, and applicants land in the role's pipeline. */
+    applyOnSamepath: boolean("apply_on_samepath").notNull().default(false),
     postedAt: ts("posted_at"),
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
     lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
@@ -617,8 +619,16 @@ export const pipelineEntries = pgTable(
     companyId: uuid("company_id")
       .notNull()
       .references(() => companies.id, { onDelete: "cascade" }),
-    /** shortlisted, contacted, interviewing, hired or passed. */
+    /** shortlisted, contacted, applied, screening, interviewing, offer, hired or passed. */
     stage: text("stage").notNull().default("shortlisted"),
+    /** "sourced" when the team added them, "applied" when they applied on samepath. */
+    source: text("source").notNull().default("sourced"),
+    /** What the applicant wrote when applying. */
+    applicationNote: text("application_note"),
+    /** The applicant chose to share their email address with the company. */
+    sharedEmail: boolean("shared_email").notNull().default(false),
+    /** Why the team passed, when the stage is passed. */
+    passReason: text("pass_reason"),
     addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     stageChangedAt: ts("stage_changed_at").notNull().defaultNow(),
@@ -627,6 +637,30 @@ export const pipelineEntries = pgTable(
     uniqueIndex("pipeline_entries_job_user_key").on(t.jobId, t.userId),
     index("pipeline_entries_company_idx").on(t.companyId),
   ],
+);
+
+/** Every stage change in a pipeline, for the candidate's history and time-in-stage reports. */
+export const pipelineEvents = pgTable(
+  "pipeline_events",
+  {
+    id: id(),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null when they entered the pipeline. */
+    fromStage: text("from_stage"),
+    toStage: text("to_stage").notNull(),
+    /** The teammate who moved them; null when the candidate applied. */
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    at: ts("at").notNull().defaultNow(),
+  },
+  (t) => [index("pipeline_events_job_user_idx").on(t.jobId, t.userId, t.at)],
 );
 
 /** The hiring team's private notes on a candidate for a role. */

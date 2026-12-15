@@ -67,6 +67,7 @@ test("a need goes from manager to funded, vetted and published as a role", async
   await expect(page.getByLabel("Job title")).toHaveValue("Claims Processor");
   await expect(page.getByLabel("Minimum")).toHaveValue("52000");
   await page.getByLabel("Description").fill(DESCRIPTION);
+  await page.getByRole("radio", { name: /On your own site/ }).check();
   await page.getByLabel("Where people apply").fill("https://plan.example/apply");
   await page.getByRole("button", { name: "Submit for review" }).click();
 

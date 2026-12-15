@@ -167,9 +167,24 @@ export const PostInput = z
       .trim()
       .min(200, "Describe the role in at least 200 characters")
       .max(20_000),
+    /** "samepath": people apply here and land in the pipeline. "link": your own page. */
+    applyMethod: z.enum(["samepath", "link"]).default("link"),
     applyUrl: z
-      .url({ error: "Enter the full link where people apply, starting with https://" })
-      .refine((u) => u.startsWith("https://"), "The apply link must start with https://"),
+      .string()
+      .trim()
+      .optional()
+      .transform((u) => u || undefined),
+  })
+  .superRefine((p, ctx) => {
+    if (p.applyMethod === "samepath") return;
+    if (!p.applyUrl || !/^https:\/\/[^\s/$.?#].[^\s]*$/i.test(p.applyUrl))
+      ctx.addIssue({
+        code: "custom",
+        path: ["applyUrl"],
+        message: p.applyUrl?.startsWith("http://")
+          ? "The apply link must start with https://"
+          : "Enter the full link where people apply, starting with https://",
+      });
   })
   .refine((p) => p.salaryMax >= p.salaryMin, {
     error: "The maximum salary can't be below the minimum",
@@ -221,9 +236,12 @@ export async function postJob(db: Db, companyId: string, input: PostInput): Prom
     .where(eq(sources.name, sourceName));
   if (!source) throw new Error("direct source missing");
   const html = descriptionToHtml(p.description);
+  const id = randomUUID();
+  const onSamepath = p.applyMethod === "samepath";
   const [row] = await db
     .insert(jobs)
     .values({
+      id,
       companyId,
       sourceId: source.id,
       externalId: randomUUID(),
@@ -241,7 +259,9 @@ export async function postJob(db: Db, companyId: string, input: PostInput): Prom
       employmentType: p.employmentType,
       visaSponsorship: detectVisaSponsorship(p.description),
       category: detectCategory(p.title),
-      applyUrl: p.applyUrl,
+      // Applications on samepath go through the job's own apply page.
+      applyUrl: onSamepath ? `/jobs/${id}/application` : (p.applyUrl ?? ""),
+      applyOnSamepath: onSamepath,
       postedAt: null,
       fingerprint: jobFingerprint(company.domain, p.title, p.location),
       reviewStatus: "pending",

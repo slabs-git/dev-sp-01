@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Badge, Button, type BadgeTone } from "@samepath/ui";
 import {
+  companyFacts,
+  companyPipeline,
+  teamFor,
   hiringReport,
   collaboratorJobIds,
   companyListings,
@@ -21,6 +24,8 @@ import { companyPath } from "@/lib/urls";
 import { confirmListingAction, removeListingAction } from "../actions";
 import { ViewsChart } from "../_components/ViewsChart";
 import { EmployerNav } from "../_components/EmployerNav";
+import { Funnel } from "../_components/Ats";
+import { listTeams } from "@samepath/planning";
 
 export const dynamic = "force-dynamic";
 
@@ -64,16 +69,21 @@ export default async function DashboardPage({ searchParams }: Props) {
   const listings = (await companyListings(db(), membership.companyId)).filter(
     (l) => !seats || seats.has(l.id),
   );
-  const [daily, matches, siteRate, pipeline, report] = await Promise.all([
-    dailyViews(
-      db(),
-      listings.map((l) => l.id),
-    ),
-    matchCounts(db(), membership.companyId),
-    siteApplyRate(db()),
-    pipelineCounts(db(), membership.companyId),
-    hiringReport(db(), membership.companyId, seats ? { jobIds: [...seats] } : {}),
-  ]);
+  const [daily, matches, siteRate, pipeline, report, tracker, facts, team, teams] =
+    await Promise.all([
+      dailyViews(
+        db(),
+        listings.map((l) => l.id),
+      ),
+      matchCounts(db(), membership.companyId),
+      siteApplyRate(db()),
+      pipelineCounts(db(), membership.companyId),
+      hiringReport(db(), membership.companyId, seats ? { jobIds: [...seats] } : {}),
+      companyPipeline(db(), membership.companyId, userId, seats ? { jobIds: [...seats] } : {}),
+      manages ? companyFacts(db(), membership.companyId) : null,
+      manages ? teamFor(db(), membership.companyId) : null,
+      manages ? listTeams(db(), membership.companyId) : [],
+    ]);
   const stats = summarize(listings);
   const q = `?company=${membership.companyId}`;
   const view = sp.view === "closed" ? "closed" : "active";
@@ -103,6 +113,29 @@ export default async function DashboardPage({ searchParams }: Props) {
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n);
   const waitingTotal = waiting.reduce((n, x) => n + x.n, 0);
+  const applicants = tracker.rows.filter((r) => r.stage === "applied");
+  if (applicants.length) {
+    const first = applicants[0]!;
+    attention.push({
+      id: "applicants",
+      text: `${fmt(applicants.length)} ${applicants.length === 1 ? "applicant hasn’t" : "applicants haven’t"} been reviewed yet`,
+      href: applicants.every((a) => a.job.id === first.job.id)
+        ? `/employers/jobs/${first.job.id}/pipeline${q}`
+        : `/employers/pipeline${q}&stage=applied`,
+      cta: "Review applicants",
+      tone: "fern",
+    });
+  }
+  const stuck = tracker.rows.filter((r) => r.stale && r.stage !== "applied");
+  if (stuck.length) {
+    attention.push({
+      id: "stale",
+      text: `${fmt(stuck.length)} ${stuck.length === 1 ? "candidate has" : "candidates have"} sat in one stage for over a week`,
+      href: `/employers/pipeline${q}&show=attention`,
+      cta: "Move them on",
+      tone: "ochre",
+    });
+  }
   if (waitingTotal && waiting[0]) {
     attention.push({
       id: "replies",
@@ -165,6 +198,61 @@ export default async function DashboardPage({ searchParams }: Props) {
     });
   }
   const inReview = listings.filter((l) => l.status === "in_review").length;
+  const inPlay = tracker.rows.filter((r) => r.stage !== "hired" && r.stage !== "passed").length;
+
+  // First-run setup: what a new company does to get hiring, ticked off as it happens.
+  const setup = manages
+    ? [
+        {
+          id: "claim",
+          done: true,
+          title: "Claim your company",
+          body: "Your work email verified it.",
+          href: null,
+        },
+        {
+          id: "role",
+          done: listings.some((l) => l.source === "direct" || l.confirmed),
+          title: "Post a role, or confirm an imported one",
+          body: "Direct posts can take applications on samepath, straight into your pipeline.",
+          href: `/employers/post${q}`,
+          cta: "Post a role",
+        },
+        {
+          id: "about",
+          done: !!facts?.about,
+          title: "Tell people who you are",
+          body: "A few lines on your company page, next to the facts we measure.",
+          href: `/employers/company${q}`,
+          cta: "Write it",
+        },
+        {
+          id: "team",
+          done: (team?.members.length ?? 0) > 1 || (team?.invites.length ?? 0) > 0,
+          title: "Invite your hiring team",
+          body: "Recruiters run roles; hiring managers vote and leave notes.",
+          href: `/employers/team${q}`,
+          cta: "Invite",
+        },
+        {
+          id: "pipeline",
+          done: tracker.rows.length > 0,
+          title: "Get your first candidate in the pipeline",
+          body: "From an application, or by shortlisting an open-to-work match.",
+          href: `/employers/candidates${q}`,
+          cta: "Find candidates",
+        },
+        {
+          id: "plan",
+          done: teams.length > 0,
+          title: "Add a team to plan staffing",
+          body: "Optional: forecasts, needs and budget for each team.",
+          href: `/employers/teams${q}`,
+          cta: "Add a team",
+        },
+      ]
+    : [];
+  const setupDone = setup.filter((x) => x.done).length;
 
   return (
     <div className="sw-container control">
@@ -195,9 +283,6 @@ export default async function DashboardPage({ searchParams }: Props) {
             <Link href={`/employers/promote${q}`} className="sw-btn sw-btn-secondary sw-btn-md">
               Promote a role
             </Link>
-            <Link href={`/employers/post${q}`} className="sw-btn sw-btn-primary sw-btn-md">
-              Post a job
-            </Link>
           </div>
         ) : null}
       </header>
@@ -205,6 +290,43 @@ export default async function DashboardPage({ searchParams }: Props) {
         <p className="notice" role="status">
           {notice}
         </p>
+      ) : null}
+
+      {setup.length && setupDone < setup.length ? (
+        <section aria-labelledby="setup-h" className="setup">
+          <div className="setup-head">
+            <h2 id="setup-h" className="sw-h3">
+              Get set up to hire
+            </h2>
+            <p className="sw-small sw-muted sw-numeric">
+              {setupDone} of {setup.length} done
+            </p>
+            <span className="setup-meter" aria-hidden="true">
+              <span style={{ width: `${String(Math.round((setupDone / setup.length) * 100))}%` }} />
+            </span>
+          </div>
+          <ol className="setup-steps">
+            {setup.map((step) => (
+              <li key={step.id} data-done={step.done ? "true" : undefined}>
+                <span className="setup-tick" aria-hidden="true">
+                  {step.done ? "✓" : ""}
+                </span>
+                <div>
+                  <p className="setup-title">
+                    {step.title}
+                    {step.done ? <span className="sw-visually-hidden"> (done)</span> : null}
+                  </p>
+                  <p className="sw-small sw-muted">{step.body}</p>
+                </div>
+                {!step.done && step.href ? (
+                  <Link href={step.href} className="sw-btn sw-btn-secondary sw-btn-sm">
+                    {step.cta}
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </section>
       ) : null}
 
       {attention.length ? (
@@ -228,6 +350,20 @@ export default async function DashboardPage({ searchParams }: Props) {
             ? `. ${String(inReview)} ${inReview === 1 ? "post is" : "posts are"} in review.`
             : "."}
         </p>
+      ) : null}
+
+      {tracker.rows.length ? (
+        <section aria-labelledby="funnel-h" className="dashboard-section">
+          <div className="section-head section-head-row">
+            <h2 id="funnel-h" className="sw-label">
+              Pipeline · {fmt(inPlay)} in play
+            </h2>
+            <Link href={`/employers/pipeline${q}`} className="sw-small">
+              Open the pipeline
+            </Link>
+          </div>
+          <Funnel counts={tracker.funnel} href={(s) => `/employers/pipeline${q}&stage=${s}`} />
+        </section>
       ) : null}
 
       <section aria-labelledby="stats-heading" className="dashboard-section">

@@ -94,7 +94,7 @@ test("a recruiter shortlists a candidate, moves them along, and a hiring manager
   const column = (name: string) => page.locator(".pipe-col").filter({ hasText: name });
   const cardIn = (name: string) => column(name).locator(".pipe-card").filter({ hasText: headline });
   await expect(cardIn("Shortlisted")).toBeVisible();
-  await expect(page.locator(".pipe-col")).toHaveCount(5);
+  await expect(page.locator(".pipe-col")).toHaveCount(8);
   expect(await audit(page)).toEqual([]);
 
   await cardIn("Shortlisted").getByRole("combobox").selectOption("interviewing");
@@ -344,16 +344,21 @@ test("a recruiter drags a candidate to another stage", async ({ page, browser },
     .locator(".pipe-card")
     .filter({ hasText: headline });
   await expect(card).toHaveAttribute("draggable", "true");
-  await card.dragTo(page.locator(".pipe-col[data-stage='interviewing']"));
-  await expect(page.getByRole("status").first()).toHaveText("Moved to Interviewing.");
+  // A nearby column: the board scrolls sideways, and drag and drop needs both ends on screen.
+  // Both ends of a drag must be on screen: start with the top of the board in view.
+  await page
+    .locator(".pipe")
+    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
+  await card.dragTo(page.locator(".pipe-col[data-stage='applied']"));
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Applied.");
   await expect(
-    page.locator(".pipe-col[data-stage='interviewing'] .pipe-card").filter({ hasText: headline }),
+    page.locator(".pipe-col[data-stage='applied'] .pipe-card").filter({ hasText: headline }),
   ).toBeVisible();
   // Dropping on the column it's already in does nothing.
   const moved = page
-    .locator(".pipe-col[data-stage='interviewing'] .pipe-card")
+    .locator(".pipe-col[data-stage='applied'] .pipe-card")
     .filter({ hasText: headline });
-  await moved.dragTo(page.locator(".pipe-col[data-stage='interviewing']"));
+  await moved.dragTo(page.locator(".pipe-col[data-stage='applied']"));
   await expect(page).not.toHaveURL(/done=moved.*done=moved/);
   expect(await audit(page)).toEqual([]);
 });

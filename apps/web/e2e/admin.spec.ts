@@ -23,6 +23,7 @@ async function submitPost(
   await employer.getByLabel("Minimum").fill("120000");
   await employer.getByLabel("Maximum").fill("150000");
   await employer.getByLabel("Description").fill(DESCRIPTION);
+  await employer.getByRole("radio", { name: /On your own site/ }).check();
   await employer.getByLabel("Where people apply").fill("https://e2e.example/apply");
   await employer.getByRole("button", { name: "Submit for review" }).click();
   await expect(employer.getByRole("status")).toContainText("Job submitted");

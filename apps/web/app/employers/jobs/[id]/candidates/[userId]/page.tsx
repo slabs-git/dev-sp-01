@@ -6,6 +6,7 @@ import {
   employerThread,
   listTemplates,
   MESSAGE_MAX,
+  PASS_REASONS,
   pipelineCounts,
   roleSummary,
   STAGE_LABEL,
@@ -31,6 +32,7 @@ import {
 } from "../../../../_components/CandidateCard";
 import { RoleHeader } from "../../../../_components/RoleHeader";
 import { Thumb } from "../../../../_components/Thumb";
+import { StagePill } from "../../../../_components/Ats";
 import { Thread } from "@/app/_components/Thread";
 
 export const dynamic = "force-dynamic";
@@ -92,6 +94,7 @@ export default async function CandidatePage({ params, searchParams }: Props) {
   return (
     <div className="sw-container control">
       <RoleHeader
+        memberRole={membership.role}
         role={role}
         company={{ id: companyId, name: membership.name }}
         tab="pipeline"
@@ -158,6 +161,33 @@ export default async function CandidatePage({ params, searchParams }: Props) {
               </>
             )}
           </section>
+
+          {detail.source === "applied" ? (
+            <section aria-labelledby="app-h" className="cand-section ats-application">
+              <h2 id="app-h" className="sw-h2">
+                Application
+              </h2>
+              <p className="sw-small sw-muted">
+                Applied on samepath
+                {detail.history[0]
+                  ? ` on ${when(detail.history.find((h) => h.to === "applied")?.at ?? detail.history[0].at)}`
+                  : ""}
+                . Their profile is their application.
+              </p>
+              {detail.applicationNote ? (
+                <blockquote className="thread-note">
+                  <span className="sw-small sw-muted">Their note</span>
+                  {detail.applicationNote}
+                </blockquote>
+              ) : null}
+              {detail.email ? (
+                <p className="contact-shared">
+                  <span className="sw-small sw-muted">They shared their email with you: </span>
+                  <a href={`mailto:${detail.email}`}>{detail.email}</a>
+                </p>
+              ) : null}
+            </section>
+          ) : null}
 
           <section id="conversation" aria-labelledby="conv-h" className="cand-section">
             <h2 id="conv-h" className="sw-h2">
@@ -226,6 +256,18 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                   </p>
                 )}
               </>
+            ) : detail.source === "applied" ? (
+              <p className="sw-muted">
+                {detail.email ? (
+                  <>
+                    They applied directly, so reply by email:{" "}
+                    <a href={`mailto:${detail.email}`}>{detail.email}</a>. Move them to Screening
+                    once you’ve been in touch.
+                  </>
+                ) : (
+                  "They applied directly and kept their email private. Move them along here, and they’ll see the role’s status in their own tracker."
+                )}
+              </p>
             ) : c.hidden ? (
               <p className="sw-muted">They weren’t invited to this role.</p>
             ) : manages && live ? (
@@ -273,6 +315,22 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                         </option>
                       ))}
                     </select>
+                    <label className="sw-field-label sw-small" htmlFor="reason-select">
+                      If passing, why
+                    </label>
+                    <select
+                      id="reason-select"
+                      name="reason"
+                      className="sw-input pipe-move-select"
+                      defaultValue={detail.passReason ?? ""}
+                    >
+                      <option value="">No reason</option>
+                      {PASS_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
                     <Button type="submit" variant="secondary" size="sm">
                       Move
                     </Button>
@@ -287,7 +345,32 @@ export default async function CandidatePage({ params, searchParams }: Props) {
               ) : (
                 <p className="stage-now">{STAGE_LABEL[detail.stage]}</p>
               )
-            ) : manages && !c.hidden ? (
+            ) : null}
+            {detail.stage === "passed" && detail.passReason ? (
+              <p className="sw-small sw-muted">Reason: {detail.passReason}</p>
+            ) : null}
+            {detail.history.length ? (
+              <ol className="ats-history" aria-label="Stage history">
+                {[...detail.history].reverse().map((h, i) => (
+                  <li key={`${h.to}-${String(i)}`}>
+                    <StagePill stage={h.to} />
+                    <span className="sw-small sw-muted">
+                      {h.from === null
+                        ? h.to === "applied"
+                          ? "Applied"
+                          : `Added by ${h.by ?? "a teammate"}`
+                        : h.by
+                          ? `Moved by ${h.by}`
+                          : h.to === "applied"
+                            ? "Applied"
+                            : "Moved"}{" "}
+                      · {when(h.at)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+            {detail.stage ? null : manages && !c.hidden ? (
               <>
                 <p className="sw-small sw-muted">Not in your pipeline yet.</p>
                 <form action={shortlistAction}>

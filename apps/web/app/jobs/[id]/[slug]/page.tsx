@@ -436,7 +436,11 @@ export default async function JobPage({ params, searchParams }: Props) {
               <dt>Last checked</dt>
               <dd>{formatPosted(job.lastSeenAt)?.replace("Posted ", "") ?? "recently"}</dd>
             </dl>
-            {job.closedAt ? null : (
+            {job.closedAt ? null : job.applyOnSamepath ? (
+              <ButtonLink href={`/jobs/${job.id}/application`} variant="primary" block>
+                Apply with your samepath profile
+              </ButtonLink>
+            ) : (
               <ButtonLink
                 href={`/jobs/${job.id}/apply`}
                 variant="primary"
@@ -542,18 +546,25 @@ export default async function JobPage({ params, searchParams }: Props) {
               <span className="sw-small sw-muted">Pay not listed</span>
             )}
           </span>
-          <ButtonLink
-            href={`/jobs/${job.id}/apply`}
-            variant="primary"
-            target="_blank"
-            rel="noopener nofollow"
-          >
-            Apply
-            <span className="sw-visually-hidden">
-              {" "}
-              at {job.companyName}’s site (opens in a new tab)
-            </span>
-          </ButtonLink>
+          {job.applyOnSamepath ? (
+            <ButtonLink href={`/jobs/${job.id}/application`} variant="primary">
+              Apply
+              <span className="sw-visually-hidden"> with your samepath profile</span>
+            </ButtonLink>
+          ) : (
+            <ButtonLink
+              href={`/jobs/${job.id}/apply`}
+              variant="primary"
+              target="_blank"
+              rel="noopener nofollow"
+            >
+              Apply
+              <span className="sw-visually-hidden">
+                {" "}
+                at {job.companyName}’s site (opens in a new tab)
+              </span>
+            </ButtonLink>
+          )}
         </div>
       )}
     </div>

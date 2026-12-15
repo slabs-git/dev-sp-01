@@ -103,6 +103,13 @@ const backTo = (formData: FormData, jobId: string, companyId: string, q: string,
     query.delete("company");
     return `/employers/candidates?company=${companyId}&${query.toString()}&${q}`;
   }
+  if (from === "tracker") {
+    const query = new URLSearchParams(text(formData, "query"));
+    query.delete("company");
+    for (const k of ["done", "to", "error"]) query.delete(k);
+    const rest = query.toString();
+    return `/employers/pipeline?company=${companyId}${rest ? `&${rest}` : ""}&${q}`;
+  }
   return from === "candidate"
     ? candidatePath(jobId, companyId, candidateId, q, hash)
     : from === "pipeline"
@@ -144,6 +151,7 @@ const FIELDS = [
   "salaryMax",
   "salaryPeriod",
   "description",
+  "applyMethod",
   "applyUrl",
 ] as const;
 
@@ -336,6 +344,8 @@ export async function moveCandidateAction(formData: FormData) {
     jobId,
     userId: text(formData, "userId"),
     stage,
+    actorId: userId,
+    reason: text(formData, "reason") || null,
   });
   if (!moved || !isStage(stage))
     redirect(

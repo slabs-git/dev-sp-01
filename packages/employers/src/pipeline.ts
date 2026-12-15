@@ -9,6 +9,7 @@ import {
   inviteMessages,
   jobInvites,
   pipelineEntries,
+  pipelineEvents,
   profiles,
   users,
   type Db,
@@ -24,15 +25,55 @@ import {
 } from "./insights.js";
 
 const UUID = /^[0-9a-f-]{36}$/i;
+const DAY = 86_400_000;
 
-export const STAGES = ["shortlisted", "contacted", "interviewing", "hired", "passed"] as const;
+/** The stages a candidate moves through, in order. Hired and passed close the record. */
+export const STAGES = [
+  "shortlisted",
+  "contacted",
+  "applied",
+  "screening",
+  "interviewing",
+  "offer",
+  "hired",
+  "passed",
+] as const;
 export const STAGE_LABEL: Record<Stage, string> = {
   shortlisted: "Shortlisted",
   contacted: "Contacted",
+  applied: "Applied",
+  screening: "Screening",
   interviewing: "Interviewing",
+  offer: "Offer",
   hired: "Hired",
   passed: "Passed",
 };
+/** One line under each column title on the board. */
+export const STAGE_HINT: Record<Stage, string> = {
+  shortlisted: "Sourced, worth a closer look",
+  contacted: "Invited to apply",
+  applied: "Applied, not reviewed yet",
+  screening: "First call or review",
+  interviewing: "In your interviews",
+  offer: "Offer out",
+  hired: "Offer accepted",
+  passed: "Not this time",
+};
+/** Stages still in play. */
+export const OPEN_STAGES: readonly Stage[] = STAGES.filter((s) => s !== "hired" && s !== "passed");
+/** Days in one open stage after which a card is flagged as waiting too long. */
+export const STALE_DAYS = 7;
+/** Why the team passed, kept private to the company. */
+export const PASS_REASONS = [
+  "Skills don’t match",
+  "Not enough experience",
+  "Pay expectations",
+  "Location or work setup",
+  "Withdrew",
+  "Hired someone else",
+  "Didn’t respond",
+  "Other",
+] as const;
 export const isStage = (s: string): s is Stage => (STAGES as readonly string[]).includes(s);
 
 /**
@@ -50,6 +91,7 @@ export type PipelineResult = { ok: true } | { ok: false; message: string };
 export async function shortlistCandidate(
   db: Db,
   input: { companyId: string; jobId: string; userId: string; addedBy: string },
+  now = new Date(),
 ): Promise<PipelineResult> {
   const job = await ownJob(db, input.companyId, input.jobId);
   if (!job) return { ok: false, message: "That role wasn’t found." };
@@ -69,29 +111,67 @@ export async function shortlistCandidate(
       stage: "shortlisted",
       addedBy: input.addedBy,
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .returning({ id: pipelineEntries.id })
+    .then(async (rows) => {
+      if (rows.length)
+        await db.insert(pipelineEvents).values({
+          companyId: input.companyId,
+          jobId: input.jobId,
+          userId: input.userId,
+          fromStage: null,
+          toStage: "shortlisted",
+          actorId: input.addedBy,
+          at: now,
+        });
+    });
   return { ok: true };
 }
 
-/** Move someone to another stage. */
+/** Move someone to another stage, logging the move. A pass can carry a reason. */
 export async function moveCandidate(
   db: Db,
-  input: { companyId: string; jobId: string; userId: string; stage: string },
+  input: {
+    companyId: string;
+    jobId: string;
+    userId: string;
+    stage: string;
+    actorId?: string | null;
+    reason?: string | null;
+  },
   now = new Date(),
 ): Promise<boolean> {
   if (!isStage(input.stage) || !UUID.test(input.jobId) || !UUID.test(input.userId)) return false;
-  const rows = await db
+  const scope = and(
+    eq(pipelineEntries.companyId, input.companyId),
+    eq(pipelineEntries.jobId, input.jobId),
+    eq(pipelineEntries.userId, input.userId),
+  );
+  const [current] = await db
+    .select({ stage: pipelineEntries.stage })
+    .from(pipelineEntries)
+    .where(scope);
+  if (!current) return false;
+  const reason = input.stage === "passed" ? input.reason?.trim().slice(0, 200) || null : null;
+  if (current.stage === input.stage) {
+    if (input.stage === "passed" && reason)
+      await db.update(pipelineEntries).set({ passReason: reason }).where(scope);
+    return true;
+  }
+  await db
     .update(pipelineEntries)
-    .set({ stage: input.stage, stageChangedAt: now })
-    .where(
-      and(
-        eq(pipelineEntries.companyId, input.companyId),
-        eq(pipelineEntries.jobId, input.jobId),
-        eq(pipelineEntries.userId, input.userId),
-      ),
-    )
-    .returning({ id: pipelineEntries.id });
-  return rows.length > 0;
+    .set({ stage: input.stage, stageChangedAt: now, passReason: reason })
+    .where(scope);
+  await db.insert(pipelineEvents).values({
+    companyId: input.companyId,
+    jobId: input.jobId,
+    userId: input.userId,
+    fromStage: current.stage,
+    toStage: input.stage,
+    actorId: input.actorId ?? null,
+    at: now,
+  });
+  return true;
 }
 
 /** Take someone out of the pipeline. Their notes and votes go with them. */
@@ -117,6 +197,15 @@ export async function removeFromPipeline(
     and(eq(t.companyId, companyId), eq(t.jobId, jobId), eq(t.userId, userId));
   await db.delete(candidateNotes).where(scope(candidateNotes));
   await db.delete(candidateVotes).where(scope(candidateVotes));
+  await db
+    .delete(pipelineEvents)
+    .where(
+      and(
+        eq(pipelineEvents.companyId, companyId),
+        eq(pipelineEvents.jobId, jobId),
+        eq(pipelineEvents.userId, userId),
+      ),
+    );
   return true;
 }
 
@@ -196,6 +285,13 @@ export interface PipelineCard {
   stage: Stage;
   addedAt: Date;
   stageChangedAt: Date;
+  /** Whole days in the current stage. */
+  daysInStage: number;
+  /** Still in play and sitting in one stage longer than STALE_DAYS. */
+  stale: boolean;
+  /** "applied" when they applied on samepath, "sourced" when the team added them. */
+  source: "applied" | "sourced";
+  passReason: string | null;
   votes: { up: number; down: number; mine: "up" | "down" | null };
   notes: number;
   /** A conversation is open and the candidate wrote last. */
@@ -260,11 +356,16 @@ export async function jobPipeline(
     if (!candidate || !isStage(e.stage)) continue;
     const theirs = votes.filter((v) => v.userId === e.userId);
     const mine = theirs.find((v) => v.authorId === viewerId)?.vote;
+    const daysInStage = Math.max(0, Math.floor((now.getTime() - e.stageChangedAt.getTime()) / DAY));
     cards.push({
       candidate,
       stage: e.stage,
       addedAt: e.createdAt,
       stageChangedAt: e.stageChangedAt,
+      daysInStage,
+      stale: OPEN_STAGES.includes(e.stage) && daysInStage > STALE_DAYS,
+      source: e.source === "applied" ? "applied" : "sourced",
+      passReason: e.passReason,
       votes: {
         up: theirs.filter((v) => v.vote === "up").length,
         down: theirs.filter((v) => v.vote === "down").length,
@@ -282,15 +383,33 @@ export async function jobPipeline(
       .sort(
         (a, b) =>
           Number(b.awaitingReply) - Number(a.awaitingReply) ||
+          Number(b.stale) - Number(a.stale) ||
           Number(b.candidate.interested) - Number(a.candidate.interested) ||
           byBestMatch(a.candidate, b.candidate),
       ),
   }));
 }
 
+export interface StageEvent {
+  from: Stage | null;
+  to: Stage;
+  /** Who moved them; null when they applied or the teammate has left. */
+  by: string | null;
+  at: Date;
+}
+
 export interface CandidateDetail {
   candidate: CandidateMatch;
   stage: Stage | null;
+  /** How they came in, if they're in the pipeline. */
+  source: "applied" | "sourced" | null;
+  /** What they wrote when applying. */
+  applicationNote: string | null;
+  /** Their email, only when they chose to share it when applying. */
+  email: string | null;
+  passReason: string | null;
+  /** Every stage change, oldest first. */
+  history: StageEvent[];
   jobSkills: string[];
   votes: { name: string; vote: "up" | "down"; mine: boolean }[];
   notes: { id: string; author: string; mine: boolean; body: string; at: Date }[];
@@ -315,7 +434,7 @@ export async function candidateDetail(
   if (candidate.hidden && !candidate.stage && !candidate.invited) return null;
   const scope = (t: typeof candidateNotes | typeof candidateVotes) =>
     and(eq(t.companyId, companyId), eq(t.jobId, jobId), eq(t.userId, userId));
-  const [votes, notes] = await Promise.all([
+  const [votes, notes, entry, events] = await Promise.all([
     db
       .select({
         authorId: candidateVotes.authorId,
@@ -340,10 +459,63 @@ export async function candidateDetail(
       .leftJoin(users, eq(users.id, candidateNotes.authorId))
       .where(scope(candidateNotes))
       .orderBy(asc(candidateNotes.createdAt)),
+    db
+      .select({
+        source: pipelineEntries.source,
+        note: pipelineEntries.applicationNote,
+        shared: pipelineEntries.sharedEmail,
+        passReason: pipelineEntries.passReason,
+        email: users.email,
+      })
+      .from(pipelineEntries)
+      .innerJoin(users, eq(users.id, pipelineEntries.userId))
+      .where(
+        and(
+          eq(pipelineEntries.companyId, companyId),
+          eq(pipelineEntries.jobId, jobId),
+          eq(pipelineEntries.userId, userId),
+        ),
+      ),
+    db
+      .select({
+        from: pipelineEvents.fromStage,
+        to: pipelineEvents.toStage,
+        at: pipelineEvents.at,
+        actorId: pipelineEvents.actorId,
+        name: users.name,
+        email: users.email,
+      })
+      .from(pipelineEvents)
+      .leftJoin(users, eq(users.id, pipelineEvents.actorId))
+      .where(
+        and(
+          eq(pipelineEvents.companyId, companyId),
+          eq(pipelineEvents.jobId, jobId),
+          eq(pipelineEvents.userId, userId),
+        ),
+      )
+      .orderBy(asc(pipelineEvents.at)),
   ]);
+  const [e] = entry;
   return {
     candidate,
     stage: candidate.stage,
+    source: e ? (e.source === "applied" ? "applied" : "sourced") : null,
+    applicationNote: e?.note ?? null,
+    email: e?.shared ? e.email : null,
+    passReason: e?.passReason ?? null,
+    history: events.flatMap((ev): StageEvent[] =>
+      isStage(ev.to)
+        ? [
+            {
+              from: ev.from && isStage(ev.from) ? ev.from : null,
+              to: ev.to,
+              by: ev.actorId && ev.email ? teammateName(ev.name, ev.email) : null,
+              at: ev.at,
+            },
+          ]
+        : [],
+    ),
     jobSkills,
     // Your own vote first, then the rest by name.
     votes: votes

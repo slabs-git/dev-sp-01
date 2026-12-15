@@ -26,6 +26,7 @@ async function fillPost(page: Page, title: string) {
   await page.getByLabel("Job title").fill(title);
   await page.getByLabel("Location").fill("Boston, MA");
   await page.getByLabel("Description").fill(DESCRIPTION);
+  await page.getByRole("radio", { name: /On your own site/ }).check();
   await page.getByLabel("Where people apply").fill("https://e2e.example/apply");
 }
 
