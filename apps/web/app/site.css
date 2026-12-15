@@ -4516,13 +4516,14 @@ html[data-cookie-seen] .cookie-notice {
 }
 @media (min-width: 760px) {
   .talent-form {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    /* Five filters in equal columns, so every field lines up with the one above it. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .talent-verified {
     grid-column: 1 / 3;
   }
   .talent-go {
-    grid-column: 3 / 5;
+    grid-column: 3;
     justify-self: end;
   }
 }

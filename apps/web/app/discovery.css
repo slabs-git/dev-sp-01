@@ -684,14 +684,14 @@ kbd {
   }
   .header-search input {
     width: 100%;
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 var(--space-3) 0 36px;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface-sunk);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
     color: var(--ink);
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
   }
   .header-search input::placeholder {
     color: var(--ink-muted);
