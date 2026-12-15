@@ -40,6 +40,12 @@ export const LIMITS = {
   signInPerEmail: { max: 5, windowSeconds: 3600 },
   /** Magic links per IP per hour (stops one machine spraying many addresses). */
   signInPerIp: { max: 20, windowSeconds: 3600 },
+  /** Password sign-in attempts per username or email per 15 minutes (slows guessing). */
+  passwordPerLogin: { max: 10, windowSeconds: 900 },
+  /** Password sign-in attempts per IP per hour. */
+  passwordPerIp: { max: 60, windowSeconds: 3600 },
+  /** Password accounts created per IP per hour. */
+  signUpPerIp: { max: 10, windowSeconds: 3600 },
   /** Job reports per IP per hour. */
   reportPerIp: { max: 10, windowSeconds: 3600 },
   /** Direct job posts per company per day. */

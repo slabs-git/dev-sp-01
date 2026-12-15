@@ -1,5 +1,5 @@
 {
-  "id": "1146b2cc-c4df-4785-8a07-f94216f8cb76",
+  "id": "61efefa5-49a3-4900-bb21-d6e66e512303",
   "prevId": "597c3333-70dc-4018-8c72-7a4136763f7a",
   "version": "7",
   "dialect": "postgresql",
@@ -2387,13 +2387,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "apply_on_samepath": {
-          "name": "apply_on_samepath",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "posted_at": {
           "name": "posted_at",
           "type": "timestamp with time zone",
@@ -2972,6 +2965,88 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.password_logins": {
+      "name": "password_logins",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_confirmed": {
+          "name": "email_confirmed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "password_logins_username_key": {
+          "name": "password_logins_username_key",
+          "columns": [
+            {
+              "expression": "lower(\"username\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "password_logins_user_id_users_id_fk": {
+          "name": "password_logins_user_id_users_id_fk",
+          "tableFrom": "password_logins",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.payments": {
       "name": "payments",
       "schema": "",
@@ -3134,32 +3209,6 @@
           "notNull": true,
           "default": "'shortlisted'"
         },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'sourced'"
-        },
-        "application_note": {
-          "name": "application_note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "shared_email": {
-          "name": "shared_email",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "pass_reason": {
-          "name": "pass_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "added_by": {
           "name": "added_by",
           "type": "uuid",
@@ -3265,150 +3314,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.pipeline_events": {
-      "name": "pipeline_events",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "company_id": {
-          "name": "company_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "job_id": {
-          "name": "job_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "from_stage": {
-          "name": "from_stage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "to_stage": {
-          "name": "to_stage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "pipeline_events_job_user_idx": {
-          "name": "pipeline_events_job_user_idx",
-          "columns": [
-            {
-              "expression": "job_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "pipeline_events_company_id_companies_id_fk": {
-          "name": "pipeline_events_company_id_companies_id_fk",
-          "tableFrom": "pipeline_events",
-          "tableTo": "companies",
-          "columnsFrom": [
-            "company_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "pipeline_events_job_id_jobs_id_fk": {
-          "name": "pipeline_events_job_id_jobs_id_fk",
-          "tableFrom": "pipeline_events",
-          "tableTo": "jobs",
-          "columnsFrom": [
-            "job_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "pipeline_events_user_id_users_id_fk": {
-          "name": "pipeline_events_user_id_users_id_fk",
-          "tableFrom": "pipeline_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "pipeline_events_actor_id_users_id_fk": {
-          "name": "pipeline_events_actor_id_users_id_fk",
-          "tableFrom": "pipeline_events",
-          "tableTo": "users",
-          "columnsFrom": [
-            "actor_id"
           ],
           "columnsTo": [
             "id"

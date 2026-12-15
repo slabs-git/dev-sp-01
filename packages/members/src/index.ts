@@ -197,3 +197,20 @@ export {
   type GrowthKind,
   type GrowthSkill,
 } from "./skill-growth.js";
+export {
+  checkPassword,
+  checkPasswordLogin,
+  confirmEmailForPassword,
+  confirmEmailUrl,
+  confirmPasswordEmail,
+  getPasswordLogin,
+  hashPassword,
+  MIN_PASSWORD,
+  removePassword,
+  setPassword,
+  signUpWithPassword,
+  verifyPassword,
+  type PasswordProblem,
+  type SetPasswordResult,
+  type SignUpResult,
+} from "./passwords.js";

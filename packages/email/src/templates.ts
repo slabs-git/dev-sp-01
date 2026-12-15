@@ -43,6 +43,24 @@ export function magicLinkEmail(url: string): { subject: string; html: string; te
   return { subject, html, text };
 }
 
+/** Sent after someone makes an account with a username and password. */
+export function confirmEmailEmail(d: { url: string; username: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const subject = "Confirm your email for samepath";
+  const html = layout(
+    subject,
+    `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">Welcome, ${esc(d.username)}</h1>
+<p style="margin:0 0 24px;font-size:15px;line-height:22px;color:${COLORS.muted};">Confirm this is your address so your password keeps working and alerts reach you. The link works for 7 days.</p>
+<p style="margin:0 0 24px;">${button(d.url, "Confirm my email")}</p>
+<p style="margin:0;font-size:13px;line-height:18px;color:${COLORS.muted};">Didn’t make a samepath account? Ignore this email: without confirming, the account can’t keep this address.</p>`,
+  );
+  const text = `Welcome, ${d.username}\n\nConfirm this is your address so your password keeps working and alerts reach you (7 days):\n${d.url}\n\nDidn't make a samepath account? Ignore this email.`;
+  return { subject, html, text };
+}
+
 export { esc as escapeHtml };
 
 export interface DigestJob {

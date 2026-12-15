@@ -12,20 +12,22 @@ limits and sessions. Email goes through Resend. PostHog and Sentry are optional.
 
 ## Environment variables
 
-| Variable                               | Web | Worker | Notes                                                                     |
-| -------------------------------------- | --- | ------ | ------------------------------------------------------------------------- |
-| `DATABASE_URL`                         | yes | yes    | Neon pooled connection string                                             |
-| `DATABASE_URL_UNPOOLED`                | yes | opt    | Neon direct connection; used for migrations                               |
-| `DATABASE_POOL_MAX`                    | opt | opt    | Connections per process (default 10); 5 is plenty for one Render instance |
-| `NEXT_PUBLIC_SITE_URL`                 | yes | yes    | e.g. `https://samepath.io`; used in links, sitemap, emails                |
-| `AUTH_SECRET`                          | yes | yes    | `openssl rand -base64 32`; signs sessions                                 |
-| `ALERTS_SECRET`                        | yes | yes    | Signs unsubscribe links; must match on both. Falls back to `AUTH_SECRET`  |
-| `RESEND_API_KEY`, `EMAIL_FROM`         | yes | yes    | Without a key, mail goes to `MAIL_OUTBOX_DIR` instead of being sent       |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | yes | –      | Optional; turns on Google sign-in                                         |
-| `RAW_DIR`                              | –   | yes    | Raw feed payloads; only kept for the length of a scheduled job run        |
-| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`     | yes | yes    | Optional error reporting                                                  |
-| `POSTHOG_KEY`, `POSTHOG_HOST`          | yes | –      | Optional server-side analytics                                            |
-| `RATE_LIMIT_<NAME>`                    | yes | –      | Optional overrides, e.g. `RATE_LIMIT_SIGNINPERIP=50`                      |
+| Variable                                   | Web | Worker | Notes                                                                     |
+| ------------------------------------------ | --- | ------ | ------------------------------------------------------------------------- |
+| `DATABASE_URL`                             | yes | yes    | Neon pooled connection string                                             |
+| `DATABASE_URL_UNPOOLED`                    | yes | opt    | Neon direct connection; used for migrations                               |
+| `DATABASE_POOL_MAX`                        | opt | opt    | Connections per process (default 10); 5 is plenty for one Render instance |
+| `NEXT_PUBLIC_SITE_URL`                     | yes | yes    | e.g. `https://samepath.io`; used in links, sitemap, emails                |
+| `AUTH_SECRET`                              | yes | yes    | `openssl rand -base64 32`; signs sessions                                 |
+| `ALERTS_SECRET`                            | yes | yes    | Signs unsubscribe links; must match on both. Falls back to `AUTH_SECRET`  |
+| `RESEND_API_KEY`, `EMAIL_FROM`             | yes | yes    | Without a key, mail goes to `MAIL_OUTBOX_DIR` instead of being sent       |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`     | yes | –      | Optional; turns on Google sign-in                                         |
+| `AUTH_LINKEDIN_ID`, `AUTH_LINKEDIN_SECRET` | yes | –      | Optional; turns on LinkedIn sign-in                                       |
+| `AUTH_TWITTER_ID`, `AUTH_TWITTER_SECRET`   | yes | –      | Optional; turns on X sign-in                                              |
+| `RAW_DIR`                                  | –   | yes    | Raw feed payloads; only kept for the length of a scheduled job run        |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`         | yes | yes    | Optional error reporting                                                  |
+| `POSTHOG_KEY`, `POSTHOG_HOST`              | yes | –      | Optional server-side analytics                                            |
+| `RATE_LIMIT_<NAME>`                        | yes | –      | Optional overrides, e.g. `RATE_LIMIT_SIGNINPERIP=50`                      |
 
 Missing `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL` or `RESEND_API_KEY` is logged as
 `[config] missing environment variables` when a production server starts. Without `RESEND_API_KEY`,
@@ -56,6 +58,13 @@ Cloudflare's proxy gets in the way of Render issuing the HTTPS certificate.
    for the 68 seed boards). After that, the scheduled `ingest` keeps listings fresh.
 7. **Google sign-in (optional):** OAuth client of type "Web application", redirect URI
    `<NEXT_PUBLIC_SITE_URL>/api/auth/callback/google`; set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in Render.
+   **LinkedIn (optional):** a LinkedIn developer app with the "Sign In with LinkedIn using OpenID
+   Connect" product, redirect URL `<NEXT_PUBLIC_SITE_URL>/api/auth/callback/linkedin`; set
+   `AUTH_LINKEDIN_ID` and `AUTH_LINKEDIN_SECRET`. **X (optional):** an X developer app with OAuth 2.0
+   (type "Web App") and "Request email from users" turned on, callback URI
+   `<NEXT_PUBLIC_SITE_URL>/api/auth/callback/twitter`; set `AUTH_TWITTER_ID` and `AUTH_TWITTER_SECRET`
+   (the OAuth 2.0 client ID and secret). Each button shows only once its keys are set. Username and
+   password sign-in needs no setup.
 8. **Admin:** sign in once on the site, then `pnpm --filter @samepath/worker admin you@example.com`.
 9. **Monitoring:** Sentry alert rule on new issues; an uptime check on `/jobs` (every 5 to 10 minutes
    is enough; each check wakes the database). Submit `<site>/sitemap.xml` in Google Search Console.

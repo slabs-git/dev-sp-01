@@ -1,6 +1,7 @@
 import "server-only";
 import {
   accounts,
+  passwordLogins,
   blockSkills,
   events,
   profileBlocks,
@@ -47,9 +48,18 @@ export async function exportUserData(userId: string) {
       createdAt: user.createdAt,
       emailVerified: user.emailVerified,
     },
-    // Email links leave no accounts row; linked providers such as Google do.
+    // Email links leave no accounts row; linked providers such as Google do. The password hash
+    // itself is never exported.
     signInMethods: [
       ...(user.emailVerified ? ["email"] : []),
+      ...((
+        await d
+          .select({ userId: passwordLogins.userId })
+          .from(passwordLogins)
+          .where(eq(passwordLogins.userId, userId))
+      ).length
+        ? ["password"]
+        : []),
       ...(
         await d
           .select({ provider: accounts.provider })
