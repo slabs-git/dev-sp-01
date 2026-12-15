@@ -18,8 +18,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("home page states the promise, and its search goes to /jobs", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "real, recent and show their pay",
+    "Show what you can do. Find where it fits.",
   );
+  await expect(page.getByRole("complementary").getByText("Skills in demand")).toBeVisible();
   await page.getByLabel("Role or skill").fill("backend");
   await page.getByLabel("Location").fill("Remote");
   await page.getByRole("button", { name: "Search jobs" }).click();

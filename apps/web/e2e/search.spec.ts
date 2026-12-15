@@ -189,9 +189,14 @@ test.describe("split view", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data Analyst");
   });
 
-  test("results show what the matches pay", async ({ page }) => {
+  test("results show the skills the matches ask for, each one a search", async ({ page }) => {
     await page.goto("/jobs");
-    await expect(page.locator(".pay-strip")).toContainText("median");
+    const strip = page.locator(".results-meta .skill-strip");
+    await expect(strip).toContainText("Skills these jobs ask for");
+    const first = strip.getByRole("link").first();
+    await first.click();
+    await expect(page).toHaveURL(/skills=/);
+    await page.goto("/jobs");
     await expect(page.getByRole("navigation", { name: "Sort results" })).toBeVisible();
   });
 });

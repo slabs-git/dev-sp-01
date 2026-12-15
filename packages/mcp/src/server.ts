@@ -251,7 +251,7 @@ export function createSamepathServer(ctx: ServerContext): McpServer {
     {
       title: "Search companies",
       description:
-        "Companies hiring on Samepath, with open roles, how many list pay, remote roles and new this week.",
+        "Companies hiring on Samepath, with open roles, remote roles, new this week and how many list pay.",
       input: {
         query: z.string().max(80).optional().describe("Part of a company name or domain"),
         sort: z.enum(["jobs", "new", "name"]).optional(),

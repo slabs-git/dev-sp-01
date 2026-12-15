@@ -19,7 +19,8 @@ export function CompanyFactsList({
   showEmpty?: boolean;
 }) {
   const items: { label: string; value: string; note: string }[] = [];
-  if (facts.payListed !== null)
+  // Pay coverage is for the employer's own view; the public page leads with skills.
+  if (showEmpty && facts.payListed !== null)
     items.push({
       label: "Pay listed",
       value: `${String(Math.round(facts.payListed * 100))}%`,

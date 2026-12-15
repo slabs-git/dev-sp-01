@@ -16,8 +16,9 @@ import { siteUrl } from "@/lib/urls";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "samepath: jobs that show their pay", template: "%s · samepath" },
-  description: "Jobs that are real, recent and show their pay. Free for job seekers.",
+  title: { default: "samepath: jobs that fit your skills", template: "%s · samepath" },
+  description:
+    "See the skills every job asks for, how yours match, and show off what you can do. Free for job seekers.",
   applicationName: "samepath",
   openGraph: { siteName: "samepath", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },

@@ -4,7 +4,6 @@ import { JOB_CATEGORY_LABEL } from "@samepath/core";
 import {
   getJob,
   parseSearchParams,
-  salaryStats,
   searchFacets,
   searchJobs,
   toQueryString,
@@ -21,7 +20,8 @@ import { JobCard } from "../_components/JobCard";
 import { Pagination } from "../_components/Pagination";
 import { SearchFilters } from "./SearchFilters";
 import { ActiveFilters, activeChips } from "./ActiveFilters";
-import { PayStrip } from "./PayStrip";
+import { SkillStrip } from "../_components/SkillStrip";
+import { topSkills } from "@/lib/skill-summary";
 import { SplitView } from "./SplitView";
 
 export const dynamic = "force-dynamic";
@@ -98,7 +98,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     (p.page ?? 1) === 1;
   return {
     title: `${what}${where}`,
-    description: `${what}${where} from employers’ own hiring systems, with salary ranges up front.`,
+    description: `${what}${where} from employers’ own hiring systems, with the skills each one asks for.`,
     alternates: { canonical: `/jobs${toQueryString({ q: p.q, l: p.l })}` },
     robots: indexable ? undefined : { index: false, follow: true },
   };
@@ -106,10 +106,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function JobsPage({ searchParams }: Props) {
   const { typed, asked, params, job: picked } = await readParams(searchParams);
-  const [result, facets, pay, userId] = await Promise.all([
+  const [result, facets, userId] = await Promise.all([
     searchJobs(db(), params),
     searchFacets(db(), params),
-    salaryStats(db(), params),
     currentUserId(),
   ]);
   // The job beside the results on wide screens: the one in the URL, or else the first result.
@@ -125,6 +124,10 @@ export default async function JobsPage({ searchParams }: Props) {
     selectedId ? getJob(db(), selectedId) : Promise.resolve(null),
   ]);
   const fits = await fitsFor(result.jobs.map((j) => j.id));
+  // Skills already searched for are in the chips; the strip suggests the next ones.
+  const asking = topSkills(fits.values(), 12)
+    .filter((s) => !params.skills?.includes(s.key))
+    .slice(0, 8);
   const preview = previewable(selected) ? toPreview(selected) : null;
   const here = `/jobs${toQueryString(params)}`;
   const heading = headingFor(params);
@@ -184,7 +187,17 @@ export default async function JobsPage({ searchParams }: Props) {
         {result.jobs.length ? (
           <>
             <div className="results-meta">
-              <PayStrip stats={pay} total={result.total} />
+              <SkillStrip
+                skills={asking}
+                label={
+                  result.pageCount > 1
+                    ? "Skills the jobs on this page ask for"
+                    : "Skills these jobs ask for"
+                }
+                href={(key) =>
+                  `/jobs${toQueryString({ ...params, skills: [...(params.skills ?? []), key], page: undefined })}`
+                }
+              />
               <SortLinks params={params} />
             </div>
             <SplitView initial={preview}>

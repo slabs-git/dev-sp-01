@@ -1,27 +1,22 @@
 import { Button, Input } from "@samepath/ui";
 import { livePromotions } from "@samepath/employers";
-import { savedJobIds, unreadCount } from "@samepath/members";
-import {
-  boardStats,
-  companyDirectory,
-  formatSalary,
-  REMOTE_LABEL,
-  ROLE_FAMILIES,
-} from "@samepath/search";
+import { knownSkills, savedJobIds, unreadCount } from "@samepath/members";
+import { boardStats, companyDirectory, REMOTE_LABEL, ROLE_FAMILIES } from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
 import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
+import { topSkills } from "@/lib/skill-summary";
 import { JobCard } from "./_components/JobCard";
 import { PromoCarousel } from "./_components/PromoCarousel";
 import { CompanyMark } from "./_components/CompanyMark";
+import { SkillStrip } from "./_components/SkillStrip";
 
 /** One-tap searches under the search box, the way Indeed and LinkedIn suggest them. */
 const QUICK_SEARCHES = [
   { label: "Remote", href: "/jobs?remote=remote" },
-  { label: "$150K+", href: "/jobs?salary=150000" },
   { label: "Sponsors visas", href: "/jobs?visa=1" },
   { label: "Posted this week", href: "/jobs?posted=7" },
   { label: "Entry level", href: "/jobs?seniority=entry" },
@@ -38,12 +33,16 @@ const TAB_LABEL: Record<FeedTab, string> = {
 
 const STEPS = [
   {
-    title: "Every listing is checked at the source",
-    body: "We read employers’ own hiring systems several times a day and drop roles once they close, so what you see is still open.",
+    title: "Every job is read for its skills",
+    body: "We pick out the skills each listing asks for and show them up front, so you can see in seconds where yours fit and what you’d grow into.",
   },
   {
-    title: "Your profile is a path, not a CV",
-    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one milestone at a time, and your feed puts matching roles first.",
+    title: "Your skills get recognized",
+    body: "Jobs, projects, learning, volunteering and breaks all count. Add skills and outcomes one milestone at a time, then show them off on a card that proves what you can do.",
+  },
+  {
+    title: "Every listing is checked at the source",
+    body: "We read employers’ own hiring systems several times a day and drop roles once they close, so what you see is still open.",
   },
   {
     title: "You apply on the employer’s site",
@@ -81,6 +80,7 @@ export default async function Home({ searchParams }: Props) {
       )
     : new Set<string>();
   const fits = await fitsFor(feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])));
+  const inDemand = topSkills(fits.values(), 10);
   const popular = landing
     .filter((p) => !p.city)
     .sort((a, b) => b.count - a.count)
@@ -93,7 +93,7 @@ export default async function Home({ searchParams }: Props) {
       <section className="home-intro home-hero-v2" aria-labelledby="hero-heading">
         <div className="home-hero-top">
           <h1 id="hero-heading" className="sw-display home-title">
-            Jobs that are real, recent and <em>show their pay.</em>
+            Show what you can do. <em>Find where it fits.</em>
           </h1>
           {stats.jobs ? (
             <dl className="home-proof" aria-label="On samepath today">
@@ -106,8 +106,8 @@ export default async function Home({ searchParams }: Props) {
                 <dd className="sw-numeric">{stats.companies.toLocaleString("en-US")}</dd>
               </div>
               <div>
-                <dt>List their pay</dt>
-                <dd className="sw-numeric">{Math.round(stats.salaryShare * 100)}%</dd>
+                <dt>Skills we recognize</dt>
+                <dd className="sw-numeric">{knownSkills().length.toLocaleString("en-US")}</dd>
               </div>
             </dl>
           ) : null}
@@ -122,7 +122,7 @@ export default async function Home({ searchParams }: Props) {
           <Input
             name="q"
             label="Role or skill"
-            placeholder="e.g. remote backend job using Go, $150K+"
+            placeholder="e.g. remote backend job using Go and Kubernetes"
             autoComplete="off"
           />
           <Input name="l" label="Location" placeholder="City or remote" autoComplete="off" />
@@ -156,12 +156,6 @@ export default async function Home({ searchParams }: Props) {
             details: [p.job.location, REMOTE_LABEL[p.job.remoteType as keyof typeof REMOTE_LABEL]]
               .filter(Boolean)
               .join(" · "),
-            salary: formatSalary(
-              p.job.salaryMin,
-              p.job.salaryMax,
-              p.job.salaryCurrency,
-              p.job.salaryPeriod,
-            ),
           }))}
         />
       ) : null}
@@ -317,6 +311,22 @@ export default async function Home({ searchParams }: Props) {
               </div>
             </section>
           )}
+          {inDemand.length ? (
+            <section className="side-panel" aria-labelledby="demand-heading">
+              <h2 id="demand-heading" className="side-title">
+                Skills in demand
+              </h2>
+              <SkillStrip
+                skills={inDemand}
+                label={
+                  userId
+                    ? "Named most in your feed. Ticked ones are yours."
+                    : "Named most in the jobs here"
+                }
+                className="skill-strip-stack"
+              />
+            </section>
+          ) : null}
           {popular.length ? (
             <section className="side-panel" aria-labelledby="popular-heading">
               <h2 id="popular-heading" className="side-title">

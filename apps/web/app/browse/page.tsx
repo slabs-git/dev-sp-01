@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Browse jobs by role and city",
   description:
-    "Jobs by role, remote and city, straight from employers’ own hiring systems, with pay up front.",
+    "Jobs by role, remote and city, straight from employers’ own hiring systems, with the skills each one asks for.",
   alternates: { canonical: "/browse" },
 };
 

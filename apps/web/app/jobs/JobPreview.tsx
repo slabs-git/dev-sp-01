@@ -27,19 +27,20 @@ export function JobPreview({ job }: { job: JobPreviewData }) {
         <p className="sw-muted preview-where">
           {[job.location, job.posted].filter(Boolean).join(" · ")}
         </p>
-        <div className="preview-pay">
-          {job.salary ? (
-            <p>
-              <span className="preview-pay-range sw-numeric">{job.salary.range}</span>{" "}
-              <span className="sw-small sw-muted">{job.salary.period}</span>
-              {job.salaryFromText ? (
-                <span className="sw-small sw-muted"> · from the description</span>
-              ) : null}
+        {job.skills.length ? (
+          <div className="preview-skills">
+            <p className="sw-small sw-muted">
+              Asks for {job.skills.length} {job.skills.length === 1 ? "skill" : "skills"}
             </p>
-          ) : (
-            <p className="sw-muted">Pay not listed by the employer</p>
-          )}
-        </div>
+            <ul className="skill-strip-list" aria-label="Skills this role names">
+              {job.skills.map((s) => (
+                <li key={s} className="skill-tag">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {job.facts.length ? (
           <ul className="preview-facts" aria-label="Job details">
             {job.facts.map((f) => (

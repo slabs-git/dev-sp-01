@@ -6,9 +6,9 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "samepath: jobs that show their pay",
+    name: "samepath: jobs that fit your skills",
     short_name: "samepath",
-    description: "Jobs that are real, recent and show their pay.",
+    description: "See the skills every job asks for and where yours fit.",
     start_url: "/",
     scope: "/",
     display: "standalone",

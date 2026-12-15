@@ -231,16 +231,13 @@
   .filters-query {
     gap: var(--space-2);
   }
-  .pay-strip-source {
-    display: none;
-  }
   .search-head {
     padding: var(--space-6) 0 var(--space-3);
   }
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Search: results meta, pay strip, sort
+ * Search: results meta, skills strip, sort
  * ------------------------------------------------------------------------------------------- */
 .results-meta {
   display: flex;
@@ -250,24 +247,50 @@
   gap: var(--space-2) var(--space-6);
   margin-bottom: var(--space-3);
 }
-.pay-strip {
-  margin: 0;
-  display: inline-flex;
+.skill-strip {
+  display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-1);
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
-.pay-strip-label {
+.skill-strip-label {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.skill-strip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-tag {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 0 var(--space-2);
-  margin-right: var(--space-1);
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--ochre-soft);
+  background: var(--surface-raised);
   color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skill-tag:hover {
+  border-color: var(--fern);
+}
+.skill-tag.is-mine {
+  border-color: transparent;
+  background: var(--fern-soft);
+}
+.skill-tag-count {
+  color: var(--ink-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
 }
 .sort-links {
   display: inline-flex;
@@ -978,4 +1001,46 @@ kbd {
 }
 .company-roles-head h2 {
   margin: 0;
+}
+
+/* The skills strip in a narrow rail: label on its own line above the tags. */
+.skill-strip-stack {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Skills lead: the preview pane, the job summary card and the signed-out match panel. */
+.preview-skills,
+.job-summary-skills {
+  display: grid;
+  gap: var(--space-2);
+}
+.preview-skills p,
+.job-summary-fit {
+  margin: 0;
+}
+.job-summary-fit {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+li.skill-tag {
+  cursor: default;
+}
+li.skill-tag:hover {
+  border-color: var(--line);
+}
+li.skill-tag.is-mine:hover {
+  border-color: transparent;
+}
+.match-quiet .match-skills {
+  margin-top: var(--space-2);
+}
+.match-quiet .match-skills li {
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+.landing-skills,
+.company-skills {
+  margin: var(--space-3) 0;
 }

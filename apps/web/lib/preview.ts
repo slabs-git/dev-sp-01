@@ -1,4 +1,6 @@
 import "server-only";
+import { htmlToText } from "@samepath/core";
+import { skillLabel, skillsInText } from "@samepath/members";
 import {
   formatPosted,
   formatSalaryParts,
@@ -28,9 +30,10 @@ export type JobPreviewData = {
   companyVerified: boolean;
   path: string;
   location: string | null;
+  /** Skills the listing names, as labels: what the preview leads with. */
+  skills: string[];
+  /** Plain facts, pay among them. */
   facts: string[];
-  salary: { range: string; period: string } | null;
-  salaryFromText: boolean;
   posted: string | null;
   /** Sanitized description HTML. */
   descriptionHtml: string;
@@ -46,6 +49,7 @@ export function previewable(job: JobDetail | null): job is JobDetail {
 
 export function toPreview(job: JobDetail): JobPreviewData {
   const visa = job.visaSponsorship === "yes" ? VISA_LABEL.yes : "";
+  const pay = formatSalaryParts(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod);
   return {
     id: job.id,
     title: job.title,
@@ -55,14 +59,16 @@ export function toPreview(job: JobDetail): JobPreviewData {
     companyVerified: job.companyVerified,
     path: jobPath(job),
     location: job.location,
+    skills: job.closedAt
+      ? []
+      : skillsInText(`${job.title}\n${htmlToText(job.descriptionHtml)}`).map(skillLabel),
     facts: [
       REMOTE_LABEL[job.remoteType],
       SENIORITY_LABEL[job.seniority],
       EMPLOYMENT_LABEL[job.employmentType],
       visa,
+      pay ? `${pay.range} ${pay.period}` : "",
     ].filter((f): f is string => !!f),
-    salary: formatSalaryParts(job.salaryMin, job.salaryMax, job.salaryCurrency, job.salaryPeriod),
-    salaryFromText: job.salaryFromText,
     posted: formatPosted(job.postedAt),
     descriptionHtml: sanitizeDescription(job.descriptionHtml),
     closed: !!job.closedAt,

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { OgLeaf } from "./_components/OgLeaf";
 
-export const alt = "samepath: jobs that are real, recent and show their pay";
+export const alt = "samepath: show what you can do, find where it fits";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -50,7 +50,7 @@ export default function OpengraphImage() {
             letterSpacing: -2,
           }}
         >
-          Jobs that are real, recent and show their pay.
+          Show what you can do. Find where it fits.
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#6B6255" }}>
           Free for job seekers, always.

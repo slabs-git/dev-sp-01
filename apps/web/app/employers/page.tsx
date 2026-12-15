@@ -140,8 +140,9 @@ export default async function EmployersPage() {
           Free while we grow
         </h2>
         <p className="spec-statement">
-          Direct posts are free during launch. Every post needs a salary range: it keeps you
-          compliant with pay-transparency laws, and it’s why job seekers come here.
+          Direct posts are free during launch. Every post names the skills it needs, and we show job
+          seekers how theirs match. Posts also need a salary range, which keeps you compliant with
+          pay-transparency laws.
         </p>
       </section>
     </div>

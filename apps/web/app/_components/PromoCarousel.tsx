@@ -11,7 +11,6 @@ export interface PromoSlide {
   pitch: string;
   role: string;
   details: string;
-  salary: string | null;
 }
 
 const INTERVAL = 7000;
@@ -103,7 +102,6 @@ export function PromoCarousel({ slides }: { slides: PromoSlide[] }) {
                   {" · "}
                   {s.role}
                   {s.details ? ` · ${s.details}` : ""}
-                  {s.salary ? <span className="promo-salary sw-numeric"> · {s.salary}</span> : null}
                 </p>
               </div>
               <Link
@@ -112,7 +110,7 @@ export function PromoCarousel({ slides }: { slides: PromoSlide[] }) {
                 prefetch={false}
                 className="promo-cta"
               >
-                See the role and pay
+                See the role
                 <span className="sw-visually-hidden">
                   : {s.role} at {s.company}
                 </span>

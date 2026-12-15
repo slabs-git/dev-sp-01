@@ -22,7 +22,7 @@ export function layout(title: string, body: string): string {
 <p style="margin:0 0 24px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;">samepath</p>
 ${body}
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:12px;color:${COLORS.muted};">samepath · tech jobs that are real, recent and show their pay</p>
+<p style="margin:16px 0 0;font-size:12px;color:${COLORS.muted};">samepath · show what you can do, find where it fits</p>
 </td></tr></table></body></html>`;
 }
 
