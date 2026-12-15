@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { audit, signIn, signInAsAdmin } from "../e2e/helpers";
+import { audit, gotoEmployer, signIn, signInAsAdmin } from "../e2e/helpers";
 
 // Runs against a server in fake billing mode (BILLING_FAKE=1, see playwright.billing.config.ts):
 // checkout completes on our own site through the same event handler Stripe's webhook uses.
@@ -62,7 +62,7 @@ test("a promotion is paid before review, and refunded when it's turned down", as
   await signIn(employer, `paypromo-${unique()}@sage.example`, "/employers/claim");
   await employer.getByRole("button", { name: "Claim Sage Payments" }).click();
   await employer.waitForURL(/dashboard/);
-  await employer.getByRole("link", { name: "Promote a role" }).click();
+  await gotoEmployer(employer, "Promote");
   await expect(employer.getByText("14 days · $149")).toBeVisible();
   const headline = `Paid promo ${unique()} payments people trust`;
   await employer.getByLabel("Headline").fill(headline);
