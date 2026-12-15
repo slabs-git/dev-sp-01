@@ -11,6 +11,7 @@ import {
 } from "@samepath/employers";
 import { Button, Input } from "@samepath/ui";
 import { db } from "@/lib/db";
+import { requireCompanyFeature } from "@/lib/billing";
 import { requireManager } from "@/lib/employer";
 import { deleteTemplateAction, saveTemplateAction } from "../actions";
 import { EmployerNav } from "../_components/EmployerNav";
@@ -27,6 +28,7 @@ const hours = (h: number | null) =>
 export default async function OutreachPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { membership } = await requireManager(sp.company, "/employers/outreach");
+  await requireCompanyFeature(membership.companyId, "candidates", "/employers/outreach");
   const companyId = membership.companyId;
   const [overall, reasons, templates, listings] = await Promise.all([
     inviteStats(db(), companyId),

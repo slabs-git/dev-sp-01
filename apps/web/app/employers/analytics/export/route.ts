@@ -1,4 +1,5 @@
 import { analyticsCsv, can, monthStart, needByMonth, planningAccess } from "@samepath/planning";
+import { companyHas } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { currentUserId } from "@/lib/session";
 
@@ -9,6 +10,9 @@ export async function GET(req: Request) {
   const userId = await currentUserId();
   const access = userId ? await planningAccess(db(), userId, companyId) : null;
   if (!access || !can.analytics(access)) return new Response("Not found", { status: 404 });
+  if (!(await companyHas(companyId, "planning"))) {
+    return new Response("Analytics export is part of the Workforce plan", { status: 402 });
+  }
   const raw = params.get("from") ?? "";
   const from = /^\d{4}-\d{2}$/.test(raw) ? `${raw}-01` : monthStart(new Date());
   const csv = analyticsCsv(await needByMonth(db(), access, from, 12));

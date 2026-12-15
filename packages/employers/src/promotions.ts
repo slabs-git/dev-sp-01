@@ -40,6 +40,8 @@ export async function createPromotion(
   createdBy: string,
   input: PromotionInput,
   now = new Date(),
+  /** "unpaid" when billing is on: it waits for checkout before it reaches review. */
+  status: "pending" | "unpaid" = "pending",
 ): Promise<PromotionResult> {
   const parsed = PromotionInput.safeParse(input);
   if (!parsed.success) {
@@ -68,7 +70,7 @@ export async function createPromotion(
     .where(
       and(
         eq(promotions.companyId, companyId),
-        inArray(promotions.status, ["pending", "approved", "paused"]),
+        inArray(promotions.status, ["unpaid", "pending", "approved", "paused"]),
         gt(promotions.endsAt, now),
       ),
     );
@@ -86,6 +88,7 @@ export async function createPromotion(
       jobId: p.jobId,
       headline: p.headline,
       pitch: p.pitch,
+      status,
       startsAt: now,
       endsAt: new Date(now.getTime() + p.days * DAY),
       createdBy,
@@ -96,7 +99,7 @@ export async function createPromotion(
 }
 
 export type PromotionState =
-  "in_review" | "running" | "paused" | "not_approved" | "ended" | "scheduled";
+  "awaiting_payment" | "in_review" | "running" | "paused" | "not_approved" | "ended" | "scheduled";
 
 export interface CompanyPromotion {
   id: string;
@@ -115,17 +118,19 @@ export interface CompanyPromotion {
 }
 
 const stateOf = (status: string, startsAt: Date, endsAt: Date, now: Date): PromotionState =>
-  status === "pending"
-    ? "in_review"
-    : status === "rejected"
-      ? "not_approved"
-      : endsAt <= now
-        ? "ended"
-        : status === "paused"
-          ? "paused"
-          : startsAt > now
-            ? "scheduled"
-            : "running";
+  status === "unpaid"
+    ? "awaiting_payment"
+    : status === "pending"
+      ? "in_review"
+      : status === "rejected"
+        ? "not_approved"
+        : endsAt <= now
+          ? "ended"
+          : status === "paused"
+            ? "paused"
+            : startsAt > now
+              ? "scheduled"
+              : "running";
 
 export async function companyPromotions(
   db: Db,
@@ -153,6 +158,26 @@ export async function companyPromotions(
     clicks: p.clicks,
     ctr: p.impressions ? p.clicks / p.impressions : null,
   }));
+}
+
+/** Drop a promotion nobody paid for (the employer changed their mind at checkout). */
+export async function cancelUnpaidPromotion(
+  db: Db,
+  companyId: string,
+  id: string,
+): Promise<boolean> {
+  if (!UUID.test(id)) return false;
+  const rows = await db
+    .delete(promotions)
+    .where(
+      and(
+        eq(promotions.id, id),
+        eq(promotions.companyId, companyId),
+        eq(promotions.status, "unpaid"),
+      ),
+    )
+    .returning({ id: promotions.id });
+  return rows.length > 0;
 }
 
 /** Pause or resume a running promotion. */

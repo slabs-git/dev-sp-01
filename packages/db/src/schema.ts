@@ -754,7 +754,7 @@ export const promotions = pgTable(
       .references(() => jobs.id, { onDelete: "cascade" }),
     headline: text("headline").notNull(),
     pitch: text("pitch").notNull(),
-    /** pending → approved (runs between startsAt and endsAt) or rejected; paused by the employer. */
+    /** unpaid (waiting on checkout, when billing is on) → pending → approved (runs between startsAt and endsAt) or rejected; paused by the employer. */
     status: text("status").notNull().default("pending"),
     reviewNote: text("review_note"),
     startsAt: ts("starts_at").notNull(),
@@ -1221,4 +1221,81 @@ export const apiUsage = pgTable(
     calls: integer("calls").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.subject, t.month, t.tool] })],
+);
+
+// --- Billing ----------------------------------------------------------------------------------
+
+/** Who a purchase belongs to: a person (Plus, Developer API) or a company (Hire, Workforce). */
+export const billingOwner = pgEnum("billing_owner", ["user", "company"]);
+
+/**
+ * The Stripe customer behind a person or a company, so repeat purchases and the billing portal
+ * land on one record.
+ */
+export const billingCustomers = pgTable(
+  "billing_customers",
+  {
+    ownerType: billingOwner("owner_type").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    customerId: text("customer_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.ownerType, t.ownerId] }),
+    uniqueIndex("billing_customers_customer_key").on(t.customerId),
+  ],
+);
+
+/**
+ * A recurring plan someone pays for. One row per Stripe subscription (or per fake checkout in
+ * test mode); its status follows Stripe's, so "active" and "trialing" grant the plan.
+ */
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: id(),
+    ownerType: billingOwner("owner_type").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    /** A plan key from @samepath/billing's catalog: plus, developer, hire, workforce. */
+    plan: text("plan").notNull(),
+    status: text("status").notNull(),
+    /** Monthly price in cents when it was bought, for the revenue view. */
+    amountCents: integer("amount_cents").notNull(),
+    providerRef: text("provider_ref").notNull(),
+    currentPeriodEnd: ts("current_period_end"),
+    cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("subscriptions_provider_ref_key").on(t.providerRef),
+    index("subscriptions_owner_idx").on(t.ownerType, t.ownerId),
+  ],
+);
+
+/** One-off payments (promotions today). Refunded when the promotion isn't approved. */
+export const payments = pgTable(
+  "payments",
+  {
+    id: id(),
+    ownerType: billingOwner("owner_type").notNull(),
+    ownerId: uuid("owner_id").notNull(),
+    /** What was bought, e.g. "promotion". */
+    item: text("item").notNull(),
+    /** The bought thing's id, e.g. a promotions id. */
+    itemId: uuid("item_id").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    /** open (checkout started) → paid → refunded. */
+    status: text("status").notNull().default("open"),
+    /** The checkout session id; the payment intent id once paid (needed to refund). */
+    checkoutRef: text("checkout_ref"),
+    paymentRef: text("payment_ref"),
+    paidAt: ts("paid_at"),
+    refundedAt: ts("refunded_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("payments_item_idx").on(t.item, t.itemId),
+    uniqueIndex("payments_checkout_ref_key").on(t.checkoutRef),
+  ],
 );

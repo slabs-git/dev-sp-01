@@ -17,6 +17,7 @@ import {
   STRONG_MATCH,
   TEAM_ROLE_LABEL,
 } from "@samepath/employers";
+import { companyHas } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { requireJobAccess } from "@/lib/employer";
 import { Button } from "@samepath/ui";
@@ -56,7 +57,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
   );
   const insights = await jobInsights(db(), membership.companyId, id);
   if (!insights) notFound();
-  const [matches, counts, team, outreach, reasons, outcome, templates, pipeline] =
+  const [matches, counts, team, outreach, reasons, outcome, templates, pipeline, unlocked] =
     await Promise.all([
       matchCandidates(db(), membership.companyId, id, { limit: 12 }),
       pipelineCounts(db(), membership.companyId),
@@ -66,6 +67,7 @@ export default async function JobControlPage({ params, searchParams }: Props) {
       getOutcome(db(), membership.companyId, id),
       listTemplates(db(), membership.companyId),
       jobPipeline(db(), membership.companyId, id, userId),
+      companyHas(membership.companyId, "candidates"),
     ]);
   const inPipeline = (pipeline ?? [])
     .flatMap((c) => c.cards)
@@ -201,6 +203,24 @@ export default async function JobControlPage({ params, searchParams }: Props) {
               <p className="sw-muted">
                 We show open-to-work candidates for approved, open listings only.
               </p>
+            </div>
+          ) : !unlocked && candidates.length ? (
+            <div className="upgrade-callout">
+              <p className="sw-body-strong">
+                {candidates.length >= 12 ? "12+" : String(candidates.length)} open-to-work{" "}
+                {candidates.length === 1 ? "person matches" : "people match"} this role
+                {strong ? `, ${String(strong)} of them strongly` : ""}.
+              </p>
+              <p className="sw-muted">
+                See who they are, invite them to apply and track replies with the Hire plan. Try it
+                free for 14 days.
+              </p>
+              <Link
+                className="sw-btn sw-btn-primary sw-btn-md"
+                href={`/employers/billing?company=${membership.companyId}&feature=candidates&back=${encodeURIComponent(`/employers/jobs/${insights.id}`)}`}
+              >
+                See your matches
+              </Link>
             </div>
           ) : candidates.length ? (
             <ol className="cand-list">

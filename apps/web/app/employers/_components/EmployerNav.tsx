@@ -47,6 +47,12 @@ const GROUPS = [
         path: "/employers/company",
         roles: ["owner", "recruiter"],
       },
+      {
+        id: "billing",
+        label: "Plan",
+        path: "/employers/billing",
+        roles: ["owner", "recruiter", "finance"],
+      },
     ],
   },
 ] as const satisfies readonly {

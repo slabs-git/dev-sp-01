@@ -28,6 +28,7 @@ import {
 import { track } from "@samepath/ops";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { requireCompanyFeature } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { tell } from "@/lib/notify";
 import { requireUserId } from "@/lib/session";
@@ -40,6 +41,7 @@ async function planner(formData: FormData, next: string): Promise<PlanningAccess
   const userId = await requireUserId(next);
   const access = await planningAccess(db(), userId, text(formData, "companyId"));
   if (!access) redirect("/employers/claim");
+  await requireCompanyFeature(access.companyId, "planning", next);
   return access;
 }
 

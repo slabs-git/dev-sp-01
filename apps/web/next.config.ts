@@ -12,8 +12,9 @@ const csp = [
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  // Google sign-in redirects the form post to Google; Chrome checks form-action on that redirect.
-  "form-action 'self' https://accounts.google.com",
+  // Google sign-in and Stripe checkout redirect a form post off-site; Chrome checks form-action on
+  // those redirects.
+  "form-action 'self' https://accounts.google.com https://checkout.stripe.com https://billing.stripe.com",
   "object-src 'none'",
 ].join("; ");
 

@@ -117,6 +117,7 @@ export {
   recordPromotionClick,
   recordPromotionImpressions,
   reviewPromotion,
+  cancelUnpaidPromotion,
   setPromotionPaused,
   type CompanyPromotion,
   type LivePromotion,

@@ -11,11 +11,14 @@ export function PromoteForm({
   companyId,
   action,
   error,
+  prices,
 }: {
   roles: Role[];
   companyId: string;
   action: (formData: FormData) => Promise<void>;
   error?: { field: string; message: string } | undefined;
+  /** Price per length (e.g. "$149") when promotions are paid; absent while they're free. */
+  prices?: Record<number, string> | undefined;
 }) {
   const [jobId, setJobId] = useState(roles[0]?.id ?? "");
   const [headline, setHeadline] = useState("");
@@ -103,17 +106,25 @@ export function PromoteForm({
           {[7, 14, 30].map((d) => (
             <label key={d} className="sp-check">
               <input type="radio" name="days" value={d} defaultChecked={d === 14} />
-              <span>{d} days</span>
+              <span>
+                {d} days
+                {prices?.[d] ? (
+                  <span className="sw-numeric promote-price"> · {prices[d]}</span>
+                ) : null}
+              </span>
             </label>
           ))}
         </fieldset>
         <p className="sw-small sw-muted">
-          We review promotions within one business day. They show under the home page search,
-          labelled “Promoted”, take turns with other promotions, and stop when the role closes.
+          {prices
+            ? "You pay at checkout, then we review it within one business day. If we don’t approve it, you get a full refund. "
+            : "We review promotions within one business day. "}
+          They show under the home page search, labelled “Promoted”, take turns with other
+          promotions, and stop when the role closes.
         </p>
         <div>
           <Button type="submit" variant="primary">
-            Submit for review
+            {prices ? "Continue to payment" : "Submit for review"}
           </Button>
         </div>
       </form>

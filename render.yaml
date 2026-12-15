@@ -57,3 +57,7 @@ services:
         sync: false
       - key: VAPID_SUBJECT
         value: mailto:support@samepath.io
+      - key: STRIPE_SECRET_KEY # leave unset and nothing is for sale (see docs/billing.md)
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
