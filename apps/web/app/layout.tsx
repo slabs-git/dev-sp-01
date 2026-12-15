@@ -8,7 +8,6 @@ import "./polish.css";
 import "./resume.css";
 import "./crafted.css";
 import "./billing.css";
-import "./employers/ats.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";

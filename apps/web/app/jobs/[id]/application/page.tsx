@@ -3,6 +3,7 @@ import { APPLICATION_NOTE_MAX, applyTarget, myApplication } from "@samepath/empl
 import { getProfile, skillsInText } from "@samepath/members";
 import { getJob } from "@samepath/search";
 import { Button, Card } from "@samepath/ui";
+import "../../../employers/ats.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
