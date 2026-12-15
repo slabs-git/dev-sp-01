@@ -13,6 +13,7 @@ import {
   STAGE_LABEL,
   STAGES,
 } from "@samepath/employers";
+import { BLOCK_TYPE_LABEL, fitLine, PROOF_HINT, PROOF_LABEL, skillLabel } from "@samepath/members";
 import { Button } from "@samepath/ui";
 import { db } from "@/lib/db";
 import { requireJobAccess } from "@/lib/employer";
@@ -158,6 +159,89 @@ export default async function CandidatePage({ params, searchParams }: Props) {
             )}
           </section>
 
+          {detail.proof.length ? (
+            <section aria-labelledby="proof-h" className="cand-section proof-view">
+              <h2 id="proof-h" className="sw-h2">
+                Proof for this role
+              </h2>
+              <p className="proof-view-line">
+                {fitLine({
+                  wanted: detail.jobSkills,
+                  matched: c.matched,
+                  proven: c.proven,
+                })}
+                .{" "}
+                <span className="sw-muted">
+                  Each skill the role needs, next to the strongest evidence on their profile.
+                </span>
+              </p>
+              <ul className="proof-rows">
+                {detail.proof.map((row) => (
+                  <li key={row.skill} className="proof-row" data-level={row.level ?? "missing"}>
+                    <div className="proof-row-skill">
+                      <span className="proof-row-name">{skillLabel(row.skill)}</span>
+                      <span
+                        className="proof-level"
+                        data-level={row.level ?? "missing"}
+                        title={row.level ? PROOF_HINT[row.level] : undefined}
+                      >
+                        {row.level ? PROOF_LABEL[row.level] : "No proof yet"}
+                      </span>
+                    </div>
+                    <div className="proof-row-evidence">
+                      {row.evidence.length ? (
+                        row.evidence.map((ev) => (
+                          <div key={ev.blockId} className="proof-evidence">
+                            <p className="proof-evidence-title">
+                              <strong>{ev.title}</strong>
+                              {ev.org ? ` · ${ev.org}` : ""}
+                              <span className="sw-small sw-muted">
+                                {" "}
+                                · {BLOCK_TYPE_LABEL[ev.type]}
+                              </span>
+                            </p>
+                            {ev.outcome ? (
+                              <p className="proof-evidence-outcome">{ev.outcome}</p>
+                            ) : (
+                              <p className="sw-small sw-muted">No outcome written for this one.</p>
+                            )}
+                            {ev.backing.length ? (
+                              <p className="proof-evidence-backing sw-small">
+                                {ev.backing.join(" · ")}
+                                {ev.link ? (
+                                  <>
+                                    {" · "}
+                                    <a
+                                      href={ev.link}
+                                      rel="noopener noreferrer nofollow"
+                                      target="_blank"
+                                    >
+                                      Open the link
+                                    </a>
+                                  </>
+                                ) : null}
+                              </p>
+                            ) : null}
+                          </div>
+                        ))
+                      ) : (
+                        <p className="sw-muted proof-gap">
+                          Not on their profile. Worth asking about when you talk: “Tell me about a
+                          time you used {skillLabel(row.skill)}.”
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="sw-small sw-muted">
+                Stated: named only. Shown: a milestone says what came of it. Backed: a certificate,
+                a work sample, a work email or a vouch stands behind it. samepath doesn’t test
+                skills itself.
+              </p>
+            </section>
+          ) : null}
+
           {detail.source === "applied" ? (
             <section aria-labelledby="app-h" className="cand-section ats-application">
               <h2 id="app-h" className="sw-h2">
@@ -264,7 +348,7 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                       once you’ve been in touch.
                     </>
                   ) : (
-                    "They applied directly and kept their email private. Move them along here, and they’ll see the role’s status in their own tracker."
+                    "They applied directly and kept their email private. Move them along here: they see each stage in their own applications list and get a short notice."
                   )}
                 </p>
               ) : c.hidden ? (
@@ -316,6 +400,12 @@ export default async function CandidatePage({ params, searchParams }: Props) {
                       <label className="sw-field-label sw-small" htmlFor="reason-select">
                         Reason, only your team sees it
                       </label>
+                      {detail.source === "applied" ? (
+                        <p className="sw-small sw-muted">
+                          They’re told kindly that you’re not moving forward, so nobody is left
+                          waiting. The reason stays with your team.
+                        </p>
+                      ) : null}
                       <select
                         id="reason-select"
                         name="reason"

@@ -21,7 +21,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
-import { isMember, recordJobEvent } from "@samepath/employers";
+import { isMember, recordJobEvent, replyRecord } from "@samepath/employers";
 import { track } from "@samepath/ops";
 import {
   clickedApply,
@@ -213,6 +213,9 @@ export default async function JobPage({ params, searchParams }: Props) {
       ])
     : [false, undefined, false, null];
 
+  // Earned by answering applicants within a week; only for roles people apply to here.
+  const repliesFast =
+    job.applyOnSamepath && !job.closedAt ? (await replyRecord(db(), job.companyId)).badge : false;
   const description = sanitizeDescription(job.descriptionHtml);
   const wanted = job.closedAt
     ? []
@@ -458,6 +461,14 @@ export default async function JobPage({ params, searchParams }: Props) {
               <dt>Last checked</dt>
               <dd>{formatPosted(job.lastSeenAt)?.replace("Posted ", "") ?? "recently"}</dd>
             </dl>
+            {repliesFast ? (
+              <p
+                className="reply-badge"
+                title={`${job.companyName} answered at least 9 in 10 recent applicants within 7 days`}
+              >
+                <span aria-hidden="true">✓</span> Replies within a week
+              </p>
+            ) : null}
             {job.closedAt ? null : job.applyOnSamepath ? (
               <ButtonLink href={`/jobs/${job.id}/application`} variant="primary" block>
                 Apply with your samepath profile

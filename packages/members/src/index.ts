@@ -214,3 +214,20 @@ export {
   type SetPasswordResult,
   type SignUpResult,
 } from "./passwords.js";
+export {
+  blockBacking,
+  blockLevel,
+  fitLine,
+  MUST_HAVE_MAX,
+  PROOF_HINT,
+  PROOF_LABEL,
+  PROOF_LEVELS,
+  proofAtLeast,
+  roleFit,
+  roleSkills,
+  skillProof,
+  type ProofEvidence,
+  type ProofLevel,
+  type RoleFit,
+  type SkillProof,
+} from "./proof.js";

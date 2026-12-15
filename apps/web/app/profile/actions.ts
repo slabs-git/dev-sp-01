@@ -72,6 +72,7 @@ export async function addBlockAction(formData: FormData) {
     outcomes: text(formData, "outcomes"),
     skills: text(formData, "skills"),
     credentialUrl: text(formData, "credentialUrl"),
+    sampleUrl: text(formData, "sampleUrl"),
   });
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

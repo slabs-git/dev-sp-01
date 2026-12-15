@@ -5284,3 +5284,19 @@ html[data-cookie-seen] .cookie-notice {
 .account-password .auth-form + form {
   margin-top: var(--space-2);
 }
+
+/* Earned by answering applicants within a week (employers/loop.ts). */
+.reply-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fern-soft);
+  color: var(--fern);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.tracked-from-team {
+  margin: 0;
+}

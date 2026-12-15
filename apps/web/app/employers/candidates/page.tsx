@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   companyListings,
   hasFilters,
+  invitesThisMonth,
   listTalentSearches,
   markTalentSearchViewed,
   parseTalentFilters,
@@ -11,7 +12,7 @@ import {
   talentQuery,
   type TalentResult,
 } from "@samepath/employers";
-import { RARITIES, RARITY_LABEL, skillLabel } from "@samepath/members";
+import { PROOF_LABEL, RARITIES, RARITY_LABEL, skillLabel } from "@samepath/members";
 import { Button } from "@samepath/ui";
 import { db } from "@/lib/db";
 import { requireCompanyFeature } from "@/lib/billing";
@@ -37,17 +38,18 @@ export default async function FindCandidatesPage({ searchParams }: Props) {
   await requireCompanyFeature(membership.companyId, "candidates", "/employers/candidates");
   const companyId = membership.companyId;
   const params = new URLSearchParams();
-  for (const k of ["skills", "place", "work", "verified", "tier"]) {
+  for (const k of ["skills", "place", "work", "verified", "tier", "proof"]) {
     const v = sp[k];
     if (v) params.set(k, v);
   }
   const filters = parseTalentFilters(params);
   const searching = hasFilters(filters);
   if (sp.open) await markTalentSearchViewed(db(), userId, sp.open);
-  const [found, saved, listings] = await Promise.all([
+  const [found, saved, listings, quota] = await Promise.all([
     searchTalent(db(), companyId, filters),
     listTalentSearches(db(), companyId, userId),
     companyListings(db(), companyId),
+    invitesThisMonth(db(), companyId),
   ]);
   const live = listings.filter((l) => l.status === "live");
   const query = talentQuery(filters);
@@ -62,6 +64,11 @@ export default async function FindCandidatesPage({ searchParams }: Props) {
           <p className="sw-muted team-lede">
             Everyone open to work on samepath, searched by skill, place and proof. You see skills,
             work and verification. Never a photo, email address or pay expectations.
+          </p>
+          <p className="sw-small sw-muted">
+            Only people who switched on “open to work” appear here.{" "}
+            <strong className="sw-numeric">{quota.left}</strong> of {quota.limit} invites left this
+            month. Each invite tells the person which of the role’s skills they show.
           </p>
         </div>
       </header>
@@ -132,6 +139,16 @@ export default async function FindCandidatesPage({ searchParams }: Props) {
                 ))}
               </select>
             </div>
+            <div className="sw-field">
+              <label htmlFor="t-proof" className="sw-field-label">
+                Proof for those skills
+              </label>
+              <select id="t-proof" name="proof" className="sw-input" defaultValue={filters.proof}>
+                <option value="">Any</option>
+                <option value="shown">Shown or backed</option>
+                <option value="backed">Backed only</option>
+              </select>
+            </div>
             <label className="sw-check talent-verified">
               <input type="checkbox" name="verified" value="1" defaultChecked={filters.verified} />
               <span>Verified work only</span>
@@ -181,9 +198,13 @@ export default async function FindCandidatesPage({ searchParams }: Props) {
                   </div>
                   <ul className="cand-skills" aria-label={`Skills for ${c.name}`}>
                     {c.matched.map((s) => (
-                      <li key={s} className="has">
+                      <li key={s} className="has" data-level={c.levels[s]}>
                         <span aria-hidden="true">✓</span> {skillLabel(s)}
                         <span className="sw-visually-hidden"> (searched)</span>
+                        <span className="cand-skill-level">
+                          {" "}
+                          · {PROOF_LABEL[c.levels[s] ?? "stated"]}
+                        </span>
                       </li>
                     ))}
                     {c.otherSkills.map((s) => (

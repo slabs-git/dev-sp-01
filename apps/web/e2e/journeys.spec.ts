@@ -253,3 +253,160 @@ test("people apply on samepath and the team moves them through the stages", asyn
   await expect(page.getByText("Reason: Hired someone else")).toBeVisible();
   await audit(page);
 });
+
+test("fit with proof: must-haves rank applicants, proof is laid out, and the applicant hears back", async ({
+  page,
+  browser,
+}) => {
+  const id = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+  await signIn(page, `owner@fit-${id}.example`, "/employers/claim");
+  await page.getByLabel("Company name").fill(`Fit Co ${id}`);
+  await page.getByRole("button", { name: "Create and claim" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
+  await page.getByLabel("Job title").fill("Workforce Planner");
+  await page.getByLabel("Location").fill("Remote");
+  await page.getByLabel("Minimum").fill("70000");
+  await page.getByLabel("Maximum").fill("90000");
+  await page
+    .getByLabel("Description")
+    .fill(
+      "Plan staffing for our support team using SQL, Excel, Forecasting and Tableau. A bachelor’s degree is preferred. ".repeat(
+        3,
+      ),
+    );
+  // The form reads the draft: it offers the skills it found and asks about the degree.
+  await expect(page.getByRole("button", { name: "+ Forecasting" })).toBeVisible();
+  await expect(page.getByText(/Your post asks for a degree/)).toBeVisible();
+  await page.getByRole("button", { name: "+ SQL" }).click();
+  await page.getByRole("button", { name: "+ Forecasting" }).click();
+  await page.getByRole("button", { name: "+ Excel" }).click();
+  await expect(page.getByLabel(/^Must-have skills/)).toHaveValue("SQL, Forecasting, Excel");
+  await audit(page);
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Job submitted. We review direct posts within one business day.",
+  );
+  const href = await page
+    .locator(".roles-list .roles-row")
+    .filter({ hasText: "Workforce Planner" })
+    .getByRole("link", { name: "Workforce Planner", exact: true })
+    .getAttribute("href");
+  const jobId = new URL(href!, "http://x").pathname.split("/")[3]!;
+  const companyId = new URL(href!, "http://x").searchParams.get("company")!;
+  await withDb(async (db) => {
+    const { jobs } = await import("@samepath/db");
+    const { eq } = await import("drizzle-orm");
+    await db.update(jobs).set({ reviewStatus: "approved" }).where(eq(jobs.id, jobId));
+  });
+
+  // A job seeker sees their own fit before applying, and which skill is missing.
+  const { baseURL, viewport, userAgent, isMobile, hasTouch } = test.info().project.use;
+  const seekerContext = await browser.newContext({
+    baseURL: baseURL ?? "",
+    ...(viewport ? { viewport } : {}),
+    ...(userAgent ? { userAgent } : {}),
+    ...(isMobile ? { isMobile } : {}),
+    ...(hasTouch ? { hasTouch } : {}),
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL ?? "",
+          localStorage: [{ name: "samepath:cookie-notice-seen", value: "1" }],
+        },
+      ],
+    },
+  });
+  const seeker = await seekerContext.newPage();
+  const email = `planner-${id}@example.com`;
+  await signIn(seeker, email, `/jobs/${jobId}/application`);
+  await withDb(async (db) => {
+    const { users } = await import("@samepath/db");
+    const { eq } = await import("drizzle-orm");
+    const { addBlock, updateProfile } = await import("@samepath/members");
+    const [u] = await db.select().from(users).where(eq(users.email, email));
+    await updateProfile(db, u!.id, {
+      headline: `Scheduler ${id} moving into planning`,
+      salaryFloor: "",
+      visibleToRecruiters: false,
+      remotePref: "remote",
+      locations: "Austin",
+    });
+    await addBlock(db, u!.id, {
+      title: "Scheduling Lead",
+      org: "Acme Support",
+      outcomes: "Cut overtime 18% with a weekly SQL report",
+      skills: "SQL",
+    });
+    await addBlock(db, u!.id, { title: "Excel course", type: "education", skills: "Excel" });
+  });
+  await seeker.reload();
+  await expect(seeker.locator(".apply-fit-line")).toContainText(
+    "You show 2 of 3 skills this role needs, 1 with proof",
+  );
+  await expect(seeker.locator(".apply-missing")).toContainText("Forecasting");
+  await audit(seeker);
+  await seeker.getByRole("button", { name: "Send application" }).click();
+  await expect(seeker.getByRole("heading", { name: "Application sent" })).toBeVisible();
+
+  // The board counts the must-haves, names the gap, and shows what the role is measured on.
+  await page.goto(`/employers/jobs/${jobId}/pipeline?company=${companyId}`);
+  const strip = page.locator(".role-skills");
+  await expect(strip).toContainText("Must-have skills");
+  await expect(strip.locator(".role-skills-list li")).toHaveText(["SQL", "Forecasting", "Excel"]);
+  await expect(strip).toContainText("· 1 one skill away");
+  await expect(strip).toContainText("This post asks for a degree");
+  const card = page.locator(".pipe-col[data-stage='applied'] .pipe-card");
+  await expect(card.locator(".pipe-card-fitline")).toHaveText("2 of 3 skills, 1 with proof");
+  await expect(card.locator(".pipe-card-score")).toHaveText("2/3");
+  await expect(card.locator(".pipe-card-away")).toHaveText("One skill away: Forecasting");
+  await expect(card).toContainText(`Scheduler ${id}`);
+  await audit(page);
+
+  // Skills-first hides who they are until the candidate page.
+  await page.getByRole("button", { name: /^Skills-first cards: Off/ }).click();
+  await expect(page.getByRole("status").first()).toContainText("Skills-first is on");
+  await expect(card).not.toContainText(`Scheduler ${id}`);
+  await expect(card.locator(".pipe-card-name")).toHaveText(/^Candidate [0-9A-F]{4}$/);
+  await audit(page);
+
+  // Changing the must-haves recounts everyone.
+  await page.getByText("Change must-haves").click();
+  await page.getByRole("textbox", { name: /^Must-have skills/ }).fill("SQL, Excel");
+  await page.getByRole("button", { name: "Save must-haves" }).click();
+  await expect(page.getByRole("status").first()).toContainText("Must-have skills saved");
+  await expect(card.locator(".pipe-card-fitline")).toHaveText("2 of 2 skills, 1 with proof");
+  await page.getByText("Change must-haves").click();
+  await page.getByRole("textbox", { name: /^Must-have skills/ }).fill("SQL, Forecasting, Excel");
+  await page.getByRole("button", { name: "Save must-haves" }).click();
+  await expect(card.locator(".pipe-card-fitline")).toHaveText("2 of 3 skills, 1 with proof");
+
+  // The candidate page lays the proof out skill by skill, gap included.
+  await card.locator(".pipe-card-name").click();
+  const proof = page.locator(".proof-view");
+  await expect(proof.locator(".proof-row")).toHaveCount(3);
+  await expect(proof.locator(".proof-row[data-level='shown']")).toContainText(
+    "Cut overtime 18% with a weekly SQL report",
+  );
+  await expect(proof.locator(".proof-row[data-level='stated']")).toContainText("Excel");
+  await expect(proof.locator(".proof-row[data-level='missing']")).toContainText(
+    "Tell me about a time you used Forecasting",
+  );
+  await audit(page);
+
+  // Each move reaches the applicant: their list shows the team's stage, and a pass closes it kindly.
+  await page.getByRole("button", { name: "Move to Screening" }).click();
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Screening.");
+  await seeker.goto("/saved?tab=applications");
+  await expect(seeker.locator(".tracked-from-team")).toContainText("From the team: In review.");
+  await audit(seeker);
+  await seeker.goto("/notifications");
+  await expect(seeker.getByText("Workforce Planner: In review")).toBeVisible();
+
+  await page.getByLabel("Reason, only your team sees it").selectOption("Pay expectations");
+  await page.getByRole("button", { name: /^Pass on/ }).click();
+  await seeker.goto("/saved?tab=applications");
+  await expect(seeker.locator(".tracked-from-team")).toContainText("Not moving forward");
+  expect(await seeker.content()).not.toContain("Pay expectations");
+  await seekerContext.close();
+});

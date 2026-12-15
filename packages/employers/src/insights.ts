@@ -24,7 +24,17 @@ import {
   users,
   type Db,
 } from "@samepath/db";
-import { cardSummary, getProfile, skillKey, skillsInText, type Rarity } from "@samepath/members";
+import {
+  cardSummary,
+  getProfile,
+  roleFit,
+  roleSkills,
+  skillKey,
+  skillLabel,
+  skillsInText,
+  type ProofLevel,
+  type Rarity,
+} from "@samepath/members";
 import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 
 const DAY = 86_400_000;
@@ -373,6 +383,10 @@ export interface CandidateMatch {
   score: number;
   matched: string[];
   missing: string[];
+  /** Matched skills that a milestone shows or something backs. */
+  proven: string[];
+  /** Proof level for each matched skill. */
+  levels: Record<string, ProofLevel>;
   workPref: "remote" | "hybrid" | "onsite" | "unknown";
   locations: string[];
   recent: { title: string; org: string | null; type: string }[];
@@ -416,9 +430,17 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
 
-/** Skill match first; among equals, verified and complete profiles rise. */
+/** The skills a role is measured on: its must-haves, or the skills found in its text. */
+export const jobSkillsOf = (job: {
+  title: string;
+  descriptionText: string;
+  mustHaveSkills?: string[] | null;
+}) => roleSkills(job.mustHaveSkills, skillsInText(`${job.title}\n${job.descriptionText}`));
+
+/** Skill match first, then how many of those skills have proof; verified and complete profiles next. */
 export const byBestMatch = (a: CandidateMatch, b: CandidateMatch) =>
   b.score - a.score ||
+  b.proven.length - a.proven.length ||
   b.verified - a.verified ||
   b.strength - a.strength ||
   b.activeAt.getTime() - a.activeAt.getTime();
@@ -509,6 +531,8 @@ export async function describeCandidates(
         score: 0,
         matched: [],
         missing: [],
+        proven: [],
+        levels: {},
         workPref: "unknown",
         locations: [],
         recent: [],
@@ -517,8 +541,8 @@ export async function describeCandidates(
     }
     const profile = await getProfile(db, userId);
     const summary = cardSummary(profile);
-    const mine = new Set(profile.blocks.flatMap((b) => b.skills.map(skillKey)));
-    const matched = jobSkills.filter((s) => mine.has(s));
+    const fit = roleFit(jobSkills, profile);
+    const matched = fit.matched;
     out.push({
       ...base,
       hidden: false,
@@ -529,7 +553,9 @@ export async function describeCandidates(
       verified: summary.verified,
       score: jobSkills.length ? Math.round((matched.length / jobSkills.length) * 100) : 0,
       matched,
-      missing: jobSkills.filter((s) => !matched.includes(s)),
+      missing: fit.missing,
+      proven: fit.proven,
+      levels: fit.levels,
       workPref: profile.remotePref,
       locations: profile.locations,
       recent: profile.blocks
@@ -550,7 +576,7 @@ export async function matchCandidates(
 ): Promise<{ jobSkills: string[]; candidates: CandidateMatch[] } | null> {
   const job = await ownJob(db, companyId, jobId);
   if (!job) return null;
-  const jobSkills = skillsInText(`${job.title}\n${job.descriptionText}`);
+  const jobSkills = jobSkillsOf(job);
   // Only live listings see candidates: otherwise unreviewed posts with varied pay ranges could be
   // used to work out people's private salary floors.
   if (!jobSkills.length || statusOf(job) !== "live") return { jobSkills, candidates: [] };
@@ -587,6 +613,7 @@ export async function strongMatchIds(
     id: string;
     title: string;
     text: string;
+    mustHave?: string[] | null;
     max: number | null;
     period: string | null;
   }[],
@@ -595,7 +622,7 @@ export async function strongMatchIds(
   if (!rows.length) return out;
   const pool = await candidatePool(db);
   for (const j of rows) {
-    const wanted = skillsInText(`${j.title}\n${j.text}`);
+    const wanted = roleSkills(j.mustHave, skillsInText(`${j.title}\n${j.text}`));
     const maxAnnual = annual(j.max, j.period);
     const ids: string[] = [];
     if (wanted.length) {
@@ -618,6 +645,7 @@ export async function matchCounts(db: Db, companyId: string): Promise<Map<string
       id: jobs.id,
       title: jobs.title,
       text: jobs.descriptionText,
+      mustHave: jobs.mustHaveSkills,
       max: jobs.salaryMax,
       period: jobs.salaryPeriod,
     })
@@ -637,10 +665,40 @@ export async function matchCounts(db: Db, companyId: string): Promise<Map<string
 
 // --- Invites ----------------------------------------------------------------------------------
 
+/** Invites a company can send in one calendar month. A cap keeps inboxes clean and replies high. */
+export const INVITES_PER_MONTH = 50;
+
+const monthStart = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+/** Invites this company has sent since the first of the month (UTC), and how many are left. */
+export async function invitesThisMonth(
+  db: Db,
+  companyId: string,
+  now = new Date(),
+): Promise<{ sent: number; left: number; limit: number }> {
+  const none = { sent: 0, left: INVITES_PER_MONTH, limit: INVITES_PER_MONTH };
+  if (!UUID.test(companyId)) return none;
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(jobInvites)
+    .where(and(eq(jobInvites.companyId, companyId), gte(jobInvites.createdAt, monthStart(now))));
+  const sent = row?.n ?? 0;
+  return { sent, left: Math.max(0, INVITES_PER_MONTH - sent), limit: INVITES_PER_MONTH };
+}
+
+/** "You show 4 of 5 skills this role needs: SQL, Forecasting…", or null when there's no overlap. */
+export function inviteFitLine(matched: string[], wanted: string[]): string | null {
+  if (!matched.length || !wanted.length) return null;
+  const names = matched.slice(0, 5).map(skillLabel).join(", ");
+  return `You show ${matched.length} of ${wanted.length} skill${wanted.length === 1 ? "" : "s"} this role needs: ${names}.`;
+}
+
 export type InviteResult =
   | {
       ok: true;
       inviteId: string;
+      /** Why this person: their skills counted against the role's. */
+      fit: string | null;
       email: string;
       firstName: string | null;
       jobTitle: string;
@@ -652,6 +710,7 @@ export type InviteResult =
 export async function inviteCandidate(
   db: Db,
   input: { companyId: string; jobId: string; userId: string; invitedBy: string; note?: string },
+  now = new Date(),
 ): Promise<InviteResult> {
   const job = await ownJob(db, input.companyId, input.jobId);
   if (!job || statusOf(job) !== "live")
@@ -663,6 +722,12 @@ export async function inviteCandidate(
     .innerJoin(profiles, eq(profiles.userId, users.id))
     .where(and(eq(users.id, input.userId), isNull(users.deletedAt)));
   if (!person?.open) return { ok: false, message: "That candidate isn’t open to work any more." };
+  const quota = await invitesThisMonth(db, input.companyId, now);
+  if (!quota.left)
+    return {
+      ok: false,
+      message: `You’ve sent all ${quota.limit} invites for this month. The count starts again on the 1st.`,
+    };
   const note = input.note?.trim().slice(0, 500) || null;
   const rows = await db
     .insert(jobInvites)
@@ -709,9 +774,12 @@ export async function inviteCandidate(
     .select({ name: companies.name })
     .from(companies)
     .where(eq(companies.id, input.companyId));
+  const wanted = jobSkillsOf(job);
+  const fit = roleFit(wanted, await getProfile(db, input.userId));
   return {
     ok: true,
     inviteId: made.id,
+    fit: inviteFitLine(fit.matched, wanted),
     email: person.email,
     firstName: person.name?.trim().split(/\s+/)[0] ?? null,
     jobTitle: job.title,

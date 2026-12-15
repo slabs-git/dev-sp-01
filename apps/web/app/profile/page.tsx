@@ -118,7 +118,13 @@ export default async function ProfilePage({ searchParams }: Props) {
     plan.map((s) => s.key),
     AI_TERMS,
   );
-  const draft = sp.draft === "education" || sp.draft === "certification" ? sp.draft : undefined;
+  const draft =
+    sp.draft === "education" ||
+    sp.draft === "certification" ||
+    sp.draft === "experience" ||
+    sp.draft === "project"
+      ? sp.draft
+      : undefined;
   const summary = cardSummary(profile);
   const next = nextRarity(profile);
   const parts = strengthByGroup(profile);
@@ -507,6 +513,15 @@ export default async function ProfilePage({ searchParams }: Props) {
               placeholder="https://"
               hint="The issuer’s page where anyone can check it, like a Credly badge. For a certification, Started is when it was issued and Ended is when it expires."
               error={sp.field === "block-credentialUrl" ? sp.error : undefined}
+            />
+            <Input
+              name="sampleUrl"
+              type="url"
+              label="Link to the work (optional)"
+              inputMode="url"
+              placeholder="https://"
+              hint="A report, a repository, a portfolio page: anything public that shows the work itself. Employers see skills on this milestone as backed."
+              error={sp.field === "block-sampleUrl" ? sp.error : undefined}
             />
             <div>
               <Button type="submit" variant="primary">

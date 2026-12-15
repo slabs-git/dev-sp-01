@@ -23,6 +23,9 @@ import {
   jobAccess,
   jobTeam,
   moveCandidate,
+  applicantUpdate,
+  setMustHaves,
+  setSkillsFirst,
   PostInput,
   postJob,
   removeCollaborator,
@@ -153,6 +156,7 @@ const FIELDS = [
   "description",
   "applyMethod",
   "applyUrl",
+  "mustHaveSkills",
 ] as const;
 
 export async function postJobAction(formData: FormData) {
@@ -231,13 +235,14 @@ export async function inviteCandidateAction(formData: FormData) {
       note,
       profileUrl: `${siteUrl()}/profile`,
       replyUrl: `${siteUrl()}/invitations/${result.inviteId}`,
+      fit: result.fit,
     }),
   });
   await tell({
     userId: text(formData, "userId"),
     type: "invite",
     title: `${result.companyName} invited you to apply`,
-    body: result.jobTitle,
+    body: result.fit ? `${result.jobTitle}. ${result.fit}` : result.jobTitle,
     url: `/invitations/${result.inviteId}`,
     dedupeKey: `invite:${jobId}`,
   });
@@ -352,6 +357,21 @@ export async function moveCandidateAction(formData: FormData) {
       backTo(formData, jobId, companyId, `error=${enc("That move didn’t work. Try again.")}`),
     );
   await track("candidate_moved", { userId, companyId, jobId, stage });
+  // People who applied here see each move: their own list updates and they get a short notice.
+  const update = await applicantUpdate(db(), {
+    companyId,
+    jobId,
+    userId: text(formData, "userId"),
+  });
+  if (update)
+    await tell({
+      userId: update.userId,
+      type: "application",
+      title: `${update.jobTitle}: ${update.label}`,
+      body: update.line,
+      url: "/saved?tab=applications",
+      dedupeKey: `application:${jobId}:${update.stage}`,
+    });
   if (stage === "hired") await syncNeedFromRole(db(), jobId, userId);
   redirect(backTo(formData, jobId, companyId, `done=moved&to=${enc(STAGE_LABEL[stage])}`));
 }
@@ -612,4 +632,28 @@ export async function saveAboutAction(formData: FormData) {
   redirect(
     `/employers/company?company=${companyId}&${result.ok ? "done=saved" : `error=${enc(result.message)}`}`,
   );
+}
+
+/** Set the skills a role is measured on, from the board. */
+export async function setMustHavesAction(formData: FormData) {
+  const { companyId, jobId } = await onJob(formData, "manage");
+  const picked = [text(formData, "mustHaveSkills"), ...formData.getAll("add").map(String)]
+    .filter(Boolean)
+    .join(", ");
+  const result = await setMustHaves(db(), companyId, jobId, picked);
+  redirect(
+    pipelinePath(
+      jobId,
+      companyId,
+      result.ok ? "done=skills" : `error=${enc(result.message)}&editSkills=1`,
+    ),
+  );
+}
+
+/** Turn the skills-first board on or off for a role. */
+export async function setSkillsFirstAction(formData: FormData) {
+  const { companyId, jobId } = await onJob(formData, "manage");
+  const on = text(formData, "on") === "1";
+  await setSkillsFirst(db(), companyId, jobId, on);
+  redirect(pipelinePath(jobId, companyId, on ? "done=skillsfirst" : "done=namesfirst"));
 }
