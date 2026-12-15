@@ -47,6 +47,14 @@ services:
         sync: false
       - key: AUTH_GOOGLE_SECRET
         sync: false
+      - key: AUTH_LINKEDIN_ID
+        sync: false
+      - key: AUTH_LINKEDIN_SECRET
+        sync: false
+      - key: AUTH_TWITTER_ID
+        sync: false
+      - key: AUTH_TWITTER_SECRET
+        sync: false
       - key: SENTRY_DSN
         sync: false
       - key: POSTHOG_KEY

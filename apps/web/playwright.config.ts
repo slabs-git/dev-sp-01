@@ -58,6 +58,14 @@ export default defineConfig({
       // per-email limit is tested as configured).
       RATE_LIMIT_SIGNINPERIP: "100000",
       RATE_LIMIT_REPORTPERIP: "100000",
+      RATE_LIMIT_PASSWORDPERIP: "100000",
+      RATE_LIMIT_SIGNUPPERIP: "100000",
+      // Placeholder app credentials so the LinkedIn and X buttons show; tests stop at the
+      // provider's door and never reach it.
+      AUTH_LINKEDIN_ID: "e2e-linkedin",
+      AUTH_LINKEDIN_SECRET: "e2e-linkedin-secret",
+      AUTH_TWITTER_ID: "e2e-x",
+      AUTH_TWITTER_SECRET: "e2e-x-secret",
     },
   },
 });

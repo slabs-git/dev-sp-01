@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Badge, Button, Card, Checkbox } from "@samepath/ui";
+import { accounts } from "@samepath/db";
+import { getPasswordLogin, MIN_PASSWORD } from "@samepath/members";
+import { Badge, Button, Card, Checkbox, Input } from "@samepath/ui";
+import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@samepath/admin";
 import { listApiKeys, PLANS } from "@samepath/mcp";
@@ -7,11 +10,36 @@ import { activePlans, money, PLANS as BILLING_PLANS } from "@samepath/billing";
 import { billingOn, mode } from "@/lib/billing";
 import { buyPlanAction, manageBillingAction } from "../pricing/actions";
 import Link from "next/link";
-import { auth } from "@/auth";
+import { auth, socialProviders } from "@/auth";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/urls";
 import { ApiKeys } from "./ApiKeys";
-import { deleteAccountAction, signOutAction } from "./actions";
+import {
+  connectAction,
+  deleteAccountAction,
+  removePasswordAction,
+  resendConfirmationAction,
+  setPasswordAction,
+  signOutAction,
+} from "./actions";
+import { SocialIcon } from "../signin/SocialIcon";
+
+const PW_ERRORS: Record<string, string> = {
+  username:
+    "Use 3 to 30 letters, numbers, dots, dashes or underscores, starting with a letter or number.",
+  username_taken: "That username is taken. Try another.",
+  short: `Use at least ${MIN_PASSWORD} characters. A few words together work well.`,
+  long: "That’s longer than we accept. Use 200 characters or fewer.",
+  common: "That password is too easy to guess. Try a few words together.",
+  same: "Pick a password that isn’t your username or email.",
+  throttled: "We’ve sent a lot of emails today. Try again tomorrow.",
+};
+
+const PW_DONE: Record<string, string> = {
+  saved: "Password saved.",
+  removed: "Password removed. Sign in with an email link instead.",
+  sent: "Confirmation link sent. Check your inbox.",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +48,28 @@ export const metadata: Metadata = { title: "Your account", robots: { index: fals
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; done?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    done?: string;
+    pw?: string;
+    pwerror?: string;
+    welcome?: string;
+  }>;
 }) {
   const session = await auth();
   if (!session?.user) redirect("/signin?next=/account");
-  const { error, done } = await searchParams;
+  const { error, done, pw, pwerror, welcome } = await searchParams;
+  const password = session.user.id ? await getPasswordLogin(db(), session.user.id) : null;
+  const linked = session.user.id
+    ? new Set(
+        (
+          await db()
+            .select({ provider: accounts.provider })
+            .from(accounts)
+            .where(eq(accounts.userId, session.user.id))
+        ).map((a) => a.provider),
+      )
+    : new Set<string>();
   const admin = session.user.id ? await isAdmin(db(), session.user.id) : false;
   const keys = session.user.id ? await listApiKeys(db(), session.user.id) : [];
   const endpoint = `${siteUrl()}/api/mcp`;
@@ -50,11 +95,124 @@ export default async function AccountPage({
       </header>
 
       <div className="account-grid">
-        <Card>
+        <Card id="signing-in" className="account-signin">
           <h2 className="sw-h3">Signing in</h2>
-          <p className="sw-muted">
-            We email you a one-time link each time. There’s no password to forget or leak.
-          </p>
+          {welcome ? (
+            <p className="notice" role="status">
+              Welcome to samepath! We sent a link to <strong>{session.user.email}</strong> to
+              confirm your address.
+            </p>
+          ) : null}
+          {pw && PW_DONE[pw] ? (
+            <p className="notice" role="status">
+              {PW_DONE[pw]}
+            </p>
+          ) : null}
+          <ul className="signin-methods">
+            <li>
+              <span>Email link</span>
+              <Badge tone="neutral">Always on</Badge>
+            </li>
+            <li>
+              <span>
+                Password
+                {password ? (
+                  <>
+                    {" "}
+                    · username <strong>{password.username}</strong>
+                  </>
+                ) : null}
+              </span>
+              {password ? (
+                password.emailConfirmed ? (
+                  <Badge tone="fern">On</Badge>
+                ) : (
+                  <Badge tone="ochre">Confirm your email</Badge>
+                )
+              ) : (
+                <Badge tone="neutral">Not set</Badge>
+              )}
+            </li>
+            {socialProviders.map((p) => (
+              <li key={p.id}>
+                <span className="signin-method-name">
+                  <SocialIcon id={p.id} />
+                  {p.label}
+                </span>
+                {linked.has(p.id) ? (
+                  <Badge tone="fern">Connected</Badge>
+                ) : (
+                  <form action={connectAction}>
+                    <input type="hidden" name="provider" value={p.id} />
+                    <Button type="submit" size="sm">
+                      Connect {p.label}
+                    </Button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+          {password && !password.emailConfirmed ? (
+            <form action={resendConfirmationAction} className="account-confirm">
+              <p className="sw-small sw-muted">
+                Confirm your address to keep your password: until then, signing in with an email
+                link{socialProviders.length ? " or a connected account" : ""} removes it.
+              </p>
+              <Button type="submit" size="sm">
+                Send the confirmation link again
+              </Button>
+            </form>
+          ) : null}
+          <details className="account-password" open={!!pwerror && pwerror !== "throttled"}>
+            <summary>{password ? "Change your username or password" : "Add a password"}</summary>
+            <form action={setPasswordAction} className="auth-form">
+              <Input
+                name="username"
+                label="Username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                defaultValue={password?.username ?? ""}
+                error={
+                  pwerror === "username" || pwerror === "username_taken"
+                    ? PW_ERRORS[pwerror]
+                    : undefined
+                }
+              />
+              <Input
+                name="password"
+                type="password"
+                label={password ? "New password" : "Password"}
+                autoComplete="new-password"
+                required
+                minLength={MIN_PASSWORD}
+                hint={`At least ${MIN_PASSWORD} characters.`}
+                error={
+                  pwerror && !["username", "username_taken", "throttled"].includes(pwerror)
+                    ? PW_ERRORS[pwerror]
+                    : undefined
+                }
+              />
+              <div>
+                <Button type="submit" variant="primary">
+                  Save password
+                </Button>
+              </div>
+            </form>
+            {password ? (
+              <form action={removePasswordAction}>
+                <Button type="submit" variant="quiet" size="sm">
+                  Remove my password
+                </Button>
+              </form>
+            ) : null}
+          </details>
+          {pwerror === "throttled" ? (
+            <p className="sw-field-error" role="alert">
+              {PW_ERRORS.throttled}
+            </p>
+          ) : null}
           <form action={signOutAction}>
             <Button type="submit">Sign out</Button>
           </form>

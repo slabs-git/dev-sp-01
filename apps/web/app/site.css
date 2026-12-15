@@ -5217,3 +5217,70 @@ html[data-cookie-seen] .cookie-notice {
   align-self: flex-start;
   min-height: 24px;
 }
+
+/* Sign-in choices: social buttons, the password links, and the account's sign-in methods. */
+.auth-social {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.auth-social-btn {
+  gap: var(--space-2);
+}
+.auth-social-btn svg {
+  flex: none;
+}
+.auth-alt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.signin-methods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.signin-methods li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.signin-methods li:last-child {
+  border-bottom: 0;
+}
+.signin-method-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.account-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.account-password {
+  width: 100%;
+}
+.account-password > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.account-password[open] > summary {
+  margin-bottom: var(--space-3);
+}
+.account-password .auth-form + form {
+  margin-top: var(--space-2);
+}
