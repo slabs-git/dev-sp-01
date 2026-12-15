@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page, type TestInfo } from "@playwrigh
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OUTBOX } from "../playwright.config";
-import { audit, freshEmail, signIn, withDb } from "./helpers";
+import { audit, freshEmail, signIn, withDb, openRole, boardFromRole } from "./helpers";
 
 // Recruiter tools against the demo data: Fernwood Labs' "Senior Backend Engineer" asks for Go,
 // PostgreSQL and Kafka.
@@ -63,11 +63,7 @@ async function recruiterOnRole(page: Page, email: string) {
   await signIn(page, email, "/employers/claim");
   await page.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fernwood Labs");
-  await page
-    .locator(".roles .role")
-    .filter({ hasText: ROLE })
-    .getByRole("link", { name: ROLE, exact: true })
-    .click();
+  await openRole(page, ROLE);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ROLE);
 }
 
@@ -88,34 +84,36 @@ test("a recruiter shortlists a candidate, moves them along, and a hiring manager
     "In pipeline: Shortlisted",
   );
 
-  // The pipeline: a column per stage, the candidate in the first.
-  await page.getByRole("navigation", { name: "Views of this role" }).getByText("Pipeline").click();
+  // The board: the five hiring stages, plus Shortlisted because someone is in it.
+  await boardFromRole(page);
   await expect(page).toHaveURL(/\/pipeline/);
   const column = (name: string) => page.locator(".pipe-col").filter({ hasText: name });
   const cardIn = (name: string) => column(name).locator(".pipe-card").filter({ hasText: headline });
   await expect(cardIn("Shortlisted")).toBeVisible();
-  await expect(page.locator(".pipe-col")).toHaveCount(8);
+  for (const stage of ["shortlisted", "applied", "screening", "interviewing", "offer", "hired"])
+    await expect(page.locator(`.pipe-col[data-stage='${stage}']`)).toBeVisible();
+  await expect(page.locator(".pipe-col[data-stage='passed']")).toHaveCount(0);
   expect(await audit(page)).toEqual([]);
 
-  await cardIn("Shortlisted").getByRole("combobox").selectOption("interviewing");
-  await cardIn("Shortlisted").getByRole("button", { name: /^Move/ }).click();
-  await expect(page.getByRole("status").first()).toHaveText("Moved to Interviewing.");
-  await expect(cardIn("Interviewing")).toBeVisible();
+  // One click moves them to the next stage.
+  await cardIn("Shortlisted")
+    .getByRole("button", { name: /^Move .* to Contacted/ })
+    .click();
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Contacted.");
+  await cardIn("Contacted")
+    .getByRole("button", { name: /^Move .* to Screening/ })
+    .click();
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Screening.");
+  await expect(cardIn("Screening")).toBeVisible();
 
-  // The candidate's page: skills against the listing, and the team's private notes and votes.
-  await cardIn("Interviewing").locator(".pipe-card-name").click();
+  // The candidate's page: skills against the listing, and the next step.
+  await cardIn("Screening").locator(".pipe-card-name").click();
   await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText(ROLE);
   await expect(page.locator(".cand-profile .cand-skills .has")).toHaveCount(3);
-  await page.getByLabel("Add a note for your team").fill("Strong on Kafka. Worth a call.");
-  await page.getByRole("button", { name: "Save note" }).click();
-  await expect(page.getByRole("status").first()).toContainText("Note saved.");
-  await expect(page.locator(".notes")).toContainText("Strong on Kafka. Worth a call.");
-  await page.getByRole("button", { name: /^Yes/ }).click();
-  await expect(page.getByRole("button", { name: /^Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Move to Interviewing" })).toBeVisible();
   const html = await page.content();
   expect(html).not.toContain(candidate.email);
   expect(await audit(page)).toEqual([]);
-  const candidateUrl = page.url();
 
   // Invite a hiring manager to this role. Addresses outside the company are refused.
   await page.goto(new URL(page.url()).pathname.replace(/\/candidates\/.*/, ""));
@@ -151,26 +149,18 @@ test("a recruiter shortlists a candidate, moves them along, and a hiring manager
   await expect(manager).toHaveURL(/\/pipeline/);
   await expect(manager.locator(".control-meta")).toContainText("You’re reviewing this role");
 
-  // They see the shortlist and can vote and comment, but not move, invite or post.
+  // They see the board and each candidate, but can't move, invite or post.
   const theirCard = manager.locator(".pipe-card").filter({ hasText: headline });
   await expect(theirCard).toBeVisible();
   await expect(theirCard.getByRole("button", { name: /^Move/ })).toHaveCount(0);
   await theirCard.locator(".pipe-card-name").click();
-  await expect(manager.locator(".notes")).toContainText("Strong on Kafka. Worth a call.");
-  await manager.getByRole("button", { name: /^No/ }).click();
-  await expect(manager.getByRole("button", { name: /^No/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await manager.getByLabel("Add a note for your team").fill("Not enough on-call experience.");
-  await manager.getByRole("button", { name: "Save note" }).click();
-  await expect(manager.locator(".notes")).toContainText("Not enough on-call experience.");
-  await expect(manager.getByRole("button", { name: "Move", exact: true })).toHaveCount(0);
+  await expect(manager.locator(".cand-profile")).toBeVisible();
+  await expect(manager.getByRole("button", { name: /^Move to/ })).toHaveCount(0);
 
   await manager.goto("/employers/dashboard");
-  await expect(manager.locator(".dashboard-head")).toContainText("Roles you’re reviewing");
-  await expect(manager.locator(".roles .role")).toHaveCount(1);
-  await expect(manager.getByRole("link", { name: "Post a job" })).toHaveCount(0);
+  await expect(manager.locator(".roles-head")).toContainText("Roles you’re reviewing");
+  await expect(manager.locator(".roles-list .roles-row")).toHaveCount(1);
+  await expect(manager.getByRole("link", { name: "Post a role" })).toHaveCount(0);
   await manager.goto("/employers/post");
   await expect(manager).toHaveURL(/\/employers\/dashboard/);
   await manager.goto("/employers/team");
@@ -184,15 +174,6 @@ test("a recruiter shortlists a candidate, moves them along, and a hiring manager
   });
   expect((await manager.request.get(`/employers/jobs/${otherRole}`)).status()).toBe(404);
   await manager.close();
-
-  // The recruiter hears about the feedback and sees both votes.
-  await page.goto("/notifications");
-  await expect(
-    page.locator(".notif").filter({ hasText: /thumbs down|left a note/ }),
-  ).not.toHaveCount(0);
-  await page.goto(candidateUrl);
-  await expect(page.getByRole("button", { name: /^Yes/ })).toContainText("1");
-  await expect(page.getByRole("button", { name: /^No/ })).toContainText("1");
 });
 
 test("a candidate says they’re interested and talks to the employer without sharing an email", async ({
@@ -231,8 +212,6 @@ test("a candidate says they’re interested and talks to the employer without sh
   const told = await mailTo(recruiterEmail, /sent you a message about/);
   expect(told.text).toContain("How big is the team?");
   expect(told.text).not.toContain(candidateEmail);
-  await page.goto("/employers/dashboard");
-  await expect(page.locator(".attention")).toContainText("waiting on a reply");
   await page.goto("/notifications");
   await page
     .locator(".notif")
@@ -261,7 +240,7 @@ test("a candidate says they’re interested and talks to the employer without sh
   expect(await audit(candidate)).toEqual([]);
 
   // In the pipeline they're flagged as waiting on the recruiter.
-  await page.getByRole("navigation", { name: "Views of this role" }).getByText("Pipeline").click();
+  await boardFromRole(page);
   await expect(page.locator(".pipe-card").filter({ hasText: headline })).toContainText(
     "Replied, waiting on you",
   );
@@ -270,13 +249,11 @@ test("a candidate says they’re interested and talks to the employer without sh
   await candidate.getByRole("button", { name: "End the conversation" }).click();
   await expect(candidate.getByRole("status").first()).toContainText("not interested");
   await page.reload();
-  const passed = page.locator(".pipe-col").filter({ hasText: "Passed" });
-  await expect(passed.locator(".pipe-card").filter({ hasText: headline })).toBeVisible();
-  await passed
-    .locator(".pipe-card")
-    .filter({ hasText: headline })
-    .locator(".pipe-card-name")
-    .click();
+  const passed = page.locator(".pipe-passed");
+  await passed.locator("summary").click();
+  const gone = passed.getByRole("listitem").filter({ hasText: headline });
+  await expect(gone).toBeVisible();
+  await gone.getByRole("link").click();
   await expect(page.locator("#conversation")).toContainText("The conversation is closed.");
   await expect(page.getByRole("button", { name: "Send message" })).toHaveCount(0);
   await candidate.close();
@@ -334,7 +311,7 @@ test("a recruiter drags a candidate to another stage", async ({ page, browser },
     .getByRole("button", { name: /^Shortlist/ })
     .click();
   await expect(page.getByRole("status").first()).toContainText("Added to your shortlist.");
-  await page.getByRole("navigation", { name: "Views of this role" }).getByText("Pipeline").click();
+  await boardFromRole(page);
   await page.waitForURL(/\/pipeline/);
   await page.waitForLoadState("networkidle");
 
@@ -350,7 +327,7 @@ test("a recruiter drags a candidate to another stage", async ({ page, browser },
     .locator(".pipe")
     .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
   await card.dragTo(page.locator(".pipe-col[data-stage='applied']"));
-  await expect(page.getByRole("status").first()).toHaveText("Moved to Applied.");
+  await expect(page.getByRole("status").first()).toHaveText("Moved to New.");
   await expect(
     page.locator(".pipe-col[data-stage='applied'] .pipe-card").filter({ hasText: headline }),
   ).toBeVisible();

@@ -94,7 +94,7 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
   await page.getByRole("link", { name: "Claim your company" }).click();
   await page.getByLabel("Company name").fill(`Journey Co ${id}`);
   await page.getByRole("button", { name: "Create and claim" }).click();
-  await page.getByRole("link", { name: "Post a job" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
   await page.getByLabel("Job title").fill(title);
   await page.getByLabel("Location").fill("Remote (US)");
   await page.getByLabel("Work arrangement").selectOption("remote");
@@ -112,7 +112,9 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
   await page.getByRole("radio", { name: /On your own site/ }).check();
   await page.getByLabel("Where people apply").fill(`https://e2e-${id}.example/careers/journey`);
   await page.getByRole("button", { name: "Submit for review" }).click();
-  await expect(page.locator(".roles .role").filter({ hasText: title })).toContainText("In review");
+  await expect(page.locator(".roles-list .roles-row").filter({ hasText: title })).toContainText(
+    "In review",
+  );
 
   // An admin approves it.
   const admin = await browser.newPage();
@@ -141,10 +143,8 @@ test("employer: claim, post, approval, a seeker applies, stats update", async ({
 
   // The employer sees the view and the click.
   await page.goto("/employers/dashboard");
-  const row = page.locator(".roles .role").filter({ hasText: title });
+  const row = page.locator(".roles-list .roles-row").filter({ hasText: title });
   await expect(row).toContainText("Live");
-  await expect(row.locator(".role-stats dd").nth(0)).toHaveText("1");
-  await expect(row.locator(".role-stats dd").nth(1)).toHaveText("100%");
 });
 
 // Approving the post would shift other specs' counts, so this runs here, late.
@@ -156,7 +156,7 @@ test("people apply on samepath and the team moves them through the stages", asyn
   await signIn(page, `owner@ats-${id}.example`, "/employers/claim");
   await page.getByLabel("Company name").fill(`ATS Co ${id}`);
   await page.getByRole("button", { name: "Create and claim" }).click();
-  await page.getByRole("link", { name: "Post a job" }).click();
+  await page.getByRole("link", { name: "Post a role" }).click();
   await page.getByLabel("Job title").fill("Support Team Lead");
   await page.getByLabel("Location").fill("Remote");
   await page.getByLabel("Minimum").fill("90000");
@@ -169,7 +169,7 @@ test("people apply on samepath and the team moves them through the stages", asyn
     "Job submitted. We review direct posts within one business day.",
   );
   const href = await page
-    .locator(".roles .role")
+    .locator(".roles-list .roles-row")
     .filter({ hasText: "Support Team Lead" })
     .getByRole("link", { name: "Support Team Lead", exact: true })
     .getAttribute("href");
@@ -229,27 +229,27 @@ test("people apply on samepath and the team moves them through the stages", asyn
   await audit(seeker);
   await seekerContext.close();
 
-  // The team sees them at Applied, across roles and on the role's board.
-  await page.goto(`/employers/pipeline?company=${companyId}`);
-  const applied = page.locator(".pipe-col[data-stage='applied'] .pipe-card");
-  await expect(applied).toHaveCount(1);
-  await expect(applied).toContainText("Applied");
-  await expect(applied).toContainText("Support Team Lead");
+  // The roles page says someone new applied; one click opens the role's board.
+  await page.goto(`/employers/dashboard?company=${companyId}`);
+  await page.getByRole("link", { name: "Review 1 new for Support Team Lead" }).click();
+  await expect(page).toHaveURL(/\/pipeline/);
+  const fresh = page.locator(".pipe-col[data-stage='applied'] .pipe-card");
+  await expect(fresh).toHaveCount(1);
+  await expect(page.locator(".pipe-col[data-stage='applied']")).toContainText("New");
   await audit(page);
-  await applied.getByRole("combobox").selectOption("screening");
-  await applied.getByRole("button", { name: /^Move/ }).click();
+  await fresh.getByRole("button", { name: /^Move .* to Screening/ }).click();
   await expect(page.getByRole("status").first()).toHaveText("Moved to Screening.");
   const screening = page.locator(".pipe-col[data-stage='screening'] .pipe-card");
   await expect(screening).toHaveCount(1);
 
-  // Their application, email and history are on their page.
+  // Their application, email and history are on their page; passing is one button.
   await screening.locator(".pipe-card-name").click();
   await expect(page.getByText("I led a team of six.")).toBeVisible();
   await expect(page.getByRole("link", { name: email }).first()).toBeVisible();
   await expect(page.getByRole("list", { name: "Stage history" })).toContainText("Screening");
-  await page.getByLabel(/Move .* to/).selectOption("passed");
-  await page.getByLabel("If passing, why").selectOption("Hired someone else");
-  await page.getByRole("button", { name: "Move", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Move to Interviewing" })).toBeVisible();
+  await page.getByLabel("Reason, only your team sees it").selectOption("Hired someone else");
+  await page.getByRole("button", { name: /^Pass on/ }).click();
   await expect(page.getByText("Reason: Hired someone else")).toBeVisible();
   await audit(page);
 });

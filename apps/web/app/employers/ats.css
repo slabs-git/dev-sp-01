@@ -57,124 +57,41 @@
   --st: #b99af0;
 }
 
-/* --- Workspace nav: a scrolling row on phones, a sidebar from 1100px ------------------------ */
-.emp-nav {
+/* --- Workspace bar: two links and one button ------------------------------------------------ */
+.emp-bar {
+  display: flex;
   align-items: center;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
-.emp-nav .tab {
+.emp-bar-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  white-space: nowrap;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-weight: 550;
+  text-decoration: none;
 }
-.emp-nav-icon {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.75;
+.emp-bar-link:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
 }
-.emp-nav .tab.is-active .emp-nav-icon {
-  opacity: 1;
+.emp-bar-link.is-active {
+  background: var(--ink);
+  color: var(--surface);
 }
-.emp-nav-post {
-  flex: none;
-  gap: 6px;
-  white-space: nowrap;
+.emp-bar-post {
+  margin-left: auto;
 }
-.emp-nav-post span {
-  font-size: 1.1em;
-  line-height: 1;
-}
-
-@media (min-width: 1100px) {
-  .sw-container.control:has(> .emp-nav) {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    column-gap: 48px;
-    align-items: start;
-    max-width: 1440px;
-  }
-  .control:has(> .emp-nav) > * {
-    grid-column: 2;
-  }
-  .control > .emp-nav {
-    grid-column: 1;
-    grid-row: 1 / span 60;
-    align-self: start;
-    position: sticky;
-    top: 88px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-6);
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    overflow: visible;
-    border: 0;
-  }
-  .control > .emp-nav .emp-nav-group {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    padding: 0;
-    border: 0;
-  }
-  .control > .emp-nav .emp-nav-group + .emp-nav-group {
-    padding: 0;
-    border: 0;
-  }
-  .control > .emp-nav .emp-nav-label {
-    padding: 0 10px 6px;
-    font-size: 0.6875rem;
-  }
-  .control > .emp-nav .tab {
-    position: relative;
-    min-height: 36px;
-    padding: 0 10px;
-    margin: 0;
-    border: 0;
-    border-radius: var(--radius-md);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--ink-muted);
-    text-decoration: none;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease;
-  }
-  .control > .emp-nav .tab:hover {
-    background: var(--surface-sunk);
-    color: var(--ink);
-  }
-  .control > .emp-nav .tab.is-active {
-    background: var(--fern-soft);
-    color: var(--fern);
-    font-weight: 600;
-  }
-  .control > .emp-nav .tab.is-active::before {
-    content: "";
-    position: absolute;
-    left: -12px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
-    border-radius: 3px;
-    background: var(--fern);
-  }
-  .control > .emp-nav .emp-nav-post {
-    justify-content: center;
-    min-height: 40px;
-    box-shadow: var(--shadow-soft);
-  }
-  /* The sidebar replaces the page-level crumbs' top margin. */
-  .control:has(> .emp-nav) > .crumbs,
-  .control:has(> .emp-nav) > .control-head:nth-child(2),
-  .control:has(> .emp-nav) > .page-head:nth-child(2) {
-    margin-top: var(--space-6);
-  }
+.settings-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 0;
 }
 
 /* --- Headline numbers on the tracker -------------------------------------------------------- */
@@ -299,7 +216,7 @@
   .ats-board {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(228px, 1fr);
+    grid-auto-columns: minmax(188px, 1fr);
     grid-template-columns: none;
     overflow-x: auto;
     padding-bottom: var(--space-3);
@@ -436,7 +353,16 @@
   font-size: 0.75rem;
 }
 .pipe-card .pipe-move {
-  flex-wrap: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.pipe-card .pipe-move .sw-btn {
+  padding-inline: 10px;
+}
+.pipe-card .pipe-move .sw-btn:first-of-type {
+  flex: 1 1 auto;
 }
 .pipe-card .pipe-move-select {
   flex: 1 1 0;
@@ -747,4 +673,154 @@
   font-size: 1.5rem;
   font-weight: 700;
   box-shadow: 0 0 0 8px var(--fern-soft);
+}
+
+/* --- Roles home --------------------------------------------------------------------------- */
+.roles-head {
+  margin: 8px 0 20px;
+}
+.roles-head .sw-label {
+  margin: 0 0 4px;
+}
+.roles-head .sw-muted {
+  margin: 6px 0 0;
+}
+.roles-home .seg {
+  margin-bottom: 12px;
+}
+.roles-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles-row {
+  display: grid;
+  gap: 12px 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--surface-raised);
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.roles-row:hover {
+  border-color: color-mix(in srgb, var(--ink) 18%, var(--line));
+  box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.25);
+}
+@media (min-width: 900px) {
+  .roles-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+  }
+}
+.roles-main {
+  min-width: 0;
+}
+.roles-title {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+}
+.roles-title:hover {
+  text-decoration: underline;
+}
+.roles-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+}
+.roles-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roles-stages li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--st-soft);
+  font-size: 0.8125rem;
+}
+.roles-stages li .sw-numeric {
+  font-weight: 700;
+  color: var(--st);
+}
+.roles-stages li[data-zero] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-muted);
+}
+.roles-stages li[data-zero] .sw-numeric {
+  color: inherit;
+  font-weight: 500;
+}
+.roles-none {
+  margin: 0;
+}
+.roles-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.roles-empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* --- Role board extras ---------------------------------------------------------------------- */
+.pipe-passed {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 10px);
+}
+.pipe-passed summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+}
+.pipe-passed-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Candidate: stage panel --------------------------------------------------------------- */
+.stage-next .sw-btn {
+  width: 100%;
+}
+.stage-pass {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.stage-pass .sw-btn {
+  justify-self: start;
+}
+.stage-other {
+  margin: 12px 0 0;
+}
+.stage-other summary {
+  cursor: pointer;
+  min-height: 24px;
+  color: var(--ink-muted);
+}
+.stage-other .pipe-move {
+  margin-top: 8px;
 }

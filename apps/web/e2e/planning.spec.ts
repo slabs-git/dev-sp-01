@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { audit, signIn } from "./helpers";
+import { audit, signIn, gotoEmployer } from "./helpers";
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 
@@ -19,10 +19,7 @@ async function companyWithTeam(page: Page): Promise<string> {
   await page.getByLabel("Company name").fill(`Plan Co ${id}`);
   await page.getByRole("button", { name: "Create and claim" }).click();
   await expect(page.getByRole("status")).toContainText("You now manage");
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Needs" })
-    .click();
+  await gotoEmployer(page, "Needs");
   await expect(page.getByRole("heading", { name: "Start with your teams" })).toBeVisible();
   await page.getByRole("link", { name: "Set up teams" }).click();
   const add = page.locator("#add");
@@ -38,10 +35,7 @@ async function companyWithTeam(page: Page): Promise<string> {
 
 test("a need goes from manager to funded, vetted and published as a role", async ({ page }) => {
   await companyWithTeam(page);
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Needs" })
-    .click();
+  await gotoEmployer(page, "Needs");
   await page.getByRole("link", { name: "State a need" }).click();
   await page.getByLabel("Role family").fill("Claims");
   await page.getByLabel("Role title").fill("Claims Processor");
@@ -88,10 +82,7 @@ test("finance imports a budget; a forecast proposes a need; analytics adds it up
   page,
 }) => {
   await companyWithTeam(page);
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Budget" })
-    .click();
+  await gotoEmployer(page, "Budget");
   await page
     .getByLabel("Or paste rows")
     .fill("team,month,funded_fte,cost_per_fte\nCC-200,2027-01,6,78000\nLegal,2027-01,1,90000");
@@ -100,10 +91,7 @@ test("finance imports a budget; a forecast proposes a need; analytics adds it up
   await expect(page.locator(".plan-problems")).toContainText("No team called “Legal”");
   await audit(page);
 
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Forecasts" })
-    .click();
+  await gotoEmployer(page, "Forecasts");
   await page.getByRole("link", { name: "New forecast" }).click();
   await page.getByLabel("Forecast name").fill("Auto claims");
   await page.getByLabel("Role family doing the work").fill("Claims Processor");
@@ -121,10 +109,7 @@ test("finance imports a budget; a forecast proposes a need; analytics adds it up
   await page.getByRole("button", { name: "Confirm need" }).click();
   await expect(page.getByRole("status")).toHaveText("Confirmed. Finance funds it next.");
 
-  await page
-    .getByRole("navigation", { name: "Employer" })
-    .getByRole("link", { name: "Analytics" })
-    .click();
+  await gotoEmployer(page, "Analytics");
   await expect(page.getByRole("heading", { name: "Hiring analytics" })).toBeVisible();
   await expect(page.locator("#unf-h")).toContainText("1");
   const download = page.waitForEvent("download");

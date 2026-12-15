@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { audit, freshEmail, signIn, signInAsAdmin, withDb } from "./helpers";
+import { audit, freshEmail, signIn, signInAsAdmin, withDb, gotoEmployer } from "./helpers";
 
 const unique = () => `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 const DESCRIPTION = Array.from(
@@ -17,7 +17,7 @@ async function submitPost(
   await signIn(employer, `owner@e2e-${id}.example`, "/employers/claim");
   await employer.getByLabel("Company name").fill(`Admin Test ${id}`);
   await employer.getByRole("button", { name: "Create and claim" }).click();
-  await employer.getByRole("link", { name: "Post a job" }).click();
+  await employer.getByRole("link", { name: "Post a role" }).click();
   await employer.getByLabel("Job title").fill(title);
   await employer.getByLabel("Location").fill("Remote (US)");
   await employer.getByLabel("Minimum").fill("120000");
@@ -50,7 +50,9 @@ test("approving a direct post lists it in search, dated today", async ({ page, b
   await expect(card).toContainText(company);
   await expect(card).toContainText("Posted today");
   await employer.goto("/employers/dashboard");
-  await expect(employer.locator(".roles .role").filter({ hasText: title })).toContainText("Live");
+  await expect(employer.locator(".roles-list .roles-row").filter({ hasText: title })).toContainText(
+    "Live",
+  );
   await employer.close();
 });
 
@@ -67,10 +69,8 @@ test("rejecting needs a note, and the employer sees it", async ({ page, browser 
     "Rejected. The employer sees your note on their dashboard.",
   );
   await employer.goto("/employers/dashboard");
-  const row = employer.locator(".roles .role").filter({ hasText: title });
+  const row = employer.locator(".roles-list .roles-row").filter({ hasText: title });
   await expect(row).toContainText("Not approved");
-  // The dashboard flags it in "Needs you" as well.
-  await expect(employer.locator(".attention")).toContainText("wasn’t approved");
   await expect(row).toContainText("Reviewer: The salary doesn’t match your careers page");
   await employer.close();
 });
@@ -192,7 +192,7 @@ test("an employer promotes a role, an admin approves it, and it joins the home c
   await signIn(employer, `promo-${unique()}@sage.example`, "/employers/claim");
   await employer.getByRole("button", { name: "Claim Sage Payments" }).click();
   await employer.waitForURL(/dashboard/);
-  await employer.getByRole("link", { name: "Promote a role" }).click();
+  await gotoEmployer(employer, "Promote");
   const headline = `Promo ${unique()} build payments people trust`;
   await employer.getByLabel("Headline").fill(headline);
   await expect(employer.locator(".promote-preview")).toContainText(headline);

@@ -11,7 +11,7 @@ import {
   users,
   type Db,
 } from "@samepath/db";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import { jobPipeline, OPEN_STAGES, STAGES, type PipelineCard } from "./pipeline.js";
 import type { Stage } from "./insights.js";
 
@@ -185,4 +185,32 @@ export async function companyPipeline(
     roles.push({ ...job, active });
   }
   return { funnel, rows, roles };
+}
+
+/** How many people are at each stage, per role: one grouped query for the roles list. */
+export async function stageCounts(
+  db: Db,
+  companyId: string,
+  opts: { jobIds?: string[] } = {},
+): Promise<Map<string, Record<Stage, number>>> {
+  const out = new Map<string, Record<Stage, number>>();
+  if (!UUID.test(companyId) || (opts.jobIds && !opts.jobIds.length)) return out;
+  const rows = await db
+    .select({ jobId: pipelineEntries.jobId, stage: pipelineEntries.stage, n: count() })
+    .from(pipelineEntries)
+    .where(
+      and(
+        eq(pipelineEntries.companyId, companyId),
+        opts.jobIds ? inArray(pipelineEntries.jobId, opts.jobIds) : undefined,
+      ),
+    )
+    .groupBy(pipelineEntries.jobId, pipelineEntries.stage);
+  for (const r of rows) {
+    if (!(STAGES as readonly string[]).includes(r.stage)) continue;
+    const c =
+      out.get(r.jobId) ?? (Object.fromEntries(STAGES.map((s) => [s, 0])) as Record<Stage, number>);
+    c[r.stage as Stage] = r.n;
+    out.set(r.jobId, c);
+  }
+  return out;
 }

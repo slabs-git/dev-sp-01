@@ -41,7 +41,7 @@ export const STAGES = [
 export const STAGE_LABEL: Record<Stage, string> = {
   shortlisted: "Shortlisted",
   contacted: "Contacted",
-  applied: "Applied",
+  applied: "New",
   screening: "Screening",
   interviewing: "Interviewing",
   offer: "Offer",
@@ -58,6 +58,17 @@ export const STAGE_HINT: Record<Stage, string> = {
   offer: "Offer out",
   hired: "Offer accepted",
   passed: "Not this time",
+};
+/** The stages the board always shows: from applying to hired. Sourcing stages show only when used. */
+export const CORE_STAGES = ["applied", "screening", "interviewing", "offer", "hired"] as const;
+/** The one-click next step from each open stage. */
+export const NEXT_STAGE: Partial<Record<Stage, Stage>> = {
+  shortlisted: "contacted",
+  contacted: "screening",
+  applied: "screening",
+  screening: "interviewing",
+  interviewing: "offer",
+  offer: "hired",
 };
 /** Stages still in play. */
 export const OPEN_STAGES: readonly Stage[] = STAGES.filter((s) => s !== "hired" && s !== "passed");

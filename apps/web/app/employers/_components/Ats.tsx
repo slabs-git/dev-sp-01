@@ -1,9 +1,13 @@
-import { STAGE_LABEL, STAGES, type PipelineCard, type Stage } from "@samepath/employers";
+import {
+  NEXT_STAGE,
+  STAGE_LABEL,
+  STAGES,
+  type PipelineCard,
+  type Stage,
+} from "@samepath/employers";
 import { Button } from "@samepath/ui";
 import Link from "next/link";
 import { moveCandidateAction } from "../actions";
-import { CandidateStatus } from "./CandidateCard";
-import { Thumb } from "./Thumb";
 
 /** A steady hue per person, so the same candidate always wears the same colour. */
 const hueOf = (s: string) => {
@@ -66,7 +70,7 @@ export function PipeCard({
 }) {
   const c = card.candidate;
   const href = `/employers/jobs/${jobId}/candidates/${c.userId}?company=${companyId}`;
-  const formId = `move-${jobId.slice(0, 8)}-${c.userId}`;
+  const next = NEXT_STAGE[card.stage];
   return (
     <li
       className="pipe-card"
@@ -98,9 +102,11 @@ export function PipeCard({
         )}
       </div>
       <p className="pipe-card-tags">
-        <span className="ats-source" data-source={card.source}>
-          {card.source === "applied" ? "Applied" : "Sourced"}
-        </span>
+        {card.source === "applied" ? null : (
+          <span className="ats-source" data-source={card.source}>
+            Sourced
+          </span>
+        )}
         <span
           className="ats-age sw-numeric"
           data-stale={card.stale ? "true" : undefined}
@@ -110,53 +116,34 @@ export function PipeCard({
           {daysLabel(card.daysInStage)}
         </span>
         {card.passReason ? <span className="ats-reason">{card.passReason}</span> : null}
-      </p>
-      <p className="pipe-card-meta">
         {card.awaitingReply ? (
-          <Link href={`${href}#conversation`} className="cand-flag is-terracotta">
+          <Link href={`${href}#conversation`} className="ats-reason">
             Replied, waiting on you
           </Link>
-        ) : (
-          <CandidateStatus c={c} />
-        )}
-        <span className="pipe-card-votes">
-          <Thumb dir="up" />
-          <span className="sw-numeric">{card.votes.up}</span>
-          <span className="sw-visually-hidden"> thumbs up, </span>
-          <Thumb dir="down" />
-          <span className="sw-numeric">{card.votes.down}</span>
-          <span className="sw-visually-hidden"> thumbs down</span>
-        </span>
-        {card.notes ? (
-          <span>
-            <span className="sw-numeric">{card.notes}</span> {card.notes === 1 ? "note" : "notes"}
-          </span>
         ) : null}
       </p>
-      {manages ? (
+      {manages && next ? (
         <form action={moveCandidateAction} className="pipe-move">
           <input type="hidden" name="companyId" value={companyId} />
           <input type="hidden" name="jobId" value={jobId} />
           <input type="hidden" name="userId" value={c.userId} />
           <input type="hidden" name="from" value={from} />
           {query ? <input type="hidden" name="query" value={query} /> : null}
-          <label className="sw-visually-hidden" htmlFor={formId}>
-            Move {c.name} to
-          </label>
-          <select
-            id={formId}
+          {/* Named only when a card is dropped on a column (see PipelineDrag). */}
+          <input type="hidden" data-drop-stage="" />
+          <Button type="submit" name="stage" value={next} variant="secondary" size="sm">
+            <span className="sw-visually-hidden">Move {c.name} to </span>
+            {STAGE_LABEL[next]} <span aria-hidden="true">→</span>
+          </Button>
+          <Button
+            type="submit"
             name="stage"
-            className="sw-input pipe-move-select"
-            defaultValue={card.stage}
+            value="passed"
+            variant="quiet"
+            size="sm"
+            aria-label={`Pass on ${c.name}`}
           >
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                {STAGE_LABEL[s]}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="secondary" size="sm" aria-label={`Move ${c.name}`}>
-            Move
+            Pass
           </Button>
         </form>
       ) : null}

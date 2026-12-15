@@ -14,6 +14,7 @@ import {
   postJob,
   removeFromPipeline,
   shortlistCandidate,
+  stageCounts,
 } from "../src/index.js";
 
 const url = process.env.DATABASE_URL;
@@ -212,6 +213,27 @@ describe.skipIf(!testDb)("applicant tracking", () => {
 
     expect(await removeFromPipeline(db, company, direct, ben)).toBe(true);
     expect((await companyPipeline(db, company, owner)).rows).toEqual([]);
+  });
+
+  it("counts people at each stage per role, for the roles list", async () => {
+    const a = await person("a@example.com", "Ann Lee");
+    const b = await person("b@example.com", "Bo Kim");
+    await applyToJob(db, { jobId: direct, userId: a }, NOW);
+    await applyToJob(db, { jobId: direct, userId: b }, NOW);
+    await moveCandidate(db, {
+      companyId: company,
+      jobId: direct,
+      userId: b,
+      stage: "screening",
+      actorId: owner,
+      reason: null,
+    });
+    const counts = await stageCounts(db, company);
+    expect(counts.get(direct)).toMatchObject({ applied: 1, screening: 1, hired: 0 });
+    expect(counts.has(imported)).toBe(false);
+    expect((await stageCounts(db, company, { jobIds: [imported] })).size).toBe(0);
+    expect((await stageCounts(db, company, { jobIds: [] })).size).toBe(0);
+    expect((await stageCounts(db, "not-a-uuid")).size).toBe(0);
   });
 
   it("won't take applications for a closed role", async () => {

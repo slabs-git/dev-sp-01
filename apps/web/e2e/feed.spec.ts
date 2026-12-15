@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { audit, freshEmail, signIn, withDb } from "./helpers";
+import { audit, freshEmail, signIn, withDb, openRole } from "./helpers";
 
 // Home: the promoted carousel, the feed, and notifications. Uses the demo data, which has three
 // approved promotions and a week of saves and views.
@@ -123,11 +123,7 @@ test("signed in, For you explains each match, and the bell leads to notification
   await signIn(employer, `notif-${unique()}@fernwood.example`, "/employers/claim");
   await employer.getByRole("button", { name: "Claim Fernwood Labs" }).click();
   await employer.waitForURL(/dashboard/);
-  await employer
-    .locator(".roles .role")
-    .filter({ hasText: "Senior Backend Engineer" })
-    .getByRole("link", { name: "Senior Backend Engineer", exact: true })
-    .click();
+  await openRole(employer, "Senior Backend Engineer");
   const card = employer.locator(".cand").filter({ hasText: blockTitle });
   await card.getByText("Invite to apply").click();
   await card.getByRole("button", { name: /^Send invite/ }).click();
