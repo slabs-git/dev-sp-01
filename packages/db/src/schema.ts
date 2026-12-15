@@ -380,6 +380,29 @@ export const verificationTokens = pgTable(
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
 
+/**
+ * Username-and-password sign-in, kept apart from users so a password hash never rides along with
+ * a user row. emailConfirmed is false when the password was set before anyone proved the email
+ * address: a later email-link or Google/LinkedIn/X sign-in for that address removes such a
+ * password, so nobody can claim someone else's address ahead of them and keep a way in.
+ */
+export const passwordLogins = pgTable(
+  "password_logins",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Shown as typed; matched case-insensitively. */
+    username: text("username").notNull(),
+    /** scrypt$N$r$p$salt$hash, base64url parts. */
+    passwordHash: text("password_hash").notNull(),
+    emailConfirmed: boolean("email_confirmed").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("password_logins_username_key").on(sql`lower(${t.username})`)],
+);
+
 export const profiles = pgTable(
   "profiles",
   {

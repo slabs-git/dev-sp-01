@@ -2,6 +2,7 @@ export { createMailer, type Email, type Mailer, type MailerConfig } from "./send
 export {
   alertDigestEmail,
   button,
+  confirmEmailEmail,
   escapeHtml,
   inviteToApplyEmail,
   layout,
