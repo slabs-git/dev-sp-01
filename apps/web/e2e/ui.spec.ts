@@ -46,13 +46,13 @@ test("filters sit in one row of pills; on phones results still start on the firs
   await expect(form.getByLabel("Role or skill")).toBeVisible();
   const pills = form.getByRole("group", { name: "Filters" });
   await expect(pills.locator("summary")).toHaveText([
+    "Skills",
     "Field",
     "Work arrangement",
-    "Pay",
     "Level",
     "Industry",
     "Date posted",
-    "Skills",
+    "Pay",
   ]);
   // Options stay folded until a pill is opened.
   const remote = form.getByRole("checkbox", { name: /^Remote/ });
@@ -145,7 +145,7 @@ test("the employer page says what employers get", async ({ page }) => {
   expect(await audit(page)).toEqual([]);
 });
 
-test("phones keep pay and Apply in reach on a job page", async ({ page, isMobile }) => {
+test("phones keep skills and Apply in reach on a job page", async ({ page, isMobile }) => {
   await page.goto("/jobs?q=Senior+Backend+Engineer");
   await openJobFromResults(page, "Senior Backend Engineer");
   await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
@@ -154,7 +154,7 @@ test("phones keep pay and Apply in reach on a job page", async ({ page, isMobile
     await expect(bar).toBeHidden();
     return;
   }
-  await expect(bar).toContainText("$180K – $220K");
+  await expect(bar).toContainText(/skills? asked for/);
   const apply = bar.getByRole("link", { name: /^Apply at Fernwood Labs’s site/ });
   await expect(apply).toHaveAttribute("href", /\/jobs\/[0-9a-f-]{36}\/apply$/);
   // It sits directly above the tab bar and stays there while scrolling.

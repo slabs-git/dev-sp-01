@@ -30,6 +30,7 @@ import {
   getTailoredResume,
   savedJobIds,
   skillKey,
+  skillLabel,
   skillsInText,
 } from "@samepath/members";
 import {
@@ -220,6 +221,7 @@ export default async function JobPage({ params, searchParams }: Props) {
     userId && wanted.length
       ? new Set((await getProfile(db(), userId)).blocks.flatMap((b) => b.skills).map(skillKey))
       : null;
+  const hasCount = mine ? wanted.filter((s) => mine.has(s)).length : 0;
   const salary = formatSalaryParts(
     job.salaryMin,
     job.salaryMax,
@@ -334,6 +336,10 @@ export default async function JobPage({ params, searchParams }: Props) {
             </div>
           </header>
           <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
+          {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
+          <h2 className="sw-visually-hidden">About the role</h2>
+          {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}
+          <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />
           {market && job.salaryMin !== null && job.salaryMax !== null && job.salaryPeriod ? (
             <MarketPay
               job={{
@@ -345,28 +351,31 @@ export default async function JobPage({ params, searchParams }: Props) {
               comparedWith={market.comparedWith}
             />
           ) : null}
-          {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
-          <h2 className="sw-visually-hidden">About the role</h2>
-          {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}
-          <div className="job-description" dangerouslySetInnerHTML={{ __html: description }} />
         </article>
 
         <aside className="job-aside" aria-label="Job summary">
           <Card className="job-summary">
-            <div>
-              <p className="sw-label">Salary</p>
-              {salary ? (
-                <p className="job-salary">
-                  <span className="job-salary-range">{salary.range}</span>{" "}
-                  <span className="sw-small sw-muted">{salary.period}</span>
+            {wanted.length ? (
+              <div className="job-summary-skills">
+                <p className="sw-label">Skills</p>
+                <p className="job-summary-fit">
+                  {mine?.size
+                    ? `You have ${String(hasCount)} of ${String(wanted.length)}`
+                    : `Asks for ${String(wanted.length)}`}
                 </p>
-              ) : (
-                <p className="sw-muted">Not listed by the employer</p>
-              )}
-              {salary && job.salaryFromText ? (
-                <p className="sw-small sw-muted">Taken from the job description.</p>
-              ) : null}
-            </div>
+                <ul className="skill-strip-list" aria-label="Skills this role names">
+                  {wanted.slice(0, 6).map((s) => (
+                    <li key={s} className={mine?.has(s) ? "skill-tag is-mine" : "skill-tag"}>
+                      {mine?.has(s) ? <span aria-hidden="true">✓ </span> : null}
+                      {skillLabel(s)}
+                    </li>
+                  ))}
+                  {wanted.length > 6 ? (
+                    <li className="skill-tag">+{wanted.length - 6} more</li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
             <dl className="job-facts">
               {field ? (
                 <>
@@ -392,6 +401,19 @@ export default async function JobPage({ params, searchParams }: Props) {
                   <dd>{seniority}</dd>
                 </>
               ) : null}
+              <dt>Pay</dt>
+              <dd>
+                {salary ? (
+                  <>
+                    <span className="sw-numeric">{salary.range}</span> {salary.period}
+                    {job.salaryFromText ? (
+                      <span className="sw-small sw-muted"> (from the description)</span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="sw-muted">Not listed</span>
+                )}
+              </dd>
               {remote ? (
                 <>
                   <dt>Arrangement</dt>
@@ -528,18 +550,29 @@ export default async function JobPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      {/* Phones: pay and Apply stay in reach while reading, just above the tab bar. */}
+      {/* Phones: how you fit and Apply stay in reach while reading, just above the tab bar. */}
       {job.closedAt || unlisted ? null : <style>{APPLY_BAR_ROOM}</style>}
       {job.closedAt || unlisted ? null : (
         <div className="apply-bar">
           <span className="apply-bar-pay">
-            {salary ? (
-              <>
-                <span className="sw-numeric">{salary.range}</span>{" "}
-                <span className="sw-small sw-muted">{salary.period}</span>
-              </>
+            {wanted.length ? (
+              mine?.size ? (
+                <>
+                  <span className="sw-numeric">
+                    {hasCount} of {wanted.length}
+                  </span>{" "}
+                  <span className="sw-small sw-muted">skills match</span>
+                </>
+              ) : (
+                <>
+                  <span className="sw-numeric">{wanted.length}</span>{" "}
+                  <span className="sw-small sw-muted">
+                    {wanted.length === 1 ? "skill" : "skills"} asked for
+                  </span>
+                </>
+              )
             ) : (
-              <span className="sw-small sw-muted">Pay not listed</span>
+              <span className="sw-small sw-muted">{job.companyName}</span>
             )}
           </span>
           <ButtonLink

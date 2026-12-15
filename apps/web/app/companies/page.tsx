@@ -35,7 +35,7 @@ const href = (q: string, sort: Sort) => {
 
 /**
  * Every company with open roles, as a directory you can search and sort (Wellfound and Built In
- * lead with this): what they're hiring for, how many roles list pay, and what's new.
+ * lead with this): what they're hiring for, where, and what's new.
  */
 export default async function CompaniesPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -93,7 +93,6 @@ export default async function CompaniesPage({ searchParams }: Props) {
       {companies.length ? (
         <ul className="directory-grid">
           {companies.map((c) => {
-            const payShare = c.openJobs ? Math.round((c.withPay / c.openJobs) * 100) : 0;
             return (
               <li key={c.domain}>
                 <article className="directory-card">
@@ -113,9 +112,6 @@ export default async function CompaniesPage({ searchParams }: Props) {
                     <li data-tone="fern">
                       <span className="sw-numeric">{c.openJobs.toLocaleString("en-US")}</span> open{" "}
                       {c.openJobs === 1 ? "role" : "roles"}
-                    </li>
-                    <li>
-                      <span className="sw-numeric">{payShare}%</span> list pay
                     </li>
                     {c.remoteJobs ? (
                       <li>

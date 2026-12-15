@@ -186,7 +186,7 @@ export default async function InvitationPage({ params, searchParams }: Props) {
                 I’m interested
               </Button>
               <Link href={`/jobs/${thread.jobId}`} className="sw-btn sw-btn-secondary sw-btn-md">
-                See the role and pay
+                See the role
               </Link>
             </div>
             <p className="sw-small sw-muted">

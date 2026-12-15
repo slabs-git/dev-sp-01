@@ -42,7 +42,7 @@ test("the promoted carousel is labelled, controllable, and counts clicks", async
   });
   await carousel
     .locator(".promo-slide:not([hidden])")
-    .getByRole("link", { name: /See the role and pay/ })
+    .getByRole("link", { name: /See the role/ })
     .click();
   await expect(page).toHaveURL(/\/jobs\/[0-9a-f-]{36}\//);
   const clicksAfter = await withDb(async (db) => {

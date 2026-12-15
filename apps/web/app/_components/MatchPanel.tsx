@@ -30,6 +30,7 @@ export function MatchPanel({
             Sign in to see how you match
           </Link>
         </p>
+        <SkillList wanted={wanted} />
       </section>
     );
   }
@@ -40,6 +41,7 @@ export function MatchPanel({
           This role names {wanted.length} {wanted.length === 1 ? "skill" : "skills"}.{" "}
           <Link href="/profile#add-block">Add your skills to see how you match</Link>
         </p>
+        <SkillList wanted={wanted} />
       </section>
     );
   }
@@ -86,5 +88,16 @@ export function MatchPanel({
         </p>
       ) : null}
     </section>
+  );
+}
+
+/** The skills a listing names, so they're recognizable before anyone signs in. */
+function SkillList({ wanted }: { wanted: string[] }) {
+  return (
+    <ul className="match-skills">
+      {wanted.map((s) => (
+        <li key={s}>{skillLabel(s)}</li>
+      ))}
+    </ul>
   );
 }

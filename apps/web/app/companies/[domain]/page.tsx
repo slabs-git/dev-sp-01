@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import { Badge, Button, EmptyState, Input } from "@samepath/ui";
-import {
-  companyDirectory,
-  getCompany,
-  parseSearchParams,
-  salaryStats,
-  searchJobs,
-} from "@samepath/search";
+import { companyDirectory, getCompany, parseSearchParams, searchJobs } from "@samepath/search";
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
 import { CompanyProfileFacts } from "./CompanyProfile";
@@ -15,9 +9,11 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
+import { topSkills } from "@/lib/skill-summary";
 import { companyPath } from "@/lib/urls";
 import { CompanyMark } from "../../_components/CompanyMark";
 import { JobCard } from "../../_components/JobCard";
+import { SkillStrip } from "../../_components/SkillStrip";
 import { Pagination } from "../../_components/Pagination";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +24,6 @@ type Props = {
 };
 
 const loadCompany = cache((domain: string) => getCompany(db(), decodeURIComponent(domain)));
-const k = (n: number) => `$${String(Math.round(n / 1000))}K`;
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const company = await loadCompany((await params).domain);
@@ -36,7 +31,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const sp = await searchParams;
   return {
     title: `${company.name} jobs`,
-    description: `${company.openJobs} open roles at ${company.name}, straight from their hiring system, with salary ranges where listed.`,
+    description: `${company.openJobs} open roles at ${company.name}, straight from their hiring system, with the skills each one asks for.`,
     alternates: { canonical: companyPath(company.domain) },
     robots: company.openJobs && !sp.q ? undefined : { index: false, follow: true },
   };
@@ -53,16 +48,14 @@ export default async function CompanyPage({ params, searchParams }: Props) {
     q: sp.q,
     sort: "newest",
   });
-  const [result, facts, pay, directory] = await Promise.all([
+  const [result, facts, directory] = await Promise.all([
     searchJobs(db(), search),
     company.verified ? companyFacts(db(), company.id) : null,
-    salaryStats(db(), parseSearchParams({ company: company.domain })),
     companyDirectory(db(), { q: company.domain, limit: 5 }),
   ]);
   const stats = directory.find((c) => c.domain === company.domain);
-  const payShare =
-    stats && stats.openJobs ? Math.round((stats.withPay / stats.openJobs) * 100) : null;
   const fits = await fitsFor(result.jobs.map((j) => j.id));
+  const skills = topSkills(fits.values(), 10);
   return (
     <div className="sw-container">
       <nav aria-label="Breadcrumb" className="breadcrumb sw-small">
@@ -91,18 +84,6 @@ export default async function CompanyPage({ params, searchParams }: Props) {
             <dt>open roles</dt>
             <dd>{stats.openJobs.toLocaleString("en-US")}</dd>
           </div>
-          {payShare !== null && (facts?.payListed ?? null) === null ? (
-            <div>
-              <dt>of roles list their pay</dt>
-              <dd>{payShare}%</dd>
-            </div>
-          ) : null}
-          {pay.count >= 3 && pay.median !== null ? (
-            <div>
-              <dt>median listed pay, a year</dt>
-              <dd>{k(pay.median)}</dd>
-            </div>
-          ) : null}
           <div>
             <dt>remote roles</dt>
             <dd>{stats.remoteJobs.toLocaleString("en-US")}</dd>
@@ -113,11 +94,12 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           </div>
         </dl>
       ) : null}
-      {facts &&
-      (facts.about ||
-        facts.payListed !== null ||
-        facts.replyHours !== null ||
-        facts.hiresThroughSamepath) ? (
+      <SkillStrip
+        skills={skills}
+        label={`Skills ${company.name} asks for most`}
+        className="company-skills"
+      />
+      {facts && (facts.about || facts.replyHours !== null || facts.hiresThroughSamepath) ? (
         <section className="company-about" aria-label={`About ${company.name}`}>
           {facts.about ? <p className="company-about-text">{facts.about}</p> : null}
           <CompanyFactsList facts={facts} />

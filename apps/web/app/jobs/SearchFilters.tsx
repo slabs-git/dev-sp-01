@@ -143,6 +143,15 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
         </Button>
       </div>
       <div className="pill-row" aria-label="Filters" role="group">
+        <Pill label="Skills" value={summarize(params.skills?.map(skillLabel) ?? [])}>
+          <Input
+            name="skills"
+            label="Skills, separated by commas"
+            defaultValue={params.skills?.map(skillLabel).join(", ") ?? ""}
+            placeholder="e.g. Python, Kubernetes"
+            autoComplete="off"
+          />
+        </Pill>
         <Pill label="Field" value={summarize(params.category.map((c) => JOB_CATEGORY_LABEL[c]))}>
           {CATEGORY_OPTIONS.map((c) => (
             <Option
@@ -171,37 +180,6 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
               checked={params.remote.includes(r)}
             />
           ))}
-        </Pill>
-        <Pill label="Pay" value={payValue}>
-          <Option type="radio" name="salary" value="" label="Any pay" checked={!params.salary} />
-          {SALARY_FLOORS.map((f) => (
-            <Option
-              key={f}
-              type="radio"
-              name="salary"
-              value={String(f)}
-              label={`${k(f)} a year`}
-              count={facets.salary[String(f)] ?? 0}
-              checked={params.salary === f}
-            />
-          ))}
-          <hr className="pill-rule" />
-          <Option
-            type="checkbox"
-            name="paid"
-            value="1"
-            label="Only jobs that list pay"
-            count={facets.paid}
-            checked={params.paid}
-          />
-          <Option
-            type="checkbox"
-            name="hourly"
-            value="1"
-            label="Paid by the hour"
-            count={facets.hourly}
-            checked={params.hourly}
-          />
         </Pill>
         <Pill label="Level" value={summarize(params.seniority.map((s) => SENIORITY_LABEL[s] ?? s))}>
           {SENIORITY_OPTIONS.map((s) => (
@@ -242,13 +220,35 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
             />
           ))}
         </Pill>
-        <Pill label="Skills" value={summarize(params.skills?.map(skillLabel) ?? [])}>
-          <Input
-            name="skills"
-            label="Skills, separated by commas"
-            defaultValue={params.skills?.map(skillLabel).join(", ") ?? ""}
-            placeholder="e.g. Python, Kubernetes"
-            autoComplete="off"
+        <Pill label="Pay" value={payValue}>
+          <Option type="radio" name="salary" value="" label="Any pay" checked={!params.salary} />
+          {SALARY_FLOORS.map((f) => (
+            <Option
+              key={f}
+              type="radio"
+              name="salary"
+              value={String(f)}
+              label={`${k(f)} a year`}
+              count={facets.salary[String(f)] ?? 0}
+              checked={params.salary === f}
+            />
+          ))}
+          <hr className="pill-rule" />
+          <Option
+            type="checkbox"
+            name="paid"
+            value="1"
+            label="Only jobs that list pay"
+            count={facets.paid}
+            checked={params.paid}
+          />
+          <Option
+            type="checkbox"
+            name="hourly"
+            value="1"
+            label="Paid by the hour"
+            count={facets.hourly}
+            checked={params.hourly}
           />
         </Pill>
         {/* A one-tap filter, so it's a toggle rather than a panel. */}

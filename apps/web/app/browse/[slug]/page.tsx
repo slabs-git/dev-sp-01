@@ -4,7 +4,6 @@ import {
   landingPage,
   LANDING_PAGES,
   MIN_JOBS_TO_INDEX,
-  salaryStats,
   searchJobs,
   toQueryString,
   topCompanies,
@@ -15,7 +14,10 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { landingCounts } from "@/lib/landing";
+import { topSkills } from "@/lib/skill-summary";
 import { companyPath } from "@/lib/urls";
+import { skillLabel } from "@samepath/members";
+import { SkillStrip } from "../../_components/SkillStrip";
 import { JobCard } from "../../_components/JobCard";
 
 export const dynamic = "force-dynamic";
@@ -25,24 +27,24 @@ type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string) => {
   const page = landingPage(slug);
   if (!page) return null;
-  const [result, salary, companies] = await Promise.all([
+  const [result, companies] = await Promise.all([
     searchJobs(db(), page.params),
-    salaryStats(db(), page.params),
     topCompanies(db(), page.params, 5),
   ]);
-  return { page, result, salary, companies };
+  return { page, result, companies };
 });
-
-const k = (n: number) => `$${Math.round(n / 1000)}K`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).slug);
   if (!data) return { title: "Not found", robots: { index: false } };
-  const { page, result, salary } = data;
-  const pay = salary.median ? ` Typical pay ${k(salary.median)} a year.` : "";
+  const { page, result } = data;
+  const skills = topSkills((await fitsFor(result.jobs.map((j) => j.id))).values(), 4);
+  const asked = skills.length
+    ? ` Skills they ask for most: ${skills.map((s) => skillLabel(s.key)).join(", ")}.`
+    : "";
   return {
     title: `${page.heading} (${result.total.toLocaleString("en-US")} open)`,
-    description: `${result.total.toLocaleString("en-US")} open ${page.heading.toLowerCase()} straight from employers’ hiring systems, with salary ranges up front.${pay}`,
+    description: `${result.total.toLocaleString("en-US")} open ${page.heading.toLowerCase()} straight from employers’ hiring systems, with the skills each one asks for.${asked}`,
     alternates: { canonical: `/browse/${page.slug}` },
     robots: result.total >= MIN_JOBS_TO_INDEX ? undefined : { index: false, follow: true },
   };
@@ -51,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LandingPage({ params }: Props) {
   const data = await load((await params).slug);
   if (!data) notFound();
-  const { page, result, salary, companies } = data;
+  const { page, result, companies } = data;
   const counts = await landingCounts();
   const linkable = (slug: string) => (counts[slug] ?? 0) >= MIN_JOBS_TO_INDEX;
   const related = LANDING_PAGES.filter(
@@ -78,15 +80,11 @@ export default async function LandingPage({ params }: Props) {
           {result.total.toLocaleString("en-US")} open {result.total === 1 ? "role" : "roles"}.{" "}
           {page.blurb}
         </p>
-        {salary.median && salary.count >= 5 ? (
-          <p className="landing-pay">
-            Typical pay is <strong className="sw-numeric">{k(salary.median)}</strong> a year; the
-            middle half of listings fall between{" "}
-            <span className="sw-numeric">{k(salary.p25 ?? salary.median)}</span> and{" "}
-            <span className="sw-numeric">{k(salary.p75 ?? salary.median)}</span>. Based on{" "}
-            {salary.count} listings that show US pay.
-          </p>
-        ) : null}
+        <SkillStrip
+          skills={topSkills(fits.values(), 8)}
+          label="Skills these roles ask for most"
+          className="landing-skills"
+        />
         {companies.length ? (
           <p className="sw-small sw-muted">
             Hiring most:{" "}

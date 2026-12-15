@@ -136,14 +136,14 @@ export function PromoteForm({
           <div className="promo-copy">
             <p className="promo-headline">{headline || "Your headline goes here"}</p>
             <p className="promo-pitch">
-              {pitch || "A sentence or two about the role, the team and the pay."}
+              {pitch || "A sentence or two about the role, the team and the skills you need."}
             </p>
             <p className="promo-role">
               <strong>{role?.company}</strong> · {role?.title} · {role?.meta}
             </p>
           </div>
           <span className="promo-cta" aria-hidden="true">
-            See the role and pay →
+            See the role →
           </span>
         </div>
       </div>

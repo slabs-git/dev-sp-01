@@ -1,6 +1,6 @@
 # samepath
 
-Tech jobs that are real, recent and show their pay. A job board fed by employers' own hiring systems
+Jobs that fit your skills. Samepath reads every listing for the skills it asks for, shows how yours match, and helps you recognize and show off what you can do. A job board fed by employers' own hiring systems
 (Greenhouse, Lever, Ashby) and direct employer posts, with block-based profiles that show how you match
 each role skill by skill. Free for job seekers.
 
