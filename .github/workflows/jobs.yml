@@ -6,8 +6,8 @@ name: Scheduled jobs
 #
 # Repository secrets (Settings → Secrets and variables → Actions): DATABASE_URL (Neon direct
 # connection), NEXT_PUBLIC_SITE_URL, AUTH_SECRET, RESEND_API_KEY; optional ALERTS_SECRET, EMAIL_FROM,
-# SENTRY_DSN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. Without DATABASE_URL every run
-# skips, so this workflow is harmless before launch.
+# SENTRY_DSN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. Scheduled runs also need the
+# repository variable JOBS_ENABLED=true; without it (or without DATABASE_URL) nothing runs.
 on:
   schedule:
     - cron: "17 */6 * * *" # ingest every board
@@ -33,6 +33,10 @@ permissions:
 jobs:
   run:
     name: ${{ inputs.job || github.event.schedule }}
+    # Scheduled runs stay off until launch: set the repository variable JOBS_ENABLED to true
+    # (Settings → Secrets and variables → Actions → Variables) to turn them on. Running a job by
+    # hand from the Actions tab works either way.
+    if: github.event_name == 'workflow_dispatch' || vars.JOBS_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -48,8 +52,6 @@ jobs:
       VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
-      # Raw feed payloads only live for the run (no persistent disk); nothing else reads them.
-      RAW_DIR: ${{ runner.temp }}/raw
     steps:
       - name: Pick the job
         id: pick
@@ -86,4 +88,7 @@ jobs:
         working-directory: apps/worker
         env:
           NODE_ENV: production # set only here: pnpm install skips dev tools under production
+          # Raw feed payloads only live for the run (no persistent disk); nothing else reads them.
+          # Set on the step: the runner context isn't available in job-level env.
+          RAW_DIR: ${{ runner.temp }}/raw
         run: pnpm exec tsx src/cli.ts ${{ steps.pick.outputs.cmd }}
