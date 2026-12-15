@@ -158,6 +158,17 @@ describe("workday", () => {
     });
   });
 
+  it("skips listed rows without a title instead of failing the board", async () => {
+    const { http } = fakeHttp({
+      [`${API}/jobs`]: [
+        200,
+        { total: 3, jobPostings: [posting(5), { externalPath: "/job/x" }, posting(6)] },
+      ],
+    });
+    const raw = await workday.fetch(seed("workday", "nvidia/wd5/NVIDIAExternalCareerSite"), http);
+    expect(raw).toHaveLength(2);
+  });
+
   it("stops at the per-company cap", async () => {
     let calls = 0;
     const { http } = fakeHttp({

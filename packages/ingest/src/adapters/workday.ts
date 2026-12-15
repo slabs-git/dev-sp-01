@@ -36,7 +36,8 @@ const Posting = z.object({
 });
 const SearchPage = z.object({
   total: z.number().nullish(),
-  jobPostings: z.array(Posting).default([]),
+  // Some boards list rows without a title or path (e.g. a "more jobs" stub); skip just those.
+  jobPostings: z.array(z.unknown()).default([]),
 });
 const Info = z.object({
   title: z.string().nullish(),
@@ -72,7 +73,10 @@ async function search(api: string, http: Http): Promise<z.infer<typeof Posting>[
     const page = SearchPage.parse(body);
     // Workday reports the real total on the first page only (later pages may say 0).
     if (offset === 0) total = page.total ?? Infinity;
-    all.push(...page.jobPostings);
+    for (const row of page.jobPostings) {
+      const posting = Posting.safeParse(row);
+      if (posting.success) all.push(posting.data);
+    }
     if (page.jobPostings.length < PAGE) break;
   }
   return all;
