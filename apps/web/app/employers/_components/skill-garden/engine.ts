@@ -128,8 +128,14 @@ const wob = (seed: number, frame: number, amp: number) =>
 
 function readPalette(el: HTMLElement): Palette {
   const css = getComputedStyle(el);
-  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const dark = v("--surface", "#F7F5F0").toLowerCase() === "#1c1a16";
+  const scheme = css.colorScheme.includes("dark") ? 1 : 0;
+  const v = (name: string, fallback: string) => {
+    const raw = css.getPropertyValue(name).trim() || fallback;
+    // Tokens written as light-dark(a, b) can't be used by canvas directly: pick the one in use.
+    const m = /^light-dark\((.+),(.+)\)$/.exec(raw);
+    return m ? (m[scheme + 1] ?? fallback).trim() : raw;
+  };
+  const dark = scheme === 1 || v("--surface", "#F7F5F0").toLowerCase() === "#1c1a16";
   return {
     surface: v("--surface", "#F7F5F0"),
     sunk: v("--surface-sunk", "#EFEBE3"),
