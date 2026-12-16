@@ -215,3 +215,12 @@ export {
   type ApplicantUpdate,
   type ReplyRecord,
 } from "./loop.js";
+export {
+  MAP_MAX_PEOPLE,
+  MAP_MAX_SKILLS,
+  skillMap,
+  type MapPerson,
+  type MapRole,
+  type MapSkill,
+  type SkillMapData,
+} from "./skill-map.js";

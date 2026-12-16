@@ -1,0 +1,412 @@
+/* ------------------------------------------------------------------------------------------
+ * Skills garden on the employer home: a stop-motion 3D plot beside a panel that lists the same
+ * people, so every plant can be reached without the canvas.
+ * ---------------------------------------------------------------------------------------- */
+.garden {
+  margin: 8px 0 32px;
+}
+.garden-head {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.garden-head .sw-h2 {
+  margin: 0;
+}
+.garden-head p {
+  margin: 0;
+  max-width: 68ch;
+}
+.garden-body {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 1000px) {
+  .garden-body {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: stretch;
+  }
+}
+.garden-stage {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-sunk);
+  box-shadow: var(--shadow-soft);
+  min-height: 380px;
+}
+@media (min-width: 760px) {
+  .garden-stage {
+    min-height: 540px;
+  }
+}
+.garden-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  /* Sideways drags turn the plot; up and down still scroll the page on phones. */
+  touch-action: pan-y;
+}
+.garden-canvas:active {
+  cursor: grabbing;
+}
+.garden-fallback {
+  padding: 24px;
+}
+.garden-hover {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.1s steps(2);
+  pointer-events: none;
+}
+.garden-hover[data-on] {
+  opacity: 1;
+}
+.garden-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+}
+.garden-tools button {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+.garden-tools button:hover {
+  background: var(--fern-soft);
+}
+.garden-tools button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.garden-panel {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  padding: 16px;
+  overflow: auto;
+}
+@media (min-width: 1000px) {
+  .garden-panel {
+    max-height: 540px;
+  }
+}
+.garden-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.garden-card > .sw-btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+.garden-back {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  min-height: 24px;
+  color: var(--fern);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.garden-back:hover {
+  text-decoration: underline;
+}
+.garden-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.garden-name {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.garden-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.garden-fit {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--fern-soft);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.garden-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.garden-stage-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--st, var(--line-strong));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.garden-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.garden-chips button,
+.garden-chips.is-static li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.garden-chips button {
+  cursor: pointer;
+}
+.garden-chips button[data-wanted],
+.garden-chips.is-static li[data-wanted] {
+  border-color: var(--fern);
+}
+.garden-chips button[aria-pressed="true"] {
+  background: var(--fern);
+  border-color: var(--fern);
+  color: var(--on-fern);
+}
+.garden-chips.is-gap li {
+  border-style: dashed;
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+.garden-skillnote {
+  margin: 0;
+}
+
+.garden-bed {
+  display: grid;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.garden-bed-title {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  min-height: 24px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.garden-bed-title:hover {
+  color: var(--fern);
+}
+.garden-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.garden-people button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.garden-people button:hover {
+  background: var(--fern-soft);
+}
+.garden-person-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garden-cover {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.garden-cover li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  font-size: 14px;
+}
+.garden-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--fern), var(--fern)) 0 0 / var(--w) 100% no-repeat,
+    var(--surface-sunk);
+}
+
+/* Little growth glyphs for lists and the legend: seed, watered, sprout, growing, budding, bloom. */
+.garden-glyph {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 16px;
+  flex: none;
+}
+.garden-glyph::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 0;
+  margin-left: -1px;
+  background: var(--fern);
+}
+.garden-glyph::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 8px;
+  height: 5px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--bark);
+}
+.garden-glyph[data-growth="1"]::after {
+  background: var(--fern);
+  box-shadow: 4px -6px 0 -2px var(--fern);
+}
+.garden-glyph[data-growth="2"]::before {
+  height: 8px;
+}
+.garden-glyph[data-growth="2"]::after,
+.garden-glyph[data-growth="3"]::after,
+.garden-glyph[data-growth="4"]::after,
+.garden-glyph[data-growth="5"]::after {
+  bottom: 6px;
+  background: var(--fern);
+}
+.garden-glyph[data-growth="3"]::before {
+  height: 12px;
+}
+.garden-glyph[data-growth="4"]::before,
+.garden-glyph[data-growth="5"]::before {
+  height: 14px;
+}
+.garden-glyph[data-growth="4"]::after {
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--terracotta);
+}
+.garden-glyph[data-growth="5"]::after {
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: radial-gradient(var(--bark) 30%, var(--ochre) 32%);
+}
+
+.garden-leaf {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  border-radius: 0 100% 0 100%;
+  border: 1px solid var(--ink);
+  flex: none;
+}
+.garden-leaf[data-level="backed"] {
+  background: var(--fern);
+}
+.garden-leaf[data-level="shown"] {
+  background: var(--sage);
+}
+.garden-leaf[data-level="stated"] {
+  background: var(--fern-soft);
+  border-color: var(--sage);
+}
+.garden-leaf[data-level="missing"] {
+  border: 1px dashed var(--terracotta);
+}
+
+.garden-legend {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--ink);
+}
+.garden-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

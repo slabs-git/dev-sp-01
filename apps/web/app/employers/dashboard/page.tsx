@@ -7,6 +7,7 @@ import {
   companyListings,
   REPLY_MIN_APPLICATIONS,
   replyRecord,
+  skillMap,
   STALE_DAYS,
   stageCounts,
   waitingCounts,
@@ -20,6 +21,7 @@ import { db } from "@/lib/db";
 import { requireMembership } from "@/lib/employer";
 import { confirmListingAction, removeListingAction } from "../actions";
 import { EmployerNav } from "../_components/EmployerNav";
+import { SkillGarden } from "../_components/skill-garden/SkillGarden";
 
 export const dynamic = "force-dynamic";
 
@@ -61,11 +63,12 @@ export default async function RolesPage({ searchParams }: Props) {
   // A hiring manager sees just the roles they've been added to.
   const seats = manages ? null : await collaboratorJobIds(db(), userId, membership.companyId);
   const scope = seats ? { jobIds: [...seats] } : {};
-  const [all, counts, waiting, replies] = await Promise.all([
+  const [all, counts, waiting, replies, garden] = await Promise.all([
     companyListings(db(), membership.companyId),
     stageCounts(db(), membership.companyId, scope),
     waitingCounts(db(), membership.companyId, scope),
     replyRecord(db(), membership.companyId),
+    skillMap(db(), membership.companyId, seats ? { jobIds: [...seats] } : {}),
   ]);
   const waitingTotal = [...waiting.values()].reduce((n, x) => n + x, 0);
   const firstWaiting = [...waiting.keys()][0];
@@ -128,6 +131,8 @@ export default async function RolesPage({ searchParams }: Props) {
           )}
         </p>
       ) : null}
+
+      {garden.people.length ? <SkillGarden data={garden} companyId={membership.companyId} /> : null}
 
       {listings.length ? (
         <nav aria-label="Filter roles" className="seg">
