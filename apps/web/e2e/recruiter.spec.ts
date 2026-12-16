@@ -321,12 +321,18 @@ test("a recruiter drags a candidate to another stage", async ({ page, browser },
     .locator(".pipe-card")
     .filter({ hasText: headline });
   await expect(card).toHaveAttribute("draggable", "true");
+  // Chromium picks the dragged element again once the pointer moves, so a scroll between pressing
+  // and moving grabs whichever card slid under the pointer. A tall window keeps the whole board,
+  // and so both ends of the drag, on screen with nothing to scroll.
+  await page.setViewportSize({ width: 1280, height: 2600 });
   // A nearby column: the board scrolls sideways, and drag and drop needs both ends on screen.
   // Both ends of a drag must be on screen: start with the top of the board in view.
   await page
     .locator(".pipe")
     .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100));
-  await card.dragTo(page.locator(".pipe-col[data-stage='applied']"));
+  // Drop on the column's title: it sits level with the first cards, so the page doesn't scroll
+  // mid-drag and put a different card under the pointer.
+  await card.dragTo(page.locator("#stage-applied"));
   await expect(page.getByRole("status").first()).toHaveText("Moved to New.");
   await expect(
     page.locator(".pipe-col[data-stage='applied'] .pipe-card").filter({ hasText: headline }),
@@ -335,7 +341,7 @@ test("a recruiter drags a candidate to another stage", async ({ page, browser },
   const moved = page
     .locator(".pipe-col[data-stage='applied'] .pipe-card")
     .filter({ hasText: headline });
-  await moved.dragTo(page.locator(".pipe-col[data-stage='applied']"));
+  await moved.dragTo(page.locator("#stage-applied"));
   await expect(page).not.toHaveURL(/done=moved.*done=moved/);
   expect(await audit(page)).toEqual([]);
 });

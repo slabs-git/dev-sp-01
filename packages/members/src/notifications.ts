@@ -14,6 +14,7 @@ export const NOTIFICATION_TYPES = {
   saved_search: { label: "New jobs for your saved searches", mutable: true, hiring: false },
   saved_job: { label: "Changes to jobs you saved", mutable: true, hiring: false },
   verification: { label: "Verifications and vouches", mutable: true, hiring: false },
+  application: { label: "Updates on your applications", mutable: true, hiring: false },
   // For people on a hiring team.
   invite_reply: { label: "Replies to invites you sent", mutable: true, hiring: true },
   applicant: { label: "People applying to your roles", mutable: true, hiring: true },

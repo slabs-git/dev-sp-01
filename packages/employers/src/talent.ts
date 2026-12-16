@@ -4,7 +4,16 @@
  * only; never a photo, an email address or a salary floor.
  */
 import { candidateSearches, jobs, pipelineEntries, profiles, users, type Db } from "@samepath/db";
-import { cardSummary, getProfile, RARITIES, skillKey, type Rarity } from "@samepath/members";
+import {
+  cardSummary,
+  getProfile,
+  proofAtLeast,
+  RARITIES,
+  skillKey,
+  skillProof,
+  type ProofLevel,
+  type Rarity,
+} from "@samepath/members";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { shownName, type Stage } from "./insights.js";
 
@@ -22,6 +31,8 @@ export interface TalentFilters {
   verified: boolean;
   /** Lowest card tier to include. */
   tier: Rarity | "";
+  /** Every searched skill must have at least this much proof. */
+  proof: "shown" | "backed" | "";
 }
 
 /** Read filters from a query string (the search page's form, or a saved search). */
@@ -44,11 +55,15 @@ export function parseTalentFilters(q: URLSearchParams): TalentFilters {
     work: (WORK as readonly string[]).includes(work) ? (work as TalentFilters["work"]) : "",
     verified: q.get("verified") === "1",
     tier: (RARITIES as readonly string[]).includes(tier) ? (tier as Rarity) : "",
+    proof:
+      q.get("proof") === "shown" || q.get("proof") === "backed"
+        ? (q.get("proof") as "shown" | "backed")
+        : "",
   };
 }
 
 export const hasFilters = (f: TalentFilters) =>
-  f.skills.length > 0 || !!f.place || !!f.work || f.verified || !!f.tier;
+  f.skills.length > 0 || !!f.place || !!f.work || f.verified || !!f.tier || !!f.proof;
 
 export interface TalentResult {
   userId: string;
@@ -62,6 +77,8 @@ export interface TalentResult {
   /** Share of the searched skills they have, 0–100; null when no skills were searched. */
   score: number | null;
   matched: string[];
+  /** Proof level for each matched skill. */
+  levels: Record<string, ProofLevel>;
   /** Their other skills, most used first. */
   otherSkills: string[];
   workPref: "remote" | "hybrid" | "onsite" | "unknown";
@@ -120,8 +137,18 @@ export async function searchTalent(
     for (const b of profile.blocks)
       for (const s of b.skills) counts.set(skillKey(s), (counts.get(skillKey(s)) ?? 0) + 1);
     if (!counts.size) continue;
-    const matched = filters.skills.filter((s) => counts.has(s));
+    const proof = skillProof(profile);
+    const matched = filters.skills.filter(
+      (s) => counts.has(s) && (!filters.proof || proofAtLeast(proof.get(s)?.level, filters.proof)),
+    );
     if (filters.skills.length && !matched.length) continue;
+    // With no skills searched, a proof filter asks for at least one skill that strong.
+    if (
+      filters.proof &&
+      !filters.skills.length &&
+      ![...proof.values()].some((sp) => proofAtLeast(sp.level, filters.proof as ProofLevel))
+    )
+      continue;
     const summary = cardSummary(profile);
     if (filters.verified && !summary.verified) continue;
     if (RARITIES.indexOf(summary.rarity) < tierFloor) continue;
@@ -139,6 +166,7 @@ export async function searchTalent(
         ? Math.round((matched.length / filters.skills.length) * 100)
         : null,
       matched,
+      levels: Object.fromEntries(matched.map((s) => [s, proof.get(s)?.level ?? "stated"])),
       otherSkills: [...counts.entries()]
         .filter(([k]) => !matched.includes(k))
         .sort((a, b) => b[1] - a[1])
@@ -207,6 +235,7 @@ export function talentQuery(f: TalentFilters): string {
   if (f.work) q.set("work", f.work);
   if (f.verified) q.set("verified", "1");
   if (f.tier) q.set("tier", f.tier);
+  if (f.proof) q.set("proof", f.proof);
   return q.toString();
 }
 

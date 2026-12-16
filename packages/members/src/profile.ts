@@ -118,6 +118,12 @@ export const BlockInput = z
       .max(500, "Keep the link under 500 characters")
       .optional()
       .default(""),
+    sampleUrl: z
+      .string()
+      .trim()
+      .max(500, "Keep the link under 500 characters")
+      .optional()
+      .default(""),
   })
   .refine((b) => !b.start || !b.end || b.end >= b.start, {
     error: "The end date is before the start date",
@@ -127,8 +133,17 @@ export const BlockInput = z
     error: "Use the https link where anyone can check the credential",
     path: ["credentialUrl"],
   })
+  .refine((b) => !b.sampleUrl || isCredentialUrl(b.sampleUrl), {
+    error: "Use an https link that anyone can open",
+    path: ["sampleUrl"],
+  })
   // Only certifications carry a credential link; it is dropped from any other kind of block.
-  .transform((b) => ({ ...b, credentialUrl: b.type === "certification" ? b.credentialUrl : "" }));
+  // A career break has no work to link to.
+  .transform((b) => ({
+    ...b,
+    credentialUrl: b.type === "certification" ? b.credentialUrl : "",
+    sampleUrl: b.type === "break" ? "" : b.sampleUrl,
+  }));
 export type BlockInput = z.input<typeof BlockInput>;
 
 /** A public https page, not a file or a link with a login in it. */
@@ -154,6 +169,8 @@ export interface ProfileBlock {
   verified: { domains: string[]; vouches: string[] };
   /** Certifications only: where anyone can check it with the issuer. */
   credentialUrl?: string | null;
+  /** A public link to the work itself, if the owner added one. */
+  sampleUrl?: string | null;
 }
 
 export interface Profile {
@@ -233,6 +250,7 @@ export async function getProfile(db: Db, userId: string): Promise<Profile> {
       end: toYearMonth(b.endDate),
       outcomes: b.outcomes,
       credentialUrl: b.credentialUrl,
+      sampleUrl: b.sampleUrl,
       // Sorted here, not in SQL, so the order doesn't depend on the database's collation.
       skills: skillRows
         .filter((s) => s.blockId === b.id)
@@ -324,6 +342,7 @@ export async function addBlock(db: Db, userId: string, input: BlockInput): Promi
       endDate: b.end ? `${b.end}-01` : null,
       outcomes: b.outcomes,
       credentialUrl: b.credentialUrl || null,
+      sampleUrl: b.sampleUrl || null,
       position: next,
     })
     .returning({ id: profileBlocks.id });

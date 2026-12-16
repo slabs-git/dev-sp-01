@@ -824,3 +824,324 @@
 .stage-other .pipe-move {
   margin-top: 8px;
 }
+
+/* --- Fit with proof: the role's skills above the board, the count on each card, the proof view --- */
+.role-skills {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.role-skills-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.role-skills-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.role-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.role-skills-list li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fern-soft);
+  color: var(--fern);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.role-skills-list li.is-more {
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+}
+.role-skills-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+}
+.proof-key {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+.role-skills-degree {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-sunk);
+}
+.role-skills-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.role-skills-edit > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.role-skills-edit > summary::-webkit-details-marker {
+  display: none;
+}
+.role-skills-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 520px;
+}
+.role-skills-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.role-skills-suggest legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.role-skills-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: 0.875rem;
+}
+
+.pipe-card-fit {
+  display: grid;
+  gap: 6px;
+}
+.pipe-card-fitline {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pipe-card-away {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+.pipe-card[data-one-away="true"] .pipe-card-away {
+  color: var(--ink);
+}
+.proof-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--ink);
+}
+.proof-chip[data-level="missing"] {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+.proof-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-muted);
+  background: transparent;
+}
+.proof-chip[data-level="shown"] .proof-dot {
+  border-color: var(--fern);
+  background: linear-gradient(90deg, var(--fern) 50%, transparent 50%);
+}
+.proof-chip[data-level="backed"] .proof-dot {
+  border-color: var(--fern);
+  background: var(--fern);
+}
+.proof-chip[data-level="missing"] .proof-dot {
+  border-style: dashed;
+}
+
+.proof-view-line {
+  margin: 0;
+  font-weight: 600;
+}
+.proof-view-line .sw-muted {
+  font-weight: 400;
+}
+.proof-rows {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.proof-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) 1fr;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.proof-row + .proof-row {
+  border-top: 1px solid var(--line);
+}
+.proof-row[data-level="missing"] {
+  background: var(--surface-sunk);
+}
+.proof-row-skill {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  justify-items: start;
+}
+.proof-row-name {
+  font-weight: 600;
+}
+.proof-level {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+}
+.proof-level[data-level="shown"] {
+  border-color: var(--fern);
+  color: var(--fern);
+}
+.proof-level[data-level="backed"] {
+  border-color: var(--fern);
+  background: var(--fern);
+  color: var(--on-fern);
+}
+.proof-row-evidence {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.proof-evidence > p {
+  margin: 0;
+}
+.proof-evidence-outcome {
+  font-size: 0.9375rem;
+}
+.proof-evidence-backing {
+  color: var(--fern);
+  font-weight: 500;
+}
+.proof-gap {
+  margin: 0;
+  font-size: 0.875rem;
+}
+@media (max-width: 640px) {
+  .proof-row {
+    grid-template-columns: 1fr;
+  }
+  .proof-key {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.roles-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.waiting-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ochre-soft);
+  color: var(--ochre-ink);
+}
+.waiting-panel p {
+  margin: 0;
+}
+.waiting-panel a {
+  color: inherit;
+  font-weight: 600;
+}
+.cand-skill-level {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.apply-fit {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-sunk);
+}
+.apply-fit > p {
+  margin: 0;
+}
+.apply-skill-level {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.must-have-offers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.must-have-offer {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fern);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.must-have-offer:hover {
+  background: var(--fern-soft);
+}
+.must-have-degree {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-sunk);
+}

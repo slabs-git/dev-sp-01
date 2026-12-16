@@ -14,11 +14,12 @@ import {
   users,
   type Db,
 } from "@samepath/db";
-import { skillsInText } from "@samepath/members";
+import { getProfile, skillProof, type ProofEvidence, type ProofLevel } from "@samepath/members";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   byBestMatch,
   describeCandidates,
+  jobSkillsOf,
   ownJob,
   type CandidateMatch,
   type Stage,
@@ -334,7 +335,7 @@ export async function jobPipeline(
     .where(and(eq(pipelineEntries.jobId, jobId), eq(pipelineEntries.companyId, companyId)))
     .orderBy(asc(pipelineEntries.createdAt));
   const ids = entries.map((e) => e.userId);
-  const jobSkills = skillsInText(`${job.title}\n${job.descriptionText}`);
+  const jobSkills = jobSkillsOf(job);
   const [described, votes, notes, lastMessages] = await Promise.all([
     describeCandidates(db, jobId, jobSkills, ids, now),
     ids.length
@@ -422,6 +423,11 @@ export interface CandidateDetail {
   /** Every stage change, oldest first. */
   history: StageEvent[];
   jobSkills: string[];
+  /**
+   * Each skill the role needs with the strongest evidence this person has for it. A null level is
+   * a gap: the question to ask in screening.
+   */
+  proof: { skill: string; level: ProofLevel | null; evidence: ProofEvidence[] }[];
   votes: { name: string; vote: "up" | "down"; mine: boolean }[];
   notes: { id: string; author: string; mine: boolean; body: string; at: Date }[];
 }
@@ -437,7 +443,7 @@ export async function candidateDetail(
 ): Promise<CandidateDetail | null> {
   const job = await ownJob(db, companyId, jobId);
   if (!job || !UUID.test(userId)) return null;
-  const jobSkills = skillsInText(`${job.title}\n${job.descriptionText}`);
+  const jobSkills = jobSkillsOf(job);
   const [candidate] = await describeCandidates(db, jobId, jobSkills, [userId], now);
   if (!candidate) return null;
   // Only people the company has a reason to look at: matches they could see anyway, or people
@@ -508,8 +514,16 @@ export async function candidateDetail(
       .orderBy(asc(pipelineEvents.at)),
   ]);
   const [e] = entry;
+  const theirs = candidate.hidden ? null : skillProof(await getProfile(db, userId));
   return {
     candidate,
+    proof: theirs
+      ? jobSkills.map((skill) => ({
+          skill,
+          level: theirs.get(skill)?.level ?? null,
+          evidence: (theirs.get(skill)?.evidence ?? []).slice(0, 2),
+        }))
+      : [],
     stage: candidate.stage,
     source: e ? (e.source === "applied" ? "applied" : "sourced") : null,
     applicationNote: e?.note ?? null,

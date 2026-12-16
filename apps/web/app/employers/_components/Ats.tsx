@@ -5,6 +5,7 @@ import {
   type PipelineCard,
   type Stage,
 } from "@samepath/employers";
+import { fitLine, PROOF_LABEL, skillLabel, type ProofLevel } from "@samepath/members";
 import { Button } from "@samepath/ui";
 import Link from "next/link";
 import { moveCandidateAction } from "../actions";
@@ -44,6 +45,23 @@ export function StagePill({ stage }: { stage: Stage }) {
   );
 }
 
+/** How a person is named while a role's board is skills-first: steady, and says nothing about them. */
+export const quietName = (userId: string) =>
+  `Candidate ${userId.replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+
+/** One skill with how well it's backed: a dot per level, and the level in words for screen readers. */
+export function ProofChip({ skill, level }: { skill: string; level: ProofLevel | null }) {
+  return (
+    <li className="proof-chip" data-level={level ?? "missing"}>
+      <span className="proof-dot" aria-hidden="true" />
+      {skillLabel(skill)}
+      <span className="sw-visually-hidden">
+        {level ? ` (${PROOF_LABEL[level].toLowerCase()})` : " (not on profile)"}
+      </span>
+    </li>
+  );
+}
+
 export const daysLabel = (d: number) =>
   d === 0 ? "Today" : d === 1 ? "1 day" : `${String(d)} days`;
 
@@ -56,6 +74,7 @@ export function PipeCard({
   from,
   query,
   jobTitle,
+  skillsFirst = false,
 }: {
   card: PipelineCard;
   jobId: string;
@@ -67,8 +86,13 @@ export function PipeCard({
   query?: string;
   /** Shown on the company tracker, where cards from several roles share a column. */
   jobTitle?: string | undefined;
+  /** Lead with skills and proof; the name waits on the candidate page. */
+  skillsFirst?: boolean;
 }) {
   const c = card.candidate;
+  const wanted = [...c.matched, ...c.missing];
+  const who = skillsFirst && !c.hidden ? quietName(c.userId) : c.name;
+  const oneAway = !c.hidden && c.missing.length === 1 && wanted.length >= 2;
   const href = `/employers/jobs/${jobId}/candidates/${c.userId}?company=${companyId}`;
   const next = NEXT_STAGE[card.stage];
   return (
@@ -77,30 +101,55 @@ export function PipeCard({
       data-waiting={card.awaitingReply ? "true" : undefined}
       data-stale={card.stale ? "true" : undefined}
       draggable={manages ? true : undefined}
-      data-name={c.name}
+      data-name={who}
+      data-one-away={oneAway ? "true" : undefined}
     >
       <div className="pipe-card-head">
-        <Avatar name={c.name} initials={c.initials} size="sm" />
+        {skillsFirst && !c.hidden ? (
+          <Avatar name={c.userId} initials="" size="sm" />
+        ) : (
+          <Avatar name={c.name} initials={c.initials} size="sm" />
+        )}
         <div className="pipe-card-who">
           <Link href={href} className="pipe-card-name">
-            {c.name}
+            {who}
           </Link>
           {jobTitle ? (
             <span className="pipe-card-role">{jobTitle}</span>
-          ) : c.hidden ? null : (
+          ) : c.hidden || skillsFirst ? null : (
             <span className="pipe-card-headline">{c.headline || "No headline yet"}</span>
           )}
         </div>
-        {c.hidden ? null : (
+        {c.hidden || !wanted.length ? null : (
           <span
             className="pipe-card-score sw-numeric"
             data-strong={c.score >= 50 ? "true" : undefined}
-            title="Share of the role’s skills they have"
+            title="Skills the role needs that they show"
           >
-            {c.score}%
+            {c.matched.length}/{wanted.length}
           </span>
         )}
       </div>
+      {c.hidden || !wanted.length ? null : (
+        <div className="pipe-card-fit">
+          <p className="pipe-card-fitline">
+            {fitLine({ wanted, matched: c.matched, proven: c.proven })}
+          </p>
+          {wanted.length <= 6 ? (
+            <ul className="proof-chips" aria-label={`Skills this role needs, for ${who}`}>
+              {c.matched.map((s) => (
+                <ProofChip key={s} skill={s} level={c.levels[s] ?? "stated"} />
+              ))}
+              {c.missing.map((s) => (
+                <ProofChip key={s} skill={s} level={null} />
+              ))}
+            </ul>
+          ) : null}
+          {oneAway ? (
+            <p className="pipe-card-away">One skill away: {skillLabel(c.missing[0] ?? "")}</p>
+          ) : null}
+        </div>
+      )}
       <p className="pipe-card-tags">
         {card.source === "applied" ? null : (
           <span className="ats-source" data-source={card.source}>
@@ -132,7 +181,7 @@ export function PipeCard({
           {/* Named only when a card is dropped on a column (see PipelineDrag). */}
           <input type="hidden" data-drop-stage="" />
           <Button type="submit" name="stage" value={next} variant="secondary" size="sm">
-            <span className="sw-visually-hidden">Move {c.name} to </span>
+            <span className="sw-visually-hidden">Move {who} to </span>
             {STAGE_LABEL[next]} <span aria-hidden="true">→</span>
           </Button>
           <Button
@@ -141,7 +190,7 @@ export function PipeCard({
             value="passed"
             variant="quiet"
             size="sm"
-            aria-label={`Pass on ${c.name}`}
+            aria-label={`Pass on ${who}`}
           >
             Pass
           </Button>

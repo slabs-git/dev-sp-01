@@ -5,7 +5,11 @@ import {
   STAGE_LABEL,
   collaboratorJobIds,
   companyListings,
+  REPLY_MIN_APPLICATIONS,
+  replyRecord,
+  STALE_DAYS,
   stageCounts,
+  waitingCounts,
   type Listing,
   type ListingStatus,
   type Stage,
@@ -56,10 +60,15 @@ export default async function RolesPage({ searchParams }: Props) {
     redirect(`/employers/needs?company=${membership.companyId}`);
   // A hiring manager sees just the roles they've been added to.
   const seats = manages ? null : await collaboratorJobIds(db(), userId, membership.companyId);
-  const [all, counts] = await Promise.all([
+  const scope = seats ? { jobIds: [...seats] } : {};
+  const [all, counts, waiting, replies] = await Promise.all([
     companyListings(db(), membership.companyId),
-    stageCounts(db(), membership.companyId, seats ? { jobIds: [...seats] } : {}),
+    stageCounts(db(), membership.companyId, scope),
+    waitingCounts(db(), membership.companyId, scope),
+    replyRecord(db(), membership.companyId),
   ]);
+  const waitingTotal = [...waiting.values()].reduce((n, x) => n + x, 0);
+  const firstWaiting = [...waiting.keys()][0];
   const listings = all.filter((l) => !seats || seats.has(l.id));
   const q = `?company=${membership.companyId}`;
   const view = sp.view === "closed" ? "closed" : "active";
@@ -92,6 +101,34 @@ export default async function RolesPage({ searchParams }: Props) {
         </p>
       ) : null}
 
+      {waitingTotal && firstWaiting ? (
+        <div className="waiting-panel" role="status">
+          <p>
+            <strong>
+              {waitingTotal} {waitingTotal === 1 ? "person has" : "people have"} waited more than{" "}
+              {STALE_DAYS} days
+            </strong>{" "}
+            in one stage. A quick move, either way, tells them where they stand.
+          </p>
+          <Link href={`/employers/jobs/${firstWaiting}/pipeline${q}`}>Open the first role</Link>
+        </div>
+      ) : null}
+      {manages && replies.judged >= REPLY_MIN_APPLICATIONS ? (
+        <p className="sw-small roles-reply">
+          {replies.badge ? (
+            <>
+              <span className="reply-badge">Replies within a week</span> shows on your listings. You
+              answered {replies.onTime} of {replies.judged} recent applicants within 7 days.
+            </>
+          ) : (
+            <>
+              You answered {replies.onTime} of {replies.judged} recent applicants within 7 days.
+              Answer 9 in 10 and your listings earn the “Replies within a week” badge.
+            </>
+          )}
+        </p>
+      ) : null}
+
       {listings.length ? (
         <nav aria-label="Filter roles" className="seg">
           <Link
@@ -116,6 +153,7 @@ export default async function RolesPage({ searchParams }: Props) {
               key={l.id}
               l={l}
               counts={counts.get(l.id)}
+              waiting={waiting.get(l.id) ?? 0}
               companyId={membership.companyId}
               manages={manages}
               q={q}
@@ -151,12 +189,14 @@ export default async function RolesPage({ searchParams }: Props) {
 function RoleRow({
   l,
   counts,
+  waiting,
   companyId,
   manages,
   q,
 }: {
   l: Listing;
   counts: Record<Stage, number> | undefined;
+  waiting: number;
   companyId: string;
   manages: boolean;
   q: string;
@@ -182,6 +222,13 @@ function RoleRow({
                 : "Imported"}
           </span>
         </p>
+        {waiting ? (
+          <p className="roles-sub">
+            <Link href={href} className="roles-waiting">
+              {waiting} waiting on you
+            </Link>
+          </p>
+        ) : null}
         {l.reviewNote && l.status === "rejected" ? (
           <p className="sw-small role-note">Reviewer: {l.reviewNote}</p>
         ) : null}

@@ -299,6 +299,7 @@ describe.skipIf(!testDb)("outreach, search and outcomes", () => {
     expect(f("skills=python, SQL&work=bogus&tier=gold&verified=1")).toEqual({
       skills: ["python", "sql"],
       place: "",
+      proof: "",
       work: "",
       verified: true,
       tier: "",

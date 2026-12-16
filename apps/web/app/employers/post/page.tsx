@@ -5,6 +5,7 @@ import { getNeed, planningAccess } from "@samepath/planning";
 import { db } from "@/lib/db";
 import { requireManager } from "@/lib/employer";
 import { postJobAction } from "../actions";
+import { MustHaveField } from "../_components/MustHaveField";
 
 /** A draft description from a vetted need, for the recruiter to finish. */
 const draftFromNeed = (n: {
@@ -46,9 +47,15 @@ export default async function PostJobPage({ searchParams }: Props) {
   const err = (field: string) => (sp.error && sp.field === field ? sp.error : undefined);
   const generalError =
     sp.error &&
-    !["title", "location", "salaryMin", "salaryMax", "description", "applyUrl"].includes(
-      sp.field ?? "",
-    )
+    ![
+      "title",
+      "location",
+      "salaryMin",
+      "salaryMax",
+      "description",
+      "applyUrl",
+      "mustHaveSkills",
+    ].includes(sp.field ?? "")
       ? sp.error
       : undefined;
 
@@ -177,6 +184,10 @@ export default async function PostJobPage({ searchParams }: Props) {
               </span>
             )}
           </div>
+          <MustHaveField
+            defaultValue={sp.mustHaveSkills ?? fromNeed?.skills.slice(0, 5).join(", ")}
+            error={err("mustHaveSkills")}
+          />
           <fieldset className="sw-field apply-method">
             <legend className="sw-field-label">How people apply</legend>
             <label className="apply-option" htmlFor="apply-samepath">

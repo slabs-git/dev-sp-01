@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   CORE_STAGES,
   jobPipeline,
+  roleSkillSettings,
   roleSummary,
   STAGE_HINT,
   STAGE_LABEL,
@@ -14,14 +15,21 @@ import { requireJobAccess } from "@/lib/employer";
 import { needForRole } from "@samepath/planning";
 import { RoleHeader } from "../../../_components/RoleHeader";
 import { PipelineDrag } from "../../../_components/PipelineDrag";
-import { PipeCard } from "../../../_components/Ats";
+import { PipeCard, quietName } from "../../../_components/Ats";
+import { RoleSkills } from "../../../_components/RoleSkills";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Applicants", robots: { index: false } };
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ company?: string; done?: string; to?: string; error?: string }>;
+  searchParams: Promise<{
+    company?: string;
+    done?: string;
+    to?: string;
+    error?: string;
+    editSkills?: string;
+  }>;
 };
 
 export default async function PipelinePage({ params, searchParams }: Props) {
@@ -31,11 +39,12 @@ export default async function PipelinePage({ params, searchParams }: Props) {
     id,
     `/employers/jobs/${id}/pipeline`,
   );
-  const [role, columns] = await Promise.all([
+  const [role, columns, skills] = await Promise.all([
     roleSummary(db(), membership.companyId, id),
     jobPipeline(db(), membership.companyId, id, userId),
+    roleSkillSettings(db(), membership.companyId, id),
   ]);
-  if (!role || !columns) notFound();
+  if (!role || !columns || !skills) notFound();
   const q = `?company=${membership.companyId}`;
   const total = columns.reduce((n, c) => n + c.cards.length, 0);
   const active = columns
@@ -43,6 +52,14 @@ export default async function PipelinePage({ params, searchParams }: Props) {
     .reduce((n, c) => n + c.cards.length, 0);
   const cards = columns.flatMap((c) => c.cards);
   const stale = cards.filter((c) => c.stale).length;
+  const open = cards.filter(
+    (c) => c.stage !== "passed" && c.stage !== "hired" && !c.candidate.hidden,
+  );
+  const everySkill = open.filter(
+    (c) => c.candidate.matched.length > 0 && !c.candidate.missing.length,
+  ).length;
+  const oneAway =
+    skills.wanted.length >= 2 ? open.filter((c) => c.candidate.missing.length === 1).length : 0;
   // The five hiring stages always show; sourcing stages only when someone is in them.
   const shown = columns.filter(
     (c) =>
@@ -55,7 +72,13 @@ export default async function PipelinePage({ params, searchParams }: Props) {
       ? `Moved to ${sp.to && Object.values(STAGE_LABEL).includes(sp.to) ? sp.to : "a new stage"}.`
       : sp.done === "removed"
         ? "Removed from this role."
-        : undefined;
+        : sp.done === "skills"
+          ? "Must-have skills saved. Everyone’s fit is counted on them now."
+          : sp.done === "skillsfirst"
+            ? "Skills-first is on. Names and past employers wait on each candidate’s page."
+            : sp.done === "namesfirst"
+              ? "Skills-first is off. Cards show names again."
+              : undefined;
 
   return (
     <div className="sw-container control">
@@ -78,6 +101,15 @@ export default async function PipelinePage({ params, searchParams }: Props) {
           {sp.error}
         </p>
       ) : null}
+
+      <RoleSkills
+        settings={skills}
+        jobId={id}
+        companyId={membership.companyId}
+        manages={access === "manage"}
+        open={sp.editSkills === "1"}
+        counts={total ? { everySkill, oneAway } : null}
+      />
 
       {total ? (
         <>
@@ -111,6 +143,7 @@ export default async function PipelinePage({ params, searchParams }: Props) {
                           companyId={membership.companyId}
                           manages={access === "manage"}
                           from="pipeline"
+                          skillsFirst={skills.skillsFirst}
                         />
                       ))}
                     </ul>
@@ -130,9 +163,13 @@ export default async function PipelinePage({ params, searchParams }: Props) {
                 {passed.map((card) => (
                   <li key={card.candidate.userId}>
                     <Link href={`/employers/jobs/${id}/candidates/${card.candidate.userId}${q}`}>
-                      {card.candidate.name}
+                      {skills.skillsFirst && !card.candidate.hidden
+                        ? quietName(card.candidate.userId)
+                        : card.candidate.name}
                     </Link>
-                    {card.candidate.hidden || !card.candidate.headline ? null : (
+                    {card.candidate.hidden ||
+                    skills.skillsFirst ||
+                    !card.candidate.headline ? null : (
                       <span className="sw-small sw-muted"> · {card.candidate.headline}</span>
                     )}
                     {card.passReason ? (

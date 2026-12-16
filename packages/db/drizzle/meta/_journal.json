@@ -169,6 +169,13 @@
       "when": 1797307135767,
       "tag": "0023_applicant_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797353340804,
+      "tag": "0024_fit_with_proof",
+      "breakpoints": true
     }
   ]
 }

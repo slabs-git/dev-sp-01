@@ -246,6 +246,13 @@ export const jobs = pgTable(
     applyUrl: text("apply_url").notNull(),
     /** Direct posts only: people apply here, and applicants land in the role's pipeline. */
     applyOnSamepath: boolean("apply_on_samepath").notNull().default(false),
+    /** Up to five skills the employer says the role cannot do without, as comparable skill keys. */
+    mustHaveSkills: text("must_have_skills")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** The board leads with skills and proof; names and past employers wait on the candidate page. */
+    skillsFirst: boolean("skills_first").notNull().default(false),
     postedAt: ts("posted_at"),
     firstSeenAt: ts("first_seen_at").notNull().defaultNow(),
     lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
@@ -481,6 +488,8 @@ export const profileBlocks = pgTable(
       .default(sql`'{}'::text[]`),
     /** Certification blocks only: the issuer's https page where anyone can check the credential. */
     credentialUrl: text("credential_url"),
+    /** A public https link to the work itself: a report, a repository, a portfolio page. */
+    sampleUrl: text("sample_url"),
     position: integer("position").notNull(),
   },
   (t) => [index("profile_blocks_profile_idx").on(t.profileId, t.position)],

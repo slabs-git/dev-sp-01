@@ -13,7 +13,7 @@ import {
 } from "@samepath/db";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import { jobPipeline, OPEN_STAGES, STAGES, type PipelineCard } from "./pipeline.js";
-import type { Stage } from "./insights.js";
+import { jobSkillsOf, type Stage } from "./insights.js";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 export const APPLICATION_NOTE_MAX = 1500;
@@ -31,6 +31,8 @@ export async function applyTarget(db: Db, jobId: string) {
       title: jobs.title,
       companyId: jobs.companyId,
       applyOnSamepath: jobs.applyOnSamepath,
+      descriptionText: jobs.descriptionText,
+      mustHaveSkills: jobs.mustHaveSkills,
       closedAt: jobs.closedAt,
       hiddenAt: jobs.hiddenAt,
       reviewStatus: jobs.reviewStatus,
@@ -40,6 +42,8 @@ export async function applyTarget(db: Db, jobId: string) {
   if (!job?.applyOnSamepath) return undefined;
   return {
     ...job,
+    /** The skills applicants are counted on: the must-haves, or those in the post. */
+    wanted: jobSkillsOf(job),
     open: !job.closedAt && !job.hiddenAt && (!job.reviewStatus || job.reviewStatus === "approved"),
   };
 }

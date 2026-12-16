@@ -431,6 +431,14 @@ export function DeckCard({
           </a>
         </p>
       ) : null}
+      {block.sampleUrl ? (
+        <p className="deck-credential">
+          <a href={block.sampleUrl} rel="noopener noreferrer nofollow" target="_blank">
+            See the work on {hostOf(block.sampleUrl)}
+            <span className="sw-visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
+      ) : null}
       {proven ? (
         <ul className="deck-proof" aria-label={`Verification for ${block.title}`}>
           {domains.map((d) => (

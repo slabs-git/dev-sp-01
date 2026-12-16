@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { applicantStatuses } from "@samepath/employers";
 import { Badge, Button, EmptyState, type BadgeTone } from "@samepath/ui";
 import {
   applyClicksToConfirm,
@@ -61,6 +62,9 @@ export default async function SavedPage({ searchParams }: Props) {
     userId,
     applications.map((a) => a.id),
   );
+  // For roles applied to on samepath, the hiring team's own stage, kept current by their board.
+  const fromTeam =
+    tab === "applications" ? await applicantStatuses(db(), userId) : new Map<string, never>();
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
   const notice =
     sp.error === "throttled"
@@ -160,12 +164,25 @@ export default async function SavedPage({ searchParams }: Props) {
                           Resume you sent
                         </Link>
                       ) : null}
-                      <StageForm
-                        jobId={a.id}
-                        stage={a.stage}
-                        back="/saved?tab=applications"
-                        title={a.title}
-                      />
+                      {fromTeam.get(a.id) ? (
+                        <p
+                          className="tracked-from-team sw-small"
+                          data-closed={fromTeam.get(a.id)?.closed}
+                        >
+                          <strong>From the team: {fromTeam.get(a.id)?.label}.</strong>{" "}
+                          {fromTeam.get(a.id)?.line}{" "}
+                          <span className="sw-muted">
+                            Updated {dateFmt.format(fromTeam.get(a.id)?.at ?? a.updatedAt)}.
+                          </span>
+                        </p>
+                      ) : (
+                        <StageForm
+                          jobId={a.id}
+                          stage={a.stage}
+                          back="/saved?tab=applications"
+                          title={a.title}
+                        />
+                      )}
                       <RemoveApplicationButton
                         jobId={a.id}
                         back="/saved?tab=applications"

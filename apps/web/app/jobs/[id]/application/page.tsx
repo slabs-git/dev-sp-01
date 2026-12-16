@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { APPLICATION_NOTE_MAX, applyTarget, myApplication } from "@samepath/employers";
-import { getProfile, skillsInText } from "@samepath/members";
+import { getProfile, PROOF_LABEL, roleFit, skillLabel } from "@samepath/members";
 import { getJob } from "@samepath/search";
 import { Button, Card } from "@samepath/ui";
 import "../../../employers/ats.css";
@@ -24,8 +24,6 @@ const ERRORS: Record<string, string> = {
   no_profile: "Add your work to your profile first. It’s what the team reads.",
   too_long: `Keep your note under ${APPLICATION_NOTE_MAX.toLocaleString("en-US")} characters.`,
 };
-
-const skillKey = (s: string) => s.trim().toLowerCase();
 
 /**
  * Apply with your samepath profile, for roles whose employer takes applications here. Your
@@ -64,9 +62,9 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
     getProfile(db(), user.id),
   ]);
   const applied = already?.source === "applied";
-  const jobSkills = skillsInText(`${job.title}\n${job.descriptionHtml.replace(/<[^>]+>/g, " ")}`);
-  const mine = new Set(profile.blocks.flatMap((b) => b.skills.map(skillKey)));
-  const matched = jobSkills.filter((s) => mine.has(skillKey(s)));
+  const fit = roleFit(target.wanted, profile);
+  const addFor = (skill: string) =>
+    `/profile?draft=experience&skills=${encodeURIComponent(skillLabel(skill))}#add-block`;
   const ready = profile.blocks.length > 0;
 
   if (applied || sp.sent) {
@@ -85,7 +83,8 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
             . If they want to talk, you’ll hear from them on samepath and by email.
           </p>
           <p className="sw-small sw-muted">
-            It’s in your application tracker too, so you can note how it goes.
+            It’s in your applications list too. Each time the team moves you to a new stage, it
+            updates there and you get a short notice, including if they decide not to go ahead.
           </p>
           <div className="sw-row">
             <Link href="/saved#applications" className="sw-btn sw-btn-primary sw-btn-md">
@@ -142,16 +141,49 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
               <p className="sw-body-strong">{profile.headline || "Your profile"}</p>
               <p className="sw-small sw-muted">
                 {profile.blocks.length} {profile.blocks.length === 1 ? "milestone" : "milestones"}
-                {jobSkills.length
-                  ? ` · ${String(matched.length)} of ${String(jobSkills.length)} skills this role asks for`
-                  : ""}
               </p>
-              {matched.length ? (
-                <ul className="apply-skills" aria-label="Skills you match">
-                  {matched.slice(0, 8).map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
+              {fit.wanted.length ? (
+                <div className="apply-fit" data-fit={fit.matched.length ? "some" : "none"}>
+                  <p className="sw-body-strong apply-fit-line">
+                    You show {fit.matched.length} of {fit.wanted.length}{" "}
+                    {fit.wanted.length === 1 ? "skill" : "skills"} this role needs
+                    {fit.matched.length ? (
+                      <span className="sw-muted">, {fit.proven.length} with proof</span>
+                    ) : null}
+                  </p>
+                  {fit.matched.length ? (
+                    <ul className="apply-skills" aria-label="Skills you show">
+                      {fit.matched.slice(0, 8).map((s) => (
+                        <li key={s} data-level={fit.levels[s]}>
+                          {skillLabel(s)}
+                          <span className="apply-skill-level">
+                            {" "}
+                            · {PROOF_LABEL[fit.levels[s] ?? "stated"]}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {fit.missing.length ? (
+                    <p className="sw-small apply-missing">
+                      Not on your profile yet:{" "}
+                      {fit.missing.slice(0, 5).map((s, i) => (
+                        <span key={s}>
+                          {i ? ", " : ""}
+                          <Link href={addFor(s)}>{skillLabel(s)}</Link>
+                        </span>
+                      ))}
+                      . Used one of these? Add a milestone that shows it and you move up the team’s
+                      list. You can apply either way.
+                    </p>
+                  ) : null}
+                  {fit.matched.length > fit.proven.length ? (
+                    <p className="sw-small sw-muted">
+                      Skills with an outcome, a certificate or a link to the work count as proof.
+                      Named-only skills rank lower.
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
               <p className="sw-small">
                 <Link href="/profile">Edit your profile</Link>

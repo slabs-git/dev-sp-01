@@ -8,6 +8,7 @@ import {
 } from "@samepath/core";
 import { companies, events, jobs, sources, type Db } from "@samepath/db";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { MUST_HAVE_MAX, skillKey, skillMatches, skillsInText } from "@samepath/members";
 import { z } from "zod";
 
 export type ListingStatus = "live" | "in_review" | "rejected" | "closed" | "removed";
@@ -153,6 +154,44 @@ const money = z
       .positive("Enter the salary range: both ends are required"),
   );
 
+/** Typed skills ("SQL, forecasting; Excel") to comparable keys, first spelling of each kept. */
+export function parseMustHaves(input: string | string[] | null | undefined): string[] {
+  const parts = Array.isArray(input) ? input : (input ?? "").split(/[,;\n]/);
+  const out: string[] = [];
+  for (const raw of parts) {
+    const key = skillKey(raw.replace(/\s+/g, " ").slice(0, 40));
+    if (key && !out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
+/**
+ * Skills worth offering as must-haves for a draft post: those in the title first, then the rest in
+ * the order the description brings them up.
+ */
+export function suggestMustHaves(title: string, description: string, limit = 8): string[] {
+  const inTitle = skillMatches(title).map((m) => m.key);
+  const known = new Set(skillsInText(description));
+  const inBody = skillMatches(description)
+    .map((m) => m.key)
+    .concat([...known]);
+  return [...new Set([...inTitle, ...inBody])].slice(0, limit);
+}
+
+const DEGREE_WORDS =
+  /\b(?:bachelor(?:['’]?s)?|master(?:['’]?s)?(?= degree| of | in )|doctorate|(?:college|university|undergraduate|graduate|four[- ]year|4[- ]year|advanced|relevant|related) degree|degree)\b/i;
+/** Abbreviations count only in capitals, so "as", "ms" and "ba" inside ordinary words are left alone. */
+const DEGREE_ABBREVIATIONS = /(?<![A-Za-z])(?:B\.?S\.?c?|B\.?A|M\.?S\.?c|MBA|Ph\.?D)(?![A-Za-z])/;
+
+/**
+ * The words a description uses to ask for a degree, if it does. A degree usually stands in for a
+ * skill; naming the skill instead keeps people who have it some other way.
+ */
+export function degreeAsk(description: string): string | null {
+  const m = DEGREE_WORDS.exec(description) ?? DEGREE_ABBREVIATIONS.exec(description);
+  return m ? m[0] : null;
+}
+
 export const PostInput = z
   .object({
     title: z.string().trim().min(3, "Add a job title").max(120),
@@ -174,6 +213,12 @@ export const PostInput = z
       .trim()
       .optional()
       .transform((u) => u || undefined),
+    /** The few skills the role cannot do without. Left empty, fit is counted on the description. */
+    mustHaveSkills: z
+      .union([z.string(), z.array(z.string())])
+      .optional()
+      .transform((v) => parseMustHaves(v))
+      .refine((v) => v.length <= MUST_HAVE_MAX, `Pick up to ${MUST_HAVE_MAX} must-have skills`),
   })
   .superRefine((p, ctx) => {
     if (p.applyMethod === "samepath") return;
@@ -262,6 +307,7 @@ export async function postJob(db: Db, companyId: string, input: PostInput): Prom
       // Applications on samepath go through the job's own apply page.
       applyUrl: onSamepath ? `/jobs/${id}/application` : (p.applyUrl ?? ""),
       applyOnSamepath: onSamepath,
+      mustHaveSkills: p.mustHaveSkills,
       postedAt: null,
       fingerprint: jobFingerprint(company.domain, p.title, p.location),
       reviewStatus: "pending",
@@ -281,4 +327,81 @@ export async function recordJobEvent(
 ): Promise<void> {
   if (!UUID.test(jobId)) return;
   await db.insert(events).values({ jobId, type, userId: userId ?? null });
+}
+
+export type RoleSettingResult = { ok: true } | { ok: false; message: string };
+
+/** Change the skills a role is measured on. An empty list goes back to reading the description. */
+export async function setMustHaves(
+  db: Db,
+  companyId: string,
+  jobId: string,
+  input: string | string[],
+): Promise<RoleSettingResult> {
+  if (!UUID.test(jobId)) return { ok: false, message: "That role wasn’t found." };
+  const picked = parseMustHaves(input);
+  if (picked.length > MUST_HAVE_MAX)
+    return { ok: false, message: `Pick up to ${MUST_HAVE_MAX} must-have skills.` };
+  const rows = await db
+    .update(jobs)
+    .set({ mustHaveSkills: picked })
+    .where(ownJob(companyId, jobId))
+    .returning({ id: jobs.id });
+  return rows.length ? { ok: true } : { ok: false, message: "That role wasn’t found." };
+}
+
+/** Turn the skills-first board on or off for a role. */
+export async function setSkillsFirst(
+  db: Db,
+  companyId: string,
+  jobId: string,
+  on: boolean,
+): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  const rows = await db
+    .update(jobs)
+    .set({ skillsFirst: on })
+    .where(ownJob(companyId, jobId))
+    .returning({ id: jobs.id });
+  return rows.length > 0;
+}
+
+export interface RoleSkillSettings {
+  /** The must-haves the employer picked; empty when fit is read from the description. */
+  mustHave: string[];
+  /** The skills fit is counted on right now. */
+  wanted: string[];
+  /** Skills in the title and description that aren't must-haves yet. */
+  suggested: string[];
+  skillsFirst: boolean;
+  /** The words the description uses to ask for a degree, if it does. */
+  degree: string | null;
+}
+
+/** What a role is measured on, and what its description offers to measure it on. */
+export async function roleSkillSettings(
+  db: Db,
+  companyId: string,
+  jobId: string,
+): Promise<RoleSkillSettings | null> {
+  if (!UUID.test(jobId) || !UUID.test(companyId)) return null;
+  const [job] = await db
+    .select({
+      title: jobs.title,
+      text: jobs.descriptionText,
+      mustHave: jobs.mustHaveSkills,
+      skillsFirst: jobs.skillsFirst,
+    })
+    .from(jobs)
+    .where(ownJob(companyId, jobId));
+  if (!job) return null;
+  const fromText = skillsInText(`${job.title}\n${job.text}`);
+  const mustHave = parseMustHaves(job.mustHave).slice(0, MUST_HAVE_MAX);
+  return {
+    mustHave,
+    wanted: mustHave.length ? mustHave : fromText,
+    suggested: suggestMustHaves(job.title, job.text).filter((s) => !mustHave.includes(s)),
+    skillsFirst: job.skillsFirst,
+    degree: degreeAsk(job.text),
+  };
 }

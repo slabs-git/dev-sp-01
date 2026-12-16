@@ -355,6 +355,9 @@ svg {
 .sw-input,
 .sw-select {
   font: inherit;
+  /* One size everywhere, even inside small-print sections. */
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--ink);
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
@@ -381,7 +384,9 @@ svg {
 .sw-input[aria-invalid="true"] {
   border-color: var(--berry);
 }
-.sw-select {
+/* A select is the same field with an arrow, whichever class it was given. */
+.sw-select,
+select.sw-input {
   appearance: none;
   padding-right: var(--space-8);
   background-image:

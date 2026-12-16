@@ -188,6 +188,8 @@ export function inviteToApplyEmail(d: {
   profileUrl: string;
   /** Where they can reply "I'm interested" and talk to the employer before applying. */
   replyUrl?: string;
+  /** Why them: "You show 4 of 5 skills this role needs: …". */
+  fit?: string | null;
 }): { subject: string; html: string; text: string } {
   const subject = `${d.companyName} invited you to apply: ${d.jobTitle}`;
   const hello = d.firstName ? `Hi ${esc(d.firstName)},` : "Hi,";
@@ -195,13 +197,14 @@ export function inviteToApplyEmail(d: {
     subject,
     `<h1 style="margin:0 0 12px;font-size:22px;line-height:28px;">${esc(d.companyName)} would like you to apply</h1>
 ${p(`${hello} ${esc(d.companyName)} saw your samepath profile and invited you to apply for <strong>${esc(d.jobTitle)}</strong>.`)}
+${d.fit ? p(`<strong>${esc(d.fit)}</strong>`) : ""}
 ${d.note ? `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:3px solid ${COLORS.fern};background:${COLORS.surface};font-size:15px;line-height:22px;">${esc(d.note)}</blockquote>` : ""}
 <p style="margin:0 0 24px;">${button(d.url, "See the role and pay")}</p>
 ${d.replyUrl ? p(`Want to ask something first? <a href="${esc(d.replyUrl)}" style="color:${COLORS.fern};">Reply that you’re interested</a> and you can message them on samepath.`) : ""}
 ${p("They found you because you’re open to work. They haven’t seen your email address or salary floor, and they only learn more if you apply.", true)}
 ${p(`Not looking right now? Turn off “open to work” on <a href="${esc(d.profileUrl)}" style="color:${COLORS.fern};">your profile</a>.`, true)}`,
   );
-  const text = `${d.companyName} would like you to apply\n\n${d.firstName ? `Hi ${d.firstName},` : "Hi,"} ${d.companyName} saw your samepath profile and invited you to apply for ${d.jobTitle}.\n${d.note ? `\n"${d.note}"\n` : ""}\nSee the role and pay:\n${d.url}\n${d.replyUrl ? `\nWant to ask something first? Reply that you're interested and message them on samepath:\n${d.replyUrl}\n` : ""}\nThey haven't seen your email address or salary floor. Not looking right now? Turn off "open to work" on your profile: ${d.profileUrl}`;
+  const text = `${d.companyName} would like you to apply\n\n${d.firstName ? `Hi ${d.firstName},` : "Hi,"} ${d.companyName} saw your samepath profile and invited you to apply for ${d.jobTitle}.\n${d.fit ? `\n${d.fit}\n` : ""}${d.note ? `\n"${d.note}"\n` : ""}\nSee the role and pay:\n${d.url}\n${d.replyUrl ? `\nWant to ask something first? Reply that you're interested and message them on samepath:\n${d.replyUrl}\n` : ""}\nThey haven't seen your email address or salary floor. Not looking right now? Turn off "open to work" on your profile: ${d.profileUrl}`;
   return { subject, html, text };
 }
 

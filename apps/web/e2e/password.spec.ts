@@ -67,6 +67,8 @@ test("sign up with a password, confirm the email, sign out and back in", async (
   await expect(card.getByText("On", { exact: true })).toBeVisible();
 
   await card.getByRole("button", { name: "Sign out" }).click();
+  // Signing out lands on the home page; going elsewhere before it does cancels the sign-out.
+  await page.waitForURL((url) => url.pathname === "/");
   await passwordSignIn(page, username.toUpperCase(), "not the password at all");
   await expect(page.getByText("That username or email and password don’t match.")).toBeVisible();
   await expect(page.getByLabel("Username or email")).toHaveValue(username.toLowerCase());
@@ -119,6 +121,8 @@ test("a link-only account can add a password and use it", async ({ page }, info)
   expect(data.signInMethods).toEqual(["email", "password"]);
   expect(JSON.stringify(data)).not.toContain("scrypt");
   await card.getByRole("button", { name: "Sign out" }).click();
+  // Signing out lands on the home page; going elsewhere before it does cancels the sign-out.
+  await page.waitForURL((url) => url.pathname === "/");
   await passwordSignIn(page, username);
   await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
 });
