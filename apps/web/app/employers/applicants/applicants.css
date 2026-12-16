@@ -1,0 +1,517 @@
+/* ------------------------------------------------------------------------------------------
+ * All applicants: one list of everyone across every role. Rows are drawn only while on screen
+ * and move with transforms, so scrolling and filtering stay on the compositor's fast path.
+ * ---------------------------------------------------------------------------------------- */
+.ap-head {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.ap-head h1,
+.ap-head p {
+  margin: 0;
+}
+.ap {
+  display: grid;
+  gap: 14px;
+}
+
+/* Search and sort: equal-height fields on one line. */
+.ap-tools {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 760px) {
+  .ap-tools {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: end;
+  }
+}
+.ap-field {
+  display: grid;
+  gap: 6px;
+}
+
+.ap-facets {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 1000px) {
+  .ap-facets {
+    grid-template-columns: repeat(auto-fit, minmax(220px, auto));
+    gap: 10px 28px;
+  }
+}
+.ap-facet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ap-facet legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+.ap-facet-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ap-facet-opts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color 80ms linear,
+    border-color 80ms linear,
+    color 80ms linear;
+}
+.ap-facet-opts button[data-stage] {
+  border-color: var(--st, var(--line-strong));
+}
+.ap-facet-opts button .sw-numeric {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.ap-facet-opts button:hover {
+  background: var(--fern-soft);
+}
+.ap-facet-opts button[aria-pressed="true"] {
+  background: var(--fern);
+  border-color: var(--fern);
+  color: var(--on-fern);
+}
+.ap-facet-opts button[aria-pressed="true"][data-stage] {
+  background: var(--st);
+  border-color: var(--st);
+  color: #fffbf4;
+}
+.ap-facet-opts button[aria-pressed="true"] .sw-numeric {
+  color: inherit;
+}
+/* No one left for this option under the other filters: quieter, still readable. */
+.ap-facet-opts button[data-empty] {
+  border-style: dashed;
+  color: var(--ink-muted);
+}
+
+.ap-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.ap-count strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+.ap-clear {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  min-height: 24px;
+  color: var(--fern);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ap-clear:hover {
+  text-decoration: underline;
+}
+
+/* The list and the detail panel side by side on wide screens. */
+.ap-main {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .ap[data-picked] .ap-main {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+.ap-table {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.ap-scroll {
+  position: relative;
+  height: min(70vh, 720px);
+  min-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  contain: strict;
+}
+.ap-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  will-change: transform;
+  contain: layout paint;
+}
+
+/* A row: one line of columns on wide screens, stacked on phones. */
+.ap-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "person stage"
+    "fit days";
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ap-row:hover {
+  background: var(--surface);
+}
+.ap-row[aria-pressed="true"] {
+  background: var(--fern-soft);
+  box-shadow: inset 3px 0 0 var(--fern);
+}
+.ap-row:focus-visible {
+  outline: 2px solid var(--fern);
+  outline-offset: -2px;
+}
+.ap-person {
+  grid-area: person;
+}
+.ap-stage {
+  grid-area: stage;
+}
+.ap-fit {
+  grid-area: fit;
+}
+.ap-days {
+  grid-area: days;
+}
+.ap-job {
+  display: none;
+}
+@media (min-width: 760px) {
+  .ap-row {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) 128px minmax(0, 1.3fr) 96px;
+    grid-template-areas: "person job stage fit days";
+    gap: 12px;
+  }
+  .ap-job {
+    display: block;
+    grid-area: job;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+}
+.ap-headrow {
+  display: none;
+}
+@media (min-width: 760px) {
+  .ap-headrow {
+    display: grid;
+    height: 38px;
+    cursor: default;
+    background: var(--surface-sunk);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+  .ap-headrow:hover {
+    background: var(--surface-sunk);
+  }
+  .ap-headrow > span:nth-child(1) {
+    grid-area: person;
+  }
+  .ap-headrow > span:nth-child(2) {
+    grid-area: job;
+  }
+  .ap-headrow > span:nth-child(3) {
+    grid-area: stage;
+  }
+  .ap-headrow > span:nth-child(4) {
+    grid-area: fit;
+  }
+  .ap-headrow > span:nth-child(5) {
+    grid-area: days;
+    text-align: right;
+  }
+}
+.ap-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ap-ava {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ap-who {
+  display: grid;
+  min-width: 0;
+}
+.ap-name,
+.ap-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.ap-sub {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.ap-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--st, var(--line-strong));
+  background: var(--st-soft, var(--surface-sunk));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ap-fit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+.ap-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.ap-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fern);
+}
+.ap-dots span[data-level="backed"] {
+  background: var(--fern);
+}
+.ap-dots span[data-level="shown"] {
+  background: linear-gradient(90deg, var(--fern) 50%, transparent 50%);
+}
+.ap-dots span[data-level="missing"] {
+  border-color: var(--line-strong);
+  border-style: dashed;
+}
+.ap-fitnum {
+  white-space: nowrap;
+  color: var(--ink);
+}
+.ap-proof {
+  color: var(--ink-muted);
+}
+.ap-days {
+  justify-self: end;
+  font-size: 13px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ap-days[data-stale] {
+  color: var(--terracotta);
+  font-weight: 600;
+}
+.ap-none {
+  padding: 28px 16px;
+  margin: 0;
+}
+
+/* Detail panel: beside the list on wide screens, a sheet from the bottom on phones. */
+.ap-detail {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-soft);
+}
+@media (min-width: 1100px) {
+  .ap-detail {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 110px);
+    overflow: auto;
+  }
+}
+@media (max-width: 1099px) {
+  .ap-detail {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 40;
+    max-height: 62vh;
+    overflow: auto;
+    box-shadow: var(--shadow-float);
+    animation: ap-sheet 140ms ease-out;
+  }
+}
+@keyframes ap-sheet {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-detail {
+    animation: none;
+  }
+}
+.ap-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ap-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.ap-warn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--terracotta);
+}
+.ap-dname {
+  margin: 0;
+  padding-right: 36px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.ap-dhead {
+  margin: 0;
+}
+.ap-detail > .sw-small {
+  margin: 0;
+}
+.ap-fitline {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--fern-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ap-skillgroup {
+  display: grid;
+  gap: 6px;
+}
+.ap-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+.ap-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ap-chips li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fern);
+  font-size: 13px;
+}
+.ap-chips li[data-level="backed"] {
+  background: var(--fern);
+  color: var(--on-fern);
+}
+.ap-chips li[data-level="shown"] {
+  background: var(--fern-soft);
+}
+.ap-chips li[data-level="missing"] {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  color: var(--ink-muted);
+}
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ap-actions form {
+  margin: 0;
+}
+.ap-keys {
+  margin: 0;
+}
+@media (max-width: 1099px) {
+  .ap-keys {
+    display: none;
+  }
+}
