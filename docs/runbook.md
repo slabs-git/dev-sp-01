@@ -54,8 +54,8 @@ Cloudflare's proxy gets in the way of Render issuing the HTTPS certificate.
    Render) and `RESEND_API_KEY`; optionally `EMAIL_FROM`, `SENTRY_DSN` and the `VAPID_*` keys. Until
    `DATABASE_URL` is set, scheduled runs skip.
 6. **Seed and first import:** from a shell with `DATABASE_URL` set to production, run
-   `pnpm --filter @samepath/worker seed`, then `pnpm --filter @samepath/worker ingest` (about 20 seconds
-   for the 68 seed boards). After that, the scheduled `ingest` keeps listings fresh.
+   `pnpm --filter @samepath/worker seed`, then `pnpm --filter @samepath/worker ingest` (expect 30 to 60
+   minutes for the roughly 500 seed boards; or run "ingest" from the Actions tab, which allows 75 minutes). After that, the scheduled `ingest` keeps listings fresh.
 7. **Google sign-in (optional):** OAuth client of type "Web application", redirect URI
    `<NEXT_PUBLIC_SITE_URL>/api/auth/callback/google`; set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` in Render.
    **LinkedIn (optional):** a LinkedIn developer app with the "Sign In with LinkedIn using OpenID
@@ -66,8 +66,10 @@ Cloudflare's proxy gets in the way of Render issuing the HTTPS certificate.
    (the OAuth 2.0 client ID and secret). Each button shows only once its keys are set. Username and
    password sign-in needs no setup.
 8. **Admin:** sign in once on the site, then `pnpm --filter @samepath/worker admin you@example.com`.
-9. **Monitoring:** Sentry alert rule on new issues; an uptime check on `/jobs` (every 5 to 10 minutes
-   is enough; each check wakes the database). Submit `<site>/sitemap.xml` in Google Search Console.
+9. **Monitoring:** Sentry alert rule on new issues; an uptime check on `/robots.txt` (every 5 to 10
+   minutes is enough). Don't point a frequent check at `/`, `/jobs` or other pages that query the
+   database: each check wakes Neon, and a check every 5 minutes keeps it awake around the clock
+   (about 180 compute hours a month, past the free plan's 100). Database errors still show in Sentry. Submit `<site>/sitemap.xml` in Google Search Console.
 
 ## Routine deploys
 

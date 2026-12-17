@@ -38,7 +38,9 @@ jobs:
     # hand from the Actions tab works either way.
     if: github.event_name == 'workflow_dispatch' || vars.JOBS_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # ingest fetches every seed board (about 500, many on Workday, which pages slowly) and can take
+    # 40 minutes or more; the other jobs finish in a minute or two. Free on a public repository.
+    timeout-minutes: ${{ (inputs.job == 'ingest' || github.event.schedule == '17 */6 * * *') && 75 || 20 }}
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       DATABASE_POOL_MAX: "5"

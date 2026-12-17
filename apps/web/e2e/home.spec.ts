@@ -49,6 +49,16 @@ test("security headers are set", async ({ request }) => {
   const res = await request.get("/");
   const h = res.headers();
   expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  // Chrome checks form-action on the redirect to each sign-in provider and to Stripe checkout.
+  const formAction = /form-action ([^;]*)/.exec(h["content-security-policy"] ?? "")?.[1] ?? "";
+  for (const host of [
+    "https://accounts.google.com",
+    "https://www.linkedin.com",
+    "https://x.com",
+    "https://checkout.stripe.com",
+  ]) {
+    expect(formAction.split(" ")).toContain(host);
+  }
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["x-powered-by"]).toBeUndefined();
 });

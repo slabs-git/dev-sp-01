@@ -12,9 +12,9 @@ const csp = [
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
-  // Google sign-in and Stripe checkout redirect a form post off-site; Chrome checks form-action on
-  // those redirects.
-  "form-action 'self' https://accounts.google.com https://checkout.stripe.com https://billing.stripe.com",
+  // Social sign-in (Google, LinkedIn, X) and Stripe checkout redirect a form post off-site; Chrome
+  // checks form-action on those redirects, so every provider's authorize host must be listed here.
+  "form-action 'self' https://accounts.google.com https://www.linkedin.com https://x.com https://twitter.com https://checkout.stripe.com https://billing.stripe.com",
   "object-src 'none'",
 ].join("; ");
 

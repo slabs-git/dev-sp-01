@@ -76,5 +76,5 @@ Still open, by decision or for later:
 3. **The `/jobs/<id>/apply` click counter can be inflated** by scripted requests. Counts are informational
    for employers, not billing; add per-IP de-duplication before any pricing depends on them.
 4. **No alerting yet.** Errors reach Sentry once configured, but nobody is paged. Set Sentry alert rules
-   and an uptime monitor on `/` and `/jobs` before launch (see the runbook).
+   and an uptime monitor on `/robots.txt` before launch (see the runbook for why not `/jobs`).
 5. **Penetration test and legal review** are still required by the plan before public launch.
