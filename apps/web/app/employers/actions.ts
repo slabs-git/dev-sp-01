@@ -113,6 +113,12 @@ const backTo = (formData: FormData, jobId: string, companyId: string, q: string,
     const rest = query.toString();
     return `/employers/pipeline?company=${companyId}${rest ? `&${rest}` : ""}&${q}`;
   }
+  if (from === "applicants") {
+    const query = new URLSearchParams(text(formData, "query"));
+    for (const k of ["company", "done", "to", "error"]) query.delete(k);
+    const rest = query.toString();
+    return `/employers/applicants?company=${companyId}${rest ? `&${rest}` : ""}&${q}`;
+  }
   return from === "candidate"
     ? candidatePath(jobId, companyId, candidateId, q, hash)
     : from === "pipeline"

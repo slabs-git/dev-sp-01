@@ -60,6 +60,7 @@
 /* --- Workspace bar: two links and one button ------------------------------------------------ */
 .emp-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin: 0 0 20px;

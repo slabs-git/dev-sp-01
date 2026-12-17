@@ -9,6 +9,7 @@ type Role = "owner" | "recruiter" | "hiring_manager" | "finance" | "planner";
  */
 export type EmployerSection =
   | "roles"
+  | "applicants"
   | "pipeline"
   | "candidates"
   | "outreach"
@@ -40,6 +41,10 @@ export function EmployerNav({
     planning
       ? { id: "needs", label: "Needs", href: `/employers/needs${q}` }
       : { id: "roles", label: "Roles", href: `/employers/dashboard${q}` },
+    // Everyone across every role, searchable and sortable in one list.
+    ...(planning
+      ? []
+      : [{ id: "applicants", label: "Applicants", href: `/employers/applicants${q}` }]),
     // Skill sourcing: people who opted in, found by skill and proof.
     ...(canPost
       ? [{ id: "candidates", label: "Find people", href: `/employers/candidates${q}` }]

@@ -32,15 +32,27 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /(admin|journeys)\.spec\.ts/,
+      testIgnore: /(admin|journeys|applicants)\.spec\.ts/,
     },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /(admin|journeys)\.spec\.ts/ },
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: /(admin|journeys|applicants)\.spec\.ts/,
+    },
     // Admin tests approve posts and change listings, which would shift the counts other specs
     // assert, so they run once the rest have finished.
     {
       name: "admin",
       use: { ...devices["Desktop Chrome"] },
-      testMatch: /(admin|journeys)\.spec\.ts/,
+      testMatch: /(admin|journeys|applicants)\.spec\.ts/,
+      dependencies: ["desktop", "mobile"],
+    },
+    // The applicants spec opens public roles of its own, so it also waits until the count checks
+    // are done; the phone run covers the bottom-sheet layout.
+    {
+      name: "admin-mobile",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /applicants\.spec\.ts/,
       dependencies: ["desktop", "mobile"],
     },
   ],
