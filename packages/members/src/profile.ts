@@ -195,81 +195,100 @@ const EMPTY: Omit<Profile, "blocks"> = {
 const toYearMonth = (d: string | null) => (d ? d.slice(0, 7) : null);
 
 export async function getProfile(db: Db, userId: string): Promise<Profile> {
-  const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
-  if (!row) return { ...EMPTY, blocks: [] };
-  const blocks = await db
-    .select()
-    .from(profileBlocks)
-    .where(eq(profileBlocks.profileId, userId))
-    .orderBy(asc(profileBlocks.position));
-  const skillRows = blocks.length
+  return (await getProfiles(db, [userId])).get(userId) ?? { ...EMPTY, blocks: [] };
+}
+
+/**
+ * Many profiles in four queries, however many people there are: lists that show a whole pipeline
+ * use this instead of one getProfile per person. Anyone without a profile gets an empty one.
+ */
+export async function getProfiles(db: Db, userIds: string[]): Promise<Map<string, Profile>> {
+  const ids = [...new Set(userIds)];
+  const out = new Map<string, Profile>();
+  if (!ids.length) return out;
+  const rows = await db.select().from(profiles).where(inArray(profiles.userId, ids));
+  const blocks = rows.length
     ? await db
-        .select({ blockId: blockSkills.blockId, name: skills.canonicalName })
-        .from(blockSkills)
-        .innerJoin(skills, eq(skills.id, blockSkills.skillId))
+        .select()
+        .from(profileBlocks)
         .where(
           inArray(
-            blockSkills.blockId,
-            blocks.map((b) => b.id),
+            profileBlocks.profileId,
+            rows.map((r) => r.userId),
           ),
         )
+        .orderBy(asc(profileBlocks.position))
     : [];
-  const proofRows = blocks.length
-    ? await db
-        .select({
-          blockId: blockVerifications.blockId,
-          kind: blockVerifications.kind,
-          domain: blockVerifications.domain,
-          relationship: blockVerifications.relationship,
-        })
-        .from(blockVerifications)
-        .where(
-          and(
-            inArray(
-              blockVerifications.blockId,
-              blocks.map((b) => b.id),
+  const blockIds = blocks.map((b) => b.id);
+  const [skillRows, proofRows] = blockIds.length
+    ? await Promise.all([
+        db
+          .select({ blockId: blockSkills.blockId, name: skills.canonicalName })
+          .from(blockSkills)
+          .innerJoin(skills, eq(skills.id, blockSkills.skillId))
+          .where(inArray(blockSkills.blockId, blockIds)),
+        db
+          .select({
+            blockId: blockVerifications.blockId,
+            kind: blockVerifications.kind,
+            domain: blockVerifications.domain,
+            relationship: blockVerifications.relationship,
+          })
+          .from(blockVerifications)
+          .where(
+            and(
+              inArray(blockVerifications.blockId, blockIds),
+              isNotNull(blockVerifications.confirmedAt),
             ),
-            isNotNull(blockVerifications.confirmedAt),
+          )
+          .orderBy(asc(blockVerifications.confirmedAt)),
+      ])
+    : [[], []];
+  const skillsOf = new Map<string, string[]>();
+  for (const s of skillRows) skillsOf.set(s.blockId, [...(skillsOf.get(s.blockId) ?? []), s.name]);
+  const proofOf = new Map<string, typeof proofRows>();
+  for (const v of proofRows) proofOf.set(v.blockId, [...(proofOf.get(v.blockId) ?? []), v]);
+  const blocksOf = new Map<string, typeof blocks>();
+  for (const b of blocks) blocksOf.set(b.profileId, [...(blocksOf.get(b.profileId) ?? []), b]);
+
+  for (const row of rows) {
+    out.set(row.userId, {
+      headline: row.headline ?? "",
+      targetTitles: row.targetTitles,
+      salaryFloor: row.salaryFloor,
+      locations: row.locations,
+      remotePref: row.remotePref,
+      visibleToRecruiters: row.visibleToRecruiters,
+      blocks: (blocksOf.get(row.userId) ?? []).map((b) => {
+        const proof = proofOf.get(b.id) ?? [];
+        return {
+          id: b.id,
+          type: b.type,
+          title: b.title,
+          org: b.org,
+          start: toYearMonth(b.startDate),
+          end: toYearMonth(b.endDate),
+          outcomes: b.outcomes,
+          credentialUrl: b.credentialUrl,
+          sampleUrl: b.sampleUrl,
+          // Sorted here, not in SQL, so the order doesn't depend on the database's collation.
+          skills: [...(skillsOf.get(b.id) ?? [])].sort((x, y) =>
+            x.localeCompare(y, "en", { sensitivity: "base" }),
           ),
-        )
-        .orderBy(asc(blockVerifications.confirmedAt))
-    : [];
-  return {
-    headline: row.headline ?? "",
-    targetTitles: row.targetTitles,
-    salaryFloor: row.salaryFloor,
-    locations: row.locations,
-    remotePref: row.remotePref,
-    visibleToRecruiters: row.visibleToRecruiters,
-    blocks: blocks.map((b) => ({
-      id: b.id,
-      type: b.type,
-      title: b.title,
-      org: b.org,
-      start: toYearMonth(b.startDate),
-      end: toYearMonth(b.endDate),
-      outcomes: b.outcomes,
-      credentialUrl: b.credentialUrl,
-      sampleUrl: b.sampleUrl,
-      // Sorted here, not in SQL, so the order doesn't depend on the database's collation.
-      skills: skillRows
-        .filter((s) => s.blockId === b.id)
-        .map((s) => s.name)
-        .sort((x, y) => x.localeCompare(y, "en", { sensitivity: "base" })),
-      verified: {
-        domains: [
-          ...new Set(
-            proofRows
-              .filter((v) => v.blockId === b.id && v.kind === "work_email" && v.domain)
-              .map((v) => v.domain ?? ""),
-          ),
-        ],
-        vouches: proofRows
-          .filter((v) => v.blockId === b.id && v.kind === "vouch")
-          .map((v) => v.relationship ?? "other"),
-      },
-    })),
-  };
+          verified: {
+            domains: [
+              ...new Set(
+                proof.filter((v) => v.kind === "work_email" && v.domain).map((v) => v.domain ?? ""),
+              ),
+            ],
+            vouches: proof.filter((v) => v.kind === "vouch").map((v) => v.relationship ?? "other"),
+          },
+        };
+      }),
+    });
+  }
+  for (const id of ids) if (!out.has(id)) out.set(id, { ...EMPTY, blocks: [] });
+  return out;
 }
 
 async function ensureProfile(db: Db, userId: string) {

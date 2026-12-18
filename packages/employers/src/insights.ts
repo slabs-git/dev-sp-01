@@ -27,11 +27,13 @@ import {
 import {
   cardSummary,
   getProfile,
+  getProfiles,
   roleFit,
   roleSkills,
   skillKey,
   skillLabel,
   skillsInText,
+  type Profile,
   type ProofLevel,
   type Rarity,
 } from "@samepath/members";
@@ -455,6 +457,8 @@ export async function describeCandidates(
   jobSkills: string[],
   userIds: string[],
   now = new Date(),
+  /** Profiles already loaded, e.g. once for a whole company's pipeline; the rest load in a batch. */
+  loaded?: Map<string, Profile>,
 ): Promise<CandidateMatch[]> {
   if (!userIds.length) return [];
   const [invites, staged, alerted, people] = await Promise.all([
@@ -494,6 +498,13 @@ export async function describeCandidates(
   const applied = new Set(staged.filter((r) => r.source === "applied").map((r) => r.userId));
   const alerts = new Map(alerted.map((r) => [r.userId, r.at]));
   const byId = new Map(people.map((p) => [p.userId, p]));
+  const shown = (userId: string) => {
+    const person = byId.get(userId);
+    return !!person && (person.open || invited.get(userId) === "interested" || applied.has(userId));
+  };
+  const toLoad = userIds.filter((id) => shown(id) && !loaded?.has(id));
+  const fetched = await getProfiles(db, toLoad);
+  const profileOf = (id: string) => loaded?.get(id) ?? fetched.get(id);
 
   const out: CandidateMatch[] = [];
   for (const userId of userIds) {
@@ -539,7 +550,7 @@ export async function describeCandidates(
       });
       continue;
     }
-    const profile = await getProfile(db, userId);
+    const profile = profileOf(userId) ?? (await getProfile(db, userId));
     const summary = cardSummary(profile);
     const fit = roleFit(jobSkills, profile);
     const matched = fit.matched;

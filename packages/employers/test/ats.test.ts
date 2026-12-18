@@ -215,6 +215,40 @@ describe.skipIf(!testDb)("applicant tracking", () => {
     expect((await companyPipeline(db, company, owner)).rows).toEqual([]);
   });
 
+  it("lists someone on two roles once per role, with the same profile on each", async () => {
+    const second = await postJob(db, company, {
+      title: "Analytics Lead",
+      location: "Remote",
+      remoteType: "remote",
+      employmentType: "full_time",
+      salaryMin: "120000",
+      salaryMax: "150000",
+      salaryPeriod: "year",
+      description: DESCRIPTION,
+      applyMethod: "samepath",
+    });
+    await db.update(jobs).set({ reviewStatus: "approved" }).where(eq(jobs.id, second));
+    const a = await person("a@example.com", "Ann Lee");
+    const b = await person("b@example.com", "Bo Kim", false);
+    await applyToJob(db, { jobId: direct, userId: a }, NOW);
+    await applyToJob(db, { jobId: second, userId: a }, NOW);
+    await applyToJob(db, { jobId: second, userId: b }, NOW);
+    const all = await companyPipeline(db, company, owner, {}, NOW);
+    expect(all.roles.map((r) => r.title)).toEqual(["Analytics Lead", "Data Engineer"]);
+    expect(all.rows).toHaveLength(3);
+    const ann = all.rows.filter((r) => r.candidate.userId === a);
+    expect(ann.map((r) => r.job.id).sort()).toEqual([direct, second].sort());
+    expect(ann[0]?.candidate.headline).toBe("Data engineer");
+    expect(ann[0]?.candidate.matched).toEqual(ann[1]?.candidate.matched);
+    // Applying shows Bo to this company even though Bo isn't open to recruiters.
+    expect(all.rows.find((r) => r.candidate.userId === b)?.candidate.hidden).toBe(false);
+    // The batched list says the same as each role's own board.
+    const board = await jobPipeline(db, company, second, owner, NOW);
+    expect(board?.flatMap((c) => c.cards).map((c) => c.candidate)).toEqual(
+      all.rows.filter((r) => r.job.id === second).map((r) => r.candidate),
+    );
+  });
+
   it("counts people at each stage per role, for the roles list", async () => {
     const a = await person("a@example.com", "Ann Lee");
     const b = await person("b@example.com", "Bo Kim");

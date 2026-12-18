@@ -12,6 +12,7 @@ import {
   type Db,
 } from "@samepath/db";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
+import { getProfiles } from "@samepath/members";
 import { jobPipeline, OPEN_STAGES, STAGES, type PipelineCard } from "./pipeline.js";
 import { jobSkillsOf, type Stage } from "./insights.js";
 
@@ -176,8 +177,27 @@ export async function companyPipeline(
     );
   const rows: CompanyPipelineRow[] = [];
   const roles: CompanyPipeline["roles"] = [];
-  for (const job of withPeople.sort((a, b) => a.title.localeCompare(b.title))) {
-    const columns = await jobPipeline(db, companyId, job.id, viewerId, now);
+  // One batch for everyone's profile, then every role at once: someone who applied to three roles
+  // is read once, and the page waits for the slowest role rather than the sum of them all.
+  const people = await db
+    .selectDistinct({ userId: pipelineEntries.userId })
+    .from(pipelineEntries)
+    .where(
+      and(
+        eq(pipelineEntries.companyId, companyId),
+        opts.jobIds ? inArray(pipelineEntries.jobId, opts.jobIds) : undefined,
+      ),
+    );
+  const profiles = await getProfiles(
+    db,
+    people.map((p) => p.userId),
+  );
+  const ordered = withPeople.sort((a, b) => a.title.localeCompare(b.title));
+  const boards = await Promise.all(
+    ordered.map((job) => jobPipeline(db, companyId, job.id, viewerId, now, profiles)),
+  );
+  for (const [i, job] of ordered.entries()) {
+    const columns = boards[i];
     if (!columns) continue;
     let active = 0;
     for (const col of columns)
