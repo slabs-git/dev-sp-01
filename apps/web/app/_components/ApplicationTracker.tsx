@@ -1,10 +1,17 @@
-import { APPLICATION_STAGES, STAGE_LABEL, type ApplicationStatus } from "@samepath/members";
+import {
+  APPLICATION_STAGES,
+  MAX_NOTE_LENGTH,
+  STAGE_LABEL,
+  type ApplicationStatus,
+} from "@samepath/members";
 import Link from "next/link";
 import {
   markAppliedAction,
   removeApplicationAction,
+  saveApplicationNoteAction,
   updateApplicationAction,
 } from "../saved/application-actions";
+import "./application-note.css";
 
 const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
@@ -39,6 +46,62 @@ export function StageForm({
         Update
       </button>
     </form>
+  );
+}
+
+/**
+ * A private note on one tracked application: who you spoke to, what's next. Shown as text once
+ * written, with the form folded away until you choose to edit it. Works without JavaScript.
+ */
+export function ApplicationNoteForm({
+  jobId,
+  note,
+  back,
+  title,
+}: {
+  jobId: string;
+  note: string | null;
+  back: string;
+  title: string;
+}) {
+  const id = `note-${jobId}`;
+  return (
+    <div className="app-note">
+      {note ? (
+        <p className="app-note-text sw-small">
+          <span className="sw-visually-hidden">Your note: </span>
+          {note}
+        </p>
+      ) : null}
+      <details className="app-note-edit">
+        <summary className="sw-small">{note ? "Edit note" : "Add a private note"}</summary>
+        <form action={saveApplicationNoteAction} className="app-note-form">
+          <input type="hidden" name="jobId" value={jobId} />
+          <input type="hidden" name="back" value={back} />
+          <label htmlFor={id} className="sw-field-label">
+            Note for {title}
+          </label>
+          <textarea
+            id={id}
+            name="note"
+            className="sw-input textarea"
+            rows={3}
+            maxLength={MAX_NOTE_LENGTH}
+            defaultValue={note ?? ""}
+            placeholder="Who you spoke to, what they asked, what happens next"
+            aria-describedby={`${id}-hint`}
+          />
+          <p id={`${id}-hint`} className="sw-small sw-muted">
+            Only you can see this. Leave it empty and save to clear it.
+          </p>
+          <div className="app-note-actions">
+            <button type="submit" className="sw-btn sw-btn-secondary sw-btn-sm">
+              Save note
+            </button>
+          </div>
+        </form>
+      </details>
+    </div>
   );
 }
 
@@ -120,6 +183,7 @@ export function ApplicationTracker({
           <Link href="/saved?tab=applications">All applications</Link>
         </p>
         <StageForm jobId={jobId} stage={status.stage} back={back} title={title} />
+        <ApplicationNoteForm jobId={jobId} note={status.note} back={back} title={title} />
       </section>
     );
   return (

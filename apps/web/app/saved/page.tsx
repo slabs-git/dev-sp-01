@@ -19,6 +19,7 @@ import { jobPath } from "@/lib/urls";
 import { JobCard } from "../_components/JobCard";
 import {
   MarkAppliedButton,
+  ApplicationNoteForm,
   RemoveApplicationButton,
   StageForm,
 } from "../_components/ApplicationTracker";
@@ -189,6 +190,12 @@ export default async function SavedPage({ searchParams }: Props) {
                         title={a.title}
                       />
                     </div>
+                    <ApplicationNoteForm
+                      jobId={a.id}
+                      note={a.note}
+                      back="/saved?tab=applications"
+                      title={a.title}
+                    />
                   </li>
                 ))}
               </ol>

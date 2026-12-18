@@ -149,6 +149,7 @@ export {
   MAX_NOTE_LENGTH,
   removeApplication,
   STAGE_LABEL,
+  setApplicationNote,
   updateApplication,
   type ApplicationStatus,
   type ApplyClick,

@@ -1,0 +1,49 @@
+/* Private notes on tracked applications: the Applications tab and the job page's tracker box. */
+.app-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+.tracked-job .app-note {
+  margin-top: calc(-1 * var(--space-2));
+}
+.app-note-text {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--fern);
+  color: var(--ink);
+  background: var(--surface-sunk);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  max-width: 560px;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app-note-edit summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--fern);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.app-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  max-width: 560px;
+}
+.app-note-form .sw-field-label,
+.app-note-form p {
+  margin: 0;
+}
+.app-note-form .sw-input.textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.app-note-actions {
+  display: flex;
+  gap: var(--space-2);
+}

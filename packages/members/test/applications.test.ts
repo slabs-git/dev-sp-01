@@ -10,7 +10,9 @@ import {
   getApplication,
   listApplications,
   markApplied,
+  MAX_NOTE_LENGTH,
   removeApplication,
+  setApplicationNote,
   updateApplication,
 } from "../src/index.js";
 
@@ -87,6 +89,28 @@ describe.skipIf(!testDb)("application tracker", () => {
     expect(await getApplication(db, alex, a)).toMatchObject({ stage: "hired", note: "Call Tue" });
     await updateApplication(db, alex, a, { stage: "hired", note: null });
     expect((await getApplication(db, alex, a))?.note).toBeNull();
+  });
+
+  it("saves and clears a private note without touching the stage", async () => {
+    await markApplied(db, alex, a);
+    await updateApplication(db, alex, a, { stage: "interviewing" });
+    expect(await setApplicationNote(db, alex, a, "Spoke to Priya; panel next week")).toBe(true);
+    expect(await getApplication(db, alex, a)).toMatchObject({
+      stage: "interviewing",
+      note: "Spoke to Priya; panel next week",
+    });
+    expect(await setApplicationNote(db, sam, a, "not mine")).toBe(false);
+    expect(await setApplicationNote(db, alex, b, "untracked")).toBe(false);
+    expect(await setApplicationNote(db, alex, "nope", "bad id")).toBe(false);
+    expect((await getApplication(db, alex, a))?.note).toBe("Spoke to Priya; panel next week");
+    expect(await setApplicationNote(db, alex, a, null)).toBe(true);
+    expect(await getApplication(db, alex, a)).toMatchObject({ stage: "interviewing", note: null });
+  });
+
+  it("trims notes, treats blank as no note and caps the length", () => {
+    expect(ApplicationNote.parse("  call back Friday  ")).toBe("call back Friday");
+    expect(ApplicationNote.parse("   ")).toBeNull();
+    expect(ApplicationNote.safeParse("x".repeat(MAX_NOTE_LENGTH + 1)).success).toBe(false);
   });
 
   it("lists active applications before finished ones, newest update first", async () => {
