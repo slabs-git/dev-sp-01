@@ -41,10 +41,35 @@ test("track an application from Apply click through to the tracker", async ({ pa
   await expect(row.locator(".job-card-title")).toHaveText("Senior Backend Engineer");
   await expect(row.locator(".sw-badge").last()).toHaveText("Interviewing");
 
+  // A private note: folded away until asked for, then shown as text under the card.
+  const noteBox = page.getByLabel("Note for Senior Backend Engineer");
+  await expect(noteBox).toBeHidden();
+  await row.getByText("Add a private note").click();
+  await noteBox.fill("  Spoke to Priya. Panel interview next Tuesday.  ");
+  await row.getByRole("button", { name: "Save note" }).click();
+  await expect(row.locator(".app-note-text")).toHaveText(
+    "Your note: Spoke to Priya. Panel interview next Tuesday.",
+  );
+  await expect(row.locator(".sw-badge").last()).toHaveText("Interviewing");
+  await expect(row.getByText("Edit note")).toBeVisible();
+
   const data = (await (await page.request.get("/account/export")).json()) as {
-    applications: { stage: string }[];
+    applications: { stage: string; note: string | null }[];
   };
-  expect(data.applications).toMatchObject([{ stage: "interviewing" }]);
+  expect(data.applications).toMatchObject([
+    { stage: "interviewing", note: "Spoke to Priya. Panel interview next Tuesday." },
+  ]);
+
+  // The job page's tracker box shows the same note; saving it empty clears it.
+  await page.goto(jobUrl);
+  const tracker = page.getByRole("region", { name: "Your application" });
+  await expect(tracker.locator(".app-note-text")).toContainText("Panel interview next Tuesday.");
+  await tracker.getByText("Edit note").click();
+  await tracker.getByLabel("Note for Senior Backend Engineer").fill("");
+  await tracker.getByRole("button", { name: "Save note" }).click();
+  await expect(tracker.locator(".app-note-text")).toHaveCount(0);
+  await expect(tracker.getByText("Add a private note")).toBeVisible();
+  await page.goto("/saved?tab=applications");
 
   // Stop tracking: the recent Apply click brings it back as a "Did you apply?" prompt.
   await page.getByRole("button", { name: "Stop tracking Senior Backend Engineer" }).click();

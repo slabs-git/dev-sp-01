@@ -5,6 +5,7 @@ import {
   ApplicationStage,
   markApplied,
   removeApplication,
+  setApplicationNote,
   updateApplication,
 } from "@samepath/members";
 import { track } from "@samepath/ops";
@@ -44,6 +45,18 @@ export async function updateApplicationAction(formData: FormData) {
     });
     after(() => track("application_stage_changed", { jobId, stage: stage.data, userId }));
   }
+  revalidatePath("/saved");
+  redirect(back);
+}
+
+/** Save, change or clear the private note on a tracked application. */
+export async function saveApplicationNoteAction(formData: FormData) {
+  const back = safeRedirect(formData.get("back"), TRACKER);
+  const userId = await requireUserId(back);
+  const jobId = String(formData.get("jobId") ?? "");
+  const note = ApplicationNote.safeParse(String(formData.get("note") ?? ""));
+  if (note.success && (await setApplicationNote(db(), userId, jobId, note.data)))
+    after(() => track("application_note_saved", { jobId, cleared: note.data === null, userId }));
   revalidatePath("/saved");
   redirect(back);
 }

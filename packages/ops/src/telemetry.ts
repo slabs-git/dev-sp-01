@@ -46,6 +46,7 @@ export type ProductEvent =
   | "need_step"
   | "application_tracked"
   | "application_stage_changed"
+  | "application_note_saved"
   | "resume_read"
   | "resume_imported"
   | "resume_settings_saved"

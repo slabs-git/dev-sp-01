@@ -72,6 +72,22 @@ export async function updateApplication(
   return rows.length > 0;
 }
 
+/** Replace the private note on a tracked application; null clears it. False if it isn't tracked. */
+export async function setApplicationNote(
+  db: Db,
+  userId: string,
+  jobId: string,
+  note: string | null,
+): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  const rows = await db
+    .update(applications)
+    .set({ note, updatedAt: new Date() })
+    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)))
+    .returning({ jobId: applications.jobId });
+  return rows.length > 0;
+}
+
 export async function removeApplication(db: Db, userId: string, jobId: string): Promise<void> {
   if (!UUID.test(jobId)) return;
   await db
