@@ -10,6 +10,7 @@ import {
   deleteSavedSearch,
   describeSearch,
   getProfile,
+  getProfiles,
   listSavedJobs,
   listSavedSearches,
   MAX_SAVED_SEARCHES,
@@ -257,6 +258,21 @@ describe.skipIf(!testDb)("members", () => {
           .from(skills)
           .where(sql`lower(${skills.canonicalName}) = 'python'`),
       ).toHaveLength(1);
+    });
+
+    it("loads many profiles in one batch, matching one-at-a-time reads", async () => {
+      await updateProfile(db, alex, { headline: "Data engineer", locations: ["Austin, TX"] });
+      await addBlock(db, alex, { title: "Engineer", skills: "Python, SQL" });
+      await addBlock(db, alex, { type: "project", title: "Pipeline", skills: "Kafka" });
+      await updateProfile(db, sam, { headline: "Analyst" });
+      await addBlock(db, sam, { title: "Analyst", skills: "Excel" });
+      const nobody = "00000000-0000-4000-8000-000000000000";
+      const many = await getProfiles(db, [alex, sam, alex, nobody]);
+      expect([...many.keys()].sort()).toEqual([alex, sam, nobody].sort());
+      expect(many.get(alex)).toEqual(await getProfile(db, alex));
+      expect(many.get(sam)).toEqual(await getProfile(db, sam));
+      expect(many.get(nobody)?.blocks).toEqual([]);
+      expect((await getProfiles(db, [])).size).toBe(0);
     });
 
     it("deletes only the owner's blocks", async () => {

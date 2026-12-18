@@ -3,6 +3,7 @@ export {
   BlockInput,
   deleteBlock,
   getProfile,
+  getProfiles,
   parseLocations,
   ProfileInput,
   resolveSkills,

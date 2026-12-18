@@ -14,7 +14,13 @@ import {
   users,
   type Db,
 } from "@samepath/db";
-import { getProfile, skillProof, type ProofEvidence, type ProofLevel } from "@samepath/members";
+import {
+  getProfile,
+  skillProof,
+  type Profile,
+  type ProofEvidence,
+  type ProofLevel,
+} from "@samepath/members";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   byBestMatch,
@@ -326,6 +332,8 @@ export async function jobPipeline(
   jobId: string,
   viewerId: string,
   now = new Date(),
+  /** Profiles already loaded for a company-wide list, so each person is read once. */
+  profiles?: Map<string, Profile>,
 ): Promise<PipelineColumn[] | null> {
   const job = await ownJob(db, companyId, jobId);
   if (!job) return null;
@@ -337,7 +345,7 @@ export async function jobPipeline(
   const ids = entries.map((e) => e.userId);
   const jobSkills = jobSkillsOf(job);
   const [described, votes, notes, lastMessages] = await Promise.all([
-    describeCandidates(db, jobId, jobSkills, ids, now),
+    describeCandidates(db, jobId, jobSkills, ids, now, profiles),
     ids.length
       ? db
           .select()
