@@ -8,7 +8,14 @@ import { workable } from "./adapters/workable.js";
 import { parseWorkdaySlug, workday } from "./adapters/workday.js";
 
 export type { SourceAdapter } from "./adapter.js";
-export { Http, HttpError, type FetchLike, type HttpOptions } from "./http.js";
+export {
+  Http,
+  HttpError,
+  MAX_RETRY_AFTER_MS,
+  retryAfterMs,
+  type FetchLike,
+  type HttpOptions,
+} from "./http.js";
 export { ashby, greenhouse, lever, parseWorkdaySlug, smartrecruiters, workable, workday };
 
 /**
