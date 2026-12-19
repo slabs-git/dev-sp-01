@@ -405,6 +405,8 @@ test("fit with proof: must-haves rank applicants, proof is laid out, and the app
 
   await page.getByLabel("Reason, only your team sees it").selectOption("Pay expectations");
   await page.getByRole("button", { name: /^Pass on/ }).click();
+  // Wait for the pass to land before the applicant looks, or the page can still show In review.
+  await expect(page.getByRole("status").first()).toHaveText("Moved to Passed.");
   await seeker.goto("/saved?tab=applications");
   await expect(seeker.locator(".tracked-from-team")).toContainText("Not moving forward");
   expect(await seeker.content()).not.toContain("Pay expectations");
