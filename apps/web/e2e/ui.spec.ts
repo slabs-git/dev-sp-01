@@ -124,13 +124,37 @@ test("a job page shows how your skills match, and a new profile starts with its 
 
   await page.goto(jobUrl);
   const match = page.locator(".match");
-  await expect(match.getByRole("heading")).toHaveText("You have 2 of 3 skills this role names");
+  await expect(match.getByRole("heading", { level: 2 })).toHaveText(
+    "You have 2 of 3 skills this role names",
+  );
   await expect(match.locator(".has")).toHaveText([
     "✓ Go (on your profile)",
     "✓ Kafka (on your profile)",
   ]);
   await expect(match.locator(".lacks")).toHaveText(["PostgreSQL (not on your profile)"]);
+  // Get ready: skills only stated come first, then the gap.
+  await expect(match.getByRole("heading", { name: "Get ready for this role" })).toBeVisible();
+  await expect(match.locator(".match-prep-list li")).toHaveText([
+    /^Show your Go\./,
+    /^Show your Kafka\./,
+    /^Have an answer on PostgreSQL\./,
+  ]);
   expect(await audit(page)).toEqual([]);
+
+  // An outcome on the milestone shows the skills: they lose their "show" step and say Shown.
+  await page.goto("/profile");
+  const add = page.locator("#add-block");
+  await add.getByLabel("Role or project").fill("Platform Engineer");
+  await add.getByLabel("Skills used").fill("Go");
+  await add.getByLabel(/Outcomes/).fill("Cut p99 latency 40%");
+  await add.getByRole("button", { name: "Add milestone" }).click();
+  await expect(page.getByRole("status")).toHaveText("Milestone added.");
+  await page.goto(jobUrl);
+  await expect(match.locator(".has").first()).toContainText("Go · Shown");
+  await expect(match.locator(".match-prep-list li")).toHaveText([
+    /^Show your Kafka\./,
+    /^Have an answer on PostgreSQL\./,
+  ]);
 });
 
 test("the employer page says what employers get", async ({ page }) => {
