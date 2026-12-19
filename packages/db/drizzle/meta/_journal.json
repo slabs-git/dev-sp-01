@@ -176,6 +176,13 @@
       "when": 1797353340804,
       "tag": "0024_fit_with_proof",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797721755825,
+      "tag": "0025_application_answers",
+      "breakpoints": true
     }
   ]
 }

@@ -448,6 +448,14 @@ export const profiles = pgTable(
     /** Set when an admin took the photo down; the owner sees the reason until they upload again. */
     photoRemovedAt: ts("photo_removed_at"),
     photoRemovedReason: text("photo_removed_reason"),
+    /**
+     * The owner's own answers to common application questions, keyed by question id
+     * (members/src/answers.ts), so they can copy them into employer forms. Private to the owner.
+     */
+    applicationAnswers: jsonb("application_answers")
+      .$type<Record<string, string>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
   (t) => [uniqueIndex("profiles_handle_key").on(sql`lower(${t.handle})`)],

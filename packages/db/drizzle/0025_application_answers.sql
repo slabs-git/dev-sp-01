@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "application_answers" jsonb DEFAULT '{}'::jsonb NOT NULL;

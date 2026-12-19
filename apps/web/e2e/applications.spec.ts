@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { freshEmail, openJobFromResults, signIn } from "./helpers";
+import { audit, freshEmail, openJobFromResults, signIn } from "./helpers";
 
 test("track an application from Apply click through to the tracker", async ({ page }, info) => {
   await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
@@ -82,4 +82,39 @@ test("marking applied while signed out asks you to sign in first", async ({ page
   await openJobFromResults(page, "Senior Backend Engineer");
   await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
   await expect(page).toHaveURL(/\/signin\?next=/);
+});
+
+test("answers to common questions are saved once and copied from a job page", async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
+  await signIn(page, freshEmail(info), "/saved?tab=applications");
+  const answers = page.getByRole("region", { name: "Answers you reuse" });
+  await expect(answers).toContainText("Not set up yet");
+  // Before any answer the form is open, fields aligned under their labels.
+  await answers.getByLabel("Tell us about yourself").fill("Backend engineer, eight years in Go.");
+  await answers.getByLabel("What pay are you looking for?").fill("$160k to $180k");
+  expect(await audit(page)).toEqual([]);
+  await answers.getByRole("button", { name: "Save answers" }).click();
+  await expect(page.getByRole("status").first()).toHaveText("Answers saved.");
+  await expect(answers).toContainText("2 of 6 answered");
+  await expect(answers.getByLabel("What pay are you looking for?")).toHaveValue("$160k to $180k");
+
+  await page.goto("/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByText("Your answers to common questions").click();
+  const list = page.locator(".answers-copy-list li");
+  await expect(list).toHaveCount(2);
+  await expect(list.first()).toContainText("Backend engineer, eight years in Go.");
+  await page.getByRole("button", { name: "Copy answer: Tell us about yourself" }).click();
+  await expect(list.first().getByRole("status")).toHaveText(/Copied\.|Select the text/);
+  expect(await audit(page)).toEqual([]);
+
+  // Clearing an answer drops it.
+  await page.goto("/saved?tab=applications");
+  await answers.getByText("Edit answers").click();
+  await answers.getByLabel("What pay are you looking for?").fill("");
+  await answers.getByRole("button", { name: "Save answers" }).click();
+  await expect(answers).toContainText("1 of 6 answered");
 });
