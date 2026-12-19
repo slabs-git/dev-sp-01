@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { blockLevel, fitLine, roleFit, roleSkills, skillProof } from "../src/proof.js";
+import {
+  blockLevel,
+  fitLine,
+  MAX_PREP_STEPS,
+  prepSteps,
+  roleFit,
+  roleSkills,
+  skillProof,
+} from "../src/proof.js";
 import type { ProfileBlock } from "../src/profile.js";
 
 const block = (over: Partial<ProfileBlock>): ProfileBlock => ({
@@ -61,5 +69,25 @@ describe("proof levels", () => {
     expect(roleSkills(["SQL", "k8s", "sql"], ["python"])).toEqual(["sql", "kubernetes"]);
     expect(roleSkills([], ["python"])).toEqual(["python"]);
     expect(roleSkills(["a", "b", "c", "d", "e", "f"], [])).toHaveLength(5);
+  });
+
+  it("lists prep steps: stated skills to show first, then gaps, at most three", () => {
+    expect(
+      prepSteps({
+        matched: ["go", "sql"],
+        missing: ["kafka", "rust", "k8s"],
+        levels: { go: "stated", sql: "shown" },
+      }),
+    ).toEqual([
+      { skill: "go", kind: "show" },
+      { skill: "kafka", kind: "gap" },
+      { skill: "rust", kind: "gap" },
+    ]);
+    expect(prepSteps({ matched: ["sql"], missing: [], levels: { sql: "backed" } })).toEqual([]);
+    // A matched skill with no level recorded counts as stated.
+    expect(prepSteps({ matched: ["go"], missing: [], levels: {} })).toEqual([
+      { skill: "go", kind: "show" },
+    ]);
+    expect(MAX_PREP_STEPS).toBe(3);
   });
 });

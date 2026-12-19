@@ -186,6 +186,8 @@ export interface JobDetail extends JobSummary {
   reviewStatus: "pending" | "approved" | "rejected" | null;
   hiddenAt: Date | null;
   employerConfirmedAt: Date | null;
+  /** Skill keys the employer marked as must-haves (direct posts only; empty otherwise). */
+  mustHaveSkills: string[];
 }
 
 /** One job by id, open or closed (closed jobs render a notice and are not indexed). */
@@ -226,6 +228,7 @@ export async function getJob(db: Db, id: string): Promise<JobDetail | null> {
       reviewStatus: jobs.reviewStatus,
       hiddenAt: jobs.hiddenAt,
       employerConfirmedAt: jobs.employerConfirmedAt,
+      mustHaveSkills: jobs.mustHaveSkills,
     })
     .from(jobs)
     .innerJoin(companies, eq(companies.id, jobs.companyId))

@@ -28,6 +28,8 @@ import {
   getApplication,
   getProfile,
   getTailoredResume,
+  roleFit,
+  roleSkills,
   savedJobIds,
   skillKey,
   skillLabel,
@@ -217,13 +219,17 @@ export default async function JobPage({ params, searchParams }: Props) {
   const repliesFast =
     job.applyOnSamepath && !job.closedAt ? (await replyRecord(db(), job.companyId)).badge : false;
   const description = sanitizeDescription(job.descriptionHtml);
+  // The employer's must-haves when they picked some (direct posts), else what the text names.
   const wanted = job.closedAt
     ? []
-    : skillsInText(`${job.title}\n${htmlToText(job.descriptionHtml)}`);
-  const mine =
-    userId && wanted.length
-      ? new Set((await getProfile(db(), userId)).blocks.flatMap((b) => b.skills).map(skillKey))
-      : null;
+    : roleSkills(
+        job.mustHaveSkills,
+        skillsInText(`${job.title}\n${htmlToText(job.descriptionHtml)}`),
+      );
+  const mustHave = wanted.length > 0 && job.mustHaveSkills.length > 0;
+  const profile = userId && wanted.length ? await getProfile(db(), userId) : null;
+  const mine = profile ? new Set(profile.blocks.flatMap((b) => b.skills).map(skillKey)) : null;
+  const levels = profile ? roleFit(wanted, profile).levels : {};
   const hasCount = mine ? wanted.filter((s) => mine.has(s)).length : 0;
   const salary = formatSalaryParts(
     job.salaryMin,
@@ -338,7 +344,14 @@ export default async function JobPage({ params, searchParams }: Props) {
               </ul>
             </div>
           </header>
-          <MatchPanel wanted={wanted} mine={mine} signedIn={!!userId} next={jobPath(job)} />
+          <MatchPanel
+            wanted={wanted}
+            mine={mine}
+            levels={levels}
+            mustHave={mustHave}
+            signedIn={!!userId}
+            next={jobPath(job)}
+          />
           {/* Feed headings are normalized to h3/h4, so this keeps the outline in order. */}
           <h2 className="sw-visually-hidden">About the role</h2>
           {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml -- reviewed: description comes from sanitizeDescription() (sanitize-html allowlist) */}

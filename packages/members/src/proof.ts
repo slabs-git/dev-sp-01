@@ -146,3 +146,24 @@ export function roleSkills(mustHave: string[] | null | undefined, fromText: stri
   const picked = [...new Set((mustHave ?? []).map(skillKey).filter(Boolean))];
   return picked.length ? picked.slice(0, MUST_HAVE_MAX) : fromText;
 }
+
+/** Most prep steps a job page shows at once, so it stays a short to-do and not a lecture. */
+export const MAX_PREP_STEPS = 3;
+
+export interface PrepStep {
+  skill: string;
+  /** "show": on your profile but only stated; "gap": the role names it and you don't list it. */
+  kind: "show" | "gap";
+}
+
+/**
+ * What to do before applying or interviewing: skills you list but haven't shown come first (one
+ * outcome or link moves a skill from Stated to Shown), then the gaps worth having an answer for.
+ */
+export function prepSteps(fit: Pick<RoleFit, "matched" | "missing" | "levels">): PrepStep[] {
+  const stated = fit.matched.filter((s) => (fit.levels[s] ?? "stated") === "stated");
+  return [
+    ...stated.map((skill) => ({ skill, kind: "show" as const })),
+    ...fit.missing.map((skill) => ({ skill, kind: "gap" as const })),
+  ].slice(0, MAX_PREP_STEPS);
+}
