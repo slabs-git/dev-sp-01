@@ -5,6 +5,7 @@ import {
   applyClicksToConfirm,
   type ApplicationStage,
   CLOSED_STAGES,
+  getAnswers,
   listApplications,
   listSavedJobs,
   listSavedSearches,
@@ -16,6 +17,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import { jobPath } from "@/lib/urls";
+import { AnswersForm } from "../_components/Answers";
 import { JobCard } from "../_components/JobCard";
 import {
   MarkAppliedButton,
@@ -46,17 +48,20 @@ const NOTICE: Record<string, string> = {
   new: "Search saved. We’ll email you when new jobs match.",
   updated: "Alert settings updated.",
   deleted: "Search removed.",
+  answers: "Answers saved.",
+  "answers-too-long": "One of your answers is too long. Shorten it and save again.",
 };
 
 export default async function SavedPage({ searchParams }: Props) {
   const sp = await searchParams;
   const tab = sp.tab === "searches" || sp.tab === "applications" ? sp.tab : "jobs";
   const userId = await requireUserId(`/saved${tab === "jobs" ? "" : `?tab=${tab}`}`);
-  const [jobs, searches, applications, toConfirm] = await Promise.all([
+  const [jobs, searches, applications, toConfirm, answers] = await Promise.all([
     listSavedJobs(db(), userId),
     listSavedSearches(db(), userId),
     listApplications(db(), userId),
     tab === "applications" ? applyClicksToConfirm(db(), userId) : [],
+    tab === "applications" ? getAnswers(db(), userId) : {},
   ]);
   const resumes = await tailoredResumeDates(
     db(),
@@ -112,6 +117,7 @@ export default async function SavedPage({ searchParams }: Props) {
 
       {tab === "applications" ? (
         <>
+          <AnswersForm answers={answers} open={sp.saved?.startsWith("answers") ?? false} />
           {toConfirm.length ? (
             <section className="apply-confirm" aria-labelledby="confirm-heading">
               <h2 id="confirm-heading" className="sw-h3">

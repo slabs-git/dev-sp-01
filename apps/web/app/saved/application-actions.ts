@@ -1,10 +1,12 @@
 "use server";
 
 import {
+  AnswersInput,
   ApplicationNote,
   ApplicationStage,
   markApplied,
   removeApplication,
+  setAnswers,
   setApplicationNote,
   updateApplication,
 } from "@samepath/members";
@@ -68,4 +70,20 @@ export async function removeApplicationAction(formData: FormData) {
   await removeApplication(db(), userId, String(formData.get("jobId") ?? ""));
   revalidatePath("/saved");
   redirect(back);
+}
+
+/** Save the answers you reuse in employer application forms (all of them at once). */
+export async function saveAnswersAction(formData: FormData) {
+  const userId = await requireUserId(`${TRACKER}#answers`);
+  const raw: Record<string, string> = {};
+  for (const [key, value] of formData) {
+    if (key.startsWith("answer-") && typeof value === "string") raw[key.slice(7)] = value;
+  }
+  const parsed = AnswersInput.safeParse(raw);
+  if (!parsed.success) redirect(`${TRACKER}&saved=answers-too-long#answers`);
+  const saved = await setAnswers(db(), userId, parsed.data);
+  after(() => track("application_answers_saved", { count: Object.keys(saved).length, userId }));
+  revalidatePath("/saved");
+  revalidatePath("/jobs/[id]/[slug]", "page");
+  redirect(`${TRACKER}&saved=answers#answers`);
 }

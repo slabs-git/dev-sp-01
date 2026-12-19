@@ -24,6 +24,7 @@ import { cache } from "react";
 import { isMember, recordJobEvent, replyRecord } from "@samepath/employers";
 import { track } from "@samepath/ops";
 import {
+  getAnswers,
   clickedApply,
   getApplication,
   getProfile,
@@ -51,6 +52,7 @@ import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
 import { ApplicationTracker } from "../../../_components/ApplicationTracker";
+import { AnswersCopy } from "../../../_components/Answers";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
 import { JobCard } from "../../../_components/JobCard";
 import { MatchPanel } from "../../../_components/MatchPanel";
@@ -206,14 +208,16 @@ export default async function JobPage({ params, searchParams }: Props) {
       await track("job_viewed", { jobId: job.id, company: job.companyDomain, userId });
     });
   }
-  const [isSaved, application, clicked, tailored] = userId
+  const [isSaved, application, clicked, tailored, answers] = userId
     ? await Promise.all([
         savedJobIds(db(), userId, [job.id]).then((ids) => ids.has(job.id)),
         getApplication(db(), userId, job.id),
         clickedApply(db(), userId, job.id),
         getTailoredResume(db(), userId, job.id),
+        // Only where you fill in the employer's own form.
+        job.applyOnSamepath || job.closedAt ? null : getAnswers(db(), userId),
       ])
-    : [false, undefined, false, null];
+    : [false, undefined, false, null, null];
 
   // Earned by answering applicants within a week; only for roles people apply to here.
   const repliesFast =
@@ -538,6 +542,7 @@ export default async function JobPage({ params, searchParams }: Props) {
                 clicked={clicked}
               />
             )}
+            {answers && !unlisted ? <AnswersCopy answers={answers} /> : null}
             <p className="sw-small sw-muted">
               You’ll apply on the employer’s own site. samepath never sees your application.
             </p>

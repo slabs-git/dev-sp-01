@@ -236,3 +236,11 @@ export {
   type RoleFit,
   type SkillProof,
 } from "./proof.js";
+export {
+  ANSWER_QUESTIONS,
+  AnswersInput,
+  getAnswers,
+  setAnswers,
+  type AnswerId,
+  type Answers,
+} from "./answers.js";
