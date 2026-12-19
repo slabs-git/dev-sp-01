@@ -1,5 +1,6 @@
 import "server-only";
-import { getProfile, skillKey, skillsInText } from "@samepath/members";
+import { getProfile, proofAtLeast, skillProof, skillsInText } from "@samepath/members";
+import type { ProofLevel } from "@samepath/members";
 import { jobTextsByIds } from "@samepath/search";
 import { cache } from "react";
 import { db } from "./db";
@@ -9,21 +10,22 @@ import { currentUserId } from "./session";
  * How a listing lines up with the signed-in person's skills: the row's lead signal. `wanted` is
  * every skill the listing names (read from its text, so it's a guide, not a requirement list);
  * `has` is the ones on the person's profile, or null when there's no one signed in or their
- * profile has no skills yet.
+ * profile has no skills yet. `proven` is the part of `has` that a milestone shows (an outcome) or
+ * backs (a link, a work email, a vouch); see proof.ts in members.
  */
 export interface Fit {
   wanted: string[];
   has: string[] | null;
+  proven: string[] | null;
 }
 
-/** The signed-in person's skill keys, once per request; null when signed out or none yet. */
-export const mySkills = cache(async (): Promise<Set<string> | null> => {
+/** The signed-in person's skills with how well each is proven, once per request; null when signed out or none yet. */
+export const mySkills = cache(async (): Promise<Map<string, ProofLevel> | null> => {
   const userId = await currentUserId();
   if (!userId) return null;
-  const keys = new Set(
-    (await getProfile(db(), userId)).blocks.flatMap((b) => b.skills).map(skillKey),
-  );
-  return keys.size ? keys : null;
+  const proof = skillProof(await getProfile(db(), userId));
+  if (!proof.size) return null;
+  return new Map([...proof].map(([key, p]) => [key, p.level]));
 });
 
 /** Fit for each listed job, keyed by id. One query for the texts, whatever the page size. */
@@ -38,6 +40,7 @@ export async function fitsFor(ids: string[]): Promise<Map<string, Fit>> {
     out.set(id, {
       wanted: has ? [...has, ...wanted.filter((s) => !mine?.has(s))] : wanted,
       has,
+      proven: has ? has.filter((s) => proofAtLeast(mine?.get(s), "shown")) : null,
     });
   }
   return out;

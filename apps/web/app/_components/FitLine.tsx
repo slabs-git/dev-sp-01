@@ -9,9 +9,11 @@ const DOTS = 8;
  * counts the skills the listing names that you have, with a dot for each (filled when it's
  * yours) and names the ones you have. Otherwise it names the skills the listing asks for, so the
  * row still reads skills first. Skills are read from the listing's text: "names", not "requires".
+ * When some of your matching skills have proof (a milestone with an outcome, or a link, work email
+ * or vouch behind it), the count says how many: "3 of 5 skills · 2 with proof".
  */
 export function FitLine({ fit }: { fit: Fit }) {
-  const { wanted, has } = fit;
+  const { wanted, has, proven } = fit;
   const named = (keys: string[]) => {
     const shown = keys.slice(0, SHOWN).map(skillLabel).join(", ");
     return keys.length > SHOWN ? `${shown} +${String(keys.length - SHOWN)}` : shown;
@@ -42,6 +44,16 @@ export function FitLine({ fit }: { fit: Fit }) {
         <span className="sw-visually-hidden">You have </span>
         {has.length} of {wanted.length} {wanted.length === 1 ? "skill" : "skills"}
         <span className="sw-visually-hidden"> this role names</span>
+        {proven?.length ? (
+          <span
+            className="fit-proof"
+            title="Shown by an outcome, or backed by a link, work email or vouch"
+          >
+            <span aria-hidden="true">· </span>
+            <span className="sw-visually-hidden">, </span>
+            {proven.length} with proof
+          </span>
+        ) : null}
       </p>
       <p className="fit-skills">
         <span aria-hidden="true">✓ </span>
