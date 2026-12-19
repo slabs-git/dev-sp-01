@@ -155,6 +155,12 @@ test("a job page shows how your skills match, and a new profile starts with its 
     /^Show your Kafka\./,
     /^Have an answer on PostgreSQL\./,
   ]);
+
+  // Search results say the same thing in brief: the fit line counts the skills with proof.
+  await page.goto("/jobs?q=Senior+Backend+Engineer");
+  const row = page.locator(".job-card", { hasText: "Senior Backend Engineer" }).first();
+  await expect(row.locator(".fit-count")).toContainText("1 with proof");
+  expect(await audit(page)).toEqual([]);
 });
 
 test("the employer page says what employers get", async ({ page }) => {
