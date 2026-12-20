@@ -206,7 +206,7 @@ test("people apply on samepath and the team moves them through the stages", asyn
   await withDb(async (db) => {
     const { users } = await import("@samepath/db");
     const { eq } = await import("drizzle-orm");
-    const { addBlock, updateProfile } = await import("@samepath/members");
+    const { addBlock, setAnswers, updateProfile } = await import("@samepath/members");
     const [u] = await db.select().from(users).where(eq(users.email, email));
     await updateProfile(db, u!.id, {
       headline: "Support lead at a SaaS company",
@@ -221,9 +221,14 @@ test("people apply on samepath and the team moves them through the stages", asyn
       outcomes: "Cut first reply time in half",
       skills: "customer support, Zendesk",
     });
+    await setAnswers(db, u!.id, { intro: "Support lead, six years in SaaS.", pay: "$90k" });
   });
   await seeker.reload();
-  await seeker.getByLabel(/A note to the team/).fill("I led a team of six.");
+  // The note starts from the saved "about yourself" answer; pay never comes along.
+  const note = seeker.getByLabel(/A note to the team/);
+  await expect(note).toHaveValue("Support lead, six years in SaaS.");
+  await expect(seeker.getByText(/Filled in from/)).toBeVisible();
+  await note.fill("I led a team of six.");
   await seeker.getByRole("button", { name: "Send application" }).click();
   await expect(seeker.getByRole("heading", { name: "Application sent" })).toBeVisible();
   await audit(seeker);

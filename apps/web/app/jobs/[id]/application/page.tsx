@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { APPLICATION_NOTE_MAX, applyTarget, myApplication } from "@samepath/employers";
-import { getProfile, PROOF_LABEL, roleFit, skillLabel } from "@samepath/members";
+import { getAnswers, getProfile, PROOF_LABEL, roleFit, skillLabel } from "@samepath/members";
 import { getJob } from "@samepath/search";
 import { Button, Card } from "@samepath/ui";
 import "../../../employers/ats.css";
@@ -57,10 +57,14 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
     );
   }
 
-  const [already, profile] = await Promise.all([
+  const [already, profile, answers] = await Promise.all([
     myApplication(db(), id, user.id),
     getProfile(db(), user.id),
+    getAnswers(db(), user.id),
   ]);
+  // The note starts from your saved "Tell us about yourself" answer, if you wrote one. Only that
+  // one: pay and the rest stay out of what the team sees unless you type them in.
+  const intro = answers.intro?.slice(0, APPLICATION_NOTE_MAX);
   const applied = already?.source === "applied";
   const fit = roleFit(target.wanted, profile);
   const addFor = (skill: string) =>
@@ -200,10 +204,19 @@ export default async function ApplicationPage({ params, searchParams }: Props) {
                 className="sw-input textarea"
                 rows={4}
                 maxLength={APPLICATION_NOTE_MAX}
+                defaultValue={intro ?? ""}
                 aria-describedby="apply-note-hint"
               />
               <span id="apply-note-hint" className="sw-field-hint">
-                Why this role, or the one thing your profile doesn’t say.
+                {intro ? (
+                  <>
+                    Filled in from{" "}
+                    <Link href="/saved?tab=applications#answers">your saved answers</Link>. Make it
+                    about this role, or clear it.
+                  </>
+                ) : (
+                  "Why this role, or the one thing your profile doesn’t say."
+                )}
               </span>
             </div>
             <label className="sw-check">
