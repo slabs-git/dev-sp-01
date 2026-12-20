@@ -27,7 +27,7 @@ samsara.com,1001-5000,public,,,,2026-12-09
 anthropic.com,1001-5000,late,65000,2026-05,https://www.anthropic.com/news/series-h,2026-12-09
 scale.com,501-1000,late,,,,2026-12-09
 airtable.com,501-1000,late,,,,2026-12-09
-vercel.com,501-1000,late,,,,2026-12-09
+vercel.com,501-1000,late,300,2025-09,https://vercel.com/blog/series-f,2026-12-20
 squarespace.com,1001-5000,pe_owned,,,,2026-12-09
 toasttab.com,5001-10000,public,,,,2026-12-09
 okta.com,5001-10000,public,,,,2026-12-09
@@ -47,10 +47,10 @@ notion.so,1001-5000,late,,,,2026-12-09
 openai.com,1001-5000,late,122000,2026-03,https://openai.com/index/accelerating-the-next-phase-ai/,2026-12-09
 linear.app,51-200,series_c,,,,2026-12-09
 posthog.com,201-500,late,,,,2026-12-09
-supabase.com,201-500,late,,,,2026-12-09
+supabase.com,201-500,late,150,2026-10,https://siliconangle.com/2026/10/02/database-startup-supabase-raises-150m-acquires-turso/,2026-12-20
 replit.com,201-500,late,,,,2026-12-09
 vanta.com,501-1000,series_c,,,,2026-12-09
-clickhouse.com,201-500,late,,,,2026-12-09
+clickhouse.com,201-500,late,500,2026-12,https://siliconangle.com/2026/12/14/relational-database-startup-clickhouse-raises-500m-at-25b-valuation/,2026-12-20
 modal.com,51-200,series_b,,,,2026-12-09
 perplexity.ai,201-500,late,,,,2026-12-09
 elevenlabs.io,201-500,late,500,2026-02,https://elevenlabs.io/blog/series-d,2026-12-09
