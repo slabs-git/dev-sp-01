@@ -17,7 +17,8 @@
     "alerts": "tsx src/cli.ts alerts",
     "notify": "tsx src/cli.ts notify",
     "prune": "tsx src/cli.ts prune",
-    "admin": "tsx src/cli.ts admin"
+    "admin": "tsx src/cli.ts admin",
+    "export-clay": "tsx src/cli.ts export-clay"
   },
   "dependencies": {
     "@samepath/admin": "workspace:*",
