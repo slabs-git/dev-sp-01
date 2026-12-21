@@ -1,0 +1,21 @@
+/* Phone tap targets: links that sit on their own (sort choices, "All companies", "See all roles")
+   were 16 to 22px tall on phones. Each gets a 44px-tall hit area without changing how it looks.
+   Links inside running text are left alone. Loaded after phone-type.css. */
+@media (max-width: 599px) {
+  .sort-links {
+    gap: 0 var(--space-3);
+  }
+  .sort-links a,
+  .home-band-head > a,
+  .rail-links a,
+  .company-card > a,
+  .more-jobs > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sp-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+}
