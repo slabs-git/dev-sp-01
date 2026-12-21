@@ -324,3 +324,22 @@ test("phones: no page is wider than the screen", async ({ page, isMobile, browse
   await fits(employer, "pipeline");
   await ctx.close();
 });
+
+test("phones: sort links are big enough to tap", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  // Apple and Google both ask for about 44px; these were 18px tall before.
+  const tall = async (link: ReturnType<typeof page.getByRole>, name: string) => {
+    const box = await link.boundingBox();
+    expect(box?.height ?? 0, name).toBeGreaterThanOrEqual(44);
+  };
+  await page.goto("/jobs?q=engineer");
+  const sort = page.getByRole("navigation", { name: "Sort results" });
+  await tall(sort.getByRole("link", { name: "Newest" }), "Newest");
+  await tall(sort.getByRole("link", { name: "Highest pay" }), "Highest pay");
+  await page.goto("/companies");
+  await tall(
+    page.getByRole("navigation", { name: "Sort companies" }).getByRole("link").first(),
+    "company sort",
+  );
+  await audit(page);
+});

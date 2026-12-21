@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@samepath/ui/styles.css";
 import "./site.css";
 import "./phone-type.css";
+import "./phone-targets.css";
 import "./discovery.css";
 import "./share.css";
 import "./polish.css";
