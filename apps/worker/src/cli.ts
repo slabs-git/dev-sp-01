@@ -12,6 +12,8 @@ import { setAdmin } from "@samepath/admin";
 import { sendAlerts, sendCandidateAlerts, sendDailyNotifications } from "./alerts.js";
 import { loadDemoCards } from "./demo-cards.js";
 import { loadDemoData } from "./demo.js";
+import { clayRows, toCsv } from "./export-clay.js";
+import { writeFileSync } from "node:fs";
 import { loadCompanyProfiles, loadSeeds } from "./seed.js";
 
 const [command, ...args] = process.argv.slice(2);
@@ -36,6 +38,18 @@ try {
         : `no user with email ${email}; they need to sign in once first`,
     );
     if (!ok) process.exitCode = 1;
+  } else if (command === "export-clay") {
+    // CSV of companies with 3+ open roles for a Clay table: `export-clay [out.csv] [--min N]`.
+    // Prints to stdout without a file name. Reads only; sends nothing anywhere.
+    const minAt = args.indexOf("--min");
+    const minRoles = minAt >= 0 ? Number(args[minAt + 1]) : 3;
+    if (!Number.isInteger(minRoles) || minRoles < 1) throw new Error("--min takes a whole number");
+    const out = args.find((a, i) => !a.startsWith("--") && (minAt < 0 || i !== minAt + 1));
+    const rows = await clayRows(db, { minRoles, siteUrl: process.env.NEXT_PUBLIC_SITE_URL });
+    if (out) {
+      writeFileSync(out, toCsv(rows));
+      console.log(`wrote ${rows.length} companies to ${out}`);
+    } else process.stdout.write(toCsv(rows));
   } else if (command === "prune") {
     const rawStore = new DiskRawStore(process.env.RAW_DIR ?? ".data/raw");
     console.log(`prune-raw: removed ${await rawStore.prune(30)} files`);
@@ -67,7 +81,7 @@ try {
     if (results.length > 0 && results.every((r) => r.status !== "ok")) process.exitCode = 1;
   } else {
     console.error(
-      "usage: cli.ts seed | recategorize | demo | admin <email> [--revoke] | alerts daily|weekly | notify | prune | ingest [source-name…]",
+      "usage: cli.ts seed | recategorize | demo | admin <email> [--revoke] | alerts daily|weekly | notify | prune | export-clay [out.csv] [--min N] | ingest [source-name…]",
     );
     process.exitCode = 2;
   }
