@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Badge, Button, EmptyState, Input } from "@samepath/ui";
-import { companyDirectory, getCompany, parseSearchParams, searchJobs } from "@samepath/search";
+import {
+  companyDirectory,
+  companyPace,
+  getCompany,
+  parseSearchParams,
+  searchJobs,
+} from "@samepath/search";
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
 import { CompanyProfileFacts } from "./CompanyProfile";
@@ -48,10 +54,11 @@ export default async function CompanyPage({ params, searchParams }: Props) {
     q: sp.q,
     sort: "newest",
   });
-  const [result, facts, directory] = await Promise.all([
+  const [result, facts, directory, pace] = await Promise.all([
     searchJobs(db(), search),
     company.verified ? companyFacts(db(), company.id) : null,
     companyDirectory(db(), { q: company.domain, limit: 5 }),
+    companyPace(db(), company.id),
   ]);
   const stats = directory.find((c) => c.domain === company.domain);
   const fits = await fitsFor(result.jobs.map((j) => j.id));
@@ -92,6 +99,25 @@ export default async function CompanyPage({ params, searchParams }: Props) {
             <dt>new this week</dt>
             <dd>{stats.newThisWeek.toLocaleString("en-US")}</dd>
           </div>
+          <div>
+            <dt>new in 30 days</dt>
+            <dd>{pace.newIn30Days.toLocaleString("en-US")}</dd>
+          </div>
+          {pace.longestOpenDays !== null ? (
+            <div>
+              <dt>longest-open role</dt>
+              <dd>
+                {pace.longestOpenDays.toLocaleString("en-US")}{" "}
+                {pace.longestOpenDays === 1 ? "day" : "days"}
+              </dd>
+            </div>
+          ) : null}
+          {pace.reopened ? (
+            <div>
+              <dt>reopened in 90 days</dt>
+              <dd>{pace.reopened.toLocaleString("en-US")}</dd>
+            </div>
+          ) : null}
         </dl>
       ) : null}
       <SkillStrip
