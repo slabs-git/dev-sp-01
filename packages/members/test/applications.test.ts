@@ -7,6 +7,8 @@ import {
   ApplicationStage,
   applyClicksToConfirm,
   clickedApply,
+  followUpDue,
+  followUpNote,
   getApplication,
   listApplications,
   markApplied,
@@ -160,5 +162,26 @@ describe.skipIf(!testDb)("application tracker", () => {
     expect(ApplicationNote.parse("  ")).toBeNull();
     expect(ApplicationNote.parse(" hi ")).toBe("hi");
     expect(ApplicationNote.safeParse("x".repeat(501)).success).toBe(false);
+  });
+});
+
+describe("follow-up nudges", () => {
+  it("are due only at Applied, after a week with no update", () => {
+    expect(followUpDue({ stage: "applied", updatedAt: daysAgo(6) }, NOW)).toBeNull();
+    expect(followUpDue({ stage: "applied", updatedAt: daysAgo(7) }, NOW)).toBe(7);
+    expect(followUpDue({ stage: "applied", updatedAt: daysAgo(12.5) }, NOW)).toBe(12);
+    expect(followUpDue({ stage: "interviewing", updatedAt: daysAgo(30) }, NOW)).toBeNull();
+    expect(followUpDue({ stage: "rejected", updatedAt: daysAgo(30) }, NOW)).toBeNull();
+  });
+
+  it("suggest a short check-in naming the role, company and date, never pay", () => {
+    const note = followUpNote({
+      title: "Data Engineer",
+      companyName: "Fernwood Labs",
+      appliedAt: new Date("2026-12-01T23:30:00Z"),
+    });
+    expect(note).toContain("the Data Engineer role at Fernwood Labs on December 1");
+    expect(note.split("\n\n")).toHaveLength(3);
+    expect(note).not.toMatch(/salary|pay|\$/i);
   });
 });

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { audit, freshEmail, openJobFromResults, signIn } from "./helpers";
+import { sql } from "drizzle-orm";
+import { audit, freshEmail, openJobFromResults, signIn, withDb } from "./helpers";
 
 test("track an application from Apply click through to the tracker", async ({ page }, info) => {
   await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
@@ -117,4 +118,48 @@ test("answers to common questions are saved once and copied from a job page", as
   await answers.getByLabel("What pay are you looking for?").fill("");
   await answers.getByRole("button", { name: "Save answers" }).click();
   await expect(answers).toContainText("1 of 6 answered");
+});
+
+test("an application with no word for a week suggests a check-in note to copy", async ({
+  page,
+}, info) => {
+  const email = freshEmail(info);
+  await signIn(page, email, "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+
+  // Fresh applications get no nudge.
+  await page.goto("/saved?tab=applications");
+  const row = page.locator(".tracked-job");
+  await expect(row.locator(".job-card-title")).toHaveText("Senior Backend Engineer");
+  await expect(row.locator(".follow-up")).toHaveCount(0);
+
+  await withDb((db) =>
+    db.execute(sql`
+      update applications set applied_at = now() - interval '9 days', updated_at = now() - interval '9 days'
+      where user_id = (select id from users where lower(email) = lower(${email}))
+    `),
+  );
+  await page.reload();
+  const nudge = row.locator(".follow-up");
+  await nudge.getByText("No word in 9 days. Send a short check-in?").click();
+  await expect(nudge.locator(".app-note-text")).toContainText(
+    "I applied for the Senior Backend Engineer role at",
+  );
+  await expect(
+    nudge.getByRole("button", { name: "Copy check-in note for Senior Backend Engineer" }),
+  ).toBeVisible();
+  await audit(page);
+
+  // Moving the application on clears the nudge.
+  await page
+    .getByLabel("Application stage for Senior Backend Engineer")
+    .selectOption("interviewing");
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST"),
+    row.getByRole("button", { name: "Update" }).click(),
+  ]);
+  await expect(row.locator(".sw-badge").last()).toHaveText("Interviewing");
+  await expect(row.locator(".follow-up")).toHaveCount(0);
 });
