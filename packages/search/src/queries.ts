@@ -620,3 +620,54 @@ export async function companyDirectory(
   `);
   return [...rows];
 }
+
+export interface CompanyPace {
+  /** Open roles first seen in the last 30 days. */
+  newIn30Days: number;
+  /** Whole days the longest-open role has been up (posted date, else first seen); null with none. */
+  longestOpenDays: number | null;
+  /** Open roles whose title matches one at this company that closed in the last 90 days. */
+  reopened: number;
+}
+
+/**
+ * How fast a company is hiring, from its own listings: the same open roles the company page
+ * counts (listed, not stale, one per fingerprint).
+ */
+export async function companyPace(
+  db: Db,
+  companyId: string,
+  now = new Date(),
+): Promise<CompanyPace> {
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const monthAgo = new Date(now.getTime() - 30 * 86_400_000);
+  const quarterAgo = new Date(now.getTime() - 90 * 86_400_000);
+  const [row] = await db.execute<{
+    newIn30Days: number;
+    longestOpenDays: number | null;
+    reopened: number;
+  }>(sql`
+    with open_jobs as (
+      select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.normalizedTitle} as title,
+        ${jobs.firstSeenAt} as first_seen, coalesce(${jobs.postedAt}, ${jobs.firstSeenAt}) as since
+      from ${jobs}
+      where ${jobs.companyId} = ${companyId} and ${jobs.closedAt} is null and ${LISTED}
+        and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+      order by ${jobs.fingerprint}, ${jobs.postedAt} desc nulls last
+    )
+    select
+      count(*) filter (where o.first_seen >= ${at(monthAgo)})::int as "newIn30Days",
+      floor(extract(epoch from ${at(now)} - min(o.since)) / 86400)::int as "longestOpenDays",
+      count(*) filter (where exists (
+        select 1 from ${jobs} p
+        where p.company_id = ${companyId} and p.normalized_title = o.title and p.id <> o.id
+          and p.closed_at is not null and p.closed_at >= ${at(quarterAgo)}
+      ))::int as reopened
+    from open_jobs o
+  `);
+  return {
+    newIn30Days: row?.newIn30Days ?? 0,
+    longestOpenDays: row?.longestOpenDays ?? null,
+    reopened: row?.reopened ?? 0,
+  };
+}

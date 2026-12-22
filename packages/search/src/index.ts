@@ -24,6 +24,8 @@ export {
 export {
   boardStats,
   companyDirectory,
+  companyPace,
+  type CompanyPace,
   countJobs,
   getCompany,
   getJob,

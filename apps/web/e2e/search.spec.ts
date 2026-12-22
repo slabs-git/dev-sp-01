@@ -235,6 +235,14 @@ test.describe("companies", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fernwood Labs");
     await expect(page.locator(".company-meta")).toContainText("4 open roles");
     await expect(page.locator(".job-card-title")).toHaveCount(4);
+    // Hiring pace, from the same open roles.
+    const glance = page.locator(".company-stats");
+    await expect(
+      glance.locator("div", { hasText: "new in 30 days" }).getByRole("definition"),
+    ).toHaveText("4");
+    await expect(
+      glance.locator("div", { hasText: "longest-open role" }).getByRole("definition"),
+    ).toHaveText(/^\d+ days?$/);
   });
 });
 
