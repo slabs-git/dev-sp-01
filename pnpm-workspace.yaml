@@ -15,3 +15,6 @@ trustPolicy: no-downgrade
 # The MCP SDK pins cross-spawn ^7.0.5; 7.1.1+ fixes Windows command injection advisories.
 overrides:
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  # sanitize-html > htmlparser2 allows domutils ^4.0.2; 4.1.0 fixes two CPU-use advisories
+  # (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr).
+  domutils@<4.1.0: ^4.1.0

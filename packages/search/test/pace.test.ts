@@ -1,8 +1,9 @@
 import { companies, jobs, sources } from "@samepath/db";
+import { and, eq, isNull } from "drizzle-orm";
 import { createTestDb } from "@samepath/db/testing";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { companyPace } from "../src/index.js";
+import { companyPace, reopenedAfter } from "../src/index.js";
 
 const url = process.env.DATABASE_URL;
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
@@ -70,5 +71,28 @@ describe.skipIf(!testDb)("companyPace", () => {
       longestOpenDays: null,
       reopened: 0,
     });
+  });
+});
+
+describe.skipIf(!testDb)("reopenedAfter", () => {
+  const db = testDb!.db;
+  const openNamed = async (title: string) =>
+    (
+      await db
+        .select({ id: jobs.id })
+        .from(jobs)
+        .where(and(eq(jobs.title, title), isNull(jobs.closedAt), isNull(jobs.hiddenAt)))
+    )[0]!.id;
+
+  it("dates the last close of the same role in the last 90 days", async () => {
+    expect(await reopenedAfter(db, await openNamed("Backend Engineer"), NOW)).toEqual(daysAgo(20));
+  });
+
+  it("ignores older closes, new titles, closed roles and bad ids", async () => {
+    expect(await reopenedAfter(db, await openNamed("Designer"), NOW)).toBeNull();
+    expect(await reopenedAfter(db, await openNamed("Analyst"), NOW)).toBeNull();
+    const [closed] = await db.select({ id: jobs.id }).from(jobs).where(eq(jobs.externalId, "4"));
+    expect(await reopenedAfter(db, closed!.id, NOW)).toBeNull();
+    expect(await reopenedAfter(db, "nope", NOW)).toBeNull();
   });
 });

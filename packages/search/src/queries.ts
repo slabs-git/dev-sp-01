@@ -671,3 +671,20 @@ export async function companyPace(
     reopened: row?.reopened ?? 0,
   };
 }
+
+/**
+ * When a role with the same title at the same company last closed, if that was in the last
+ * 90 days: the role is open again. Null otherwise, and for a role that is itself closed.
+ */
+export async function reopenedAfter(db: Db, jobId: string, now = new Date()): Promise<Date | null> {
+  if (!UUID.test(jobId)) return null;
+  const quarterAgo = new Date(now.getTime() - 90 * 86_400_000);
+  const [row] = await db.execute<{ closed: string | null }>(sql`
+    select max(p.closed_at)::text as closed
+    from ${jobs} j
+    join ${jobs} p on p.company_id = j.company_id and p.normalized_title = j.normalized_title
+    where j.id = ${jobId} and j.closed_at is null and p.id <> j.id
+      and p.closed_at is not null and p.closed_at >= ${at(quarterAgo)} and p.closed_at <= ${at(now)}
+  `);
+  return row?.closed ? new Date(row.closed) : null;
+}
