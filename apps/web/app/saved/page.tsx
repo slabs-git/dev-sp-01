@@ -5,6 +5,7 @@ import {
   applyClicksToConfirm,
   type ApplicationStage,
   CLOSED_STAGES,
+  followUpDue,
   getAnswers,
   listApplications,
   listSavedJobs,
@@ -18,6 +19,7 @@ import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import { jobPath } from "@/lib/urls";
 import { AnswersForm } from "../_components/Answers";
+import { FollowUp } from "../_components/FollowUp";
 import { JobCard } from "../_components/JobCard";
 import {
   MarkAppliedButton,
@@ -196,6 +198,9 @@ export default async function SavedPage({ searchParams }: Props) {
                         title={a.title}
                       />
                     </div>
+                    {!fromTeam.get(a.id) && followUpDue(a) !== null ? (
+                      <FollowUp days={followUpDue(a)!} job={a} />
+                    ) : null}
                     <ApplicationNoteForm
                       jobId={a.id}
                       note={a.note}

@@ -221,3 +221,33 @@ export async function applyClicksToConfirm(
     .orderBy(desc(clickedAt))
     .limit(limit);
 }
+
+/** Days with no change after which an application still at "Applied" gets a follow-up nudge. */
+export const FOLLOW_UP_DAYS = 7;
+
+/**
+ * Whole days an application has sat at "Applied" with no update, once that reaches
+ * FOLLOW_UP_DAYS; null when no nudge is due (any later stage, or still recent).
+ */
+export function followUpDue(
+  a: { stage: ApplicationStage; updatedAt: Date },
+  now = new Date(),
+): number | null {
+  if (a.stage !== "applied") return null;
+  const days = Math.floor((now.getTime() - a.updatedAt.getTime()) / 86_400_000);
+  return days >= FOLLOW_UP_DAYS ? days : null;
+}
+
+/** A short, polite check-in the person can copy into an email. Skills first; never mentions pay. */
+export function followUpNote(a: { title: string; companyName: string; appliedAt: Date }): string {
+  const on = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(a.appliedAt);
+  return [
+    "Hi,",
+    `I applied for the ${a.title} role at ${a.companyName} on ${on} and wanted to check in. I'm still very interested and would be glad to share more about my work or answer any questions.`,
+    "Thank you for your time.",
+  ].join("\n\n");
+}
