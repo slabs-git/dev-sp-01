@@ -1,4 +1,5 @@
-import { audit, openJobFromResults } from "./helpers";
+import { sql } from "drizzle-orm";
+import { audit, openJobFromResults, withDb } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 // Runs against the demo dataset (`pnpm --filter @samepath/worker demo`): 14 open jobs at 4 companies.
@@ -212,6 +213,35 @@ test.describe("job page context", () => {
     const similar = page.getByRole("region", { name: "Similar jobs at other companies" });
     await expect(similar.locator(".job-card").first()).toBeVisible();
     await expect(similar).not.toContainText("Fernwood Labs");
+  });
+
+  test("a role that closed and came back says so", async ({ page }) => {
+    await page.goto("/jobs?q=senior+backend");
+    await openJobFromResults(page, "Senior Backend Engineer");
+    const id = /\/jobs\/([0-9a-f-]{36})\//.exec(page.url())![1]!;
+    const details = page.locator(".job-facts");
+    // The same role at the same company, closed ten days ago. (No "before" check: the other
+    // project's copy of this test adds its own closed twin at the same time.)
+    const twin = `e2e-twin-${test.info().project.name}`;
+    await withDb((db) =>
+      db.execute(sql`
+        insert into jobs (company_id, source_id, external_id, title, normalized_title,
+          description_html, description_text, apply_url, fingerprint, first_seen_at, closed_at)
+        select company_id, source_id, ${twin}, title, normalized_title, '', '', apply_url,
+          ${twin}, now() - interval '60 days', now() - interval '10 days'
+        from jobs where id = ${id}
+      `),
+    );
+    try {
+      await page.reload();
+      await expect(details.getByText("Open again")).toBeVisible();
+      await expect(details).toContainText(
+        /closed this role on [A-Z][a-z]{2} \d{1,2}, then reposted it/,
+      );
+      expect(await audit(page)).toEqual([]);
+    } finally {
+      await withDb((db) => db.execute(sql`delete from jobs where external_id = ${twin}`));
+    }
   });
 });
 

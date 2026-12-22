@@ -8,6 +8,7 @@ import {
   getJob,
   parseSearchParams,
   REMOTE_LABEL,
+  reopenedAfter,
   salaryStats,
   sanitizeDescription,
   searchJobs,
@@ -85,6 +86,8 @@ type Props = {
   params: Promise<{ id: string; slug: string }>;
   searchParams: Promise<{ report?: string }>;
 };
+
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 const loadJob = cache((id: string) => getJob(db(), id));
 
@@ -279,10 +282,11 @@ export default async function JobPage({ params, searchParams }: Props) {
         .filter((j) => j.id !== job.id)
         .slice(0, 4);
 
-  const [market, similar, directory] = await Promise.all([
+  const [market, similar, directory, reopened] = await Promise.all([
     job.closedAt ? null : marketFor(job),
     job.closedAt || unlisted ? [] : similarJobs(db(), job, 4),
     companyDirectory(db(), { q: job.companyDomain, limit: 5 }),
+    job.closedAt ? null : reopenedAfter(db(), job.id),
   ]);
   const companyStats = directory.find((c) => c.domain === job.companyDomain) ?? null;
   const fits = await fitsFor([...(more ?? []), ...similar].map((j) => j.id));
@@ -453,6 +457,15 @@ export default async function JobPage({ params, searchParams }: Props) {
                 <>
                   <dt>Posted</dt>
                   <dd>{posted.replace("Posted ", "")}</dd>
+                </>
+              ) : null}
+              {reopened ? (
+                <>
+                  <dt>Open again</dt>
+                  <dd>
+                    {job.companyName} closed this role on {shortDate.format(reopened)}, then
+                    reposted it
+                  </dd>
                 </>
               ) : null}
               {companySize ? (

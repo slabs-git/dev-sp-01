@@ -25,6 +25,7 @@ export {
   boardStats,
   companyDirectory,
   companyPace,
+  reopenedAfter,
   type CompanyPace,
   countJobs,
   getCompany,
