@@ -1,5 +1,5 @@
 import { applications, companies, events, jobs, type Db } from "@samepath/db";
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { SavedJob } from "./saved-jobs.js";
 
@@ -272,4 +272,19 @@ export function applicationSummary(
   const offers = count("offer");
   if (offers) parts.push(`${String(offers)} ${offers === 1 ? "offer" : "offers"}`);
   return parts.length ? parts.join(" · ") : null;
+}
+
+/** Where each of these jobs stands in the person's tracker, for marking result cards. */
+export async function applicationStages(
+  db: Db,
+  userId: string,
+  jobIds: string[],
+): Promise<Map<string, ApplicationStage>> {
+  const ids = jobIds.filter((id) => UUID.test(id));
+  if (!ids.length) return new Map();
+  const rows = await db
+    .select({ jobId: applications.jobId, stage: applications.stage })
+    .from(applications)
+    .where(and(eq(applications.userId, userId), inArray(applications.jobId, ids)));
+  return new Map(rows.map((r) => [r.jobId, r.stage]));
 }

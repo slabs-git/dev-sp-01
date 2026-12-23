@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { applicantStatuses } from "@samepath/employers";
-import { Badge, Button, EmptyState, type BadgeTone } from "@samepath/ui";
+import { Badge, Button, EmptyState } from "@samepath/ui";
 import {
   applicationSummary,
   applyClicksToConfirm,
-  type ApplicationStage,
   CLOSED_STAGES,
   followUpDue,
   getAnswers,
@@ -18,6 +17,7 @@ import {
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
+import { STAGE_TONE } from "@/lib/stage-tone";
 import { jobPath } from "@/lib/urls";
 import { AnswersForm } from "../_components/Answers";
 import { FollowUp } from "../_components/FollowUp";
@@ -33,15 +33,6 @@ import { deleteSearchAction, updateFrequencyAction } from "./actions";
 export const dynamic = "force-dynamic";
 
 const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-
-const STAGE_TONE: Record<ApplicationStage, BadgeTone> = {
-  applied: "neutral",
-  interviewing: "ochre",
-  offer: "fern",
-  hired: "fern",
-  rejected: "berry",
-  withdrawn: "neutral",
-};
 
 export const metadata: Metadata = { title: "Saved", robots: { index: false } };
 

@@ -8,8 +8,10 @@ import {
   VISA_LABEL,
   type JobSummary,
 } from "@samepath/search";
+import { STAGE_LABEL, type ApplicationStage } from "@samepath/members";
 import Link from "next/link";
 import type { Fit } from "@/lib/fit";
+import { STAGE_TONE } from "@/lib/stage-tone";
 import { companyPath, jobPath } from "@/lib/urls";
 import { CompanyMark } from "./CompanyMark";
 import { FitLine } from "./FitLine";
@@ -26,6 +28,7 @@ export function JobCard({
   save,
   closed = false,
   fit,
+  applied,
 }: {
   job: JobSummary;
   showCompany?: boolean;
@@ -34,6 +37,8 @@ export function JobCard({
   closed?: boolean;
   /** Skills the listing names and which are on your profile (see lib/fit.ts). */
   fit?: Fit | undefined;
+  /** Where this job stands in your tracker, if you track it: shown so you don't read it twice. */
+  applied?: ApplicationStage | undefined;
 }) {
   const salary = formatSalaryParts(
     job.salaryMin,
@@ -109,9 +114,17 @@ export function JobCard({
         ) : null}
       </p>
       {fit?.wanted.length ? <FitLine fit={fit} /> : null}
-      {posted || save || fresh ? (
+      {posted || save || fresh || applied ? (
         <div className="job-card-foot">
           {fresh ? <span className="job-card-new">New</span> : null}
+          {applied ? (
+            <span className="job-card-applied">
+              <Badge tone={STAGE_TONE[applied]}>
+                <span className="sw-visually-hidden">Your application: </span>
+                {STAGE_LABEL[applied]}
+              </Badge>
+            </span>
+          ) : null}
           {/* Shown once you've opened this job in the split view. */}
           <span className="job-card-viewed sw-small">Viewed</span>
           {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}

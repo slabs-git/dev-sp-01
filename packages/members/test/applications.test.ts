@@ -6,6 +6,7 @@ import {
   ApplicationNote,
   ApplicationStage,
   applyClicksToConfirm,
+  applicationStages,
   applicationSummary,
   clickedApply,
   followUpDue,
@@ -92,6 +93,21 @@ describe.skipIf(!testDb)("application tracker", () => {
     expect(await getApplication(db, alex, a)).toMatchObject({ stage: "hired", note: "Call Tue" });
     await updateApplication(db, alex, a, { stage: "hired", note: null });
     expect((await getApplication(db, alex, a))?.note).toBeNull();
+  });
+
+  it("looks up stages for a page of results, only the person's own", async () => {
+    await markApplied(db, alex, a);
+    await markApplied(db, alex, b);
+    await updateApplication(db, alex, b, { stage: "interviewing" });
+    await markApplied(db, sam, c);
+    const stages = await applicationStages(db, alex, [a, b, c, "nope"]);
+    expect([...stages.entries()].sort()).toEqual(
+      [
+        [a, "applied"],
+        [b, "interviewing"],
+      ].sort(),
+    );
+    expect((await applicationStages(db, alex, [])).size).toBe(0);
   });
 
   it("saves and clears a private note without touching the stage", async () => {
