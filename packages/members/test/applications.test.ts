@@ -6,6 +6,7 @@ import {
   ApplicationNote,
   ApplicationStage,
   applyClicksToConfirm,
+  applicationSummary,
   clickedApply,
   followUpDue,
   followUpNote,
@@ -183,5 +184,21 @@ describe("follow-up nudges", () => {
     expect(note).toContain("the Data Engineer role at Fernwood Labs on December 1");
     expect(note.split("\n\n")).toHaveLength(3);
     expect(note).not.toMatch(/salary|pay|\$/i);
+  });
+});
+
+describe("applicationSummary", () => {
+  it("says where active applications stand, and nothing when none are active", () => {
+    const a = (stage: ApplicationStage, days: number) => ({ stage, updatedAt: daysAgo(days) });
+    expect(
+      applicationSummary(
+        [a("applied", 2), a("applied", 9), a("applied", 10), a("interviewing", 1), a("offer", 3)],
+        NOW,
+      ),
+    ).toBe("3 waiting to hear back (2 for over a week) · 1 interviewing · 1 offer");
+    expect(applicationSummary([a("offer", 1), a("offer", 2)], NOW)).toBe("2 offers");
+    expect(applicationSummary([a("applied", 1)], NOW)).toBe("1 waiting to hear back");
+    expect(applicationSummary([a("rejected", 1), a("hired", 1)], NOW)).toBeNull();
+    expect(applicationSummary([], NOW)).toBeNull();
   });
 });

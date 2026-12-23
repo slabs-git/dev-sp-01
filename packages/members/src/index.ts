@@ -143,6 +143,7 @@ export {
   clickedApply,
   CLOSED_STAGES,
   CONFIRM_WINDOW_DAYS,
+  applicationSummary,
   FOLLOW_UP_DAYS,
   followUpDue,
   followUpNote,

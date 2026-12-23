@@ -550,6 +550,7 @@ export default async function JobPage({ params, searchParams }: Props) {
               <ApplicationTracker
                 jobId={job.id}
                 title={job.title}
+                companyName={job.companyName}
                 back={canonical}
                 status={application}
                 clicked={clicked}
