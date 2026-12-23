@@ -193,3 +193,27 @@ test("search results mark jobs you already track, with their stage", async ({ pa
   await page.reload();
   await expect(card.locator(".job-card-applied")).toHaveCount(0);
 });
+
+test("home page lists the jobs you opened lately", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/");
+  await expect(page.getByRole("heading", { name: "Recently viewed" })).toHaveCount(0);
+  await page.goto("/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Senior Backend Engineer" }),
+  ).toBeVisible();
+
+  // The view is recorded after the page is sent, so give it a moment.
+  await expect(async () => {
+    await page.goto("/");
+    const panel = page.getByRole("region", { name: "Recently viewed" });
+    await expect(panel.getByRole("link", { name: "Senior Backend Engineer" })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 10_000 });
+  expect(await audit(page)).toEqual([]);
+  await page.getByRole("region", { name: "Recently viewed" }).getByRole("link").first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Senior Backend Engineer" }),
+  ).toBeVisible();
+});

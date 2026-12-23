@@ -15,7 +15,16 @@ export {
   type Profile,
   type ProfileBlock,
 } from "./profile.js";
-export { listSavedJobs, savedJobIds, saveJob, unsaveJob, type SavedJob } from "./saved-jobs.js";
+export {
+  listSavedJobs,
+  recentlyViewed,
+  RECENT_VIEW_DAYS,
+  savedJobIds,
+  saveJob,
+  unsaveJob,
+  type RecentJob,
+  type SavedJob,
+} from "./saved-jobs.js";
 export {
   AlertFrequency,
   deleteSavedSearch,

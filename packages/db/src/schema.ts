@@ -977,6 +977,10 @@ export const events = pgTable(
     index("events_user_apply_idx")
       .on(t.userId, t.at)
       .where(sql`${t.type} = 'apply_click'`),
+    // "Recently viewed" on the home page asks which jobs this person opened lately.
+    index("events_user_view_idx")
+      .on(t.userId, t.at)
+      .where(sql`${t.type} = 'view'`),
   ],
 );
 

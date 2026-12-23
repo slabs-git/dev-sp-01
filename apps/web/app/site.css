@@ -3565,6 +3565,14 @@ html[data-cookie-seen] .cookie-notice {
   list-style: none;
   font-size: 0.875rem;
 }
+.rail-recent li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rail-recent .sw-small {
+  color: var(--ink-muted);
+}
 
 /* Employer: promote */
 .head-actions {
