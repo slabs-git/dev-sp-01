@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { applicantStatuses } from "@samepath/employers";
 import { Badge, Button, EmptyState, type BadgeTone } from "@samepath/ui";
 import {
+  applicationSummary,
   applyClicksToConfirm,
   type ApplicationStage,
   CLOSED_STAGES,
@@ -74,6 +75,7 @@ export default async function SavedPage({ searchParams }: Props) {
   const fromTeam =
     tab === "applications" ? await applicantStatuses(db(), userId) : new Map<string, never>();
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
+  const summary = applicationSummary(applications);
   const notice =
     sp.error === "throttled"
       ? "You’ve saved a lot of searches in the last hour. Try again later."
@@ -152,6 +154,7 @@ export default async function SavedPage({ searchParams }: Props) {
           {applications.length ? (
             <>
               <h2 className="sw-visually-hidden">Your applications</h2>
+              {summary ? <p className="app-summary sw-small">{summary}</p> : null}
               <ol className="job-list saved-list">
                 {applications.map((a) => (
                   <li key={a.id} className="tracked-job">

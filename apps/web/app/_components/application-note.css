@@ -51,3 +51,8 @@
 .tracked-job .follow-up {
   margin: calc(-1 * var(--space-2)) 0 var(--space-3);
 }
+/* One line over the Applications list saying where things stand. */
+.app-summary {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-muted);
+}

@@ -1,5 +1,6 @@
 import {
   APPLICATION_STAGES,
+  followUpDue,
   MAX_NOTE_LENGTH,
   STAGE_LABEL,
   type ApplicationStatus,
@@ -11,6 +12,7 @@ import {
   saveApplicationNoteAction,
   updateApplicationAction,
 } from "../saved/application-actions";
+import { FollowUp } from "./FollowUp";
 import "./application-note.css";
 
 const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
@@ -165,16 +167,19 @@ export function RemoveApplicationButton({
 export function ApplicationTracker({
   jobId,
   title,
+  companyName,
   back,
   status,
   clicked,
 }: {
   jobId: string;
   title: string;
+  companyName: string;
   back: string;
   status: ApplicationStatus | undefined;
   clicked: boolean;
 }) {
+  const due = status ? followUpDue(status) : null;
   if (status)
     return (
       <section className="app-tracker" aria-label="Your application">
@@ -183,6 +188,9 @@ export function ApplicationTracker({
           <Link href="/saved?tab=applications">All applications</Link>
         </p>
         <StageForm jobId={jobId} stage={status.stage} back={back} title={title} />
+        {due !== null ? (
+          <FollowUp days={due} job={{ title, companyName, appliedAt: status.appliedAt }} />
+        ) : null}
         <ApplicationNoteForm jobId={jobId} note={status.note} back={back} title={title} />
       </section>
     );

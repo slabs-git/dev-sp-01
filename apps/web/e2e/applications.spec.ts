@@ -142,6 +142,9 @@ test("an application with no word for a week suggests a check-in note to copy", 
     `),
   );
   await page.reload();
+  await expect(page.locator(".app-summary")).toHaveText(
+    "1 waiting to hear back (1 for over a week)",
+  );
   const nudge = row.locator(".follow-up");
   await nudge.getByText("No word in 9 days. Send a short check-in?").click();
   await expect(nudge.locator(".app-note-text")).toContainText(
@@ -151,6 +154,15 @@ test("an application with no word for a week suggests a check-in note to copy", 
     nudge.getByRole("button", { name: "Copy check-in note for Senior Backend Engineer" }),
   ).toBeVisible();
   await audit(page);
+
+  // The job page's tracker box offers the same check-in.
+  await row.locator(".job-card-title a").click();
+  const tracker = page.getByRole("region", { name: "Your application" });
+  await tracker.getByText("No word in 9 days. Send a short check-in?").click();
+  await expect(tracker.locator(".follow-up .app-note-text")).toContainText(
+    "I applied for the Senior Backend Engineer role at",
+  );
+  await page.goto("/saved?tab=applications");
 
   // Moving the application on clears the nudge.
   await page
@@ -162,4 +174,5 @@ test("an application with no word for a week suggests a check-in note to copy", 
   ]);
   await expect(row.locator(".sw-badge").last()).toHaveText("Interviewing");
   await expect(row.locator(".follow-up")).toHaveCount(0);
+  await expect(page.locator(".app-summary")).toHaveText("1 interviewing");
 });

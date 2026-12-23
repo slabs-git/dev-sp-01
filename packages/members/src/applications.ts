@@ -251,3 +251,25 @@ export function followUpNote(a: { title: string; companyName: string; appliedAt:
     "Thank you for your time.",
   ].join("\n\n");
 }
+
+/**
+ * One line over the Applications list: where the active ones stand, e.g. "3 waiting to hear back
+ * (2 for over a week) · 1 interviewing · 1 offer". Null when nothing is active.
+ */
+export function applicationSummary(
+  apps: { stage: ApplicationStage; updatedAt: Date }[],
+  now = new Date(),
+): string | null {
+  const count = (s: ApplicationStage) => apps.filter((a) => a.stage === s).length;
+  const waiting = count("applied");
+  const overdue = apps.filter((a) => followUpDue(a, now) !== null).length;
+  const parts: string[] = [];
+  if (waiting)
+    parts.push(
+      `${String(waiting)} waiting to hear back${overdue ? ` (${String(overdue)} for over a week)` : ""}`,
+    );
+  if (count("interviewing")) parts.push(`${String(count("interviewing"))} interviewing`);
+  const offers = count("offer");
+  if (offers) parts.push(`${String(offers)} ${offers === 1 ? "offer" : "offers"}`);
+  return parts.length ? parts.join(" · ") : null;
+}
