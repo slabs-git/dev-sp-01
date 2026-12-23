@@ -1,5 +1,5 @@
 import { companies, events, jobs, savedJobs, type Db } from "@samepath/db";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -82,4 +82,45 @@ export async function listSavedJobs(db: Db, userId: string, now = new Date()): P
     .orderBy(desc(savedJobs.createdAt));
   const cutoff = now.getTime() - 30 * 86_400_000;
   return rows.filter((r) => !r.closedAt || r.closedAt.getTime() >= cutoff);
+}
+
+export const RECENT_VIEW_DAYS = 30;
+
+export interface RecentJob {
+  id: string;
+  title: string;
+  companyName: string;
+  viewedAt: Date;
+}
+
+/**
+ * Jobs this person opened in the last 30 days, most recent first, each once. Only jobs still
+ * open and listed: a closed or removed one is no use to go back to.
+ */
+export async function recentlyViewed(
+  db: Db,
+  userId: string,
+  { limit = 5, now = new Date() }: { limit?: number; now?: Date } = {},
+): Promise<RecentJob[]> {
+  if (!UUID.test(userId)) return [];
+  const since = new Date(now.getTime() - RECENT_VIEW_DAYS * 86_400_000);
+  const viewedAt = sql<Date>`max(${events.at})`.mapWith((v: string | Date) => new Date(v));
+  return db
+    .select({ id: jobs.id, title: jobs.title, companyName: companies.name, viewedAt })
+    .from(events)
+    .innerJoin(jobs, eq(jobs.id, events.jobId))
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(
+      and(
+        eq(events.userId, userId),
+        eq(events.type, "view"),
+        gte(events.at, since),
+        isNull(jobs.closedAt),
+        isNull(jobs.hiddenAt),
+        or(isNull(jobs.reviewStatus), eq(jobs.reviewStatus, "approved")),
+      ),
+    )
+    .groupBy(jobs.id, companies.name)
+    .orderBy(desc(sql`max(${events.at})`))
+    .limit(limit);
 }

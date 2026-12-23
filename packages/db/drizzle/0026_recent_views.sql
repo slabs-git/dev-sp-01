@@ -1,0 +1,1 @@
+CREATE INDEX "events_user_view_idx" ON "events" USING btree ("user_id","at") WHERE "events"."type" = 'view';

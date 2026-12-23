@@ -183,6 +183,13 @@
       "when": 1797721755825,
       "tag": "0025_application_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798067368637,
+      "tag": "0026_recent_views",
+      "breakpoints": true
     }
   ]
 }

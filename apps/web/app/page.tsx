@@ -1,6 +1,6 @@
 import { Button, Input } from "@samepath/ui";
 import { livePromotions } from "@samepath/employers";
-import { knownSkills, savedJobIds, unreadCount } from "@samepath/members";
+import { knownSkills, recentlyViewed, savedJobIds, unreadCount } from "@samepath/members";
 import { boardStats, companyDirectory, REMOTE_LABEL, ROLE_FAMILIES } from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -9,6 +9,7 @@ import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
 import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
 import { topSkills } from "@/lib/skill-summary";
+import { jobPath } from "@/lib/urls";
 import { JobCard } from "./_components/JobCard";
 import { PromoCarousel } from "./_components/PromoCarousel";
 import { CompanyMark } from "./_components/CompanyMark";
@@ -58,7 +59,7 @@ export default async function Home({ searchParams }: Props) {
   const requested = FEED_TABS.find((t) => t === sp.feed);
   const tab: FeedTab = requested ?? (userId ? "for-you" : "latest");
   const page = Math.max(1, Math.min(20, Number(sp.page) || 1));
-  const [promos, feed, stats, landing, unread, counts, hiring] = await Promise.all([
+  const [promos, feed, stats, landing, unread, counts, hiring, recent] = await Promise.all([
     livePromotions(db()),
     homeFeed({ tab, userId, page }),
     boardStats(db()),
@@ -66,6 +67,7 @@ export default async function Home({ searchParams }: Props) {
     userId ? unreadCount(db(), userId) : Promise.resolve(0),
     landingCounts(),
     companyDirectory(db(), { limit: 8 }),
+    userId ? recentlyViewed(db(), userId) : Promise.resolve([]),
   ]);
   // Role families with open jobs, biggest first: "explore by role", with live counts.
   const families = ROLE_FAMILIES.map((f) => ({ ...f, count: counts[`${f.key}-jobs`] ?? 0 }))
@@ -311,6 +313,21 @@ export default async function Home({ searchParams }: Props) {
               </div>
             </section>
           )}
+          {recent.length ? (
+            <section className="side-panel" aria-labelledby="recent-h">
+              <h2 id="recent-h" className="side-title">
+                Recently viewed
+              </h2>
+              <ul className="rail-links rail-recent">
+                {recent.map((j) => (
+                  <li key={j.id}>
+                    <Link href={jobPath(j)}>{j.title}</Link>
+                    <span className="sw-small">{j.companyName}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {inDemand.length ? (
             <section className="side-panel" aria-labelledby="demand-heading">
               <h2 id="demand-heading" className="side-title">
