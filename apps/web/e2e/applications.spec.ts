@@ -153,7 +153,7 @@ test("an application with no word for a week suggests a check-in note to copy", 
   await expect(
     nudge.getByRole("button", { name: "Copy check-in note for Senior Backend Engineer" }),
   ).toBeVisible();
-  await audit(page);
+  expect(await audit(page)).toEqual([]);
 
   // The job page's tracker box offers the same check-in.
   await row.locator(".job-card-title a").click();
@@ -175,4 +175,21 @@ test("an application with no word for a week suggests a check-in note to copy", 
   await expect(row.locator(".sw-badge").last()).toHaveText("Interviewing");
   await expect(row.locator(".follow-up")).toHaveCount(0);
   await expect(page.locator(".app-summary")).toHaveText("1 interviewing");
+});
+
+test("search results mark jobs you already track, with their stage", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
+  const card = page.locator(".job-card", { hasText: "Senior Backend Engineer" }).first();
+  await expect(card.locator(".job-card-applied")).toHaveCount(0);
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+
+  await page.goto("/jobs?q=senior+backend");
+  await expect(card.locator(".job-card-applied")).toHaveText("Your application: Applied");
+  expect(await audit(page)).toEqual([]);
+  // Other people never see it.
+  await page.context().clearCookies();
+  await page.reload();
+  await expect(card.locator(".job-card-applied")).toHaveCount(0);
 });

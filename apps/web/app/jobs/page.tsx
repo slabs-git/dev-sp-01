@@ -10,7 +10,7 @@ import {
   type SearchParams,
 } from "@samepath/search";
 import Link from "next/link";
-import { savedJobIds, skillLabel, understandSearch } from "@samepath/members";
+import { applicationStages, savedJobIds, skillLabel, understandSearch } from "@samepath/members";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { previewable, toPreview } from "@/lib/preview";
@@ -113,7 +113,7 @@ export default async function JobsPage({ searchParams }: Props) {
   ]);
   // The job beside the results on wide screens: the one in the URL, or else the first result.
   const selectedId = picked ?? result.jobs[0]?.id;
-  const [saved, selected] = await Promise.all([
+  const [saved, stages, selected] = await Promise.all([
     userId
       ? savedJobIds(
           db(),
@@ -121,6 +121,13 @@ export default async function JobsPage({ searchParams }: Props) {
           result.jobs.map((j) => j.id),
         )
       : Promise.resolve(new Set<string>()),
+    userId
+      ? applicationStages(
+          db(),
+          userId,
+          result.jobs.map((j) => j.id),
+        )
+      : Promise.resolve(new Map<string, never>()),
     selectedId ? getJob(db(), selectedId) : Promise.resolve(null),
   ]);
   const fits = await fitsFor(result.jobs.map((j) => j.id));
@@ -208,6 +215,7 @@ export default async function JobsPage({ searchParams }: Props) {
                       job={job}
                       save={{ saved: saved.has(job.id), back: here }}
                       fit={fits.get(job.id)}
+                      applied={stages.get(job.id)}
                     />
                   </li>
                 ))}
