@@ -66,6 +66,11 @@ export const SearchParams = z.object({
     .optional()
     .transform((v) => v === "1" || v === "true" || v === "on"),
   company: text(120),
+  /** Leave out jobs the signed-in person already tracks (see trackedBy). */
+  untracked: z
+    .string()
+    .optional()
+    .transform((v) => v === "1" || v === "true" || v === "on"),
   sort: z.enum(SORT_OPTIONS).optional().catch(undefined),
   /**
    * Skills from a plain-language search. Jobs that mention more of them rank higher; with no
@@ -92,6 +97,8 @@ export const SearchParams = z.object({
   page: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   /** Match the keyword in titles only (landing pages). Not read from URLs. */
   titleOnly: z.literal(true).optional().catch(undefined),
+  /** Whose tracked jobs `untracked` leaves out: the signed-in user. Not read from URLs. */
+  trackedBy: z.uuid().optional().catch(undefined),
   /** Only jobs first seen after this moment (alert emails). Not read from URLs. */
   since: z.date().optional().catch(undefined),
 });
@@ -114,6 +121,7 @@ export function parseSearchParams(
   // A malformed single value for a scalar field falls back to its default via .catch().
   delete obj.titleOnly;
   delete obj.since;
+  delete obj.trackedBy;
   for (const k of [
     "q",
     "l",
@@ -122,6 +130,7 @@ export function parseSearchParams(
     "posted",
     "visa",
     "hourly",
+    "untracked",
     "company",
     "sort",
     "page",
@@ -148,6 +157,7 @@ export function toQueryString(p: Partial<SearchParams>): string {
   if (p.posted) out.set("posted", p.posted);
   if (p.visa) out.set("visa", "1");
   if (p.company) out.set("company", p.company);
+  if (p.untracked) out.set("untracked", "1");
   if (p.skills?.length) out.set("skills", p.skills.join(","));
   if (p.exact) out.set("exact", "1");
   if (p.sort && p.sort !== "relevance") out.set("sort", p.sort);

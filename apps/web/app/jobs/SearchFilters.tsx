@@ -105,7 +105,16 @@ const summarize = (labels: string[]) =>
  * way the big job sites do it). A plain GET form: it works without JavaScript, and the URL is the
  * search state. With JavaScript, picking an option applies it straight away.
  */
-export function SearchFilters({ params, facets }: { params: SearchParams; facets: SearchFacets }) {
+export function SearchFilters({
+  params,
+  facets,
+  signedIn = false,
+}: {
+  params: SearchParams;
+  facets: SearchFacets;
+  /** "Hide jobs I track" only means something to a signed-in person. */
+  signedIn?: boolean;
+}) {
   const posted = POSTED.find((p) => p.value === (params.posted ?? ""));
   const payValue = [
     params.salary ? k(params.salary) : "",
@@ -257,6 +266,12 @@ export function SearchFilters({ params, facets }: { params: SearchParams; facets
           <span>Sponsors visas</span>
           <Count n={facets.visa} />
         </label>
+        {signedIn ? (
+          <label className="pill pill-toggle" data-active={params.untracked ? "" : undefined}>
+            <input type="checkbox" name="untracked" value="1" defaultChecked={params.untracked} />
+            <span>Hide jobs I track</span>
+          </label>
+        ) : null}
       </div>
       {params.company ? <input type="hidden" name="company" value={params.company} /> : null}
       {params.exact ? <input type="hidden" name="exact" value="1" /> : null}

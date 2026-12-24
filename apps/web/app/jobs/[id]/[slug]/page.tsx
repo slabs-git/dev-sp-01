@@ -273,6 +273,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           paid: false,
           visa: false,
           company: job.companyDomain,
+          untracked: false,
           salary: undefined,
           posted: undefined,
           sort: undefined,
