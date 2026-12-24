@@ -139,6 +139,8 @@ export function SearchFilters({
           defaultValue={params.q}
           placeholder="e.g. nurse, warehouse, remote data engineer"
           autoComplete="off"
+          data-slash-search="page"
+          aria-keyshortcuts="/"
         />
         <Input
           name="l"

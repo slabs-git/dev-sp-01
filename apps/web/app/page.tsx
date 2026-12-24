@@ -126,6 +126,8 @@ export default async function Home({ searchParams }: Props) {
             label="Role or skill"
             placeholder="e.g. remote backend job using Go and Kubernetes"
             autoComplete="off"
+            data-slash-search="page"
+            aria-keyshortcuts="/"
           />
           <Input name="l" label="Location" placeholder="City or remote" autoComplete="off" />
           <Button type="submit" variant="primary">

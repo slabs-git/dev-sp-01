@@ -22,9 +22,15 @@ export function HeaderSearch() {
         id="header-q"
         name="q"
         type="search"
-        placeholder="Search jobs, skills or companies"
+        placeholder="Jobs, skills or companies"
         autoComplete="off"
+        data-slash-search="header"
+        aria-keyshortcuts="/"
       />
+      {/* A hint that "/" jumps here; the input itself carries the shortcut for screen readers. */}
+      <kbd className="header-search-key" aria-hidden="true">
+        /
+      </kbd>
     </form>
   );
 }
