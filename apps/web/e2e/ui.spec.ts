@@ -343,3 +343,29 @@ test("phones: sort links are big enough to tap", async ({ page, isMobile }) => {
   );
   await audit(page);
 });
+
+test.describe("keyboard", () => {
+  test('"/" jumps to the job search box, but not while typing', async ({ page }, info) => {
+    await page.goto("/");
+    await page.keyboard.press("/");
+    const home = page.getByRole("search", { name: "Search jobs" }).getByLabel("Role or skill");
+    await expect(home).toBeFocused();
+    await page.keyboard.type("nurse/");
+    await expect(home).toHaveValue("nurse/");
+    // Phones fold the results page's box into the filter sheet and hide the header box; a
+    // keyboard shortcut is for wide screens anyway.
+    if (info.project.name !== "desktop") return;
+
+    await page.goto("/jobs?q=engineer");
+    await page.keyboard.press("/");
+    const results = page
+      .getByRole("search", { name: "Search and filter jobs" })
+      .getByLabel("Role or skill");
+    await expect(results).toBeFocused();
+
+    // Pages without their own box use the header one.
+    await page.goto("/companies");
+    await page.keyboard.press("/");
+    await expect(page.getByRole("searchbox", { name: "Search all jobs" })).toBeFocused();
+  });
+});

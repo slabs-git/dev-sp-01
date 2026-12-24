@@ -13,6 +13,7 @@ import "./billing.css";
 import { CookieNotice, cookieNoticeHeadScript } from "./_components/CookieNotice";
 import { SiteFooter } from "./_components/SiteFooter";
 import { SiteHeader } from "./_components/SiteHeader";
+import { SlashToSearch } from "./_components/SlashToSearch";
 import { display, sans, serif } from "./fonts";
 import { siteUrl } from "@/lib/urls";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main">{children}</main>
         <SiteFooter />
         <CookieNotice />
+        <SlashToSearch />
       </body>
     </html>
   );
