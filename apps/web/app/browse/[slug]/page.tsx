@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
+import { stagesFor } from "@/lib/stages";
 import { landingCounts } from "@/lib/landing";
 import { topSkills } from "@/lib/skill-summary";
 import { companyPath } from "@/lib/urls";
@@ -67,7 +68,8 @@ export default async function LandingPage({ params }: Props) {
       linkable(p.slug),
   );
   const searchHref = `/jobs${toQueryString({ q: (page.family.query.split(" or ")[0] ?? "").replaceAll('"', ""), l: page.city ?? "", remote: page.remote ? ["remote"] : [] })}`;
-  const fits = await fitsFor(result.jobs.map((j) => j.id));
+  const ids = result.jobs.map((j) => j.id);
+  const [fits, stages] = await Promise.all([fitsFor(ids), stagesFor(ids)]);
 
   return (
     <div className="sw-container">
@@ -104,7 +106,7 @@ export default async function LandingPage({ params }: Props) {
           <ol className="job-list">
             {result.jobs.map((job) => (
               <li key={job.id}>
-                <JobCard job={job} fit={fits.get(job.id)} />
+                <JobCard job={job} fit={fits.get(job.id)} applied={stages.get(job.id)} />
               </li>
             ))}
           </ol>

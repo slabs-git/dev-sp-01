@@ -49,6 +49,7 @@ import {
 } from "@samepath/core";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
+import { stagesFor } from "@/lib/stages";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
@@ -290,7 +291,8 @@ export default async function JobPage({ params, searchParams }: Props) {
     job.closedAt ? null : reopenedAfter(db(), job.id),
   ]);
   const companyStats = directory.find((c) => c.domain === job.companyDomain) ?? null;
-  const fits = await fitsFor([...(more ?? []), ...similar].map((j) => j.id));
+  const listed = [...(more ?? []), ...similar].map((j) => j.id);
+  const [fits, stages] = await Promise.all([fitsFor(listed), stagesFor(listed)]);
 
   return (
     <div className="sw-container job-page">
@@ -575,7 +577,12 @@ export default async function JobPage({ params, searchParams }: Props) {
           <ol className="job-grid">
             {more.map((j) => (
               <li key={j.id}>
-                <JobCard job={j} showCompany={false} fit={fits.get(j.id)} />
+                <JobCard
+                  job={j}
+                  showCompany={false}
+                  fit={fits.get(j.id)}
+                  applied={stages.get(j.id)}
+                />
               </li>
             ))}
           </ol>
@@ -591,7 +598,7 @@ export default async function JobPage({ params, searchParams }: Props) {
           <ol className="job-grid">
             {similar.map((j) => (
               <li key={j.id}>
-                <JobCard job={j} fit={fits.get(j.id)} />
+                <JobCard job={j} fit={fits.get(j.id)} applied={stages.get(j.id)} />
               </li>
             ))}
           </ol>
