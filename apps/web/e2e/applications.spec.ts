@@ -237,3 +237,34 @@ test("search can hide the jobs you already track", async ({ page }, info) => {
   await page.getByRole("link", { name: "Remove Hiding jobs you track" }).click();
   await expect(tracked).not.toHaveCount(0);
 });
+
+test("company pages and saved jobs show the stage of jobs you track", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+  await page.getByRole("button", { name: "Save Senior Backend Engineer" }).first().click();
+  await expect(
+    page.getByRole("button", { name: /^Saved: Senior Backend Engineer/ }).first(),
+  ).toBeVisible();
+  const companyHref = await page
+    .locator('main a[href^="/companies/"]')
+    .first()
+    .getAttribute("href");
+  expect(companyHref).toBeTruthy();
+
+  const card = (title: string) =>
+    page.locator(".job-card").filter({
+      has: page.locator(".job-card-title a", { hasText: new RegExp(`^${title}$`) }),
+    });
+  await page.goto(companyHref!);
+  await expect(card("Senior Backend Engineer").locator(".job-card-applied")).toHaveText(
+    "Your application: Applied",
+  );
+  expect(await audit(page)).toEqual([]);
+
+  await page.goto("/saved");
+  await expect(card("Senior Backend Engineer").locator(".job-card-applied")).toHaveText(
+    "Your application: Applied",
+  );
+});

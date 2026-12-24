@@ -15,6 +15,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
+import { stagesFor } from "@/lib/stages";
 import { topSkills } from "@/lib/skill-summary";
 import { companyPath } from "@/lib/urls";
 import { CompanyMark } from "../../_components/CompanyMark";
@@ -61,7 +62,8 @@ export default async function CompanyPage({ params, searchParams }: Props) {
     companyPace(db(), company.id),
   ]);
   const stats = directory.find((c) => c.domain === company.domain);
-  const fits = await fitsFor(result.jobs.map((j) => j.id));
+  const ids = result.jobs.map((j) => j.id);
+  const [fits, stages] = await Promise.all([fitsFor(ids), stagesFor(ids)]);
   const skills = topSkills(fits.values(), 10);
   return (
     <div className="sw-container">
@@ -166,7 +168,12 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           <ol className="job-list">
             {result.jobs.map((job) => (
               <li key={job.id}>
-                <JobCard job={job} showCompany={false} fit={fits.get(job.id)} />
+                <JobCard
+                  job={job}
+                  showCompany={false}
+                  fit={fits.get(job.id)}
+                  applied={stages.get(job.id)}
+                />
               </li>
             ))}
           </ol>

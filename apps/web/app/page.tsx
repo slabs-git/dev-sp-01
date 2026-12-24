@@ -5,6 +5,7 @@ import { boardStats, companyDirectory, REMOTE_LABEL, ROLE_FAMILIES } from "@same
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
+import { stagesFor } from "@/lib/stages";
 import { FEED_TABS, homeFeed, type FeedTab } from "@/lib/feed";
 import { indexableLandingPages, landingCounts } from "@/lib/landing";
 import { currentUserId } from "@/lib/session";
@@ -81,7 +82,8 @@ export default async function Home({ searchParams }: Props) {
         feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])),
       )
     : new Set<string>();
-  const fits = await fitsFor(feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : [])));
+  const feedIds = feed.entries.flatMap((e) => (e.kind === "job" ? [e.job.id] : []));
+  const [fits, stages] = await Promise.all([fitsFor(feedIds), stagesFor(feedIds)]);
   const inDemand = topSkills(fits.values(), 10);
   const popular = landing
     .filter((p) => !p.city)
@@ -211,6 +213,7 @@ export default async function Home({ searchParams }: Props) {
                     <JobCard
                       job={e.job}
                       fit={fits.get(e.job.id)}
+                      applied={stages.get(e.job.id)}
                       {...(userId ? { save: { saved: saved.has(e.job.id), back } } : {})}
                     />
                   </li>

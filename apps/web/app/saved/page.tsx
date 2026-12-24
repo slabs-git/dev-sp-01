@@ -65,6 +65,8 @@ export default async function SavedPage({ searchParams }: Props) {
   // For roles applied to on samepath, the hiring team's own stage, kept current by their board.
   const fromTeam =
     tab === "applications" ? await applicantStatuses(db(), userId) : new Map<string, never>();
+  // Saved jobs you also track show their stage, as on search results.
+  const stageOf = new Map(applications.map((a) => [a.id, a.stage]));
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
   const summary = applicationSummary(applications);
   const notice =
@@ -225,6 +227,7 @@ export default async function SavedPage({ searchParams }: Props) {
                   <JobCard
                     job={job}
                     closed={!!job.closedAt}
+                    applied={stageOf.get(job.id)}
                     save={{ saved: true, back: "/saved" }}
                   />
                 </li>
