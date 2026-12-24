@@ -217,3 +217,23 @@ test("home page lists the jobs you opened lately", async ({ page }, info) => {
     page.getByRole("heading", { level: 1, name: "Senior Backend Engineer" }),
   ).toBeVisible();
 });
+
+test("search can hide the jobs you already track", async ({ page }, info) => {
+  await page.goto("/jobs?q=senior+backend");
+  await expect(page.getByLabel("Hide jobs I track")).toHaveCount(0); // signed out: nothing to hide
+  await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+
+  await page.goto("/jobs?q=senior+backend");
+  const tracked = page.locator(".job-card-title a", { hasText: /^Senior Backend Engineer$/ });
+  await expect(tracked).not.toHaveCount(0);
+  await page.getByLabel("Hide jobs I track").check();
+  await expect(page).toHaveURL(/untracked=1/);
+  await expect(tracked).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Remove Hiding jobs you track" })).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+  await page.getByRole("link", { name: "Remove Hiding jobs you track" }).click();
+  await expect(tracked).not.toHaveCount(0);
+});

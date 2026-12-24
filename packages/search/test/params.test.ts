@@ -14,7 +14,7 @@ describe("parseSearchParams", () => {
   it("parses and normalizes every field", () => {
     const p = parseSearchParams(
       new URLSearchParams(
-        "q=  react   engineer &l=NYC&remote=remote,bogus&remote=hybrid&seniority=senior&salary=150000&paid=1&posted=7&visa=1&company=acme.com&sort=newest&page=2&category=healthcare,nope&industry=retail&hourly=1",
+        "q=  react   engineer &l=NYC&remote=remote,bogus&remote=hybrid&seniority=senior&salary=150000&paid=1&posted=7&visa=1&company=acme.com&sort=newest&page=2&category=healthcare,nope&industry=retail&hourly=1&untracked=1",
       ),
     );
     expect(p).toEqual({
@@ -30,6 +30,7 @@ describe("parseSearchParams", () => {
       posted: "7",
       visa: true,
       company: "acme.com",
+      untracked: true,
       sort: "newest",
       page: 2,
     });
@@ -68,6 +69,7 @@ describe("parseSearchParams", () => {
       posted: undefined,
       visa: false,
       company: "",
+      untracked: false,
       sort: undefined,
       page: undefined,
     });

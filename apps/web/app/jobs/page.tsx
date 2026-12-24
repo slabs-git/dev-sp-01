@@ -88,6 +88,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     !p.category.length &&
     !p.industry.length &&
     !p.hourly &&
+    !p.untracked &&
     !p.posted &&
     !p.sort &&
     !p.company &&
@@ -105,11 +106,13 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function JobsPage({ searchParams }: Props) {
-  const { typed, asked, params, job: picked } = await readParams(searchParams);
-  const [result, facets, userId] = await Promise.all([
+  const { typed, asked, params: read, job: picked } = await readParams(searchParams);
+  const userId = await currentUserId();
+  // "Hide jobs I track" needs to know whose jobs to leave out.
+  const params = userId && read.untracked ? { ...read, trackedBy: userId } : read;
+  const [result, facets] = await Promise.all([
     searchJobs(db(), params),
     searchFacets(db(), params),
-    currentUserId(),
   ]);
   // The job beside the results on wide screens: the one in the URL, or else the first result.
   const selectedId = picked ?? result.jobs[0]?.id;
@@ -176,7 +179,7 @@ export default async function JobsPage({ searchParams }: Props) {
           </div>
         ) : null}
       </div>
-      <SearchFilters params={params} facets={facets} />
+      <SearchFilters params={params} facets={facets} signedIn={Boolean(userId)} />
       <section aria-labelledby="results-heading" className="search-results">
         <h2 id="results-heading" className="sw-visually-hidden">
           Results

@@ -1,4 +1,4 @@
-import { companies, jobs, sources, type Db } from "@samepath/db";
+import { applications, companies, jobs, sources, type Db } from "@samepath/db";
 import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { PAGE_SIZE, type SearchParams } from "./params.js";
 
@@ -89,6 +89,11 @@ function conditions(p: SearchParams, now: Date): SQL[] {
       sql`${jobs.postedAt} >= ${at(new Date(now.getTime() - Number(p.posted) * 86_400_000))}`,
     );
   if (p.company) where.push(eq(companies.domain, p.company.toLowerCase()));
+  // Without a signed-in person there's nothing tracked to leave out.
+  if (p.untracked && p.trackedBy)
+    where.push(
+      sql`not exists (select 1 from ${applications} where ${applications.userId} = ${p.trackedBy} and ${applications.jobId} = ${jobs.id})`,
+    );
   return where;
 }
 

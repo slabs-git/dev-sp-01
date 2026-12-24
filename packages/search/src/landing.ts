@@ -245,6 +245,7 @@ const base = (q: string): SearchParams => ({
   visa: false,
   posted: undefined,
   company: "",
+  untracked: false,
   sort: "newest",
   page: undefined,
   titleOnly: true,
