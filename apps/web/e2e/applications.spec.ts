@@ -268,3 +268,36 @@ test("company pages and saved jobs show the stage of jobs you track", async ({ p
     "Your application: Applied",
   );
 });
+
+test("the Applications tab downloads your tracker as a spreadsheet", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+
+  await page.goto("/saved?tab=applications");
+  const download = page.getByRole("link", { name: "Download CSV" });
+  await expect(download).toHaveAttribute("href", "/saved/applications/export");
+  const res = await page.request.get("/saved/applications/export");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("text/csv");
+  expect(res.headers()["content-disposition"]).toMatch(
+    /attachment; filename="samepath-applications-\d{4}-\d{2}-\d{2}\.csv"/,
+  );
+  const lines = (await res.text())
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split("\r\n");
+  expect(lines[0]).toBe(
+    "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link",
+  );
+  expect(lines).toHaveLength(2);
+  expect(lines[1]).toMatch(
+    /^Senior Backend Engineer,.*,Applied,\d{4}-\d{2}-\d{2},.*,Open,,http.*\/jobs\//,
+  );
+  expect(await audit(page)).toEqual([]);
+
+  // Signed out, there is nothing to download.
+  await page.context().clearCookies();
+  expect((await page.request.get("/saved/applications/export")).status()).toBe(401);
+});

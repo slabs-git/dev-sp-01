@@ -288,3 +288,54 @@ export async function applicationStages(
     .where(and(eq(applications.userId, userId), inArray(applications.jobId, ids)));
   return new Map(rows.map((r) => [r.jobId, r.stage]));
 }
+
+/** Quote a cell, and stop spreadsheet apps reading it as a formula. */
+function csvCell(value: string): string {
+  const v = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+export const APPLICATIONS_CSV_HEADER = [
+  "Job title",
+  "Company",
+  "Location",
+  "Stage",
+  "Applied",
+  "Last update",
+  "Job status",
+  "Note",
+  "Link",
+] as const;
+
+/**
+ * The person's own tracker as CSV, in the order the Applications tab shows it, for keeping in a
+ * spreadsheet. `link` turns a row into the job's full Samepath URL.
+ */
+export function applicationsCsv<
+  T extends Pick<
+    TrackedJob,
+    "title" | "companyName" | "location" | "stage" | "appliedAt" | "updatedAt" | "closedAt" | "note"
+  >,
+>(rows: readonly T[], link: (row: T) => string): string {
+  const lines = [APPLICATIONS_CSV_HEADER.join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.title,
+        r.companyName,
+        r.location ?? "",
+        STAGE_LABEL[r.stage],
+        isoDay(r.appliedAt),
+        isoDay(r.updatedAt),
+        r.closedAt ? "Closed" : "Open",
+        r.note ?? "",
+        link(r),
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return `${lines.join("\r\n")}\r\n`;
+}
