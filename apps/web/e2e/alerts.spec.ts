@@ -64,3 +64,23 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("a company page saves alerts for that company's new roles", async ({ page }, info) => {
+  await page.goto("/companies");
+  const href = await page.locator(".directory-card a").first().getAttribute("href");
+  expect(href).toBeTruthy();
+  await signIn(page, freshEmail(info), href!);
+  const name = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
+  const form = page.getByRole("form", { name: `Get alerts for ${name}` });
+  await expect(form.getByLabel(`Email me new ${name} jobs`)).toHaveValue("weekly");
+  expect(await audit(page)).toEqual([]);
+  await form.getByRole("button", { name: "Save search" }).click();
+  await expect(page).toHaveURL(/\/saved\?tab=searches&saved=new/);
+  await expect(page.locator(".saved-search").first()).toContainText("Emails weekly");
+  // The saved search is the company's roles.
+  const domain = href!.split("/").pop()!;
+  await expect(page.locator(".saved-search").first().locator("a").first()).toHaveAttribute(
+    "href",
+    new RegExp(`company=${domain.replace(/\./g, "\\.")}`),
+  );
+});

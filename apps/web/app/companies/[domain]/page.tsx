@@ -22,6 +22,7 @@ import { CompanyMark } from "../../_components/CompanyMark";
 import { JobCard } from "../../_components/JobCard";
 import { SkillStrip } from "../../_components/SkillStrip";
 import { Pagination } from "../../_components/Pagination";
+import { SaveSearchForm } from "../../jobs/SaveSearchForm";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +85,13 @@ export default async function CompanyPage({ params, searchParams }: Props) {
             </a>
             {company.verified ? <Badge tone="fern">Verified employer</Badge> : null}
           </p>
+          {/* A saved search for this company: new roles arrive in the same alert emails. */}
+          <SaveSearchForm
+            query={`?company=${encodeURIComponent(company.domain)}`}
+            label={`Email me new ${company.name} jobs`}
+            formLabel={`Get alerts for ${company.name}`}
+            className="company-alert"
+          />
         </div>
       </header>
       <CompanyProfileFacts company={company} />
