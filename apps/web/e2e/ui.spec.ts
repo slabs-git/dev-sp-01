@@ -1,4 +1,4 @@
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, test, type Locator, type Page } from "@playwright/test";
 import { audit, freshEmail, openJobFromResults, signIn, openRole } from "./helpers";
 
 // Navigation, phone layout and the smaller touches: current-page state, the tab bar, folded
@@ -345,11 +345,18 @@ test("phones: sort links are big enough to tap", async ({ page, isMobile }) => {
 });
 
 test.describe("keyboard", () => {
+  /** Press "/" until the box has focus: the shortcut's listener attaches once the page hydrates. */
+  const slashTo = async (page: Page, box: Locator) =>
+    expect(async () => {
+      await page.keyboard.press("/");
+      await expect(box).toBeFocused({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
+
   test('"/" jumps to the job search box, but not while typing', async ({ page }, info) => {
     await page.goto("/");
-    await page.keyboard.press("/");
     const home = page.getByRole("search", { name: "Search jobs" }).getByLabel("Role or skill");
-    await expect(home).toBeFocused();
+    await slashTo(page, home);
+    await home.fill(""); // a retried press may have typed a "/" once the box had focus
     await page.keyboard.type("nurse/");
     await expect(home).toHaveValue("nurse/");
     // Phones fold the results page's box into the filter sheet and hide the header box; a
@@ -357,15 +364,13 @@ test.describe("keyboard", () => {
     if (info.project.name !== "desktop") return;
 
     await page.goto("/jobs?q=engineer");
-    await page.keyboard.press("/");
     const results = page
       .getByRole("search", { name: "Search and filter jobs" })
       .getByLabel("Role or skill");
-    await expect(results).toBeFocused();
+    await slashTo(page, results);
 
     // Pages without their own box use the header one.
     await page.goto("/companies");
-    await page.keyboard.press("/");
-    await expect(page.getByRole("searchbox", { name: "Search all jobs" })).toBeFocused();
+    await slashTo(page, page.getByRole("searchbox", { name: "Search all jobs" }));
   });
 });

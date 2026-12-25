@@ -1086,3 +1086,6 @@ li.skill-tag.is-mine:hover {
 .empty-rescue a:hover {
   border-color: var(--fern);
 }
+.company-alert {
+  margin-top: var(--space-1);
+}
