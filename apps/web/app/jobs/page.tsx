@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Badge, EmptyState } from "@samepath/ui";
 import { JOB_CATEGORY_LABEL } from "@samepath/core";
 import {
+  countJobs,
   getJob,
   parseSearchParams,
   searchFacets,
@@ -142,6 +143,21 @@ export default async function JobsPage({ searchParams }: Props) {
   const here = `/jobs${toQueryString(params)}`;
   const heading = headingFor(params);
   const chips = activeChips(params);
+  // No results: how many jobs each filter is hiding, so one tap gets back to some. These counts
+  // only run on an empty page, so a normal search pays nothing for them.
+  const rescues = result.total
+    ? []
+    : (
+        await Promise.all(
+          chips.slice(0, 8).map(async (c) => ({
+            chip: c,
+            n: await countJobs(db(), { ...params, ...c.without, page: undefined }),
+          })),
+        )
+      )
+        .filter((r) => r.n > 0)
+        .sort((a, b) => b.n - a.n)
+        .slice(0, 3);
   return (
     <div className="sw-container search-page">
       <div className="search-head">
@@ -229,10 +245,30 @@ export default async function JobsPage({ searchParams }: Props) {
         ) : (
           <EmptyState
             title="No jobs match yet"
-            action={<Link href="/jobs">Clear all filters</Link>}
+            action={
+              <>
+                {rescues.length ? (
+                  <ul className="empty-rescue" aria-label="Searches with results">
+                    {rescues.map(({ chip, n }) => (
+                      <li key={chip.key}>
+                        <Link
+                          href={`/jobs${toQueryString({ ...params, ...chip.without, page: 1 })}`}
+                          prefetch={false}
+                        >
+                          Without {chip.label}: {n.toLocaleString("en-US")}{" "}
+                          {n === 1 ? "job" : "jobs"}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Link href="/jobs">Clear all filters</Link>
+              </>
+            }
           >
-            Try a broader keyword, a nearby city, or fewer filters. New roles arrive several times a
-            day.
+            {rescues.length
+              ? "No job fits every filter here. Dropping one of these brings some back:"
+              : "Try a broader keyword, a nearby city, or fewer filters. New roles arrive several times a day."}
           </EmptyState>
         )}
       </section>

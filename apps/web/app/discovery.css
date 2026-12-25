@@ -1062,3 +1062,27 @@ li.skill-tag.is-mine:hover {
 .company-skills {
   margin: var(--space-3) 0;
 }
+
+/* No results: "Without Remote: 12 jobs" links, one tap back to a search with results. */
+.empty-rescue {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.empty-rescue a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.empty-rescue a:hover {
+  border-color: var(--fern);
+}

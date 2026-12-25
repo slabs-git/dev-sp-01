@@ -85,6 +85,19 @@ test.describe("search", () => {
     await expect(page).toHaveURL(/\/jobs$/);
   });
 
+  test("no results says which filter to drop, with counts", async ({ page }) => {
+    await page.goto("/jobs?q=data+analyst&company=nobody.example");
+    await expect(page.getByRole("heading", { name: "No jobs match yet" })).toBeVisible();
+    const rescue = page.getByRole("list", { name: "Searches with results" });
+    // Dropping the keyword still leaves no jobs at that company, so only the company is offered.
+    await expect(rescue.getByRole("link")).toHaveCount(1);
+    await expect(rescue.getByRole("link")).toHaveText(/^Without nobody\.example: \d+ jobs?$/);
+    expect(await audit(page)).toEqual([]);
+    await rescue.getByRole("link").click();
+    await expect(page).toHaveURL(/\/jobs\?q=data\+analyst$/);
+    await expect(page.locator(".job-card-title").first()).toBeVisible();
+  });
+
   test("filtered pages are not indexed; plain keyword pages are", async ({ page }) => {
     await page.goto("/jobs?q=engineer&remote=remote");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
