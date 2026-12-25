@@ -147,7 +147,16 @@ export default async function SavedPage({ searchParams }: Props) {
           {applications.length ? (
             <>
               <h2 className="sw-visually-hidden">Your applications</h2>
-              {summary ? <p className="app-summary sw-small">{summary}</p> : null}
+              <div className="app-summary-row">
+                {summary ? <p className="app-summary sw-small">{summary}</p> : null}
+                <a
+                  className="sw-btn sw-btn-secondary sw-btn-sm app-export"
+                  href="/saved/applications/export"
+                  download
+                >
+                  Download CSV
+                </a>
+              </div>
               <ol className="job-list saved-list">
                 {applications.map((a) => (
                   <li key={a.id} className="tracked-job">

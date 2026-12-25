@@ -7,6 +7,7 @@ import {
   ApplicationStage,
   applyClicksToConfirm,
   applicationStages,
+  applicationsCsv,
   applicationSummary,
   clickedApply,
   followUpDue,
@@ -216,5 +217,33 @@ describe("applicationSummary", () => {
     expect(applicationSummary([a("applied", 1)], NOW)).toBe("1 waiting to hear back");
     expect(applicationSummary([a("rejected", 1), a("hired", 1)], NOW)).toBeNull();
     expect(applicationSummary([], NOW)).toBeNull();
+  });
+});
+
+describe("applicationsCsv", () => {
+  it("writes one row per application, quoting cells and defusing formulas", () => {
+    const row = {
+      id: "j1",
+      title: "Data Analyst, Growth",
+      companyName: "Acme",
+      location: null,
+      stage: "rejected" as ApplicationStage,
+      appliedAt: daysAgo(10),
+      updatedAt: daysAgo(2),
+      closedAt: daysAgo(1),
+      note: '=HYPERLINK("x") said "no"\nline two',
+    };
+    const csv = applicationsCsv([row], (r) => `https://samepath.io/jobs/${r.id}`);
+    expect(csv.split("\r\n")).toEqual([
+      "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link",
+      `"Data Analyst, Growth",Acme,,Not selected,2026-11-29,2026-12-07,Closed,"'=HYPERLINK(""x"") said ""no""\nline two",https://samepath.io/jobs/j1`,
+      "",
+    ]);
+  });
+
+  it("is just the header when nothing is tracked", () => {
+    expect(applicationsCsv([], () => "")).toBe(
+      "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link\r\n",
+    );
   });
 });
