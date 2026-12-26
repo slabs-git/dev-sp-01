@@ -260,3 +260,11 @@ export {
   type AnswerId,
   type Answers,
 } from "./answers.js";
+export {
+  hideCompany,
+  isCompanyHidden,
+  listHiddenCompanies,
+  MAX_HIDDEN_COMPANIES,
+  showCompany,
+  type HiddenCompany,
+} from "./hidden-companies.js";

@@ -4,6 +4,7 @@ import {
   passwordLogins,
   blockSkills,
   events,
+  hiddenCompanies,
   profileBlocks,
   profiles,
   savedJobs,
@@ -72,6 +73,10 @@ export async function exportUserData(userId: string) {
     savedJobs: await d.select().from(savedJobs).where(eq(savedJobs.userId, userId)),
     savedSearches: await d.select().from(savedSearches).where(eq(savedSearches.userId, userId)),
     applications: await d.select().from(applications).where(eq(applications.userId, userId)),
+    hiddenCompanies: await d
+      .select()
+      .from(hiddenCompanies)
+      .where(eq(hiddenCompanies.userId, userId)),
     resume:
       (await d.select().from(resumeSettings).where(eq(resumeSettings.userId, userId)))[0] ?? null,
     tailoredResumes: await d

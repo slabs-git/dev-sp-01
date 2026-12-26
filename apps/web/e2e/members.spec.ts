@@ -186,3 +186,33 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test.describe("hidden companies", () => {
+  test("hide a company from your searches, then bring it back", async ({ page }, info) => {
+    await signIn(page, freshEmail(info), "/companies/fernwood.example");
+    const fernwoodCards = page.locator(".job-card").filter({ hasText: "Fernwood Labs" });
+
+    await page.getByRole("button", { name: "Hide from my job searches: Fernwood Labs" }).click();
+    await expect(page).toHaveURL(/\/companies\/fernwood\.example\?hidden=1/);
+    await expect(page.getByText("Hidden from your job searches.")).toBeVisible();
+    // Its own page still lists its jobs.
+    await expect(page.locator(".job-card").first()).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await page.goto("/jobs?q=engineer");
+    await expect(page.locator(".job-card").first()).toBeVisible();
+    await expect(fernwoodCards).toHaveCount(0);
+    await page.getByRole("link", { name: "1 company hidden" }).click();
+    await expect(page).toHaveURL(/\/account#hidden$/);
+    const section = page.locator("#hidden");
+    await expect(section.getByRole("link", { name: "Fernwood Labs" })).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await section.getByRole("button", { name: "Show again: Fernwood Labs" }).click();
+    await expect(page).toHaveURL(/\/account\?hidden=0#hidden$/);
+    await expect(section).toContainText("None.");
+    await page.goto("/jobs?q=engineer");
+    await expect(fernwoodCards.first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /hidden$/ })).toHaveCount(0);
+  });
+});
