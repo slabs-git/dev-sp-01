@@ -330,6 +330,7 @@
   border-radius: inherit;
 }
 .job-card-company,
+.job-card-similar,
 .job-card .save-job-form {
   position: relative;
   z-index: 1;

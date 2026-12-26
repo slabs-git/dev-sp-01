@@ -114,7 +114,7 @@ export function JobCard({
         ) : null}
       </p>
       {fit?.wanted.length ? <FitLine fit={fit} /> : null}
-      {posted || save || fresh || applied ? (
+      {posted || save || fresh || applied || closed ? (
         <div className="job-card-foot">
           {fresh ? <span className="job-card-new">New</span> : null}
           {applied ? (
@@ -124,6 +124,17 @@ export function JobCard({
                 {STAGE_LABEL[applied]}
               </Badge>
             </span>
+          ) : null}
+          {closed ? (
+            // A closed role is still a good search: the same title, open now.
+            <Link
+              className="job-card-similar sw-small"
+              href={`/jobs?q=${encodeURIComponent(job.title)}`}
+              prefetch={false}
+            >
+              See similar open roles
+              <span className="sw-visually-hidden"> to {job.title}</span>
+            </Link>
           ) : null}
           {/* Shown once you've opened this job in the split view. */}
           <span className="job-card-viewed sw-small">Viewed</span>

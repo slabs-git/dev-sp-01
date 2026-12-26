@@ -228,6 +228,14 @@
 .job-card-posted {
   white-space: nowrap;
 }
+/* Closed jobs point to the same title, open now. 24px tall meets the AA target size. */
+.job-card-similar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  white-space: nowrap;
+  font-weight: 550;
+}
 @container (min-width: 640px) {
   .job-card,
   .job-card-with-mark {
