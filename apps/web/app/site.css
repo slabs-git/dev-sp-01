@@ -791,6 +791,10 @@
   gap: var(--space-1);
   min-width: 0;
 }
+/* "12 new this week" is the one thing to act on in the line, so it is a link. */
+.saved-search-fresh {
+  font-weight: 550;
+}
 .saved-search-form {
   display: flex;
   gap: var(--space-2);
