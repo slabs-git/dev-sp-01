@@ -278,7 +278,7 @@ export default async function SavedPage({ searchParams }: Props) {
           {searches.map((s, i) => (
             <li key={s.id} className="saved-search">
               <div className="saved-search-main">
-                <Link href={`/jobs${s.query}`} className="sw-body-strong">
+                <Link href={{ pathname: "/jobs", search: s.query }} className="sw-body-strong">
                   {s.label}
                 </Link>
                 <span className="sw-small sw-muted saved-search-meta">
