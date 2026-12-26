@@ -54,7 +54,9 @@ test.describe("saved searches", () => {
       "Search saved. We’ll email you when new jobs match.",
     );
     const row = page.locator(".saved-search").first();
-    await expect(row.getByRole("link")).toHaveText("engineer · Remote");
+    await expect(row.getByRole("link", { name: "engineer · Remote", exact: true })).toHaveText(
+      "engineer · Remote",
+    );
     await expect(row).toContainText("Emails daily");
     // Saving the same search again updates it rather than adding a second.
     await page.goto("/jobs?q=engineer&remote=remote&page=1");
@@ -65,7 +67,11 @@ test.describe("saved searches", () => {
     await page.getByLabel("Email alerts for engineer · Remote").selectOption("none");
     await page.getByRole("button", { name: "Update" }).click();
     await expect(page.locator(".saved-search").first()).toContainText("Alerts off");
-    await page.locator(".saved-search").first().getByRole("link").click();
+    await page
+      .locator(".saved-search")
+      .first()
+      .getByRole("link", { name: "engineer · Remote", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/jobs\?q=engineer&remote=remote$/);
     await page.goto("/saved?tab=searches");
     await page.getByRole("button", { name: "Remove saved search: engineer · Remote" }).click();
