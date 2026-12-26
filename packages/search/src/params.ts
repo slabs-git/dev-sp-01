@@ -99,6 +99,8 @@ export const SearchParams = z.object({
   titleOnly: z.literal(true).optional().catch(undefined),
   /** Whose tracked jobs `untracked` leaves out: the signed-in user. Not read from URLs. */
   trackedBy: z.uuid().optional().catch(undefined),
+  /** Leave out companies this signed-in person hid from their searches. Not read from URLs. */
+  hiddenBy: z.uuid().optional().catch(undefined),
   /** Only jobs first seen after this moment (alert emails). Not read from URLs. */
   since: z.date().optional().catch(undefined),
 });
@@ -122,6 +124,7 @@ export function parseSearchParams(
   delete obj.titleOnly;
   delete obj.since;
   delete obj.trackedBy;
+  delete obj.hiddenBy;
   for (const k of [
     "q",
     "l",

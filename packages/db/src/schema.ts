@@ -894,6 +894,24 @@ export const applications = pgTable(
 );
 
 /**
+ * Companies a member chose to leave out of their job searches. Private to the person; the
+ * company's own page still lists its jobs.
+ */
+export const hiddenCompanies = pgTable(
+  "hidden_companies",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyId: uuid("company_id")
+      .notNull()
+      .references(() => companies.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.companyId] })],
+);
+
+/**
  * What a member chooses to show on the resume Samepath builds from their Milestones: a summary,
  * contact lines and links they type in (nothing is shown by default), and Milestones left off.
  */

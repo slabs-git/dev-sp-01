@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { accounts } from "@samepath/db";
-import { getPasswordLogin, MIN_PASSWORD } from "@samepath/members";
+import { getPasswordLogin, listHiddenCompanies, MIN_PASSWORD } from "@samepath/members";
+import { showCompanyAction } from "../companies/actions";
 import { Badge, Button, Card, Checkbox, Input } from "@samepath/ui";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -72,6 +73,7 @@ export default async function AccountPage({
     : new Set<string>();
   const admin = session.user.id ? await isAdmin(db(), session.user.id) : false;
   const keys = session.user.id ? await listApiKeys(db(), session.user.id) : [];
+  const hidden = session.user.id ? await listHiddenCompanies(db(), session.user.id) : [];
   const endpoint = `${siteUrl()}/api/mcp`;
   const on = billingOn();
   const plans =
@@ -216,6 +218,41 @@ export default async function AccountPage({
           <form action={signOutAction}>
             <Button type="submit">Sign out</Button>
           </form>
+        </Card>
+
+        <Card id="hidden">
+          <h2 className="sw-h3">Hidden companies</h2>
+          {hidden.length ? (
+            <>
+              <p className="sw-muted">
+                Their jobs stay out of your searches. Their own company pages still list them.
+              </p>
+              <ul className="hidden-companies">
+                {hidden.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/companies/${encodeURIComponent(c.domain)}`}>{c.name}</Link>
+                    <form action={showCompanyAction}>
+                      <input type="hidden" name="companyId" value={c.id} />
+                      <input type="hidden" name="back" value="/account#hidden" />
+                      <Button
+                        type="submit"
+                        variant="quiet"
+                        size="sm"
+                        aria-label={`Show again: ${c.name}`}
+                      >
+                        Show again
+                      </Button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="sw-muted">
+              None. To keep a company out of your job searches, choose “Hide from my job searches”
+              on its page.
+            </p>
+          )}
         </Card>
 
         <Card>

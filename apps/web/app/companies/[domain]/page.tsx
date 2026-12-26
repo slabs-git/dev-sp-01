@@ -23,6 +23,9 @@ import { JobCard } from "../../_components/JobCard";
 import { SkillStrip } from "../../_components/SkillStrip";
 import { Pagination } from "../../_components/Pagination";
 import { SaveSearchForm } from "../../jobs/SaveSearchForm";
+import { HideCompany } from "../HideCompany";
+import { currentUserId } from "@/lib/session";
+import { isCompanyHidden } from "@samepath/members";
 
 export const dynamic = "force-dynamic";
 
@@ -56,11 +59,13 @@ export default async function CompanyPage({ params, searchParams }: Props) {
     q: sp.q,
     sort: "newest",
   });
-  const [result, facts, directory, pace] = await Promise.all([
+  const userId = await currentUserId();
+  const [result, facts, directory, pace, hidden] = await Promise.all([
     searchJobs(db(), search),
     company.verified ? companyFacts(db(), company.id) : null,
     companyDirectory(db(), { q: company.domain, limit: 5 }),
     companyPace(db(), company.id),
+    userId ? isCompanyHidden(db(), userId, company.id) : false,
   ]);
   const stats = directory.find((c) => c.domain === company.domain);
   const ids = result.jobs.map((j) => j.id);
@@ -92,6 +97,14 @@ export default async function CompanyPage({ params, searchParams }: Props) {
             formLabel={`Get alerts for ${company.name}`}
             className="company-alert"
           />
+          {userId ? (
+            <HideCompany
+              companyId={company.id}
+              name={company.name}
+              hidden={hidden}
+              back={companyPath(company.domain)}
+            />
+          ) : null}
         </div>
       </header>
       <CompanyProfileFacts company={company} />

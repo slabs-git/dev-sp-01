@@ -11,7 +11,13 @@ import {
   type SearchParams,
 } from "@samepath/search";
 import Link from "next/link";
-import { applicationStages, savedJobIds, skillLabel, understandSearch } from "@samepath/members";
+import {
+  applicationStages,
+  listHiddenCompanies,
+  savedJobIds,
+  skillLabel,
+  understandSearch,
+} from "@samepath/members";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { previewable, toPreview } from "@/lib/preview";
@@ -110,10 +116,16 @@ export default async function JobsPage({ searchParams }: Props) {
   const { typed, asked, params: read, job: picked } = await readParams(searchParams);
   const userId = await currentUserId();
   // "Hide jobs I track" needs to know whose jobs to leave out.
-  const params = userId && read.untracked ? { ...read, trackedBy: userId } : read;
-  const [result, facets] = await Promise.all([
+  // Companies the person hid stay out of every search (unless one is asked for by name).
+  const params = userId
+    ? { ...read, hiddenBy: userId, ...(read.untracked ? { trackedBy: userId } : {}) }
+    : read;
+  const [result, facets, hiddenCount] = await Promise.all([
     searchJobs(db(), params),
     searchFacets(db(), params),
+    userId && !params.company
+      ? listHiddenCompanies(db(), userId).then((h) => h.length)
+      : Promise.resolve(0),
   ]);
   // The job beside the results on wide screens: the one in the URL, or else the first result.
   const selectedId = picked ?? result.jobs[0]?.id;
@@ -172,6 +184,14 @@ export default async function JobsPage({ searchParams }: Props) {
             <>
               {" "}
               at <span className="sw-body-strong">{params.company}</span>
+            </>
+          ) : null}
+          {hiddenCount ? (
+            <>
+              {" · "}
+              <Link href="/account#hidden" className="hidden-companies-link">
+                {hiddenCount === 1 ? "1 company hidden" : `${hiddenCount} companies hidden`}
+              </Link>
             </>
           ) : null}
         </p>

@@ -1,4 +1,4 @@
-import { applications, companies, jobs, sources, type Db } from "@samepath/db";
+import { applications, companies, hiddenCompanies, jobs, sources, type Db } from "@samepath/db";
 import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { PAGE_SIZE, type SearchParams } from "./params.js";
 
@@ -90,6 +90,11 @@ function conditions(p: SearchParams, now: Date): SQL[] {
     );
   if (p.company) where.push(eq(companies.domain, p.company.toLowerCase()));
   // Without a signed-in person there's nothing tracked to leave out.
+  // A company asked for by name is shown even if it's hidden: the person asked for it.
+  if (p.hiddenBy && !p.company)
+    where.push(
+      sql`not exists (select 1 from ${hiddenCompanies} where ${hiddenCompanies.userId} = ${p.hiddenBy} and ${hiddenCompanies.companyId} = ${jobs.companyId})`,
+    );
   if (p.untracked && p.trackedBy)
     where.push(
       sql`not exists (select 1 from ${applications} where ${applications.userId} = ${p.trackedBy} and ${applications.jobId} = ${jobs.id})`,
