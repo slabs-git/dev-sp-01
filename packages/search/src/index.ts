@@ -28,6 +28,8 @@ export {
   reopenedAfter,
   type CompanyPace,
   countJobs,
+  NEW_JOB_DAYS,
+  savedSearchCounts,
   getCompany,
   getJob,
   jobsForSitemap,

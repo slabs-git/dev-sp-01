@@ -169,6 +169,26 @@ export async function countJobs(db: Db, p: SearchParams, now = new Date()): Prom
   return row?.n ?? 0;
 }
 
+/** How many days count as "new" for a saved search. */
+export const NEW_JOB_DAYS = "7" as const;
+
+/**
+ * What a saved search finds today: all open matches, and those posted in the last week. `fresh`
+ * is null when the search already limits itself to a week or less, where it would say the same.
+ */
+export async function savedSearchCounts(
+  db: Db,
+  p: SearchParams,
+  now = new Date(),
+): Promise<{ total: number; fresh: number | null }> {
+  const narrow = p.posted !== undefined && Number(p.posted) <= Number(NEW_JOB_DAYS);
+  const [total, fresh] = await Promise.all([
+    countJobs(db, p, now),
+    narrow ? null : countJobs(db, { ...p, posted: NEW_JOB_DAYS }, now),
+  ]);
+  return { total, fresh };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface JobDetail extends JobSummary {

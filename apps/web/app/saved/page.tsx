@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { applicantStatuses } from "@samepath/employers";
+import {
+  NEW_JOB_DAYS,
+  parseSearchParams,
+  savedSearchCounts,
+  toQueryString,
+} from "@samepath/search";
 import { Badge, Button, EmptyState } from "@samepath/ui";
 import {
   applicationSummary,
@@ -65,6 +71,19 @@ export default async function SavedPage({ searchParams }: Props) {
   // For roles applied to on samepath, the hiring team's own stage, kept current by their board.
   const fromTeam =
     tab === "applications" ? await applicantStatuses(db(), userId) : new Map<string, never>();
+  // What each saved search finds today, so the list says where to look first.
+  const counts =
+    tab === "searches"
+      ? await Promise.all(
+          searches.map(async (s) => {
+            const read = parseSearchParams(new URLSearchParams(s.query));
+            const p = read.untracked ? { ...read, trackedBy: userId } : read;
+            const c = await savedSearchCounts(db(), p);
+            const freshHref = `/jobs${toQueryString({ ...read, posted: NEW_JOB_DAYS, sort: "newest" })}`;
+            return { ...c, freshHref };
+          }),
+        )
+      : [];
   // Saved jobs you also track show their stage, as on search results.
   const stageOf = new Map(applications.map((a) => [a.id, a.stage]));
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
@@ -256,13 +275,34 @@ export default async function SavedPage({ searchParams }: Props) {
         )
       ) : searches.length ? (
         <ul className="saved-searches">
-          {searches.map((s) => (
+          {searches.map((s, i) => (
             <li key={s.id} className="saved-search">
               <div className="saved-search-main">
                 <Link href={`/jobs${s.query}`} className="sw-body-strong">
                   {s.label}
                 </Link>
-                <span className="sw-small sw-muted">
+                <span className="sw-small sw-muted saved-search-meta">
+                  {counts[i] ? (
+                    <>
+                      <span className="sw-numeric">
+                        {counts[i].total.toLocaleString("en-US")}{" "}
+                        {counts[i].total === 1 ? "open job" : "open jobs"}
+                      </span>
+                      {counts[i].fresh ? (
+                        <>
+                          {" · "}
+                          <Link href={counts[i].freshHref} className="saved-search-fresh">
+                            <span className="sw-numeric">
+                              {counts[i].fresh.toLocaleString("en-US")}
+                            </span>{" "}
+                            new this week
+                            <span className="sw-visually-hidden"> for {s.label}</span>
+                          </Link>
+                        </>
+                      ) : null}
+                      {" · "}
+                    </>
+                  ) : null}
                   {s.alertFrequency === "none" ? "Alerts off" : `Emails ${s.alertFrequency}`}
                 </span>
               </div>

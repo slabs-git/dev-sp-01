@@ -84,3 +84,17 @@ test("a company page saves alerts for that company's new roles", async ({ page }
     new RegExp(`company=${domain.replace(/\./g, "\\.")}`),
   );
 });
+
+test("saved searches say how many jobs they find, and how many are new", async ({ page }, info) => {
+  await savedSearchId(page, info);
+  const row = page.locator(".saved-search").first();
+  const meta = row.locator(".saved-search-meta");
+  await expect(meta).toContainText(/^\d[\d,]* open jobs · \d[\d,]* new this week/);
+  await expect(meta).toContainText(/ · Emails daily$/);
+  const fresh = row.getByRole("link", { name: /new this week for/ });
+  await expect(fresh).toHaveAttribute("href", "/jobs?q=engineer&posted=7&sort=newest");
+  expect(await audit(page)).toEqual([]);
+  await fresh.click();
+  await expect(page).toHaveURL(/\/jobs\?q=engineer&posted=7&sort=newest/);
+  await expect(page.locator(".job-card").first()).toBeVisible();
+});
