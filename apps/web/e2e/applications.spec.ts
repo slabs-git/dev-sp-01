@@ -301,3 +301,42 @@ test("the Applications tab downloads your tracker as a spreadsheet", async ({ pa
   await page.context().clearCookies();
   expect((await page.request.get("/saved/applications/export")).status()).toBe(401);
 });
+
+test("a closed saved job points to similar open roles", async ({ page }, info) => {
+  const email = freshEmail(info);
+  await signIn(page, email, "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  const id = /\/jobs\/([0-9a-f-]{36})\//.exec(page.url())![1]!;
+  // A saved copy of the same role that closed yesterday, for this person only.
+  const twin = `e2e-closed-saved-${info.project.name}-${Date.now()}`;
+  await withDb(async (db) => {
+    await db.execute(sql`
+      insert into jobs (company_id, source_id, external_id, title, normalized_title,
+        description_html, description_text, apply_url, fingerprint, first_seen_at, closed_at)
+      select company_id, source_id, ${twin}, title, normalized_title, '', '', apply_url,
+        ${twin}, now() - interval '30 days', now() - interval '1 day'
+      from jobs where id = ${id}
+    `);
+    await db.execute(sql`
+      insert into saved_jobs (user_id, job_id)
+      select u.id, j.id from users u, jobs j where u.email = ${email} and j.external_id = ${twin}
+    `);
+  });
+  try {
+    await page.goto("/saved");
+    const card = page.locator(".job-card").filter({ hasText: "Closed" });
+    await expect(card).toHaveCount(1);
+    const link = card.getByRole("link", {
+      name: "See similar open roles to Senior Backend Engineer",
+    });
+    await expect(link).toHaveAttribute("href", "/jobs?q=Senior%20Backend%20Engineer");
+    expect(await audit(page)).toEqual([]);
+    await link.click();
+    await expect(page).toHaveURL(/\/jobs\?q=Senior(%20|\+)Backend(%20|\+)Engineer/);
+    await expect(
+      page.locator(".job-card-title a", { hasText: "Senior Backend Engineer" }).first(),
+    ).toBeVisible();
+  } finally {
+    await withDb((db) => db.execute(sql`delete from jobs where external_id = ${twin}`));
+  }
+});
