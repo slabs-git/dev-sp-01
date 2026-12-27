@@ -36,7 +36,7 @@ async function forYou(userId: string, page: number, now: Date) {
   const profile = await getProfile(db(), userId);
   const mine = new Set(profile.blocks.flatMap((b) => b.skills).map(skillKey));
   if (!mine.size) return { entries: [] as FeedEntry[], hasMore: false, hasSkills: false };
-  const scored = (await recentJobsWithText(db(), { now }))
+  const scored = (await recentJobsWithText(db(), { now, hiddenBy: userId }))
     .map((j) => {
       const wanted = skillsInText(j.text);
       const hit = wanted.filter((s) => mine.has(s));
@@ -67,8 +67,12 @@ async function forYou(userId: string, page: number, now: Date) {
   };
 }
 
-async function latest(page: number, now: Date) {
-  const result = await searchJobs(db(), { ...parseSearchParams({}), sort: "newest", page }, now);
+async function latest(page: number, now: Date, hiddenBy?: string) {
+  const result = await searchJobs(
+    db(),
+    { ...parseSearchParams({}), sort: "newest", page, ...(hiddenBy ? { hiddenBy } : {}) },
+    now,
+  );
   return {
     entries: result.jobs.map((job): FeedEntry => {
       const fresh = job.postedAt && now.getTime() - job.postedAt.getTime() < 86_400_000;
@@ -80,9 +84,10 @@ async function latest(page: number, now: Date) {
   };
 }
 
-async function trending(page: number, now: Date) {
+async function trending(page: number, now: Date, hiddenBy?: string) {
   const rows = await trendingJobs(db(), {
     now,
+    hiddenBy,
     limit: PER_PAGE + 1,
     offset: (page - 1) * PER_PAGE,
   });
@@ -115,11 +120,11 @@ export async function homeFeed({
     tab === "for-you" && userId
       ? await forYou(userId, page, now)
       : tab === "trending"
-        ? { ...(await trending(page, now)), hasSkills: true }
-        : { ...(await latest(page, now)), hasSkills: true };
+        ? { ...(await trending(page, now, userId)), hasSkills: true }
+        : { ...(await latest(page, now, userId)), hasSkills: true };
   const entries = [...base.entries];
   if (page === 1 && entries.length >= 4) {
-    const moments = await companyMoments(db(), { now, limit: 2 });
+    const moments = await companyMoments(db(), { now, limit: 2, hiddenBy: userId });
     moments.forEach((m, i) => entries.splice(4 + i * 7, 0, { kind: "company", moment: m }));
   }
   return {

@@ -1,4 +1,4 @@
-import { companies, events, jobs, sources } from "@samepath/db";
+import { companies, events, hiddenCompanies, jobs, sources, users } from "@samepath/db";
 import { createTestDb } from "@samepath/db/testing";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ describe.skipIf(!testDb)("feed queries", () => {
   const ids: Record<string, string> = {};
 
   beforeEach(async () => {
-    await db.execute(sql`truncate companies, sources, jobs cascade`);
+    await db.execute(sql`truncate users, companies, sources, jobs cascade`);
     const [c, d] = await db
       .insert(companies)
       .values([
@@ -130,6 +130,30 @@ describe.skipIf(!testDb)("feed queries", () => {
         titles: ["Role a", "Role b", "Role c"],
         verified: true,
       },
+    ]);
+  });
+
+  it("leaves out the companies a member hid", async () => {
+    const [u] = await db.insert(users).values({ email: "alex@example.com" }).returning();
+    const [fern] = await db
+      .select({ id: companies.id })
+      .from(companies)
+      .where(sql`${companies.domain} = 'fernwood.example'`);
+    await db.insert(hiddenCompanies).values({ userId: u!.id, companyId: fern!.id });
+    await db.insert(events).values([
+      { jobId: ids.b!, type: "save", at: new Date(NOW.getTime() - DAY) },
+      { jobId: ids.x!, type: "view", at: new Date(NOW.getTime() - DAY) },
+    ]);
+    const opts = { now: NOW, hiddenBy: u!.id };
+    expect((await recentJobsWithText(db, opts)).map((r) => r.text.split("\n")[0])).toEqual([
+      "Role x",
+    ]);
+    expect((await trendingJobs(db, opts)).map((t) => t.job.title)).toEqual(["Role x"]);
+    expect(await companyMoments(db, opts)).toEqual([]);
+    // Without a member, everything stays.
+    expect((await trendingJobs(db, { now: NOW })).map((t) => t.job.title)).toEqual([
+      "Role b",
+      "Role x",
     ]);
   });
 });

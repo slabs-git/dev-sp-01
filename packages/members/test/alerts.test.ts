@@ -1,4 +1,4 @@
-import { companies, jobs, savedSearches, sources, users } from "@samepath/db";
+import { companies, hiddenCompanies, jobs, savedSearches, sources, users } from "@samepath/db";
 import { createTestDb } from "@samepath/db/testing";
 import type { Email, Mailer } from "@samepath/email";
 import { eq, sql } from "drizzle-orm";
@@ -127,6 +127,17 @@ describe.skipIf(!testDb)("runAlerts", () => {
     expect(
       await runAlerts(db, "daily", { mailer, siteUrl: SITE, secret: SECRET, now: NOW }),
     ).toEqual({ due: 0, sent: 0, empty: 0, failed: 0 });
+  });
+
+  it("leaves out companies the member hid", async () => {
+    await addSearch("engineer", "daily", 24);
+    const [acme] = await db.select({ id: companies.id }).from(companies);
+    await db.insert(hiddenCompanies).values({ userId: alex, companyId: acme!.id });
+    const { sent, mailer } = captureMailer();
+    expect(
+      await runAlerts(db, "daily", { mailer, siteUrl: SITE, secret: SECRET, now: NOW }),
+    ).toEqual({ due: 1, sent: 0, empty: 1, failed: 0 });
+    expect(sent).toHaveLength(0);
   });
 
   it("skips searches that aren't due, are off, or belong to another frequency", async () => {

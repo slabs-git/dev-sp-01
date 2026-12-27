@@ -2,7 +2,7 @@
  * Building blocks for the home feed: recent jobs to match against a profile, jobs by id in a chosen
  * order, what's trending this week, and companies that are hiring right now.
  */
-import { companies, events, jobs, type Db } from "@samepath/db";
+import { companies, events, hiddenCompanies, jobs, type Db } from "@samepath/db";
 import { sql } from "drizzle-orm";
 import type { JobSummary } from "./queries.js";
 
@@ -10,10 +10,21 @@ const LISTED = sql`${jobs.hiddenAt} is null and (${jobs.reviewStatus} is null or
 const at = (d: Date) => sql`${d.toISOString()}::timestamptz`;
 const DAY = 86_400_000;
 
+/** Leaves out companies the member hid; nothing when there's no member. */
+const notHidden = (hiddenBy?: string) =>
+  hiddenBy
+    ? sql` and not exists (select 1 from ${hiddenCompanies} where ${hiddenCompanies.userId} = ${hiddenBy} and ${hiddenCompanies.companyId} = ${jobs.companyId})`
+    : sql``;
+
 /** Open jobs first seen recently, one per fingerprint, with their text for skill matching. */
 export async function recentJobsWithText(
   db: Db,
-  { now = new Date(), days = 14, limit = 500 } = {},
+  {
+    now = new Date(),
+    days = 14,
+    limit = 500,
+    hiddenBy,
+  }: { now?: Date; days?: number; limit?: number; hiddenBy?: string | undefined } = {},
 ): Promise<{ id: string; text: string; firstSeenAt: Date }[]> {
   // Dedupe first, then take the newest: a limit on the distinct-on query itself would keep the
   // first fingerprints in hash order, not the most recent jobs.
@@ -21,7 +32,7 @@ export async function recentJobsWithText(
     select id, text, first_seen_at from (
       select distinct on (${jobs.fingerprint}) ${jobs.id} as id, ${jobs.title} || E'\\n' || ${jobs.descriptionText} as text, ${jobs.firstSeenAt} as first_seen_at
       from ${jobs}
-      where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - days * DAY))}
+      where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - days * DAY))}${notHidden(hiddenBy)}
       order by ${jobs.fingerprint}, ${jobs.firstSeenAt} desc
     ) recent
     order by first_seen_at desc
@@ -62,14 +73,19 @@ export async function jobSummariesByIds(db: Db, ids: string[]): Promise<JobSumma
 /** What people are saving, opening and applying to this week. */
 export async function trendingJobs(
   db: Db,
-  { now = new Date(), limit = 20, offset = 0 } = {},
+  {
+    now = new Date(),
+    limit = 20,
+    offset = 0,
+    hiddenBy,
+  }: { now?: Date; limit?: number; offset?: number; hiddenBy?: string | undefined } = {},
 ): Promise<{ job: JobSummary; saves: number }[]> {
   const rows = await db.execute<{ id: string; saves: number; score: number }>(sql`
     select ${events.jobId} as id,
       (count(*) filter (where ${events.type} = 'save'))::int as saves,
       (count(*) filter (where ${events.type} = 'save') * 3 + count(*) filter (where ${events.type} = 'apply_click') * 2 + count(*) filter (where ${events.type} = 'view'))::int as score
     from ${events} join ${jobs} on ${jobs.id} = ${events.jobId}
-    where ${events.at} >= ${at(new Date(now.getTime() - 7 * DAY))} and ${LISTED}
+    where ${events.at} >= ${at(new Date(now.getTime() - 7 * DAY))} and ${LISTED}${notHidden(hiddenBy)}
     group by ${events.jobId}
     order by score desc, ${events.jobId}
     limit ${limit} offset ${offset}
@@ -93,7 +109,11 @@ export interface CompanyMoment {
 /** Companies that opened two or more roles this week, busiest first. */
 export async function companyMoments(
   db: Db,
-  { now = new Date(), limit = 3 } = {},
+  {
+    now = new Date(),
+    limit = 3,
+    hiddenBy,
+  }: { now?: Date; limit?: number; hiddenBy?: string | undefined } = {},
 ): Promise<CompanyMoment[]> {
   const rows = await db.execute<{
     name: string;
@@ -106,7 +126,7 @@ export async function companyMoments(
       (array_agg(${jobs.title} order by ${jobs.firstSeenAt} desc))[1:3] as titles,
       ${companies.verifiedAt} is not null as verified
     from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
-    where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - 7 * DAY))}
+    where ${LISTED} and ${jobs.firstSeenAt} >= ${at(new Date(now.getTime() - 7 * DAY))}${notHidden(hiddenBy)}
     group by ${companies.id}
     having count(*) >= 2
     order by count desc, ${companies.name}
