@@ -1,6 +1,7 @@
 import {
   APPLICATION_STAGES,
   followUpDue,
+  interviewNote,
   MAX_NOTE_LENGTH,
   STAGE_LABEL,
   type ApplicationStatus,
@@ -10,6 +11,7 @@ import {
   markAppliedAction,
   removeApplicationAction,
   saveApplicationNoteAction,
+  saveInterviewDayAction,
   updateApplicationAction,
 } from "../saved/application-actions";
 import { FollowUp } from "./FollowUp";
@@ -47,6 +49,58 @@ export function StageForm({
       <button type="submit" className="sw-btn sw-btn-secondary sw-btn-sm">
         Update
       </button>
+    </form>
+  );
+}
+
+/** Today as YYYY-MM-DD on US Pacific time, where most of samepath's readers are for now. */
+export const todayDay = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
+
+/** "Interview in 2 days (Tue, Dec 29)", when one is noted and still ahead. */
+export function InterviewLine({ day }: { day: string | null }) {
+  const line = interviewNote(day, todayDay());
+  return line ? <p className="interview-line sw-small">{line}</p> : null;
+}
+
+/**
+ * The day of the next interview, for applications at Interviewing (or with a day already noted).
+ * A plain date field, so it works without JavaScript.
+ */
+export function InterviewDayForm({
+  jobId,
+  day,
+  back,
+  title,
+}: {
+  jobId: string;
+  day: string | null;
+  back: string;
+  title: string;
+}) {
+  const id = `interview-${jobId}`;
+  return (
+    <form action={saveInterviewDayAction} className="interview-form">
+      <input type="hidden" name="jobId" value={jobId} />
+      <input type="hidden" name="back" value={back} />
+      <label htmlFor={id} className="sw-small">
+        Next interview<span className="sw-visually-hidden"> for {title}</span>
+      </label>
+      <input id={id} name="day" type="date" className="sw-input" defaultValue={day ?? ""} />
+      <button type="submit" className="sw-btn sw-btn-secondary sw-btn-sm">
+        Save date
+      </button>
+      {day ? (
+        <button
+          type="submit"
+          name="clear"
+          value="1"
+          className="sw-btn sw-btn-quiet sw-btn-sm"
+          aria-label={`Clear interview date for ${title}`}
+        >
+          Clear
+        </button>
+      ) : null}
     </form>
   );
 }
@@ -188,6 +242,10 @@ export function ApplicationTracker({
           <Link href="/saved?tab=applications">All applications</Link>
         </p>
         <StageForm jobId={jobId} stage={status.stage} back={back} title={title} />
+        <InterviewLine day={status.interviewOn} />
+        {status.stage === "interviewing" || status.interviewOn ? (
+          <InterviewDayForm jobId={jobId} day={status.interviewOn} back={back} title={title} />
+        ) : null}
         {due !== null ? (
           <FollowUp days={due} job={{ title, companyName, appliedAt: status.appliedAt }} />
         ) : null}

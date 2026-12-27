@@ -13,6 +13,9 @@ import {
   followUpDue,
   followUpNote,
   getApplication,
+  interviewNote,
+  InterviewDay,
+  setInterviewDay,
   listApplications,
   markApplied,
   MAX_NOTE_LENGTH,
@@ -82,6 +85,19 @@ describe.skipIf(!testDb)("application tracker", () => {
     expect(await markApplied(db, alex, "00000000-0000-4000-8000-000000000000")).toBe(false);
     expect(await getApplication(db, sam, a)).toBeUndefined();
     expect(await getApplication(db, alex, "nope")).toBeUndefined();
+  });
+
+  it("notes and clears an interview day, only on the owner's tracked jobs", async () => {
+    await markApplied(db, alex, a);
+    expect(await setInterviewDay(db, alex, a, "2026-12-29")).toBe(true);
+    expect((await getApplication(db, alex, a))?.interviewOn).toBe("2026-12-29");
+    expect((await listApplications(db, alex))[0]?.interviewOn).toBe("2026-12-29");
+    expect(await setInterviewDay(db, sam, a, "2026-12-30")).toBe(false);
+    expect(await setInterviewDay(db, alex, b, "2026-12-30")).toBe(false);
+    expect(await setInterviewDay(db, alex, a, "2026-02-30")).toBe(false);
+    expect((await getApplication(db, alex, a))?.interviewOn).toBe("2026-12-29");
+    expect(await setInterviewDay(db, alex, a, null)).toBe(true);
+    expect((await getApplication(db, alex, a))?.interviewOn).toBeNull();
   });
 
   it("updates stage and note only for the owner's tracked jobs", async () => {
@@ -245,5 +261,22 @@ describe("applicationsCsv", () => {
     expect(applicationsCsv([], () => "")).toBe(
       "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link\r\n",
     );
+  });
+});
+
+describe("interviewNote", () => {
+  it("counts down to the interview, then goes quiet", () => {
+    expect(interviewNote(null, "2026-12-26")).toBeNull();
+    expect(interviewNote("2026-12-25", "2026-12-26")).toBeNull();
+    expect(interviewNote("2026-12-26", "2026-12-26")).toBe("Interview today");
+    expect(interviewNote("2026-12-27", "2026-12-26")).toBe("Interview tomorrow (Sun, Dec 27)");
+    expect(interviewNote("2026-12-29", "2026-12-26")).toBe("Interview in 3 days (Tue, Dec 29)");
+    expect(interviewNote("2027-01-18", "2026-12-26")).toBe("Interview on Mon, Jan 18");
+  });
+
+  it("only takes real days", () => {
+    expect(InterviewDay.safeParse("2026-02-30").success).toBe(false);
+    expect(InterviewDay.safeParse("12/29/2026").success).toBe(false);
+    expect(InterviewDay.safeParse("2026-12-29").success).toBe(true);
   });
 });

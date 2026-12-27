@@ -884,6 +884,8 @@ export const applications = pgTable(
       .references(() => jobs.id, { onDelete: "cascade" }),
     stage: applicationStage("stage").notNull().default("applied"),
     note: text("note"),
+    /** When the person's next interview is, if they noted one (a calendar day, no time). */
+    interviewOn: date("interview_on", { mode: "string" }),
     appliedAt: ts("applied_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },

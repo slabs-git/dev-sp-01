@@ -8,6 +8,7 @@ import {
   removeApplication,
   setAnswers,
   setApplicationNote,
+  setInterviewDay,
   updateApplication,
 } from "@samepath/members";
 import { track } from "@samepath/ops";
@@ -86,4 +87,15 @@ export async function saveAnswersAction(formData: FormData) {
   revalidatePath("/saved");
   revalidatePath("/jobs/[id]/[slug]", "page");
   redirect(`${TRACKER}&saved=answers#answers`);
+}
+
+/** Note, change or clear the day of the next interview on a tracked application. */
+export async function saveInterviewDayAction(formData: FormData) {
+  const back = safeRedirect(formData.get("back"), TRACKER);
+  const userId = await requireUserId(back);
+  const jobId = String(formData.get("jobId") ?? "");
+  const day = formData.has("clear") ? "" : String(formData.get("day") ?? "").trim();
+  await setInterviewDay(db(), userId, jobId, day || null);
+  revalidatePath("/saved");
+  redirect(back);
 }
