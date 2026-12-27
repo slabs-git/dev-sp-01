@@ -1,5 +1,5 @@
 import { applications, companies, events, jobs, type Db } from "@samepath/db";
-import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { SavedJob } from "./saved-jobs.js";
 
@@ -368,6 +368,46 @@ export async function setInterviewDay(
     .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)))
     .returning({ jobId: applications.jobId });
   return rows.length > 0;
+}
+
+export interface UpcomingInterview {
+  id: string;
+  title: string;
+  companyName: string;
+  interviewOn: string;
+}
+
+/**
+ * The next few interviews the person noted, soonest first: today or later, on applications that
+ * are still open. `today` is a YYYY-MM-DD day in the person's time zone.
+ */
+export async function upcomingInterviews(
+  db: Db,
+  userId: string,
+  today: string,
+  limit = 3,
+): Promise<UpcomingInterview[]> {
+  if (!InterviewDay.safeParse(today).success) return [];
+  const rows = await db
+    .select({
+      id: jobs.id,
+      title: jobs.title,
+      companyName: companies.name,
+      interviewOn: applications.interviewOn,
+    })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .where(
+      and(
+        eq(applications.userId, userId),
+        gte(applications.interviewOn, today),
+        notInArray(applications.stage, [...CLOSED_STAGES]),
+      ),
+    )
+    .orderBy(asc(applications.interviewOn), asc(jobs.title))
+    .limit(limit);
+  return rows.flatMap((r) => (r.interviewOn ? [{ ...r, interviewOn: r.interviewOn }] : []));
 }
 
 const longDay = new Intl.DateTimeFormat("en-US", {

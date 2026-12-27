@@ -3577,6 +3577,10 @@ html[data-cookie-seen] .cookie-notice {
 .rail-recent .sw-small {
   color: var(--ink-muted);
 }
+.rail-interviews .rail-when {
+  color: var(--fern-ink, var(--ink));
+  font-weight: 550;
+}
 
 /* Employer: promote */
 .head-actions {

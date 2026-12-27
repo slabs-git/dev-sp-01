@@ -173,6 +173,8 @@ export {
   type ApplicationStatus,
   type ApplyClick,
   type TrackedJob,
+  upcomingInterviews,
+  type UpcomingInterview,
 } from "./applications.js";
 export {
   importBlocks,

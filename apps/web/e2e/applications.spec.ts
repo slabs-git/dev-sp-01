@@ -371,6 +371,15 @@ test("an interview date counts down on the tracker and the job page", async ({ p
   await expect(field).toHaveValue(day(3));
   expect(await audit(page)).toEqual([]);
 
+  // The home page lists it under Upcoming interviews.
+  await page.goto("/");
+  const upcoming = page.getByRole("region", { name: "Upcoming interviews" });
+  await expect(upcoming.getByText(/^Interview in 3 days/)).toBeVisible();
+  await expect(upcoming.getByRole("link", { name: "Senior Backend Engineer" })).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+  await upcoming.getByRole("link", { name: "All applications" }).click();
+  await expect(page).toHaveURL(/\/saved\?tab=applications$/);
+
   await page.goto(jobUrl);
   await expect(page.getByText(/^Interview in 3 days/)).toBeVisible();
   await page
@@ -378,4 +387,6 @@ test("an interview date counts down on the tracker and the job page", async ({ p
     .click();
   await expect(page.getByText(/^Interview in/)).toHaveCount(0);
   await expect(page.getByLabel("Next interview for Senior Backend Engineer")).toHaveValue("");
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Upcoming interviews" })).toHaveCount(0);
 });
