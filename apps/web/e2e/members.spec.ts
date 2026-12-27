@@ -194,7 +194,7 @@ test.describe("hidden companies", () => {
 
     await page.getByRole("button", { name: "Hide from my job searches: Fernwood Labs" }).click();
     await expect(page).toHaveURL(/\/companies\/fernwood\.example\?hidden=1/);
-    await expect(page.getByText("Hidden from your job searches.")).toBeVisible();
+    await expect(page.getByText("Hidden from your searches, feed and alerts.")).toBeVisible();
     // Its own page still lists its jobs.
     await expect(page.locator(".job-card").first()).toBeVisible();
     expect(await audit(page)).toEqual([]);
@@ -202,6 +202,13 @@ test.describe("hidden companies", () => {
     await page.goto("/jobs?q=engineer");
     await expect(page.locator(".job-card").first()).toBeVisible();
     await expect(fernwoodCards).toHaveCount(0);
+    // The home feed leaves it out too.
+    await page.goto("/?feed=latest");
+    await expect(page.locator(".job-card").first()).toBeVisible();
+    await expect(fernwoodCards).toHaveCount(0);
+    await expect(page.locator(".feed-moment").filter({ hasText: "Fernwood Labs" })).toHaveCount(0);
+
+    await page.goto("/jobs?q=engineer");
     await page.getByRole("link", { name: "1 company hidden" }).click();
     await expect(page).toHaveURL(/\/account#hidden$/);
     const section = page.locator("#hidden");
@@ -214,5 +221,7 @@ test.describe("hidden companies", () => {
     await page.goto("/jobs?q=engineer");
     await expect(fernwoodCards.first()).toBeVisible();
     await expect(page.getByRole("link", { name: /hidden$/ })).toHaveCount(0);
+    await page.goto("/?feed=latest");
+    await expect(fernwoodCards.first()).toBeVisible();
   });
 });

@@ -112,7 +112,7 @@ export async function runAlerts(
       const since = search.lastAlertedAt ?? search.createdAt;
       const found = await searchJobs(
         db,
-        { ...params, since, sort: "newest", page: undefined },
+        { ...params, since, hiddenBy: search.userId, sort: "newest", page: undefined },
         now,
       );
       if (found.total > 0) {

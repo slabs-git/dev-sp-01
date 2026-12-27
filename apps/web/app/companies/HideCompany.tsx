@@ -20,7 +20,9 @@ export function HideCompany({
     <form action={hidden ? showCompanyAction : hideCompanyAction} className="hide-company">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="back" value={back} />
-      {hidden ? <span className="sw-small sw-muted">Hidden from your job searches.</span> : null}
+      {hidden ? (
+        <span className="sw-small sw-muted">Hidden from your searches, feed and alerts.</span>
+      ) : null}
       <Button
         type="submit"
         variant="quiet"

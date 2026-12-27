@@ -225,7 +225,8 @@ export default async function AccountPage({
           {hidden.length ? (
             <>
               <p className="sw-muted">
-                Their jobs stay out of your searches. Their own company pages still list them.
+                Their jobs stay out of your searches, home feed and email alerts. Their own company
+                pages still list them.
               </p>
               <ul className="hidden-companies">
                 {hidden.map((c) => (
