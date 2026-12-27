@@ -16,6 +16,7 @@ import {
   interviewNote,
   InterviewDay,
   setInterviewDay,
+  upcomingInterviews,
   listApplications,
   markApplied,
   MAX_NOTE_LENGTH,
@@ -98,6 +99,28 @@ describe.skipIf(!testDb)("application tracker", () => {
     expect((await getApplication(db, alex, a))?.interviewOn).toBe("2026-12-29");
     expect(await setInterviewDay(db, alex, a, null)).toBe(true);
     expect((await getApplication(db, alex, a))?.interviewOn).toBeNull();
+  });
+
+  it("lists upcoming interviews soonest first, leaving out past days and closed applications", async () => {
+    await markApplied(db, alex, a);
+    await markApplied(db, alex, b);
+    await setInterviewDay(db, alex, a, "2026-12-29");
+    await setInterviewDay(db, alex, b, "2026-12-28");
+    const ids = async (today: string) =>
+      (await upcomingInterviews(db, alex, today)).map((x) => [x.id, x.interviewOn]);
+    expect(await ids("2026-12-27")).toEqual([
+      [b, "2026-12-28"],
+      [a, "2026-12-29"],
+    ]);
+    expect(await ids("2026-12-29")).toEqual([[a, "2026-12-29"]]);
+    expect(await ids("2026-12-30")).toEqual([]);
+    await updateApplication(db, alex, b, { stage: "rejected" });
+    expect(await ids("2026-12-27")).toEqual([[a, "2026-12-29"]]);
+    expect(await upcomingInterviews(db, sam, "2026-12-27")).toEqual([]);
+    expect(await upcomingInterviews(db, alex, "not a day")).toEqual([]);
+    const [first] = await upcomingInterviews(db, alex, "2026-12-27");
+    expect(typeof first?.title).toBe("string");
+    expect(typeof first?.companyName).toBe("string");
   });
 
   it("updates stage and note only for the owner's tracked jobs", async () => {

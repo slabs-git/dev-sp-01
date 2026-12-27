@@ -1,6 +1,14 @@
 import { Button, Input } from "@samepath/ui";
 import { livePromotions } from "@samepath/employers";
-import { knownSkills, recentlyViewed, savedJobIds, unreadCount } from "@samepath/members";
+import {
+  interviewNote,
+  knownSkills,
+  recentlyViewed,
+  savedJobIds,
+  unreadCount,
+  upcomingInterviews,
+} from "@samepath/members";
+import { todayDay } from "./_components/ApplicationTracker";
 import { boardStats, companyDirectory, REMOTE_LABEL, ROLE_FAMILIES } from "@samepath/search";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -60,16 +68,19 @@ export default async function Home({ searchParams }: Props) {
   const requested = FEED_TABS.find((t) => t === sp.feed);
   const tab: FeedTab = requested ?? (userId ? "for-you" : "latest");
   const page = Math.max(1, Math.min(20, Number(sp.page) || 1));
-  const [promos, feed, stats, landing, unread, counts, hiring, recent] = await Promise.all([
-    livePromotions(db()),
-    homeFeed({ tab, userId, page }),
-    boardStats(db()),
-    indexableLandingPages(),
-    userId ? unreadCount(db(), userId) : Promise.resolve(0),
-    landingCounts(),
-    companyDirectory(db(), { limit: 8 }),
-    userId ? recentlyViewed(db(), userId) : Promise.resolve([]),
-  ]);
+  const today = todayDay();
+  const [promos, feed, stats, landing, unread, counts, hiring, recent, interviews] =
+    await Promise.all([
+      livePromotions(db()),
+      homeFeed({ tab, userId, page }),
+      boardStats(db()),
+      indexableLandingPages(),
+      userId ? unreadCount(db(), userId) : Promise.resolve(0),
+      landingCounts(),
+      companyDirectory(db(), { limit: 8 }),
+      userId ? recentlyViewed(db(), userId) : Promise.resolve([]),
+      userId ? upcomingInterviews(db(), userId, today) : Promise.resolve([]),
+    ]);
   // Role families with open jobs, biggest first: "explore by role", with live counts.
   const families = ROLE_FAMILIES.map((f) => ({ ...f, count: counts[`${f.key}-jobs`] ?? 0 }))
     .filter((f) => f.count > 0)
@@ -318,6 +329,25 @@ export default async function Home({ searchParams }: Props) {
               </div>
             </section>
           )}
+          {interviews.length ? (
+            <section className="side-panel" aria-labelledby="interviews-h">
+              <h2 id="interviews-h" className="side-title">
+                Upcoming interviews
+              </h2>
+              <ul className="rail-links rail-recent rail-interviews">
+                {interviews.map((j) => (
+                  <li key={j.id}>
+                    <span className="rail-when">{interviewNote(j.interviewOn, today)}</span>
+                    <Link href={jobPath(j)}>{j.title}</Link>
+                    <span className="sw-small">{j.companyName}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="sw-small">
+                <Link href="/saved?tab=applications">All applications</Link>
+              </p>
+            </section>
+          ) : null}
           {recent.length ? (
             <section className="side-panel" aria-labelledby="recent-h">
               <h2 id="recent-h" className="side-title">
