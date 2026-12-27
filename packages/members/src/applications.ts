@@ -98,6 +98,8 @@ export async function removeApplication(db: Db, userId: string, jobId: string): 
 export interface ApplicationStatus {
   stage: ApplicationStage;
   note: string | null;
+  /** The next interview's day as YYYY-MM-DD, if the person noted one. */
+  interviewOn: string | null;
   appliedAt: Date;
   updatedAt: Date;
 }
@@ -113,6 +115,7 @@ export async function getApplication(
     .select({
       stage: applications.stage,
       note: applications.note,
+      interviewOn: applications.interviewOn,
       appliedAt: applications.appliedAt,
       updatedAt: applications.updatedAt,
     })
@@ -173,6 +176,7 @@ export async function listApplications(db: Db, userId: string): Promise<TrackedJ
       ...jobFields,
       stage: applications.stage,
       note: applications.note,
+      interviewOn: applications.interviewOn,
       appliedAt: applications.appliedAt,
       updatedAt: applications.updatedAt,
     })
@@ -338,4 +342,54 @@ export function applicationsCsv<
     );
   }
   return `${lines.join("\r\n")}\r\n`;
+}
+
+/** A calendar day as YYYY-MM-DD that really exists (no Feb 30). */
+export const InterviewDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => {
+    const t = Date.parse(`${v}T00:00:00Z`);
+    return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
+  }, "Not a real day");
+
+/** Note or clear the day of the next interview. False if the job isn't tracked or the day is bad. */
+export async function setInterviewDay(
+  db: Db,
+  userId: string,
+  jobId: string,
+  day: string | null,
+): Promise<boolean> {
+  if (!UUID.test(jobId)) return false;
+  if (day !== null && !InterviewDay.safeParse(day).success) return false;
+  const rows = await db
+    .update(applications)
+    .set({ interviewOn: day, updatedAt: new Date() })
+    .where(and(eq(applications.userId, userId), eq(applications.jobId, jobId)))
+    .returning({ jobId: applications.jobId });
+  return rows.length > 0;
+}
+
+const longDay = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+/**
+ * A short line about an upcoming interview: "Interview today", "Interview tomorrow", "Interview in
+ * 3 days (Tue, Dec 29)" up to two weeks out, then "Interview on Mon, Jan 18". Null once the day
+ * has passed or when none is noted. `today` is YYYY-MM-DD in the reader's calendar.
+ */
+export function interviewNote(day: string | null, today: string): string | null {
+  if (!day) return null;
+  const at = Date.parse(`${day}T00:00:00Z`);
+  const days = Math.round((at - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (Number.isNaN(days) || days < 0) return null;
+  const when = longDay.format(at);
+  if (days === 0) return "Interview today";
+  if (days === 1) return `Interview tomorrow (${when})`;
+  if (days <= 14) return `Interview in ${days} days (${when})`;
+  return `Interview on ${when}`;
 }

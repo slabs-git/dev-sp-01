@@ -340,3 +340,42 @@ test("a closed saved job points to similar open roles", async ({ page }, info) =
     await withDb((db) => db.execute(sql`delete from jobs where external_id = ${twin}`));
   }
 });
+
+test("an interview date counts down on the tracker and the job page", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  const jobUrl = page.url();
+  await page.getByRole("button", { name: "I applied: track Senior Backend Engineer" }).click();
+  await expect(page.getByText(/You applied/)).toBeVisible();
+  // The date field shows up once the application reaches Interviewing.
+  await expect(page.getByLabel("Next interview for Senior Backend Engineer")).toHaveCount(0);
+  await page
+    .getByLabel("Application stage for Senior Backend Engineer")
+    .selectOption("interviewing");
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/jobs/")),
+    page.getByRole("button", { name: "Update" }).click(),
+  ]);
+
+  const day = (offset: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(
+      new Date(Date.now() + offset * 86_400_000),
+    );
+  await page.goto("/saved?tab=applications");
+  const field = page.getByLabel("Next interview for Senior Backend Engineer");
+  await field.fill(day(3));
+  await page.getByRole("button", { name: "Save date" }).click();
+  await expect(
+    page.getByText(/^Interview in 3 days \([A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}\)$/),
+  ).toBeVisible();
+  await expect(field).toHaveValue(day(3));
+  expect(await audit(page)).toEqual([]);
+
+  await page.goto(jobUrl);
+  await expect(page.getByText(/^Interview in 3 days/)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Clear interview date for Senior Backend Engineer" })
+    .click();
+  await expect(page.getByText(/^Interview in/)).toHaveCount(0);
+  await expect(page.getByLabel("Next interview for Senior Backend Engineer")).toHaveValue("");
+});

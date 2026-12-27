@@ -31,6 +31,8 @@ import { JobCard } from "../_components/JobCard";
 import {
   MarkAppliedButton,
   ApplicationNoteForm,
+  InterviewDayForm,
+  InterviewLine,
   RemoveApplicationButton,
   StageForm,
 } from "../_components/ApplicationTracker";
@@ -222,6 +224,15 @@ export default async function SavedPage({ searchParams }: Props) {
                         title={a.title}
                       />
                     </div>
+                    <InterviewLine day={a.interviewOn} />
+                    {!fromTeam.get(a.id) && (a.stage === "interviewing" || a.interviewOn) ? (
+                      <InterviewDayForm
+                        jobId={a.id}
+                        day={a.interviewOn}
+                        back="/saved?tab=applications"
+                        title={a.title}
+                      />
+                    ) : null}
                     {!fromTeam.get(a.id) && followUpDue(a) !== null ? (
                       <FollowUp days={followUpDue(a)!} job={a} />
                     ) : null}

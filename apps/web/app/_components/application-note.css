@@ -71,3 +71,21 @@
 .app-summary-row .app-export {
   margin-inline-start: auto;
 }
+/* Next interview: label, date field and buttons on one line, the field the same height as the
+   stage picker beside it. */
+.interview-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+.interview-form .sw-input {
+  width: auto;
+  min-height: 32px;
+}
+.interview-line {
+  margin: 0 0 var(--space-2);
+  color: var(--fern-ink, var(--ink));
+  font-weight: 550;
+}
