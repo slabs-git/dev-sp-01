@@ -267,6 +267,7 @@ export {
 } from "./answers.js";
 export {
   hideCompany,
+  hideCompanyByDomain,
   isCompanyHidden,
   listHiddenCompanies,
   MAX_HIDDEN_COMPANIES,

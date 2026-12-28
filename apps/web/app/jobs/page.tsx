@@ -255,6 +255,7 @@ export default async function JobsPage({ searchParams }: Props) {
                       save={{ saved: saved.has(job.id), back: here }}
                       fit={fits.get(job.id)}
                       applied={stages.get(job.id)}
+                      hide={userId && !params.company ? { back: here } : undefined}
                     />
                   </li>
                 ))}

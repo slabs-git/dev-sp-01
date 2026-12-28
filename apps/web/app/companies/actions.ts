@@ -1,6 +1,6 @@
 "use server";
 
-import { hideCompany, showCompany } from "@samepath/members";
+import { hideCompany, hideCompanyByDomain, showCompany } from "@samepath/members";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -16,7 +16,12 @@ const withFlag = (back: string, flag: string) => {
 export async function hideCompanyAction(formData: FormData) {
   const back = safeRedirect(formData.get("back"), "/jobs");
   const userId = await requireUserId(back);
-  const ok = await hideCompany(db(), userId, String(formData.get("companyId") ?? ""));
+  // Company pages send the id; job cards, which only know the domain, send that.
+  const domain = formData.get("companyDomain");
+  const ok =
+    typeof domain === "string" && domain
+      ? await hideCompanyByDomain(db(), userId, domain)
+      : await hideCompany(db(), userId, String(formData.get("companyId") ?? ""));
   redirect(withFlag(back, ok ? "hidden=1" : "hidden=limit"));
 }
 

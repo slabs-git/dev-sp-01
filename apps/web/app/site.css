@@ -660,7 +660,8 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
-.save-job-form {
+.save-job-form,
+.hide-company-form {
   display: inline-flex;
 }
 .save-job-form .sw-btn svg {
@@ -668,6 +669,14 @@
 }
 .job-card-foot .save-job-form {
   margin-left: var(--space-1);
+}
+/* Hiding a company is the quieter of the two card actions; on a narrow card it wraps under. */
+.job-card-foot .hide-company-form .sw-btn {
+  color: var(--ink-muted);
+}
+.job-card-foot:has(.hide-company-form) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
 }
 /* Above the results: the search as removable chips, and the alert form for it. */
 .results-bar {
