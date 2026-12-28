@@ -188,6 +188,24 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test.describe("hidden companies", () => {
+  test("hide a company straight from a search result", async ({ page }, info) => {
+    await signIn(page, freshEmail(info), "/jobs?q=engineer");
+    const fernwoodCards = page.locator(".job-card").filter({ hasText: "Fernwood Labs" });
+    await expect(fernwoodCards.first()).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Hide company: Fernwood Labs" }).first().click();
+    await expect(page).toHaveURL(/\/jobs\?q=engineer&hidden=1$/);
+    await expect(page.locator(".job-card").first()).toBeVisible();
+    await expect(fernwoodCards).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "1 company hidden" })).toBeVisible();
+
+    // Searching for the company by name still lists it, without the button.
+    await page.goto("/jobs?company=fernwood.example");
+    await expect(fernwoodCards.first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Hide company:/ })).toHaveCount(0);
+  });
+
   test("hide a company from your searches, then bring it back", async ({ page }, info) => {
     await signIn(page, freshEmail(info), "/companies/fernwood.example");
     const fernwoodCards = page.locator(".job-card").filter({ hasText: "Fernwood Labs" });

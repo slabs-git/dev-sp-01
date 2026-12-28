@@ -30,6 +30,20 @@ export async function hideCompany(db: Db, userId: string, companyId: string): Pr
   return true;
 }
 
+/** The same, by the company's domain (what job cards carry). False if no company has it. */
+export async function hideCompanyByDomain(
+  db: Db,
+  userId: string,
+  domain: string,
+): Promise<boolean> {
+  if (!domain || domain.length > 253) return false;
+  const [co] = await db
+    .select({ id: companies.id })
+    .from(companies)
+    .where(eq(companies.domain, domain.toLowerCase()));
+  return co ? hideCompany(db, userId, co.id) : false;
+}
+
 /** Put a hidden company back into this person's searches. */
 export async function showCompany(db: Db, userId: string, companyId: string): Promise<void> {
   if (!UUID.test(companyId)) return;

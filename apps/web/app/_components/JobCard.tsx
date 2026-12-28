@@ -15,6 +15,7 @@ import { STAGE_TONE } from "@/lib/stage-tone";
 import { companyPath, jobPath } from "@/lib/urls";
 import { CompanyMark } from "./CompanyMark";
 import { FitLine } from "./FitLine";
+import { HideCompanyButton } from "./HideCompanyButton";
 import { SaveJobButton } from "./SaveJobButton";
 
 /**
@@ -29,6 +30,7 @@ export function JobCard({
   closed = false,
   fit,
   applied,
+  hide,
 }: {
   job: JobSummary;
   showCompany?: boolean;
@@ -39,6 +41,8 @@ export function JobCard({
   fit?: Fit | undefined;
   /** Where this job stands in your tracker, if you track it: shown so you don't read it twice. */
   applied?: ApplicationStage | undefined;
+  /** Offer "Hide company" (search results, signed in), coming back to `back` afterwards. */
+  hide?: { back: string } | undefined;
 }) {
   const salary = formatSalaryParts(
     job.salaryMin,
@@ -114,7 +118,7 @@ export function JobCard({
         ) : null}
       </p>
       {fit?.wanted.length ? <FitLine fit={fit} /> : null}
-      {posted || save || fresh || applied || closed ? (
+      {posted || save || fresh || applied || closed || hide ? (
         <div className="job-card-foot">
           {fresh ? <span className="job-card-new">New</span> : null}
           {applied ? (
@@ -139,6 +143,9 @@ export function JobCard({
           {/* Shown once you've opened this job in the split view. */}
           <span className="job-card-viewed sw-small">Viewed</span>
           {posted ? <span className="sw-small sw-muted job-card-posted">{posted}</span> : null}
+          {hide ? (
+            <HideCompanyButton domain={job.companyDomain} name={job.companyName} back={hide.back} />
+          ) : null}
           {save ? (
             <SaveJobButton jobId={job.id} saved={save.saved} back={save.back} title={job.title} />
           ) : null}

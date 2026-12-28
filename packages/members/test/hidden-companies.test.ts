@@ -2,7 +2,13 @@ import { companies, users } from "@samepath/db";
 import { createTestDb } from "@samepath/db/testing";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { hideCompany, isCompanyHidden, listHiddenCompanies, showCompany } from "../src/index.js";
+import {
+  hideCompany,
+  hideCompanyByDomain,
+  isCompanyHidden,
+  listHiddenCompanies,
+  showCompany,
+} from "../src/index.js";
 
 const url = process.env.DATABASE_URL;
 if (!url && process.env.CI) throw new Error("DATABASE_URL must be set in CI");
@@ -44,6 +50,14 @@ describe.skipIf(!testDb)("hidden companies", () => {
     expect((await listHiddenCompanies(db, alex)).map((c) => c.domain)).toEqual([
       "fernwood.example",
     ]);
+  });
+
+  it("hides by domain too", async () => {
+    expect(await hideCompanyByDomain(db, alex, "Oakline.example")).toBe(true);
+    expect(await isCompanyHidden(db, alex, oak)).toBe(true);
+    expect(await hideCompanyByDomain(db, alex, "nowhere.example")).toBe(false);
+    expect(await hideCompanyByDomain(db, alex, "")).toBe(false);
+    await showCompany(db, alex, oak);
   });
 
   it("refuses ids that aren't companies", async () => {
