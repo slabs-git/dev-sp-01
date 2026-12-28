@@ -1,6 +1,9 @@
 /**
  * Lighthouse budgets (quality bar: LCP < 2.5 s on mobile, accessibility 100). Runs against a
  * server with data: set LHCI_JOB_PATH to one job's path (CI looks one up after loading demo data).
+ *
+ * CI starts the server itself and warms every page first (scripts/lhci-warm.mjs), then sets
+ * LHCI_SERVER_STARTED=1 so Lighthouse measures that warm server instead of starting a cold one.
  */
 const base = "http://localhost:3200";
 const paths = [
@@ -18,10 +21,11 @@ if (process.env.LHCI_COMPANY_PATH) paths.push(process.env.LHCI_COMPANY_PATH);
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "pnpm start --port 3200",
-      startServerReadyPattern: "Ready",
+      ...(process.env.LHCI_SERVER_STARTED
+        ? {}
+        : { startServerCommand: "pnpm start --port 3200", startServerReadyPattern: "Ready" }),
       url: paths.map((p) => base + p),
-      // Three runs per page, judged on the median: one cold run shouldn't fail the build.
+      // Three runs per page, each metric judged on its median: one slow run shouldn't fail the build.
       numberOfRuns: 3,
       settings: {
         onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
@@ -29,7 +33,9 @@ module.exports = {
       },
     },
     assert: {
-      aggregationMethod: "median-run",
+      // Median of each metric across the runs. ("median-run" judged every metric on the one run with
+      // the median performance score, so a single slow LCP could still fail the build.)
+      aggregationMethod: "median",
       assertions: {
         "categories:performance": ["error", { minScore: 0.9 }],
         "categories:accessibility": ["error", { minScore: 1 }],
