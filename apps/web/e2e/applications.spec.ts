@@ -289,11 +289,11 @@ test("the Applications tab downloads your tracker as a spreadsheet", async ({ pa
     .trim()
     .split("\r\n");
   expect(lines[0]).toBe(
-    "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link",
+    "Job title,Company,Location,Stage,Applied,Last update,Interview,Job status,Note,Link",
   );
   expect(lines).toHaveLength(2);
   expect(lines[1]).toMatch(
-    /^Senior Backend Engineer,.*,Applied,\d{4}-\d{2}-\d{2},.*,Open,,http.*\/jobs\//,
+    /^Senior Backend Engineer,.*,Applied,\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2},,Open,,http.*\/jobs\//,
   );
   expect(await audit(page)).toEqual([]);
 

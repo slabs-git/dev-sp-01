@@ -269,20 +269,21 @@ describe("applicationsCsv", () => {
       stage: "rejected" as ApplicationStage,
       appliedAt: daysAgo(10),
       updatedAt: daysAgo(2),
+      interviewOn: "2026-12-04",
       closedAt: daysAgo(1),
       note: '=HYPERLINK("x") said "no"\nline two',
     };
     const csv = applicationsCsv([row], (r) => `https://samepath.io/jobs/${r.id}`);
     expect(csv.split("\r\n")).toEqual([
-      "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link",
-      `"Data Analyst, Growth",Acme,,Not selected,2026-11-29,2026-12-07,Closed,"'=HYPERLINK(""x"") said ""no""\nline two",https://samepath.io/jobs/j1`,
+      "Job title,Company,Location,Stage,Applied,Last update,Interview,Job status,Note,Link",
+      `"Data Analyst, Growth",Acme,,Not selected,2026-11-29,2026-12-07,2026-12-04,Closed,"'=HYPERLINK(""x"") said ""no""\nline two",https://samepath.io/jobs/j1`,
       "",
     ]);
   });
 
   it("is just the header when nothing is tracked", () => {
     expect(applicationsCsv([], () => "")).toBe(
-      "Job title,Company,Location,Stage,Applied,Last update,Job status,Note,Link\r\n",
+      "Job title,Company,Location,Stage,Applied,Last update,Interview,Job status,Note,Link\r\n",
     );
   });
 });

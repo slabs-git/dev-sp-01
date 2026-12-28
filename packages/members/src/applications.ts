@@ -308,6 +308,7 @@ export const APPLICATIONS_CSV_HEADER = [
   "Stage",
   "Applied",
   "Last update",
+  "Interview",
   "Job status",
   "Note",
   "Link",
@@ -320,7 +321,15 @@ export const APPLICATIONS_CSV_HEADER = [
 export function applicationsCsv<
   T extends Pick<
     TrackedJob,
-    "title" | "companyName" | "location" | "stage" | "appliedAt" | "updatedAt" | "closedAt" | "note"
+    | "title"
+    | "companyName"
+    | "location"
+    | "stage"
+    | "appliedAt"
+    | "updatedAt"
+    | "interviewOn"
+    | "closedAt"
+    | "note"
   >,
 >(rows: readonly T[], link: (row: T) => string): string {
   const lines = [APPLICATIONS_CSV_HEADER.join(",")];
@@ -333,6 +342,7 @@ export function applicationsCsv<
         STAGE_LABEL[r.stage],
         isoDay(r.appliedAt),
         isoDay(r.updatedAt),
+        r.interviewOn ?? "",
         r.closedAt ? "Closed" : "Open",
         r.note ?? "",
         link(r),
