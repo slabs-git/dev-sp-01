@@ -390,3 +390,43 @@ test("an interview date counts down on the tracker and the job page", async ({ p
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Upcoming interviews" })).toHaveCount(0);
 });
+
+test("the Applications tab filters by stage and keeps the view after a change", async ({
+  page,
+}, info) => {
+  await signIn(page, freshEmail(info), "/jobs?q=engineer");
+  for (const title of ["Senior Backend Engineer", "Frontend Engineer"]) {
+    await page.goto("/jobs?q=engineer");
+    await openJobFromResults(page, title);
+    await page.getByRole("button", { name: `I applied: track ${title}` }).click();
+    await expect(page.getByText(/You applied/)).toBeVisible();
+  }
+
+  await page.goto("/saved?tab=applications");
+  const filters = page.getByRole("navigation", { name: "Show applications" });
+  await expect(filters.getByRole("link", { name: "All (2)" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  const frontend = page.locator(".tracked-job").filter({ hasText: "Frontend Engineer" });
+  await frontend.getByLabel("Application stage for Frontend Engineer").selectOption("rejected");
+  await frontend.getByRole("button", { name: "Update" }).click();
+  await expect(frontend.locator(".sw-badge").last()).toHaveText("Not selected");
+
+  await filters.getByRole("link", { name: "Active (1)" }).click();
+  await expect(page).toHaveURL(/\/saved\?tab=applications&show=active$/);
+  await expect(page.locator(".tracked-job .job-card-title")).toHaveText([
+    "Senior Backend Engineer",
+  ]);
+  expect(await audit(page)).toEqual([]);
+
+  await filters.getByRole("link", { name: "Closed (1)" }).click();
+  await expect(page.locator(".tracked-job .job-card-title")).toHaveText(["Frontend Engineer"]);
+  // A change made in a filtered view comes back to the same view.
+  await frontend.getByLabel("Application stage for Frontend Engineer").selectOption("applied");
+  await frontend.getByRole("button", { name: "Update" }).click();
+  await expect(page).toHaveURL(/show=closed/);
+  await expect(page.getByText("No closed applications.")).toBeVisible();
+  await page.getByRole("link", { name: "Show all" }).click();
+  await expect(page.locator(".tracked-job")).toHaveCount(2);
+});

@@ -8,6 +8,8 @@ import {
   applyClicksToConfirm,
   applicationStages,
   applicationsCsv,
+  inApplicationFilter,
+  parseApplicationFilter,
   applicationSummary,
   clickedApply,
   followUpDue,
@@ -256,6 +258,25 @@ describe("applicationSummary", () => {
     expect(applicationSummary([a("applied", 1)], NOW)).toBe("1 waiting to hear back");
     expect(applicationSummary([a("rejected", 1), a("hired", 1)], NOW)).toBeNull();
     expect(applicationSummary([], NOW)).toBeNull();
+  });
+});
+
+describe("application filters", () => {
+  it("sorts stages into All, Active, Interviewing and Closed", () => {
+    expect(inApplicationFilter("rejected", "all")).toBe(true);
+    expect(inApplicationFilter("applied", "active")).toBe(true);
+    expect(inApplicationFilter("offer", "active")).toBe(true);
+    expect(inApplicationFilter("hired", "active")).toBe(false);
+    expect(inApplicationFilter("interviewing", "interviewing")).toBe(true);
+    expect(inApplicationFilter("applied", "interviewing")).toBe(false);
+    expect(inApplicationFilter("withdrawn", "closed")).toBe(true);
+    expect(inApplicationFilter("interviewing", "closed")).toBe(false);
+  });
+
+  it("reads show= from the URL, falling back to All", () => {
+    expect(parseApplicationFilter("closed")).toBe("closed");
+    expect(parseApplicationFilter("nope")).toBe("all");
+    expect(parseApplicationFilter(undefined)).toBe("all");
   });
 });
 

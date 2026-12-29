@@ -304,6 +304,14 @@
   text-decoration: none;
   font-weight: 500;
 }
+/* On Saved > Applications the same links pick a view, on their own line above the list. */
+.app-filters {
+  display: flex;
+  margin: 0 0 var(--space-4);
+}
+.app-filter-empty {
+  margin: 0 0 var(--space-4);
+}
 .sort-links a:hover {
   color: var(--fern);
   text-decoration: underline;

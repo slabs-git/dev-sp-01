@@ -256,6 +256,27 @@ export function followUpNote(a: { title: string; companyName: string; appliedAt:
   ].join("\n\n");
 }
 
+/** The views of the Applications tab: everything, still in play, interviewing, or finished. */
+export const APPLICATION_FILTERS = ["all", "active", "interviewing", "closed"] as const;
+export type ApplicationFilter = (typeof APPLICATION_FILTERS)[number];
+export const APPLICATION_FILTER_LABEL: Record<ApplicationFilter, string> = {
+  all: "All",
+  active: "Active",
+  interviewing: "Interviewing",
+  closed: "Closed",
+};
+
+/** A `show=` value from the URL, falling back to everything. */
+export const parseApplicationFilter = (v: unknown): ApplicationFilter =>
+  APPLICATION_FILTERS.find((f) => f === v) ?? "all";
+
+/** Whether an application at this stage belongs in this view. */
+export function inApplicationFilter(stage: ApplicationStage, filter: ApplicationFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "interviewing") return stage === "interviewing";
+  return CLOSED_STAGES.has(stage) === (filter === "closed");
+}
+
 /**
  * One line over the Applications list: where the active ones stand, e.g. "3 waiting to hear back
  * (2 for over a week) · 1 interviewing · 1 offer". Null when nothing is active.
