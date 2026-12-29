@@ -140,6 +140,7 @@ export {
 } from "./notifications.js";
 export {
   isStrongMatch,
+  notifyInterviewsTomorrow,
   notifyNewMatches,
   notifySavedJobsClosed,
   profileSkillSets,

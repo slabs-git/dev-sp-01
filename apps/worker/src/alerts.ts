@@ -2,6 +2,7 @@ import type { Db } from "@samepath/db";
 import { createMailer, newCandidatesEmail } from "@samepath/email";
 import { notifyNewCandidates } from "@samepath/employers";
 import {
+  notifyInterviewsTomorrow,
   notifyNewMatches,
   notifySavedJobsClosed,
   pruneNotifications,
@@ -33,16 +34,17 @@ export async function sendAlerts(db: Db, frequency: AlertRunFrequency) {
   return result;
 }
 
-/** The daily nudges: new jobs that match people's skills, and saved jobs that closed. */
+/** The daily nudges: new matching jobs, saved jobs that closed, and tomorrow's interviews. */
 export async function sendDailyNotifications(db: Db) {
   const push = pushSender();
   const matches = await notifyNewMatches(db, { push });
   const closed = await notifySavedJobsClosed(db, { push });
+  const interviews = await notifyInterviewsTomorrow(db, { push });
   const pruned = await pruneNotifications(db);
   console.log(
-    `notifications: ${String(matches)} match nudges, ${String(closed)} closed saved jobs, ${String(pruned)} pruned`,
+    `notifications: ${String(matches)} match nudges, ${String(closed)} closed saved jobs, ${String(interviews)} interview reminders, ${String(pruned)} pruned`,
   );
-  return { matches, closed, pruned };
+  return { matches, closed, interviews, pruned };
 }
 
 /** The hiring side's daily nudge: new strong matches for each live role, by bell and by email. */

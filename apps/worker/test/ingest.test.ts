@@ -333,7 +333,12 @@ describe.skipIf(!testDb)("daily notifications", () => {
     const { sendDailyNotifications } = await import("../src/alerts.js");
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const result = await sendDailyNotifications(testDb!.db);
-    expect(result).toEqual({ matches: expect.any(Number) as number, closed: 0, pruned: 0 });
+    expect(result).toEqual({
+      matches: expect.any(Number) as number,
+      closed: 0,
+      interviews: 0,
+      pruned: 0,
+    });
     log.mockRestore();
   });
 });
