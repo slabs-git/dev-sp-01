@@ -147,7 +147,12 @@ export {
 } from "./digests.js";
 export {
   ApplicationNote,
+  APPLICATION_FILTER_LABEL,
+  APPLICATION_FILTERS,
   APPLICATION_STAGES,
+  type ApplicationFilter,
+  inApplicationFilter,
+  parseApplicationFilter,
   ApplicationStage,
   applyClicksToConfirm,
   clickedApply,

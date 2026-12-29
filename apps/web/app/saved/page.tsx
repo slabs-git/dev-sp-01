@@ -8,15 +8,19 @@ import {
 } from "@samepath/search";
 import { Badge, Button, EmptyState } from "@samepath/ui";
 import {
+  APPLICATION_FILTER_LABEL,
+  APPLICATION_FILTERS,
   applicationSummary,
   applyClicksToConfirm,
   CLOSED_STAGES,
   followUpDue,
   getAnswers,
+  inApplicationFilter,
   listApplications,
   listSavedJobs,
   listSavedSearches,
   MAX_SAVED_SEARCHES,
+  parseApplicationFilter,
   STAGE_LABEL,
   tailoredResumeDates,
 } from "@samepath/members";
@@ -44,7 +48,9 @@ const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric
 
 export const metadata: Metadata = { title: "Saved", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ tab?: string; saved?: string; error?: string }> };
+type Props = {
+  searchParams: Promise<{ tab?: string; saved?: string; error?: string; show?: string }>;
+};
 
 const NOTICE: Record<string, string> = {
   new: "Search saved. We’ll email you when new jobs match.",
@@ -90,6 +96,12 @@ export default async function SavedPage({ searchParams }: Props) {
   const stageOf = new Map(applications.map((a) => [a.id, a.stage]));
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
   const summary = applicationSummary(applications);
+  // The Applications tab's view (All / Active / Interviewing / Closed), kept across its forms.
+  const show = parseApplicationFilter(sp.show);
+  const appsBack = `/saved?tab=applications${show === "all" ? "" : `&show=${show}`}`;
+  const shown = applications.filter((a) => inApplicationFilter(a.stage, show));
+  const filterCount = (f: (typeof APPLICATION_FILTERS)[number]) =>
+    applications.filter((a) => inApplicationFilter(a.stage, f)).length;
   const notice =
     sp.error === "throttled"
       ? "You’ve saved a lot of searches in the last hour. Try again later."
@@ -155,7 +167,7 @@ export default async function SavedPage({ searchParams }: Props) {
                     </span>
                     <MarkAppliedButton
                       jobId={j.id}
-                      back="/saved?tab=applications"
+                      back={appsBack}
                       title={j.title}
                       label="Yes, I applied"
                       variant="secondary"
@@ -178,8 +190,34 @@ export default async function SavedPage({ searchParams }: Props) {
                   Download CSV
                 </a>
               </div>
+              {applications.length > 1 ? (
+                <nav className="sort-links app-filters sw-small" aria-label="Show applications">
+                  <span className="sw-muted">Show</span>
+                  {APPLICATION_FILTERS.map((f) => (
+                    <Link
+                      key={f}
+                      href={{
+                        pathname: "/saved",
+                        query:
+                          f === "all" ? { tab: "applications" } : { tab: "applications", show: f },
+                      }}
+                      aria-current={show === f ? "true" : undefined}
+                      prefetch={false}
+                    >
+                      {APPLICATION_FILTER_LABEL[f]}{" "}
+                      <span className="sw-numeric">({filterCount(f)})</span>
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
+              {shown.length ? null : (
+                <p className="sw-muted app-filter-empty">
+                  No {APPLICATION_FILTER_LABEL[show].toLowerCase()} applications.{" "}
+                  <Link href="/saved?tab=applications">Show all</Link>
+                </p>
+              )}
               <ol className="job-list saved-list">
-                {applications.map((a) => (
+                {shown.map((a) => (
                   <li key={a.id} className="tracked-job">
                     <JobCard job={a} closed={!!a.closedAt} />
                     <div className="tracked-job-status">
@@ -211,25 +249,16 @@ export default async function SavedPage({ searchParams }: Props) {
                           </span>
                         </p>
                       ) : (
-                        <StageForm
-                          jobId={a.id}
-                          stage={a.stage}
-                          back="/saved?tab=applications"
-                          title={a.title}
-                        />
+                        <StageForm jobId={a.id} stage={a.stage} back={appsBack} title={a.title} />
                       )}
-                      <RemoveApplicationButton
-                        jobId={a.id}
-                        back="/saved?tab=applications"
-                        title={a.title}
-                      />
+                      <RemoveApplicationButton jobId={a.id} back={appsBack} title={a.title} />
                     </div>
                     <InterviewLine day={a.interviewOn} />
                     {!fromTeam.get(a.id) && (a.stage === "interviewing" || a.interviewOn) ? (
                       <InterviewDayForm
                         jobId={a.id}
                         day={a.interviewOn}
-                        back="/saved?tab=applications"
+                        back={appsBack}
                         title={a.title}
                       />
                     ) : null}
@@ -239,7 +268,7 @@ export default async function SavedPage({ searchParams }: Props) {
                     <ApplicationNoteForm
                       jobId={a.id}
                       note={a.note}
-                      back="/saved?tab=applications"
+                      back={appsBack}
                       title={a.title}
                     />
                   </li>
