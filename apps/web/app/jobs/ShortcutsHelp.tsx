@@ -34,24 +34,23 @@ export function ShortcutsHelp() {
       e.preventDefault();
       open();
     };
+    // A click on the backdrop (the dialog itself, outside its box) closes it.
+    const onBackdrop = (e: MouseEvent) => {
+      if (ref.current && e.target === ref.current) ref.current.close();
+    };
+    const dialog = ref.current;
     document.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_SHORTCUTS, open);
+    dialog?.addEventListener("click", onBackdrop);
     return () => {
+      dialog?.removeEventListener("click", onBackdrop);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN_SHORTCUTS, open);
     };
   }, []);
 
   return (
-    <dialog
-      ref={ref}
-      className="shortcuts"
-      aria-labelledby="shortcuts-title"
-      onClick={(e) => {
-        // A click on the backdrop (the dialog itself, outside its box) closes it.
-        if (e.target === e.currentTarget) e.currentTarget.close();
-      }}
-    >
+    <dialog ref={ref} className="shortcuts" aria-labelledby="shortcuts-title">
       <div className="shortcuts-box">
         <h2 id="shortcuts-title" className="shortcuts-title">
           Keyboard shortcuts
