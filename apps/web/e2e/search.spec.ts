@@ -308,3 +308,36 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test("? lists the keyboard shortcuts", async ({ page }) => {
+  await page.goto("/jobs?q=engineer");
+  await page.locator("body").press("?");
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Jump to the search box")).toBeVisible();
+  await expect(dialog.getByText("Next or previous job (wide screens)")).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // Typing "?" in the search box types it, it doesn't open the list.
+  const box = page.getByLabel("Role or skill");
+  await box.fill("");
+  await box.press("?");
+  await expect(dialog).toBeHidden();
+  await expect(box).toHaveValue("?");
+});
+
+test("the selected job links to the shortcuts on wide screens", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the selected-job pane is wide screens only");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/jobs?q=engineer");
+  await page
+    .getByRole("complementary", { name: "Selected job" })
+    .getByRole("button", { name: "Keyboard shortcuts" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+});

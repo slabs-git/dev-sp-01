@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { JobPreviewData } from "@/lib/preview";
+import { ShortcutsButton } from "./ShortcutsHelp";
 import { JobPreview } from "./JobPreview";
 
 /** At this width and up, results and the selected job sit side by side. */
@@ -162,8 +163,11 @@ export function SplitView({
           tabIndex={-1}
         >
           <JobPreview job={job} />
-          <p className="split-keys sw-small sw-muted" aria-hidden="true">
-            Tip: press <kbd>j</kbd> and <kbd>k</kbd> to move through results.
+          <p className="split-keys sw-small sw-muted">
+            <span aria-hidden="true">
+              Tip: press <kbd>j</kbd> and <kbd>k</kbd> to move through results.
+            </span>{" "}
+            <ShortcutsButton />
           </p>
         </aside>
       ) : null}

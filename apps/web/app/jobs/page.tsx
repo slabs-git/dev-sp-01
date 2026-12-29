@@ -29,6 +29,7 @@ import { SearchFilters } from "./SearchFilters";
 import { ActiveFilters, activeChips } from "./ActiveFilters";
 import { SkillStrip } from "../_components/SkillStrip";
 import { topSkills } from "@/lib/skill-summary";
+import { ShortcutsHelp } from "./ShortcutsHelp";
 import { SplitView } from "./SplitView";
 
 export const dynamic = "force-dynamic";
@@ -216,6 +217,7 @@ export default async function JobsPage({ searchParams }: Props) {
         ) : null}
       </div>
       <SearchFilters params={params} facets={facets} signedIn={Boolean(userId)} />
+      <ShortcutsHelp />
       <section aria-labelledby="results-heading" className="search-results">
         <h2 id="results-heading" className="sw-visually-hidden">
           Results
