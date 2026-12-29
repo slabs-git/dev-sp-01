@@ -1121,3 +1121,41 @@ li.skill-tag.is-mine:hover {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Keyboard shortcuts ("?" on search results).
+ * ------------------------------------------------------------------------------------------- */
+.shortcuts {
+  width: min(420px, calc(100vw - 2 * var(--space-4)));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+.shortcuts::backdrop {
+  background: rgb(20 24 20 / 0.35);
+}
+.shortcuts-box {
+  padding: var(--space-6);
+}
+.shortcuts-title {
+  margin: 0 0 var(--space-4);
+  font-size: 1.125rem;
+}
+.shortcuts-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+}
+.shortcuts-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.shortcuts-row dt,
+.shortcuts-row dd {
+  margin: 0;
+}
