@@ -1,4 +1,12 @@
-import { companies, jobs, notifications, savedJobs, sources, users } from "@samepath/db";
+import {
+  applications,
+  companies,
+  jobs,
+  notifications,
+  savedJobs,
+  sources,
+  users,
+} from "@samepath/db";
 import { createTestDb } from "@samepath/db/testing";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +17,7 @@ import {
   listNotifications,
   markRead,
   notify,
+  notifyInterviewsTomorrow,
   notifyNewMatches,
   notifySavedJobsClosed,
   pruneNotifications,
@@ -216,6 +225,47 @@ describe.skipIf(!testDb)("notifications", () => {
     expect((await listNotifications(db, alex))[0]?.title).toBe(
       "A job you saved closed: Backend Engineer",
     );
+  });
+
+  it("reminds people the day before an interview on an open application", async () => {
+    const [c] = await db
+      .insert(companies)
+      .values({ name: "Fernwood Labs", domain: "fernwood.example" })
+      .returning();
+    const [s] = await db
+      .insert(sources)
+      .values({ kind: "ats", name: "gh:fern", companyId: c!.id })
+      .returning();
+    const job = (n: number) => ({
+      companyId: c!.id,
+      sourceId: s!.id,
+      externalId: `iv${String(n)}`,
+      title: `Role ${String(n)}`,
+      normalizedTitle: `role ${String(n)}`,
+      descriptionHtml: "",
+      descriptionText: "",
+      fingerprint: `iv${String(n)}`,
+      applyUrl: "https://fernwood.example/jobs",
+    });
+    const [j1, j2, j3] = await db
+      .insert(jobs)
+      .values([job(1), job(2), job(3)])
+      .returning();
+    // NOW is Nov 28, 4 AM in Pacific, so tomorrow there is Nov 29.
+    await db.insert(applications).values([
+      { userId: alex, jobId: j1!.id, stage: "interviewing", interviewOn: "2026-11-29" },
+      { userId: alex, jobId: j2!.id, stage: "rejected", interviewOn: "2026-11-29" },
+      { userId: alex, jobId: j3!.id, stage: "interviewing", interviewOn: "2026-11-30" },
+    ]);
+    expect(await notifyInterviewsTomorrow(db, { now: NOW })).toBe(1);
+    expect(await notifyInterviewsTomorrow(db, { now: NOW })).toBe(0);
+    expect((await listNotifications(db, alex))[0]).toMatchObject({
+      type: "application",
+      title: "Interview tomorrow: Role 1 at Fernwood Labs",
+      url: `/jobs/${j1!.id}`,
+    });
+    // The next morning it's the other interview's turn.
+    expect(await notifyInterviewsTomorrow(db, { now: new Date(NOW.getTime() + DAY) })).toBe(1);
   });
 
   it("needs two shared skills and half the listing for a strong match", () => {

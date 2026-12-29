@@ -1,9 +1,12 @@
 /**
- * Daily nudges that bring people back: new jobs that match their skills, and saved jobs that
- * closed. Run by the worker; each person gets at most one "new matches" notification a day.
+ * Daily nudges that bring people back: new jobs that match their skills, saved jobs that closed,
+ * and interviews coming up tomorrow. Run by the worker; each person gets at most one "new
+ * matches" notification a day.
  */
 import {
+  applications,
   blockSkills,
+  companies,
   jobs,
   profileBlocks,
   profiles,
@@ -12,7 +15,8 @@ import {
   users,
   type Db,
 } from "@samepath/db";
-import { and, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, notInArray, sql } from "drizzle-orm";
+import { CLOSED_STAGES } from "./applications.js";
 import { notify, type PushSender } from "./notifications.js";
 import { skillKey, skillsInText } from "./skill-text.js";
 
@@ -105,6 +109,58 @@ export async function notifySavedJobsClosed(
         body: "See similar roles that are still open.",
         url: `/saved`,
         dedupeKey: `saved_job_closed:${r.jobId}`,
+      },
+      { push: opts.push ?? null },
+    );
+    if (made) sent++;
+  }
+  return sent;
+}
+
+/** A calendar day (YYYY-MM-DD) in US Pacific time, matching the tracker's "today". */
+const pacificDay = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(d);
+
+/**
+ * A reminder the day before an interview someone noted on an open application. The worker runs
+ * it early each morning (Pacific), so "tomorrow" is the next calendar day there. Once per
+ * application and day: changing the day sends a new reminder for the new one.
+ */
+export async function notifyInterviewsTomorrow(
+  db: Db,
+  opts: { now?: Date; push?: PushSender | null } = {},
+): Promise<number> {
+  const now = opts.now ?? new Date();
+  const tomorrow = pacificDay(new Date(now.getTime() + DAY));
+  const rows = await db
+    .select({
+      userId: applications.userId,
+      jobId: jobs.id,
+      title: jobs.title,
+      company: companies.name,
+    })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .innerJoin(companies, eq(companies.id, jobs.companyId))
+    .innerJoin(users, eq(users.id, applications.userId))
+    .where(
+      and(
+        isNull(users.deletedAt),
+        eq(applications.interviewOn, tomorrow),
+        notInArray(applications.stage, [...CLOSED_STAGES]),
+      ),
+    );
+  let sent = 0;
+  for (const r of rows) {
+    const made = await notify(
+      db,
+      {
+        userId: r.userId,
+        type: "application",
+        title: `Interview tomorrow: ${r.title} at ${r.company}`,
+        body: "Look over the role and your notes before you go.",
+        url: `/jobs/${r.jobId}`,
+        dedupeKey: `interview:${r.jobId}:${tomorrow}`,
       },
       { push: opts.push ?? null },
     );
