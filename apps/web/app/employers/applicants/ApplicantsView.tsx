@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { moveCandidateAction } from "../actions";
+import {
+  APPLICANT_SHORTCUTS,
+  ShortcutsButton,
+  ShortcutsHelp,
+} from "../../_components/ShortcutsHelp";
 
 type Level = "stated" | "shown" | "backed";
 
@@ -315,6 +320,7 @@ export function ApplicantsView({
 
   return (
     <div className="ap" data-picked={picked ? "" : undefined}>
+      <ShortcutsHelp shortcuts={APPLICANT_SHORTCUTS} />
       <div className="ap-tools">
         <div className="ap-field ap-search">
           <label htmlFor="ap-q" className="sw-label">
@@ -554,7 +560,10 @@ export function ApplicantsView({
                 ) : null}
               </>
             )}
-            <p className="ap-keys sw-small sw-muted">↑ ↓ to move through the list · Esc to close</p>
+            <p className="ap-keys sw-small sw-muted">
+              <span aria-hidden="true">↑ ↓ to move through the list · Esc to close</span>{" "}
+              <ShortcutsButton />
+            </p>
           </aside>
         ) : null}
       </div>

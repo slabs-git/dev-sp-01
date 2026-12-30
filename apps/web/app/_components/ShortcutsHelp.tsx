@@ -2,13 +2,25 @@
 
 import { useEffect, useRef } from "react";
 
-/** Fired by the "Keyboard shortcuts" button beside the selected job. */
+/** Fired by a "Keyboard shortcuts" button to open the list. */
 export const OPEN_SHORTCUTS = "samepath:shortcuts";
 
-export const SHORTCUTS: { keys: string[]; what: string }[] = [
+export type Shortcut = { keys: string[]; what: string };
+
+/** Search results (/jobs). */
+export const JOB_SHORTCUTS: Shortcut[] = [
   { keys: ["/"], what: "Jump to the search box" },
   { keys: ["j", "k"], what: "Next or previous job (wide screens)" },
   { keys: ["Esc"], what: "Close a filter menu or this panel" },
+  { keys: ["?"], what: "Show these shortcuts" },
+];
+
+/** The employer applicants list. */
+export const APPLICANT_SHORTCUTS: Shortcut[] = [
+  { keys: ["/"], what: "Search applicants" },
+  { keys: ["j", "↓"], what: "Next applicant" },
+  { keys: ["k", "↑"], what: "Previous applicant" },
+  { keys: ["Esc"], what: "Close the applicant or this panel" },
   { keys: ["?"], what: "Show these shortcuts" },
 ];
 
@@ -17,11 +29,11 @@ const typing = (t: EventTarget | null) =>
   (t.isContentEditable || t.closest("input, textarea, select, [contenteditable]") !== null);
 
 /**
- * "?" on search results opens a list of the keyboard shortcuts, as on GitHub and Gmail, so the
- * ones that already work ("/", j and k) can be found. A native dialog: Esc and the close button
+ * "?" opens a list of the page's keyboard shortcuts, as on GitHub and Gmail, so the ones that
+ * already work ("/", j and k) can be found. A native dialog: Esc and the close button
  * shut it and focus goes back where it was.
  */
-export function ShortcutsHelp() {
+export function ShortcutsHelp({ shortcuts = JOB_SHORTCUTS }: { shortcuts?: Shortcut[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const open = () => {
@@ -56,7 +68,7 @@ export function ShortcutsHelp() {
           Keyboard shortcuts
         </h2>
         <dl className="shortcuts-list">
-          {SHORTCUTS.map(({ keys, what }) => (
+          {shortcuts.map(({ keys, what }) => (
             <div key={what} className="shortcuts-row">
               <dt>
                 {keys.map((k, i) => (
@@ -80,7 +92,7 @@ export function ShortcutsHelp() {
   );
 }
 
-/** Opens the shortcuts list; shown in the selected-job pane on wide screens. */
+/** Opens the page's shortcuts list. */
 export function ShortcutsButton() {
   return (
     <button

@@ -60,3 +60,32 @@ test("all applicants: search, filter, sort, open one and move them on", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("complementary")).toHaveCount(0);
 });
+
+test("? lists the applicants page shortcuts", async ({ page }) => {
+  const { companyId, owner } = await seedApplicants(unique(), [
+    { name: "Eli Moss", skills: "SQL, Excel", role: 0 },
+    { name: "Fay Lund", skills: "SQL", role: 0 },
+  ]);
+  await signIn(page, owner, `/employers/applicants?company=${companyId}`);
+  await expect(page.locator(".ap-count")).toContainText("2 of 2 people");
+  await page.locator("body").press("?");
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Next applicant")).toBeVisible();
+  await expect(dialog.getByText("Search applicants")).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // The open applicant's panel links to the same list; closing it keeps the applicant open.
+  await page
+    .getByRole("list", { name: "Applicants" })
+    .getByRole("button", { name: /Eli Moss/ })
+    .click();
+  const detail = page.getByRole("complementary", { name: /Eli Moss/ });
+  await detail.getByRole("button", { name: "Keyboard shortcuts" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(detail).toBeVisible();
+});
