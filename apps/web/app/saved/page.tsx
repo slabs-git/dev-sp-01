@@ -100,6 +100,12 @@ export default async function SavedPage({ searchParams }: Props) {
   const show = parseApplicationFilter(sp.show);
   const appsBack = `/saved?tab=applications${show === "all" ? "" : `&show=${show}`}`;
   const shown = applications.filter((a) => inApplicationFilter(a.stage, show));
+  // The Saved jobs tab can hide jobs that have closed ("Open" view), kept when you unsave one.
+  const openOnly = tab === "jobs" && sp.show === "open";
+  const openJobs = jobs.filter((j) => !j.closedAt);
+  const closedCount = jobs.length - openJobs.length;
+  const savedShown = openOnly ? openJobs : jobs;
+  const savedBack = openOnly ? "/saved?show=open" : "/saved";
   const filterCount = (f: (typeof APPLICATION_FILTERS)[number]) =>
     applications.filter((a) => inApplicationFilter(a.stage, f)).length;
   const notice =
@@ -289,21 +295,43 @@ export default async function SavedPage({ searchParams }: Props) {
         jobs.length ? (
           <>
             <h2 className="sw-visually-hidden">Saved jobs</h2>
+            {closedCount ? (
+              <nav className="sort-links app-filters sw-small" aria-label="Show saved jobs">
+                <span className="sw-muted">Show</span>
+                <Link href="/saved" aria-current={openOnly ? undefined : "true"} prefetch={false}>
+                  All <span className="sw-numeric">({jobs.length})</span>
+                </Link>
+                <Link
+                  href={{ pathname: "/saved", query: { show: "open" } }}
+                  aria-current={openOnly ? "true" : undefined}
+                  prefetch={false}
+                >
+                  Still open <span className="sw-numeric">({openJobs.length})</span>
+                </Link>
+              </nav>
+            ) : null}
+            {savedShown.length ? null : (
+              <p className="sw-muted app-filter-empty">
+                All your saved jobs have closed. <Link href="/jobs">Find open jobs</Link>
+              </p>
+            )}
             <ol className="job-list saved-list">
-              {jobs.map((job) => (
+              {savedShown.map((job) => (
                 <li key={job.id}>
                   <JobCard
                     job={job}
                     closed={!!job.closedAt}
                     applied={stageOf.get(job.id)}
-                    save={{ saved: true, back: "/saved" }}
+                    save={{ saved: true, back: savedBack }}
                   />
                 </li>
               ))}
             </ol>
-            <p className="sw-small sw-muted">
-              Closed jobs stay here for 30 days so you can find similar roles.
-            </p>
+            {closedCount && !openOnly ? (
+              <p className="sw-small sw-muted">
+                Closed jobs stay here for 30 days so you can find similar roles.
+              </p>
+            ) : null}
           </>
         ) : (
           <EmptyState

@@ -430,3 +430,49 @@ test("the Applications tab filters by stage and keeps the view after a change", 
   await page.getByRole("link", { name: "Show all" }).click();
   await expect(page.locator(".tracked-job")).toHaveCount(2);
 });
+
+test("Saved jobs can hide the ones that closed", async ({ page }, info) => {
+  const email = freshEmail(info);
+  await signIn(page, email, "/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  const id = /\/jobs\/([0-9a-f-]{36})\//.exec(page.url())![1]!;
+  const twin = `e2e-closed-open-${info.project.name}-${Date.now()}`;
+  await withDb(async (db) => {
+    await db.execute(sql`
+      insert into jobs (company_id, source_id, external_id, title, normalized_title,
+        description_html, description_text, apply_url, fingerprint, first_seen_at, closed_at)
+      select company_id, source_id, ${twin}, 'Closed Twin Role', 'closed twin role', '', '',
+        apply_url, ${twin}, now() - interval '30 days', now() - interval '1 day'
+      from jobs where id = ${id}
+    `);
+    await db.execute(sql`
+      insert into saved_jobs (user_id, job_id)
+      select u.id, j.id from users u, jobs j
+      where u.email = ${email} and (j.external_id = ${twin} or j.id = ${id})
+    `);
+  });
+  try {
+    await page.goto("/saved");
+    const filters = page.getByRole("navigation", { name: "Show saved jobs" });
+    await expect(filters.getByRole("link", { name: "All (2)" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await filters.getByRole("link", { name: "Still open (1)" }).click();
+    await expect(page).toHaveURL(/\/saved\?show=open$/);
+    await expect(page.locator(".saved-list .job-card-title")).toHaveText([
+      "Senior Backend Engineer",
+    ]);
+    await expect(page.getByText("Closed jobs stay here for 30 days")).toBeHidden();
+    expect(await audit(page)).toEqual([]);
+    // Unsaving from the open view comes back to it, which is now empty.
+    await page
+      .locator(".saved-list .job-card")
+      .getByRole("button", { name: "Saved: Senior Backend Engineer. Remove from saved" })
+      .click();
+    await expect(page).toHaveURL(/show=open/);
+    await expect(page.getByText("All your saved jobs have closed.")).toBeVisible();
+  } finally {
+    await withDb((db) => db.execute(sql`delete from jobs where external_id = ${twin}`));
+  }
+});
