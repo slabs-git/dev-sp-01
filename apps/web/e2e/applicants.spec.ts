@@ -61,7 +61,7 @@ test("all applicants: search, filter, sort, open one and move them on", async ({
   await expect(page.getByRole("complementary")).toHaveCount(0);
 });
 
-test("? lists the applicants page shortcuts", async ({ page }) => {
+test("? lists the applicants page shortcuts", async ({ page }, info) => {
   const { companyId, owner } = await seedApplicants(unique(), [
     { name: "Eli Moss", skills: "SQL, Excel", role: 0 },
     { name: "Fay Lund", skills: "SQL", role: 0 },
@@ -77,7 +77,9 @@ test("? lists the applicants page shortcuts", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 
-  // The open applicant's panel links to the same list; closing it keeps the applicant open.
+  // On wide screens the open applicant's panel links to the same list (its key hint is hidden on
+  // narrow ones); closing the list keeps the applicant open.
+  if (info.project.name.includes("mobile")) return;
   await page
     .getByRole("list", { name: "Applicants" })
     .getByRole("button", { name: /Eli Moss/ })
