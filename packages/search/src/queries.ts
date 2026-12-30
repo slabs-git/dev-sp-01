@@ -718,3 +718,60 @@ export async function reopenedAfter(db: Db, jobId: string, now = new Date()): Pr
   `);
   return row?.closed ? new Date(row.closed) : null;
 }
+
+export type SimilarCompany = {
+  name: string;
+  domain: string;
+  /** Open roles there that ask for at least one of the skills. */
+  matching: number;
+  /** Which of the skills they ask for, in the order given. */
+  shared: string[];
+};
+
+/**
+ * Other companies hiring for the same skills as this one: the ones whose open roles ask for the
+ * most of `skills` (this company's most-asked-for skills), then the most matching roles. A company
+ * must share at least `minShared` skills to count, so one common word doesn't make a match.
+ */
+export async function similarCompanies(
+  db: Db,
+  p: { companyId: string; skills: string[]; hiddenBy?: string; limit?: number; minShared?: number },
+  now = new Date(),
+): Promise<SimilarCompany[]> {
+  const skills = p.skills.slice(0, 6);
+  const minShared = Math.min(p.minShared ?? 2, skills.length);
+  if (!skills.length) return [];
+  const staleCutoff = new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
+  const tests = skillTests(skills);
+  const columns = tests.map((t, i) => sql`bool_or(${t}) as ${sql.raw(`s${String(i)}`)}`);
+  const hidden = p.hiddenBy
+    ? sql` and not exists (select 1 from ${hiddenCompanies} where ${hiddenCompanies.userId} = ${p.hiddenBy} and ${hiddenCompanies.companyId} = ${companies.id})`
+    : sql``;
+  const rows = await db.execute<
+    Record<string, unknown> & { name: string; domain: string; matching: number }
+  >(sql`
+    select ${companies.name} as name, ${companies.domain} as domain,
+      count(distinct ${jobs.fingerprint})::int as matching, ${sql.join(columns, sql`, `)}
+    from ${jobs} join ${companies} on ${companies.id} = ${jobs.companyId}
+    where ${jobs.closedAt} is null and ${LISTED}
+      and (${jobs.postedAt} is null or ${jobs.postedAt} >= ${at(staleCutoff)})
+      and ${companies.id} <> ${p.companyId}${hidden}
+      and (${sql.join(tests, sql` or `)})
+    group by ${companies.id}
+  `);
+  return rows
+    .map((r) => ({
+      name: r.name,
+      domain: r.domain,
+      matching: r.matching,
+      shared: skills.filter((_, i) => r[`s${String(i)}`] === true),
+    }))
+    .filter((c) => c.shared.length >= minShared)
+    .sort(
+      (a, b) =>
+        b.shared.length - a.shared.length ||
+        b.matching - a.matching ||
+        a.name.localeCompare(b.name),
+    )
+    .slice(0, p.limit ?? 4);
+}

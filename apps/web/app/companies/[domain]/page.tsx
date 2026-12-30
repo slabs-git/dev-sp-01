@@ -10,9 +10,10 @@ import {
 import { companyFacts } from "@samepath/employers";
 import { CompanyFactsList } from "./CompanyFacts";
 import { CompanyProfileFacts } from "./CompanyProfile";
+import { SimilarCompanies } from "./SimilarCompanies";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { db } from "@/lib/db";
 import { fitsFor } from "@/lib/fit";
 import { stagesFor } from "@/lib/stages";
@@ -220,6 +221,16 @@ export default async function CompanyPage({ params, searchParams }: Props) {
           We check their hiring system several times a day, so new roles show up here quickly.
         </EmptyState>
       )}
+      {skills.length && !search.q ? (
+        <Suspense fallback={null}>
+          <SimilarCompanies
+            companyId={company.id}
+            name={company.name}
+            skills={skills.map((s) => s.key)}
+            hiddenBy={userId}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

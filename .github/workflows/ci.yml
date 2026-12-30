@@ -100,7 +100,7 @@ jobs:
           cd apps/web
           pnpm start --port 3200 > /tmp/lhci-server.log 2>&1 &
           node scripts/lhci-warm.mjs
-          LHCI_SERVER_STARTED=1 pnpm lhci
+          LHCI_SERVER_STARTED=1 pnpm lhci || { node scripts/lhci-explain.mjs; tail -n 40 /tmp/lhci-server.log; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
