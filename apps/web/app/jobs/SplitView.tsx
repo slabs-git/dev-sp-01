@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { JobPreviewData } from "@/lib/preview";
-import { ShortcutsButton } from "./ShortcutsHelp";
+import { ShortcutsButton } from "../_components/ShortcutsHelp";
 import { JobPreview } from "./JobPreview";
 
 /** At this width and up, results and the selected job sit side by side. */

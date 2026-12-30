@@ -29,7 +29,7 @@ import { SearchFilters } from "./SearchFilters";
 import { ActiveFilters, activeChips } from "./ActiveFilters";
 import { SkillStrip } from "../_components/SkillStrip";
 import { topSkills } from "@/lib/skill-summary";
-import { ShortcutsHelp } from "./ShortcutsHelp";
+import { ShortcutsHelp } from "../_components/ShortcutsHelp";
 import { SplitView } from "./SplitView";
 
 export const dynamic = "force-dynamic";
