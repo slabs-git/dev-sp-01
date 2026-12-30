@@ -38,6 +38,7 @@ export {
   salaryStats,
   searchFacets,
   searchJobs,
+  similarCompanies,
   similarJobs,
   skillDemand,
   topCompanies,
@@ -49,6 +50,7 @@ export {
   type SalaryStats,
   type SearchFacets,
   type SearchResult,
+  type SimilarCompany,
   type SkillDemand,
 } from "./queries.js";
 export { sanitizeDescription, unwrapListWrappers } from "./sanitize.js";

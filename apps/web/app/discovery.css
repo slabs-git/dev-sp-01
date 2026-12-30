@@ -1159,3 +1159,40 @@ li.skill-tag.is-mine:hover {
 .shortcuts-row dd {
   margin: 0;
 }
+
+/* Company page: other companies asking for the same skills. */
+.similar-companies {
+  margin: var(--space-8) 0 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.similar-companies-lede {
+  margin: var(--space-1) 0 var(--space-4);
+}
+.similar-companies-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.similar-company {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.similar-company-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.similar-company-name {
+  font-weight: 600;
+  color: var(--ink);
+}

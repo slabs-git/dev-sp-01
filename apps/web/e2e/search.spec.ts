@@ -341,3 +341,36 @@ test("the selected job links to the shortcuts on wide screens", async ({ page },
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 });
+
+test("a company page lists similar companies hiring for the same skills", async ({
+  page,
+}, info) => {
+  // The demo companies barely overlap, so for a moment a Sage role also asks for two of
+  // Fernwood's top skills. Editing a role (not adding one) keeps the open-job counts other tests
+  // check; desktop only, so the two projects don't edit it at once.
+  test.skip(info.project.name !== "desktop", "edits shared demo data");
+  const extra = " Also: AppSec and accessibility reviews.";
+  const sre = sql`title = 'Site Reliability Engineer' and company_id = (select id from companies where domain = 'sage.example')`;
+  await withDb((db) =>
+    db.execute(sql`
+      update jobs set description_text = description_text || ${extra}
+      where ${sre} and position(${extra} in description_text) = 0
+    `),
+  );
+  try {
+    await page.goto("/companies/fernwood.example");
+    const section = page.getByRole("region", { name: "Similar companies hiring" });
+    await expect(section).toBeVisible();
+    const sage = section.getByRole("listitem").filter({ hasText: "Sage" });
+    await expect(sage).toContainText("1 matching role · asks for Accessibility, AppSec");
+    expect(await audit(page)).toEqual([]);
+    await sage.getByRole("link").click();
+    await expect(page).toHaveURL(/\/companies\/sage\.example$/);
+  } finally {
+    await withDb((db) =>
+      db.execute(
+        sql`update jobs set description_text = replace(description_text, ${extra}, '') where ${sre}`,
+      ),
+    );
+  }
+});
