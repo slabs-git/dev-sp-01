@@ -27,6 +27,7 @@ export {
 } from "./saved-jobs.js";
 export {
   AlertFrequency,
+  byMostNew,
   deleteSavedSearch,
   describeSearch,
   listSavedSearches,
