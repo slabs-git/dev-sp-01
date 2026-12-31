@@ -99,6 +99,9 @@ test("an employer finds an open-to-work candidate on a role's page and invites t
 test("a role page belongs to its company", async ({ page }) => {
   await signIn(page, `other-${unique()}@ochre.example`, "/employers/claim");
   await page.getByRole("button", { name: "Claim Ochre Analytics" }).click();
+  // Wait for the claim to land: before it does, the user has no company and every
+  // employer page redirects to /employers/claim (a 200 once followed).
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ochre Analytics");
   const fernwoodJob = await withDb(async (db) => {
     const { sql } = await import("drizzle-orm");
     const rows = await db.execute<{ id: string }>(
@@ -107,8 +110,9 @@ test("a role page belongs to its company", async ({ page }) => {
     return rows[0]?.id ?? "";
   });
   // Another company's role, and a role that doesn't exist, are both 404s.
-  expect((await page.request.get(`/employers/jobs/${fernwoodJob}`)).status()).toBe(404);
-  expect(
-    (await page.request.get("/employers/jobs/00000000-0000-0000-0000-000000000000")).status(),
-  ).toBe(404);
+  // maxRedirects 0: a redirect must never pass as the page.
+  const status = async (url: string) => (await page.request.get(url, { maxRedirects: 0 })).status();
+  expect(fernwoodJob).not.toBe("");
+  expect(await status(`/employers/jobs/${fernwoodJob}`)).toBe(404);
+  expect(await status("/employers/jobs/00000000-0000-0000-0000-000000000000")).toBe(404);
 });
