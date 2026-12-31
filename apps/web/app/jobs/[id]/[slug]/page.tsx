@@ -53,6 +53,7 @@ import { stagesFor } from "@/lib/stages";
 import { currentUserId } from "@/lib/session";
 import { ReportJob } from "../../../_components/ReportJob";
 import { SaveJobButton } from "../../../_components/SaveJobButton";
+import { CopyLink } from "../../../_components/CopyLink";
 import { ApplicationTracker } from "../../../_components/ApplicationTracker";
 import { AnswersCopy } from "../../../_components/Answers";
 import { companyPath, jobPath, siteUrl } from "@/lib/urls";
@@ -549,6 +550,9 @@ export default async function JobPage({ params, searchParams }: Props) {
               title={job.title}
               size="md"
             />
+            {unlisted ? null : (
+              <CopyLink url={`${siteUrl()}${canonical}`} label="Copy job link" block />
+            )}
             {unlisted ? null : (
               <ApplicationTracker
                 jobId={job.id}
