@@ -374,3 +374,16 @@ test("a company page lists similar companies hiring for the same skills", async 
     );
   }
 });
+
+test("a job page copies its own link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/jobs?q=senior+backend");
+  await openJobFromResults(page, "Senior Backend Engineer");
+  const url = page.url();
+  await page.getByRole("button", { name: "Copy job link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Link copied." })).toBeVisible();
+  // The canonical link, on the site's own origin.
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copied).pathname).toBe(new URL(url).pathname);
+  expect(await audit(page)).toEqual([]);
+});

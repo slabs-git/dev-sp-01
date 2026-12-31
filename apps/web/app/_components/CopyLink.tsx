@@ -3,8 +3,19 @@
 import { Button } from "@samepath/ui";
 import { useState } from "react";
 
-/** Copies a URL to the clipboard and says so in a live region. */
-export function CopyLink({ url, label = "Copy link" }: { url: string; label?: string }) {
+/**
+ * Copies a URL to the clipboard and says so in a live region. `block` makes a full-width button
+ * with the status under it, to sit in a stack of full-width actions (the job page's apply card).
+ */
+export function CopyLink({
+  url,
+  label = "Copy link",
+  block = false,
+}: {
+  url: string;
+  label?: string;
+  block?: boolean;
+}) {
   const [status, setStatus] = useState("");
   const copy = async () => {
     try {
@@ -15,8 +26,14 @@ export function CopyLink({ url, label = "Copy link" }: { url: string; label?: st
     }
   };
   return (
-    <span className="copy-link">
-      <Button type="button" variant="secondary" size="sm" onClick={() => void copy()}>
+    <span className={block ? "copy-link copy-link-block" : "copy-link"}>
+      <Button
+        type="button"
+        variant="secondary"
+        size={block ? "md" : "sm"}
+        block={block}
+        onClick={() => void copy()}
+      >
         {label}
       </Button>
       <span role="status" className="sw-small sw-muted">
