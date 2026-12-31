@@ -11,6 +11,7 @@ import {
   APPLICATION_FILTER_LABEL,
   APPLICATION_FILTERS,
   applicationSummary,
+  byMostNew,
   applyClicksToConfirm,
   CLOSED_STAGES,
   followUpDue,
@@ -49,7 +50,13 @@ const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric
 export const metadata: Metadata = { title: "Saved", robots: { index: false } };
 
 type Props = {
-  searchParams: Promise<{ tab?: string; saved?: string; error?: string; show?: string }>;
+  searchParams: Promise<{
+    tab?: string;
+    saved?: string;
+    error?: string;
+    show?: string;
+    sort?: string;
+  }>;
 };
 
 const NOTICE: Record<string, string> = {
@@ -92,6 +99,9 @@ export default async function SavedPage({ searchParams }: Props) {
           }),
         )
       : [];
+  // Saved searches: newest saved first, or "Most new this week" (?sort=new), kept across forms.
+  const mostNew = tab === "searches" && sp.sort === "new";
+  const searchOrder = mostNew ? byMostNew(counts) : searches.map((_, i) => i);
   // Saved jobs you also track show their stage, as on search results.
   const stageOf = new Map(applications.map((a) => [a.id, a.stage]));
   const active = applications.filter((a) => !CLOSED_STAGES.has(a.stage)).length;
@@ -342,71 +352,98 @@ export default async function SavedPage({ searchParams }: Props) {
           </EmptyState>
         )
       ) : searches.length ? (
-        <ul className="saved-searches">
-          {searches.map((s, i) => (
-            <li key={s.id} className="saved-search">
-              <div className="saved-search-main">
-                <Link href={{ pathname: "/jobs", search: s.query }} className="sw-body-strong">
-                  {s.label}
-                </Link>
-                <span className="sw-small sw-muted saved-search-meta">
-                  {counts[i] ? (
-                    <>
-                      <span className="sw-numeric">
-                        {counts[i].total.toLocaleString("en-US")}{" "}
-                        {counts[i].total === 1 ? "open job" : "open jobs"}
-                      </span>
-                      {counts[i].fresh ? (
+        <>
+          {searches.length > 1 ? (
+            <nav className="sort-links app-filters sw-small" aria-label="Sort saved searches">
+              <span className="sw-muted">Sort by</span>
+              <Link
+                href={{ pathname: "/saved", query: { tab: "searches" } }}
+                aria-current={mostNew ? undefined : "true"}
+                prefetch={false}
+              >
+                Newest saved
+              </Link>
+              <Link
+                href={{ pathname: "/saved", query: { tab: "searches", sort: "new" } }}
+                aria-current={mostNew ? "true" : undefined}
+                prefetch={false}
+              >
+                Most new this week
+              </Link>
+            </nav>
+          ) : null}
+          <ul className="saved-searches">
+            {searchOrder.map((i) => {
+              const s = searches[i];
+              if (!s) return null;
+              return (
+                <li key={s.id} className="saved-search">
+                  <div className="saved-search-main">
+                    <Link href={{ pathname: "/jobs", search: s.query }} className="sw-body-strong">
+                      {s.label}
+                    </Link>
+                    <span className="sw-small sw-muted saved-search-meta">
+                      {counts[i] ? (
                         <>
+                          <span className="sw-numeric">
+                            {counts[i].total.toLocaleString("en-US")}{" "}
+                            {counts[i].total === 1 ? "open job" : "open jobs"}
+                          </span>
+                          {counts[i].fresh ? (
+                            <>
+                              {" · "}
+                              <Link href={counts[i].freshHref} className="saved-search-fresh">
+                                <span className="sw-numeric">
+                                  {counts[i].fresh.toLocaleString("en-US")}
+                                </span>{" "}
+                                new this week
+                                <span className="sw-visually-hidden"> for {s.label}</span>
+                              </Link>
+                            </>
+                          ) : null}
                           {" · "}
-                          <Link href={counts[i].freshHref} className="saved-search-fresh">
-                            <span className="sw-numeric">
-                              {counts[i].fresh.toLocaleString("en-US")}
-                            </span>{" "}
-                            new this week
-                            <span className="sw-visually-hidden"> for {s.label}</span>
-                          </Link>
                         </>
                       ) : null}
-                      {" · "}
-                    </>
-                  ) : null}
-                  {s.alertFrequency === "none" ? "Alerts off" : `Emails ${s.alertFrequency}`}
-                </span>
-              </div>
-              <form action={updateFrequencyAction} className="saved-search-form">
-                <input type="hidden" name="id" value={s.id} />
-                <label htmlFor={`freq-${s.id}`} className="sw-visually-hidden">
-                  Email alerts for {s.label}
-                </label>
-                <select
-                  id={`freq-${s.id}`}
-                  name="frequency"
-                  className="sw-select"
-                  defaultValue={s.alertFrequency}
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="none">Off</option>
-                </select>
-                <Button type="submit" size="sm">
-                  Update
-                </Button>
-              </form>
-              <form action={deleteSearchAction}>
-                <input type="hidden" name="id" value={s.id} />
-                <Button
-                  type="submit"
-                  variant="quiet"
-                  size="sm"
-                  aria-label={`Remove saved search: ${s.label}`}
-                >
-                  Remove
-                </Button>
-              </form>
-            </li>
-          ))}
-        </ul>
+                      {s.alertFrequency === "none" ? "Alerts off" : `Emails ${s.alertFrequency}`}
+                    </span>
+                  </div>
+                  <form action={updateFrequencyAction} className="saved-search-form">
+                    <input type="hidden" name="id" value={s.id} />
+                    {mostNew ? <input type="hidden" name="sort" value="new" /> : null}
+                    <label htmlFor={`freq-${s.id}`} className="sw-visually-hidden">
+                      Email alerts for {s.label}
+                    </label>
+                    <select
+                      id={`freq-${s.id}`}
+                      name="frequency"
+                      className="sw-select"
+                      defaultValue={s.alertFrequency}
+                    >
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="none">Off</option>
+                    </select>
+                    <Button type="submit" size="sm">
+                      Update
+                    </Button>
+                  </form>
+                  <form action={deleteSearchAction}>
+                    <input type="hidden" name="id" value={s.id} />
+                    {mostNew ? <input type="hidden" name="sort" value="new" /> : null}
+                    <Button
+                      type="submit"
+                      variant="quiet"
+                      size="sm"
+                      aria-label={`Remove saved search: ${s.label}`}
+                    >
+                      Remove
+                    </Button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
         <EmptyState title="No saved searches yet" action={<Link href="/jobs">Search jobs</Link>}>
           Run a search, then choose Save search to get new matches by email, daily or weekly.

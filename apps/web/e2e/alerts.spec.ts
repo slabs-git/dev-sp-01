@@ -98,3 +98,30 @@ test("saved searches say how many jobs they find, and how many are new", async (
   await expect(page).toHaveURL(/\/jobs\?q=engineer&posted=7&sort=newest/);
   await expect(page.locator(".job-card").first()).toBeVisible();
 });
+
+test("saved searches can be sorted by most new this week", async ({ page }, info) => {
+  await savedSearchId(page, info);
+  // A second, narrower search, saved later: it comes first in the default order.
+  await page.goto("/jobs?q=designer");
+  await page.getByRole("button", { name: "Save search" }).click();
+  const rows = page.locator(".saved-search-main > a");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("designer");
+
+  const sort = page.getByRole("navigation", { name: "Sort saved searches" });
+  await expect(sort.getByRole("link", { name: "Newest saved" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await sort.getByRole("link", { name: "Most new this week" }).click();
+  await expect(page).toHaveURL(/\/saved\?tab=searches&sort=new$/);
+  await expect(rows.first()).toContainText("engineer");
+  expect(await audit(page)).toEqual([]);
+
+  // Changing a search's alerts keeps the order.
+  const engineer = page.locator(".saved-search").first();
+  await engineer.getByRole("combobox").selectOption("weekly");
+  await engineer.getByRole("button", { name: "Update" }).click();
+  await expect(page).toHaveURL(/sort=new/);
+  await expect(rows.first()).toContainText("engineer");
+});

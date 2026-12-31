@@ -121,3 +121,14 @@ export async function deleteSavedSearch(db: Db, userId: string, id: string): Pro
     .delete(savedSearches)
     .where(and(eq(savedSearches.id, id), eq(savedSearches.userId, userId)));
 }
+
+/**
+ * The order to show saved searches in for "Most new this week": most jobs new this week first,
+ * then most open jobs, then the saved order. Takes each search's counts, gives back indexes.
+ */
+export function byMostNew(counts: { total: number; fresh: number | null }[]): number[] {
+  return counts
+    .map((c, i) => ({ total: c.total, fresh: c.fresh ?? 0, i }))
+    .sort((a, b) => b.fresh - a.fresh || b.total - a.total || a.i - b.i)
+    .map((c) => c.i);
+}
