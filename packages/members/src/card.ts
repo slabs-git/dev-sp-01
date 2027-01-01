@@ -274,7 +274,7 @@ export function nextRarity(p: CardInput) {
   return {
     rarity: next,
     pointsNeeded: RARITY_FLOOR[next] - strength,
-    steps: steps.slice(0, 3).map((c) => ({ hint: c.hint, points: c.points })),
+    steps: steps.slice(0, 3).map((c) => ({ id: c.id, hint: c.hint, points: c.points })),
   };
 }
 

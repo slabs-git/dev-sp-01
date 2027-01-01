@@ -101,6 +101,21 @@ const monthLabel = (ym: string | null) =>
       })
     : null;
 
+/** Where each "worth the most next" step is fixed on this page. */
+const STEP_TARGET: Record<string, string> = {
+  headline: "pref-headline",
+  targets: "pref-targets",
+  where: "pref-locations",
+  "first-block": "add-block",
+  "second-block": "add-block",
+  stories: "blocks",
+  measured: "blocks",
+  skills: "blocks",
+  "verified-1": "blocks",
+  "verified-2": "blocks",
+  "verified-3": "blocks",
+};
+
 export default async function ProfilePage({ searchParams }: Props) {
   const userId = await requireUserId("/profile");
   const sp = await searchParams;
@@ -133,6 +148,11 @@ export default async function ProfilePage({ searchParams }: Props) {
 
   // New profiles start with the first block; once there is one, the card leads.
   const isNew = profile.blocks.length === 0;
+  // With no milestones yet, every milestone step starts at the add form.
+  const stepTarget = (id: string) => {
+    const t = STEP_TARGET[id] ?? "blocks";
+    return isNew && t === "blocks" ? "add-block" : t;
+  };
   const cardSection = (
     <section id="card" aria-labelledby="card-heading" className="card-settings">
       <div className="card-settings-preview">
@@ -213,8 +233,11 @@ export default async function ProfilePage({ searchParams }: Props) {
               </p>
               <ul className="next-steps">
                 {next.steps.map((st) => (
-                  <li key={st.hint}>
-                    <span className="sw-numeric step-points">+{st.points}</span> {st.hint}
+                  <li key={st.id}>
+                    <span className="sw-numeric step-points">+{st.points}</span>{" "}
+                    <a href={`#${stepTarget(st.id)}`} className="next-step-link">
+                      {st.hint}
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -539,6 +562,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           </h2>
           <form action={updateProfileAction} className="block-form">
             <Input
+              id="pref-headline"
               name="headline"
               label="Headline"
               defaultValue={profile.headline}
@@ -547,6 +571,7 @@ export default async function ProfilePage({ searchParams }: Props) {
               hint="One line about you, like a resume summary."
             />
             <Input
+              id="pref-targets"
               name="targetTitles"
               label="Target roles"
               defaultValue={profile.targetTitles.join(", ")}
@@ -562,6 +587,7 @@ export default async function ProfilePage({ searchParams }: Props) {
               error={errorFor("salaryFloor")}
             />
             <Input
+              id="pref-locations"
               name="locations"
               label="Locations"
               defaultValue={profile.locations.join(", ")}

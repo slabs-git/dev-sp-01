@@ -2109,6 +2109,30 @@ html[data-cookie-seen] .cookie-notice {
   color: var(--fern);
   font-weight: 500;
 }
+/* Each step links to the field or section that fixes it; wrapped lines stay aligned. */
+.next-steps li {
+  display: flex;
+  align-items: baseline;
+}
+.step-points {
+  flex: none;
+}
+.next-step-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong, currentColor);
+  text-underline-offset: 0.2em;
+}
+.next-step-link:hover {
+  color: var(--fern);
+}
+#pref-headline,
+#pref-targets,
+#pref-locations,
+#add-block,
+#blocks {
+  scroll-margin-top: var(--space-8);
+}
 .card-achievements summary {
   cursor: pointer;
   font-weight: 600;
