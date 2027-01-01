@@ -124,3 +124,47 @@ export async function recentlyViewed(
     .orderBy(desc(sql`max(${events.at})`))
     .limit(limit);
 }
+
+/** The most saved jobs the compare view shows side by side. */
+export const MAX_COMPARE = 3;
+
+/**
+ * The job ids to compare, from `?id=a&id=b` or `?ids=a,b`: valid ids only, no repeats, at most
+ * MAX_COMPARE, in the order given.
+ */
+export function parseCompareIds(raw: string | string[] | undefined): string[] {
+  const parts = (Array.isArray(raw) ? raw : raw ? [raw] : []).flatMap((r) => r.split(","));
+  const out: string[] = [];
+  for (const p of parts) {
+    const id = p.trim().toLowerCase();
+    if (UUID.test(id) && !out.includes(id)) out.push(id);
+    if (out.length === MAX_COMPARE) break;
+  }
+  return out;
+}
+
+/** What the compare view needs to size up each saved job's skills: must-haves and the text. */
+export async function savedJobTexts(
+  db: Db,
+  userId: string,
+  jobIds: string[],
+): Promise<Map<string, { mustHaveSkills: string[]; text: string }>> {
+  const ids = jobIds.filter((id) => UUID.test(id));
+  if (!ids.length) return new Map();
+  const rows = await db
+    .select({
+      id: jobs.id,
+      title: jobs.title,
+      descriptionHtml: jobs.descriptionHtml,
+      mustHaveSkills: jobs.mustHaveSkills,
+    })
+    .from(savedJobs)
+    .innerJoin(jobs, eq(jobs.id, savedJobs.jobId))
+    .where(and(eq(savedJobs.userId, userId), inArray(savedJobs.jobId, ids)));
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      { mustHaveSkills: r.mustHaveSkills, text: `${r.title}\n${r.descriptionHtml}` },
+    ]),
+  );
+}

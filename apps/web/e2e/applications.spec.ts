@@ -476,3 +476,36 @@ test("Saved jobs can hide the ones that closed", async ({ page }, info) => {
     await withDb((db) => db.execute(sql`delete from jobs where external_id = ${twin}`));
   }
 });
+
+test("two saved jobs can be compared side by side", async ({ page }, info) => {
+  const email = freshEmail(info);
+  await signIn(page, email, "/saved");
+  await withDb(async (db) => {
+    await db.execute(sql`
+      insert into saved_jobs (user_id, job_id)
+      select u.id, j.id from users u,
+        (select id from jobs where closed_at is null order by title limit 2) j
+      where u.email = ${email}
+    `);
+  });
+  await page.goto("/saved");
+  const picks = page.getByRole("checkbox", { name: /^Compare / });
+  await expect(picks).toHaveCount(2);
+  const titles = await page.locator(".saved-list .job-card-title").allTextContents();
+  await picks.nth(0).check();
+  await picks.nth(1).check();
+  await page.getByRole("button", { name: "Compare selected" }).click();
+  await expect(page).toHaveURL(/\/saved\/compare\?id=[0-9a-f-]{36}&id=[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Compare saved jobs" })).toBeVisible();
+  const table = page.getByRole("table");
+  await expect(table.getByRole("columnheader")).toHaveText(titles.map((t) => t.trim()));
+  for (const row of ["Company", "Pay", "Skills you have", "Skills to pick up"]) {
+    await expect(table.getByRole("rowheader", { name: row, exact: true })).toBeVisible();
+  }
+  expect(await audit(page)).toEqual([]);
+
+  // One job isn't a comparison.
+  const first = new URL(page.url()).searchParams.get("id");
+  await page.goto(`/saved/compare?id=${first}`);
+  await expect(page.getByText("Pick two or three saved jobs")).toBeVisible();
+});

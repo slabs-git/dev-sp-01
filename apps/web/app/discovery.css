@@ -1196,3 +1196,48 @@ li.skill-tag.is-mine:hover {
   font-weight: 600;
   color: var(--ink);
 }
+
+/* Saved > Jobs: pick 2 or 3 open jobs to compare side by side (/saved/compare). */
+.compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.compare-pick {
+  margin: var(--space-2) 0 var(--space-4);
+}
+.compare-scroll {
+  overflow-x: auto;
+  margin: var(--space-4) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md, 8px);
+}
+.compare-scroll:focus-visible {
+  outline: 2px solid var(--fern);
+  outline-offset: 2px;
+}
+.compare-table {
+  min-width: 40rem;
+}
+.compare-table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.compare-table tbody th {
+  width: 11rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.compare-count {
+  display: block;
+  font-weight: 600;
+}
+.compare-skills {
+  display: block;
+  color: var(--ink-muted);
+}

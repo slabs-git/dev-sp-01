@@ -6,7 +6,7 @@ import {
   savedSearchCounts,
   toQueryString,
 } from "@samepath/search";
-import { Badge, Button, EmptyState } from "@samepath/ui";
+import { Badge, Button, Checkbox, EmptyState } from "@samepath/ui";
 import {
   APPLICATION_FILTER_LABEL,
   APPLICATION_FILTERS,
@@ -20,6 +20,7 @@ import {
   listApplications,
   listSavedJobs,
   listSavedSearches,
+  MAX_COMPARE,
   MAX_SAVED_SEARCHES,
   parseApplicationFilter,
   STAGE_LABEL,
@@ -116,6 +117,8 @@ export default async function SavedPage({ searchParams }: Props) {
   const closedCount = jobs.length - openJobs.length;
   const savedShown = openOnly ? openJobs : jobs;
   const savedBack = openOnly ? "/saved?show=open" : "/saved";
+  // Two or more open saved jobs can be compared side by side (/saved/compare).
+  const canCompare = openJobs.length >= 2;
   const filterCount = (f: (typeof APPLICATION_FILTERS)[number]) =>
     applications.filter((a) => inApplicationFilter(a.stage, f)).length;
   const notice =
@@ -325,6 +328,21 @@ export default async function SavedPage({ searchParams }: Props) {
                 All your saved jobs have closed. <Link href="/jobs">Find open jobs</Link>
               </p>
             )}
+            {canCompare ? (
+              <form
+                id="compare-form"
+                action="/saved/compare"
+                method="get"
+                className="compare-bar sw-small"
+              >
+                <span className="sw-muted">
+                  Tick Compare on 2 or {MAX_COMPARE} open jobs to see them side by side.
+                </span>
+                <Button type="submit" variant="secondary" size="sm">
+                  Compare selected
+                </Button>
+              </form>
+            ) : null}
             <ol className="job-list saved-list">
               {savedShown.map((job) => (
                 <li key={job.id}>
@@ -334,6 +352,16 @@ export default async function SavedPage({ searchParams }: Props) {
                     applied={stageOf.get(job.id)}
                     save={{ saved: true, back: savedBack }}
                   />
+                  {canCompare && !job.closedAt ? (
+                    <Checkbox
+                      name="id"
+                      value={job.id}
+                      form="compare-form"
+                      className="compare-pick sw-small"
+                      label="Compare"
+                      aria-label={`Compare ${job.title} at ${job.companyName}`}
+                    />
+                  ) : null}
                 </li>
               ))}
             </ol>
