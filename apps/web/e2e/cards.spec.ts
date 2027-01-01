@@ -261,3 +261,20 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test("each next step on the card links to the field that fixes it", async ({ page }, info) => {
+  await signIn(page, freshEmail(info), "/profile");
+  const steps = page.locator("#card .next-steps");
+  const headline = steps.getByRole("link", { name: "Write a headline of at least 20 characters" });
+  await expect(headline).toHaveAttribute("href", "#pref-headline");
+  // Every step points at something on the page.
+  const hrefs = await steps
+    .getByRole("link")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect(hrefs).toHaveLength(3);
+  for (const href of hrefs) await expect(page.locator(href)).toHaveCount(1);
+  await headline.click();
+  await expect(page).toHaveURL(/#pref-headline$/);
+  await expect(page.getByLabel("Headline")).toBeInViewport();
+  expect(await audit(page)).toEqual([]);
+});

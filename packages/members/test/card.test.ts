@@ -178,6 +178,8 @@ describe("strength rewards completion and verification, not tenure", () => {
     expect(next).toMatchObject({ rarity: "sprout", pointsNeeded: 30 });
     expect(next?.steps.map((s) => s.points)).toEqual([20, 15, 10]);
     expect(next?.steps[0]?.hint).toMatch(/vouch/);
+    // Each step names its check, so the profile page can link to the field that fixes it.
+    expect(next?.steps.map((s) => s.id)).toEqual(["verified-1", "stories", "headline"]);
   });
 });
 
