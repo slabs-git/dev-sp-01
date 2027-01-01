@@ -17,6 +17,9 @@ export {
 } from "./profile.js";
 export {
   listSavedJobs,
+  MAX_COMPARE,
+  parseCompareIds,
+  savedJobTexts,
   recentlyViewed,
   RECENT_VIEW_DAYS,
   savedJobIds,
